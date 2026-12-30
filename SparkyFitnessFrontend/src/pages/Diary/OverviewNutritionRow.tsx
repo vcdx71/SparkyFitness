@@ -191,11 +191,27 @@ const OverviewNutritionRow = ({
     });
   }, [dayTotals, goals, effectiveNetCarbs, nutrientDisplayMode, t]);
 
+  const macroCalSplit = useMemo(() => {
+    const pCal = (dayTotals.protein ?? 0) * 4;
+    const cCal = (dayTotals.carbs ?? 0) * 4;
+    const fCal = (dayTotals.fat ?? 0) * 9;
+    const total = pCal + cCal + fCal;
+    if (total <= 0) return null;
+    const pPct = Math.round((pCal / total) * 100);
+    const cPct = Math.round((cCal / total) * 100);
+    const fPct = Math.max(0, 100 - pPct - cPct);
+    return { pPct, cPct, fPct };
+  }, [dayTotals]);
+
+  const netDisplay = Math.round(
+    convertEnergy(eatenKcal - burnedKcal, 'kcal', energyUnit)
+  );
+
   return (
     <>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* Left Card: Calories & Macros */}
-        <section className="sf-card flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+        <section className="sf-card flex flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
@@ -232,7 +248,7 @@ const OverviewNutritionRow = ({
             </div>
           </div>
 
-          <div className="mt-5 flex flex-col items-center gap-6 sm:flex-row">
+          <div className="my-auto flex flex-col items-center gap-6 py-5 sm:flex-row">
             {/* Calorie Ring */}
             <button
               type="button"
@@ -334,10 +350,32 @@ const OverviewNutritionRow = ({
               </div>
             </div>
           </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3 text-xs text-muted-foreground">
+            <span>
+              {t('diary.overview.netShort', 'Net: {{net}} {{unit}}', {
+                net: netDisplay.toLocaleString(),
+                unit: unitLabel,
+              })}
+            </span>
+            {macroCalSplit && (
+              <span className="tabular-nums">
+                {t(
+                  'diary.overview.macroSplit',
+                  'P {{p}}% · C {{c}}% · F {{f}}%',
+                  {
+                    p: macroCalSplit.pPct,
+                    c: macroCalSplit.cPct,
+                    f: macroCalSplit.fPct,
+                  }
+                )}
+              </span>
+            )}
+          </div>
         </section>
 
         {/* Right Card: Unified Meals Card */}
-        <section className="sf-card flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+        <section className="sf-card flex flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">

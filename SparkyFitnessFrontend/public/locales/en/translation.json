@@ -5383,7 +5383,8 @@
       "maximize": "Maximize",
       "restore": "Restore",
       "hide": "Hide",
-      "layoutErrorNotice": "The customizable layout hit an error, so a simple view is shown. Your saved layout is kept."
+      "layoutErrorNotice": "The customizable layout hit an error, so a simple view is shown. Your saved layout is kept.",
+      "hiddenWidgets": "Hidden widgets — click to show"
     },
     "nutrientLabels": {
       "cal": "cal",
@@ -5837,7 +5838,9 @@
       "noWorkoutsYet": "No workouts logged yet — tap to add",
       "challengeMembers": "{{count}} active",
       "weekStreak": "{{weeks}}-week streak",
-      "levelBadge": "Lv {{level}}"
+      "levelBadge": "Lv {{level}}",
+      "netShort": "Net: {{net}} {{unit}}",
+      "macroSplit": "P {{p}}% · C {{c}}% · F {{f}}%"
     }
   },
   "nutrientGoalDirection": {

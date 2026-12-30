@@ -277,7 +277,7 @@ const OverviewActivityRow = ({
       )}
     >
       {/* Card 1: Compact Hydration / Water Intake */}
-      <section className="sf-card flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+      <section className="sf-card flex flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400">
@@ -313,7 +313,7 @@ const OverviewActivityRow = ({
           </div>
         </div>
 
-        <div className="mt-4 flex items-center gap-5">
+        <div className="my-auto flex items-center gap-5 pt-4">
           {/* Sleek pill bottle gauge */}
           <button
             type="button"
@@ -384,7 +384,7 @@ const OverviewActivityRow = ({
 
       {/* Card 2: Compact Medications */}
       {visibleMedsCard && (
-        <section className="sf-card flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+        <section className="sf-card flex flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
@@ -417,7 +417,7 @@ const OverviewActivityRow = ({
             </Button>
           </div>
 
-          <div className="mt-4 flex flex-1 flex-col justify-center space-y-2">
+          <div className="mt-4 flex flex-1 flex-col space-y-2">
             {dueDoses.length === 0 ? (
               <p className="rounded-xl border border-dashed border-border/70 py-6 text-center text-xs text-muted-foreground">
                 {t(
@@ -518,7 +518,7 @@ const OverviewActivityRow = ({
       )}
 
       {/* Card 3: Training & Streaks / Today's Sessions */}
-      <section className="sf-card flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+      <section className="sf-card flex flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400">
@@ -545,7 +545,7 @@ const OverviewActivityRow = ({
           </Button>
         </div>
 
-        <div className="mt-4 flex flex-1 flex-col justify-center space-y-2">
+        <div className="mt-4 flex flex-1 flex-col space-y-2">
           {loggedSessions.map((session) => (
             <button
               key={session.id}

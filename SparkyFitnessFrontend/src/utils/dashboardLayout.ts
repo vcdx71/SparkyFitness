@@ -313,6 +313,7 @@ export function buildWidgetKeys(
     'overviewNutrition',
     'overviewActivity',
     'overviewTrends',
+    'dayCompleteness',
     'routines',
     'injuries',
     'energy',
@@ -348,14 +349,15 @@ export function generateDefaultLayouts(mealKeys: string[]): DashboardLayouts {
     { i: 'overviewNutrition', x: 0, y: 8, w: 12, h: 7, minW: 6, minH: 5 },
     { i: 'overviewActivity', x: 0, y: 15, w: 12, h: 7, minW: 6, minH: 5 },
     { i: 'overviewTrends', x: 0, y: 22, w: 12, h: 5, minW: 4, minH: 4 },
-    { i: 'routines', x: 0, y: 27, w: 12, h: 6, minW: 3, minH: 4 },
-    { i: 'injuries', x: 0, y: 33, w: 12, h: 7, minW: 3, minH: 5 },
+    { i: 'dayCompleteness', x: 0, y: 27, w: 12, h: 2, minW: 4, minH: 2 },
+    { i: 'routines', x: 0, y: 29, w: 12, h: 6, minW: 3, minH: 4 },
+    { i: 'injuries', x: 0, y: 35, w: 12, h: 7, minW: 3, minH: 5 },
     // Classic standalone widgets (hidden by default; restorable via Customize)
-    { i: 'energy', x: 0, y: 40, w: 3, h: 10, minW: 2, minH: 6 },
-    { i: 'nutrition', x: 3, y: 40, w: 6, h: 10, minW: 3, minH: 6 },
-    { i: 'water', x: 9, y: 40, w: 3, h: 10, minW: 2, minH: 6 },
+    { i: 'energy', x: 0, y: 42, w: 3, h: 10, minW: 2, minH: 6 },
+    { i: 'nutrition', x: 3, y: 42, w: 6, h: 10, minW: 3, minH: 6 },
+    { i: 'water', x: 9, y: 42, w: 3, h: 10, minW: 2, minH: 6 },
   ];
-  let lgY = 50;
+  let lgY = 52;
   for (const key of mealKeys) {
     lg.push({ i: key, x: 0, y: lgY, w: 12, h: 4, minW: 3, minH: 3 });
     lgY += 4;
@@ -407,13 +409,14 @@ export function generateDefaultLayouts(mealKeys: string[]): DashboardLayouts {
     { i: 'overviewNutrition', x: 0, y: 8, w: 10, h: 7, minW: 6, minH: 5 },
     { i: 'overviewActivity', x: 0, y: 15, w: 10, h: 7, minW: 6, minH: 5 },
     { i: 'overviewTrends', x: 0, y: 22, w: 10, h: 8, minW: 4, minH: 4 },
-    { i: 'routines', x: 0, y: 30, w: 10, h: 6, minW: 3, minH: 4 },
-    { i: 'injuries', x: 0, y: 36, w: 10, h: 7, minW: 3, minH: 5 },
-    { i: 'energy', x: 0, y: 43, w: 4, h: 10, minW: 2, minH: 6 },
-    { i: 'nutrition', x: 4, y: 43, w: 6, h: 10, minW: 3, minH: 6 },
-    { i: 'water', x: 0, y: 53, w: 10, h: 6, minW: 2, minH: 4 },
+    { i: 'dayCompleteness', x: 0, y: 30, w: 10, h: 2, minW: 4, minH: 2 },
+    { i: 'routines', x: 0, y: 32, w: 10, h: 6, minW: 3, minH: 4 },
+    { i: 'injuries', x: 0, y: 38, w: 10, h: 7, minW: 3, minH: 5 },
+    { i: 'energy', x: 0, y: 45, w: 4, h: 10, minW: 2, minH: 6 },
+    { i: 'nutrition', x: 4, y: 45, w: 6, h: 10, minW: 3, minH: 6 },
+    { i: 'water', x: 0, y: 55, w: 10, h: 6, minW: 2, minH: 4 },
   ];
-  let mdY = 59;
+  let mdY = 61;
   for (const key of mealKeys) {
     md.push({ i: key, x: 0, y: mdY, w: 10, h: 4, minW: 3, minH: 3 });
     mdY += 4;
@@ -472,6 +475,7 @@ export function generateDefaultLayouts(mealKeys: string[]): DashboardLayouts {
     push('overviewNutrition', 12, 6);
     push('overviewActivity', 12, 6);
     push('overviewTrends', 10, 5);
+    push('dayCompleteness', 2, 2);
     push('routines', 6, 4);
     push('injuries', 9, 5);
     push('energy', 10, 6);

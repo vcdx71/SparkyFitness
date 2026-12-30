@@ -39,7 +39,13 @@ import DailyCompletenessBar from './DailyCompletenessBar';
 import InjuryCheckinCard from '@/pages/Injuries/InjuryCheckinCard';
 import { useInjuries } from '@/hooks/Injuries/useInjuries';
 import { isInjuryOpen } from '@workspace/shared';
-import { Bandage, Sparkles, TrendingUp, Utensils } from 'lucide-react';
+import {
+  Bandage,
+  CheckCircle2,
+  Sparkles,
+  TrendingUp,
+  Utensils,
+} from 'lucide-react';
 import DiaryWidgetGrid, { type DiaryWidget } from './DiaryWidgetGrid';
 import OverviewNutritionRow, {
   type OverviewMealRowItem,
@@ -876,6 +882,13 @@ const Diary = () => {
       ),
     });
 
+    list.push({
+      key: 'dayCompleteness',
+      title: t('diary.completeness.title', 'Day completeness'),
+      icon: CheckCircle2,
+      render: () => <DailyCompletenessBar date={selectedDate} />,
+    });
+
     // Owner only: the body data is the owner's own.
     if (!isActingOnBehalf) {
       list.push({
@@ -1056,20 +1069,16 @@ const Diary = () => {
           onClose={() => setEditingCopyFor(null)}
         />
       )}
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+        <div className="shrink-0">
           <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
             {overviewEyebrow}
           </p>
-          <h2 className="truncate text-2xl sm:text-[28px] font-bold tracking-tight text-foreground leading-tight">
+          <h2 className="text-2xl sm:text-[28px] font-bold tracking-tight text-foreground leading-tight">
             {overviewHeading}
           </h2>
         </div>
-        <div className="flex min-w-0 flex-wrap items-center gap-2 sm:ml-auto">
-          <div
-            ref={setToolbarContainer}
-            className="flex min-w-0 flex-wrap items-center gap-2"
-          />
+        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
           <DayNavigator
             selectedDate={selectedDate}
             onDateChange={(dateString) => {
@@ -1077,6 +1086,10 @@ const Diary = () => {
               setSearchParams({ date: dateString });
             }}
             className="grid-cols-none flex mb-0 items-center gap-2"
+          />
+          <div
+            ref={setToolbarContainer}
+            className="flex flex-wrap items-center gap-2"
           />
           <DiaryShareMenu date={selectedDate} />
         </div>
@@ -1093,8 +1106,6 @@ const Diary = () => {
         />
       )}
       <YearInReviewCard />
-
-      <DailyCompletenessBar date={selectedDate} />
 
       {effectiveGoals && (
         <DiaryWidgetGrid

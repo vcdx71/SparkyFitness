@@ -26,6 +26,7 @@ describe('buildWidgetKeys', () => {
       'overviewNutrition',
       'overviewActivity',
       'overviewTrends',
+      'dayCompleteness',
       'routines',
       'injuries',
       'energy',

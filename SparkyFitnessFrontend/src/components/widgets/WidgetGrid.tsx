@@ -277,22 +277,7 @@ const WidgetGridInner = ({
     : null;
 
   const toolbarContent = canEdit ? (
-    <div className="flex flex-wrap items-center justify-end gap-2">
-      {effectiveEditMode && hiddenWidgets.length > 0 && (
-        <div className="mr-auto flex flex-wrap items-center gap-1">
-          {hiddenWidgets.map((w) => (
-            <Button
-              key={w.key}
-              variant="outline"
-              size="sm"
-              onClick={() => restoreWidget(w.key)}
-            >
-              <Eye className="mr-1 h-3.5 w-3.5" />
-              {w.title}
-            </Button>
-          ))}
-        </div>
-      )}
+    <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
       {effectiveEditMode && (
         <Button variant="outline" size="sm" onClick={handleReset}>
           <RotateCcw className="mr-2 h-4 w-4" />
@@ -319,6 +304,28 @@ const WidgetGridInner = ({
       {toolbarContainer
         ? toolbarContent && createPortal(toolbarContent, toolbarContainer)
         : toolbarContent}
+
+      {effectiveEditMode && hiddenWidgets.length > 0 && (
+        <div className="rounded-2xl border border-dashed border-border/80 bg-muted/30 p-3">
+          <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.11em] text-muted-foreground">
+            {t('diary.widgets.hiddenWidgets', 'Hidden widgets — click to show')}
+          </p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {hiddenWidgets.map((w) => (
+              <Button
+                key={w.key}
+                variant="outline"
+                size="sm"
+                className="h-8 rounded-full px-3 text-xs"
+                onClick={() => restoreWidget(w.key)}
+              >
+                <Eye className="mr-1.5 h-3.5 w-3.5" />
+                {w.title}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div ref={containerRef}>
         {/* Wait for the saved layout to settle before rendering, so we don't
