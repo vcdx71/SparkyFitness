@@ -1313,7 +1313,9 @@
       "library": "Library",
       "health": "Health",
       "progress": "Progress"
-    }
+    },
+    "brandSubtitle": "Health & Diary",
+    "quickLog": "Quick Log"
   },
   "nutrition": {
     "calories": "Calories",
@@ -5279,7 +5281,8 @@
     "done": "Done",
     "clear": "Clear",
     "all": "All",
-    "steps": "Steps"
+    "steps": "Steps",
+    "start": "Start"
   },
   "diary": {
     "customReport": {
@@ -5804,7 +5807,37 @@
       "sleepScoreGoal": "Score {{score}} · goal {{hours}} h",
       "sleepGoalOnly": "Goal {{hours}} h",
       "stepsGoalProgress": "{{pct}}% of {{goal}}",
-      "stepsGoalOnly": "Goal {{goal}}"
+      "stepsGoalOnly": "Goal {{goal}}",
+      "caloriesAndMeals": "Calories & Meals",
+      "hydrationMedsTraining": "Hydration, Medications & Training",
+      "caloriesAndMacros": "Calories & macros",
+      "viewLeft": "View: Left",
+      "viewBoth": "View: Both",
+      "viewEaten": "View: Eaten",
+      "unitEaten": "{{unit}} eaten",
+      "unitOver": "{{unit}} over",
+      "unitLeft": "{{unit}} left",
+      "gramsLeft": "{{g}}g left",
+      "eaten": "Eaten",
+      "budget": "Budget",
+      "foodDiaryEyebrow": "Food Diary",
+      "mealsTitle": "Meals",
+      "copyYesterday": "Copy Yesterday",
+      "tapToAddFood": "Nothing logged yet — tap to add",
+      "hydrationEyebrow": "Hydration",
+      "waterDetails": "Drinks & containers",
+      "medsEmptyEyebrow": "Schedule",
+      "noMedsDue": "No doses scheduled for this day.",
+      "trainingEyebrow": "Training & Streaks",
+      "todaysSessions": "Today's Sessions",
+      "logShort": "Log",
+      "workoutPreset": "Workout Session",
+      "exerciseCount": "{{count}} exercises",
+      "presetReady": "Workout preset ready",
+      "noWorkoutsYet": "No workouts logged yet — tap to add",
+      "challengeMembers": "{{count}} active",
+      "weekStreak": "{{weeks}}-week streak",
+      "levelBadge": "Lv {{level}}"
     }
   },
   "nutrientGoalDirection": {

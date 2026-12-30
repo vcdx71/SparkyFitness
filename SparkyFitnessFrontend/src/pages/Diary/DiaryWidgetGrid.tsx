@@ -26,9 +26,23 @@ interface DiaryWidgetGridProps {
 
 const PAGE_KEY = 'diary';
 
-// Shown in the default and reset layout, but not added to a layout a person
-// saved before the widget existed.
-const HIDDEN_BY_DEFAULT = ['weight'];
+// Shown in the default Overview: Daily Scores, unified Calories & Meals row,
+// Hydration / Medications / Sessions row, 4-card 14-Day Trends strip, plus
+// active Routines/Injuries. Classic granular cards remain 1-click accessible
+// inside Overview dialogs or can be unhidden via Customize.
+const HIDDEN_BY_DEFAULT = [
+  'energy',
+  'nutrition',
+  'water',
+  'exercise',
+  'healthMetrics',
+  'bodyBatteryStress',
+  'weight',
+  'challenges',
+  'achievements',
+  'caffeine',
+  'bloodAlcohol',
+];
 
 const diaryDefaultLayouts = (widgetKeys: string[]): DashboardLayouts =>
   withCustomReportTiles(
@@ -40,22 +54,27 @@ const DiaryWidgetGrid = ({
   widgets,
   toolbarContainer,
 }: DiaryWidgetGridProps) => {
-  // A saved report is offered as a hidden widget, in every layout, until the person shows it.
+  // Saved reports and classic per-meal cards stay hidden by default while the
+  // unified Meals card sits in Row 2; users can restore any of them via Customize.
   const reportKeys = useMemo(
     () => widgets.map((w) => w.key).filter(isCustomReportWidgetKey),
     [widgets]
   );
-  const hiddenByDefault = useMemo(
-    () => [...HIDDEN_BY_DEFAULT, ...reportKeys],
-    [reportKeys]
+  const mealKeys = useMemo(
+    () => widgets.map((w) => w.key).filter(isMealWidgetKey),
+    [widgets]
+  );
+  const defaultHidden = useMemo(
+    () => [...HIDDEN_BY_DEFAULT, ...mealKeys, ...reportKeys],
+    [mealKeys, reportKeys]
   );
   return (
     <WidgetGrid
       pageKey={PAGE_KEY}
       widgets={widgets}
       generateDefaultLayouts={diaryDefaultLayouts}
-      defaultHidden={reportKeys}
-      hiddenByDefault={hiddenByDefault}
+      defaultHidden={defaultHidden}
+      hiddenByDefault={defaultHidden}
       toolbarContainer={toolbarContainer}
     />
   );

@@ -140,6 +140,9 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
               <span className="block truncate text-base font-bold leading-tight tracking-tight text-foreground">
                 SparkyFitness
               </span>
+              <span className="block truncate text-[10px] font-bold uppercase tracking-[0.13em] text-muted-foreground">
+                {t('nav.brandSubtitle', 'Health & Diary')}
+              </span>
             </span>
           )}
         </button>

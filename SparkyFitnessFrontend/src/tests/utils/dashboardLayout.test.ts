@@ -20,24 +20,25 @@ import {
 } from '@/utils/dashboardLayout';
 
 describe('buildWidgetKeys', () => {
-  it('orders fixed widgets, then meals, then exercise', () => {
+  it('orders overview rows first, then classic widgets and meals', () => {
     expect(buildWidgetKeys(['a', 'b'])).toEqual([
       'dailyScores',
+      'overviewNutrition',
+      'overviewActivity',
+      'overviewTrends',
+      'routines',
+      'injuries',
       'energy',
       'nutrition',
       'water',
       'meal:a',
       'meal:b',
-      'medications',
       'exercise',
-      'overviewTrends',
       'healthMetrics',
       'bodyBatteryStress',
       'weight',
       'challenges',
       'achievements',
-      'routines',
-      'injuries',
       'caffeine',
       'bloodAlcohol',
     ]);
@@ -45,12 +46,13 @@ describe('buildWidgetKeys', () => {
 });
 
 describe('generateDefaultLayouts', () => {
-  it('places compact scores directly below energy in the default phone layout', () => {
+  it('places overview rows in order in the default phone layout', () => {
     const { xs } = generateDefaultLayouts([]);
-    expect(xs.slice(0, 3).map((widget) => widget.i)).toEqual([
-      'energy',
+    expect(xs.slice(0, 4).map((widget) => widget.i)).toEqual([
       'dailyScores',
-      'nutrition',
+      'overviewNutrition',
+      'overviewActivity',
+      'overviewTrends',
     ]);
   });
 

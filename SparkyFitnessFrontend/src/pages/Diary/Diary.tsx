@@ -39,10 +39,19 @@ import DailyCompletenessBar from './DailyCompletenessBar';
 import InjuryCheckinCard from '@/pages/Injuries/InjuryCheckinCard';
 import { useInjuries } from '@/hooks/Injuries/useInjuries';
 import { isInjuryOpen } from '@workspace/shared';
-import { Bandage, Pill, TrendingUp } from 'lucide-react';
+import { Bandage, Sparkles, TrendingUp, Utensils } from 'lucide-react';
 import DiaryWidgetGrid, { type DiaryWidget } from './DiaryWidgetGrid';
-import OverviewMedicationsCard from './OverviewMedicationsCard';
+import OverviewNutritionRow, {
+  type OverviewMealRowItem,
+} from './OverviewNutritionRow';
+import OverviewActivityRow from './OverviewActivityRow';
 import OverviewTrendsCard from './OverviewTrendsCard';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { useMedicationEntries, useMedications } from '@/hooks/useMedications';
 import type { MedicationDetail } from '@/types/medications';
 import { YearInReviewCard } from '@/pages/Reports/YearInReview/YearInReviewCard';
@@ -106,7 +115,6 @@ import {
   buildFoodEntryCopyPayload,
   challengeStateNow,
   clockInZone,
-  getDueDosesForDate,
   prefillEntryTime,
   todayInZone,
 } from '@workspace/shared';
@@ -169,6 +177,12 @@ const Diary = () => {
   const [openFoodSearchForMealType, setOpenFoodSearchForMealType] = useState<
     string | null
   >(null);
+  const [activeMealModalId, setActiveMealModalId] = useState<string | null>(
+    null
+  );
+  const [isNutritionDetailsOpen, setIsNutritionDetailsOpen] = useState(false);
+  const [isWaterDetailsOpen, setIsWaterDetailsOpen] = useState(false);
+  const [isExerciseDetailsOpen, setIsExerciseDetailsOpen] = useState(false);
   const [toolbarContainer, setToolbarContainer] =
     useState<HTMLDivElement | null>(null);
 
@@ -193,17 +207,21 @@ const Diary = () => {
   const { data: foodEntryMeals, isLoading: foodEntryMealsLoading } =
     useFoodEntryMeals(selectedDate);
 
-  const effectiveGoals = goals
-    ? summaryData?.adjustedGoals
-      ? {
-          ...goals,
-          calories: summaryData.adjustedGoals.calories,
-          protein: summaryData.adjustedGoals.protein,
-          carbs: summaryData.adjustedGoals.carbs,
-          fat: summaryData.adjustedGoals.fat,
-        }
-      : goals
-    : undefined;
+  const effectiveGoals = useMemo(
+    () =>
+      goals
+        ? summaryData?.adjustedGoals
+          ? {
+              ...goals,
+              calories: summaryData.adjustedGoals.calories,
+              protein: summaryData.adjustedGoals.protein,
+              carbs: summaryData.adjustedGoals.carbs,
+              fat: summaryData.adjustedGoals.fat,
+            }
+          : goals
+        : undefined,
+    [goals, summaryData]
+  );
 
   const loading =
     customNutrientsLoading ||
@@ -224,9 +242,13 @@ const Diary = () => {
   const [copyingEntry, setCopyingEntry] = useState<FoodEntry | null>(null);
   const { mutateAsync: deleteFoodEntryMeal } = useDeleteFoodEntryMealMutation();
 
-  const foodEntries = fetchedFoodEntries
-    ? fetchedFoodEntries.filter((entry) => !entry.food_entry_meal_id)
-    : [];
+  const foodEntries = useMemo(
+    () =>
+      fetchedFoodEntries
+        ? fetchedFoodEntries.filter((entry) => !entry.food_entry_meal_id)
+        : [],
+    [fetchedFoodEntries]
+  );
 
   // Logged supplement doses contribute to the day's intake, so the nutrition summary has
   // to account for them or it disagrees with the calorie ring above it, which already does.
@@ -235,39 +257,46 @@ const Diary = () => {
     summaryData?.supplementTotals
   );
 
-  // Handle navigation for opening food search dialog
+  // Handle navigation for opening food search or quick-log dialogs
+  const navState = location.state as {
+    openFoodSearchForMeal?: string;
+    openOverviewDialog?: 'water' | 'exercise';
+  } | null;
   const requestedMealType =
-    (location.state as { openFoodSearchForMeal?: string } | null)
-      ?.openFoodSearchForMeal &&
+    navState?.openFoodSearchForMeal &&
     availableMealTypes &&
     availableMealTypes.length > 0
-      ? (location.state as { openFoodSearchForMeal: string })
-          .openFoodSearchForMeal
+      ? navState.openFoodSearchForMeal
       : null;
+  const requestedOverviewDialog = navState?.openOverviewDialog ?? null;
 
-  // Set which meal dialog should open
-  useOnChange([requestedMealType], () => {
-    if (requestedMealType) setOpenFoodSearchForMealType(requestedMealType);
+  // Set which meal or quick-log dialog should open
+  useOnChange([requestedMealType, requestedOverviewDialog], () => {
+    if (requestedMealType) {
+      setOpenFoodSearchForMealType(requestedMealType);
+      const matched = availableMealTypes?.find(
+        (mt) => mt.name.toLowerCase() === requestedMealType.toLowerCase()
+      );
+      if (matched) setActiveMealModalId(matched.id);
+    }
+    if (requestedOverviewDialog === 'water') setIsWaterDetailsOpen(true);
+    if (requestedOverviewDialog === 'exercise') setIsExerciseDetailsOpen(true);
   });
 
   useEffect(() => {
     debug(loggingLevel, '[Diary] Location state:', location.state);
-    if (requestedMealType) {
+    if (requestedMealType || requestedOverviewDialog) {
       info(
         loggingLevel,
-        `Diary: Opening food search for meal type: ${requestedMealType}`
+        `Diary: Opening requested modal (${requestedMealType ?? requestedOverviewDialog})`
       );
-      debug(
-        loggingLevel,
-        `[Diary] Setting openFoodSearchForMealType to: ${requestedMealType}`
-      );
-
       // Clear the navigation state for next render
       navigate(location.pathname, { replace: true, state: {} });
     }
   }, [
     location.state,
     requestedMealType,
+    requestedOverviewDialog,
     loggingLevel,
     navigate,
     location.pathname,
@@ -583,14 +612,49 @@ const Diary = () => {
     () => (activeMedsRaw ?? []) as MedicationDetail[],
     [activeMedsRaw]
   );
-  const hasDueMedsToday = useMemo(
-    () =>
-      canLoadMedications &&
-      activeMeds.length > 0 &&
-      getDueDosesForDate(activeMeds, selectedDate, timezone).length > 0,
-    [canLoadMedications, activeMeds, selectedDate, timezone]
-  );
   const fastingEnabled = isShown('fasting');
+
+  const mealLabels = useMemo(
+    () => getMealTypeLabels(visibleMealTypes, t),
+    [visibleMealTypes, t]
+  );
+
+  const overviewMealRows: OverviewMealRowItem[] = useMemo(() => {
+    if (!effectiveGoals) return [];
+    return visibleMealTypes.map((mealTypeObj) => {
+      const name = mealLabels.get(mealTypeObj.id) ?? mealTypeObj.name;
+      const meal = getMealData(
+        mealTypeObj,
+        availableMealTypes ?? [],
+        foodEntries,
+        foodEntryMeals ?? [],
+        effectiveGoals
+      );
+      const totals = getMealTotals(meal.entries);
+      return {
+        id: mealTypeObj.id,
+        name,
+        type: mealTypeObj.name,
+        calories: totals.calories,
+        entries: meal.entries,
+      };
+    });
+  }, [
+    effectiveGoals,
+    visibleMealTypes,
+    mealLabels,
+    availableMealTypes,
+    foodEntries,
+    foodEntryMeals,
+  ]);
+
+  const activeMealObj = useMemo(
+    () =>
+      activeMealModalId
+        ? (visibleMealTypes.find((m) => m.id === activeMealModalId) ?? null)
+        : null,
+    [activeMealModalId, visibleMealTypes]
+  );
 
   // Build the ordered widget registry: energy, nutrition, water, one card per
   // visible meal type, then exercise. Keys match buildWidgetKeys() so the saved
@@ -599,7 +663,62 @@ const Diary = () => {
     // Saved report tiles are kept only while the registry knows them, so the layout waits
     // for the report list rather than saving over them.
     if (!effectiveGoals || customReportsLoading) return [];
+    const calorieBudget = summaryData?.calorieBalance
+      ? getCalorieBudget(summaryData.calorieBalance, calorieGoalPreference)
+      : undefined;
+
     const list: DiaryWidget[] = [
+      {
+        key: 'overviewNutrition',
+        title: t('diary.overview.caloriesAndMeals', 'Calories & Meals'),
+        icon: Utensils,
+        seamless: true,
+        rail: false,
+        render: () => (
+          <OverviewNutritionRow
+            selectedDate={selectedDate}
+            dayTotals={dayTotals as unknown as DayTotals}
+            goals={effectiveGoals}
+            calorieBalance={summaryData?.calorieBalance}
+            calorieBudget={calorieBudget}
+            meals={overviewMealRows}
+            onOpenNutritionDetails={() => setIsNutritionDetailsOpen(true)}
+            onOpenMeal={(mealId, openSearch) => {
+              const target = visibleMealTypes.find((m) => m.id === mealId);
+              if (openSearch && target) {
+                setOpenFoodSearchForMealType(target.name);
+              }
+              setActiveMealModalId(mealId);
+            }}
+          />
+        ),
+      },
+      {
+        key: 'overviewActivity',
+        title: t(
+          'diary.overview.hydrationMedsTraining',
+          'Hydration, Medications & Training'
+        ),
+        icon: Sparkles,
+        seamless: true,
+        rail: false,
+        render: () => (
+          <OverviewActivityRow
+            selectedDate={selectedDate}
+            userId={activeUserId}
+            showMedications={canLoadMedications}
+            canWriteMedications={
+              !isActingOnBehalf || hasWritePermission('can_manage_medications')
+            }
+            meds={activeMeds}
+            medEntries={medEntriesToday ?? []}
+            challenges={myChallenges}
+            achievements={shownAchievements}
+            onOpenWaterDetails={() => setIsWaterDetailsOpen(true)}
+            onOpenExerciseDetails={() => setIsExerciseDetailsOpen(true)}
+          />
+        ),
+      },
       {
         key: 'energy',
         title: t('diary.dailyEnergyGoal', 'Daily Energy Goal'),
@@ -616,14 +735,7 @@ const Diary = () => {
             dayTotals={dayTotals as unknown as DayTotals}
             goals={effectiveGoals}
             foodEntries={foodEntries}
-            calorieBudget={
-              summaryData?.calorieBalance
-                ? getCalorieBudget(
-                    summaryData.calorieBalance,
-                    calorieGoalPreference
-                  )
-                : undefined
-            }
+            calorieBudget={calorieBudget}
             energyUnit={energyUnit}
             convertEnergy={convertEnergy}
             customNutrients={customNutrients}
@@ -729,24 +841,6 @@ const Diary = () => {
               mealTypeObj.name.toLowerCase()
             }
             onFoodSearchClose={() => setOpenFoodSearchForMealType(null)}
-          />
-        ),
-      });
-    }
-
-    if (hasDueMedsToday) {
-      list.push({
-        key: 'medications',
-        title: t('nav.medications', 'Medications'),
-        icon: Pill,
-        render: () => (
-          <OverviewMedicationsCard
-            selectedDate={selectedDate}
-            meds={activeMeds}
-            entries={medEntriesToday ?? []}
-            canWrite={
-              !isActingOnBehalf || hasWritePermission('can_manage_medications')
-            }
           />
         ),
       });
@@ -901,7 +995,8 @@ const Diary = () => {
     bodyBatteryStress,
     showRoutines,
     openInjuries,
-    hasDueMedsToday,
+    canLoadMedications,
+    overviewMealRows,
     activeMeds,
     medEntriesToday,
     fastingEnabled,
@@ -1007,6 +1102,139 @@ const Diary = () => {
           toolbarContainer={toolbarContainer}
         />
       )}
+
+      {/* Interactive Overview Modals (full MealCard, Nutrition/Energy, Water, Exercise) */}
+      {effectiveGoals && activeMealObj && (
+        <Dialog
+          open={Boolean(activeMealObj)}
+          onOpenChange={(open) => {
+            if (!open) {
+              setActiveMealModalId(null);
+              setOpenFoodSearchForMealType(null);
+            }
+          }}
+        >
+          <DialogContent className="dialog-viewport-fit max-w-4xl max-h-[85vh] overflow-y-auto">
+            <DialogHeader className="sr-only">
+              <DialogTitle>
+                {mealLabels.get(activeMealObj.id) ?? activeMealObj.name}
+              </DialogTitle>
+            </DialogHeader>
+            {(() => {
+              const name =
+                mealLabels.get(activeMealObj.id) ?? activeMealObj.name;
+              const meal = getMealData(
+                activeMealObj,
+                availableMealTypes ?? [],
+                foodEntries,
+                foodEntryMeals ?? [],
+                effectiveGoals
+              );
+              return (
+                <MealCard
+                  selection={selection}
+                  onSelectionChange={setSelection}
+                  copyTimeChoice={copyTimeChoice}
+                  onEditCopyPreference={() => setEditingCopyFor(activeUserId)}
+                  meal={{
+                    ...meal,
+                    name,
+                    selectedDate,
+                    defaultTime: activeMealObj.default_time ?? null,
+                  }}
+                  totals={getMealTotals(meal.entries)}
+                  onFoodSelect={handleFoodSelect}
+                  onEditEntry={handleEditEntry}
+                  selectedDate={selectedDate}
+                  onRemoveEntry={(itemId, itemType) =>
+                    handleRemoveEntry(itemId, itemType)
+                  }
+                  getEntryNutrition={getEntryNutrition}
+                  onCopyClick={handleCopyClick}
+                  onCopyEntry={(entry) =>
+                    setCopyingEntry({ ...entry, meal_type_id: meal.typeId })
+                  }
+                  onCopyFamilyClick={handleCopyFamilyClick}
+                  onConvertToMealClick={handleConvertToMealClick}
+                  energyUnit={energyUnit}
+                  convertEnergy={convertEnergy}
+                  customNutrients={customNutrients}
+                  shouldOpenFoodSearch={
+                    openFoodSearchForMealType?.toLowerCase() ===
+                    activeMealObj.name.toLowerCase()
+                  }
+                  onFoodSearchClose={() => setOpenFoodSearchForMealType(null)}
+                />
+              );
+            })()}
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {effectiveGoals && (
+        <Dialog
+          open={isNutritionDetailsOpen}
+          onOpenChange={setIsNutritionDetailsOpen}
+        >
+          <DialogContent className="dialog-viewport-fit max-w-5xl max-h-[88vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>
+                {t('diary.nutritionSummary', 'Nutrition Summary')}
+              </DialogTitle>
+            </DialogHeader>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+              <div className="lg:col-span-5">
+                <DailyProgress selectedDate={selectedDate} />
+              </div>
+              <div className="lg:col-span-7">
+                <NutritionSummaryCard
+                  selectedDate={selectedDate}
+                  dayTotals={dayTotals as unknown as DayTotals}
+                  goals={effectiveGoals}
+                  foodEntries={foodEntries}
+                  calorieBudget={
+                    summaryData?.calorieBalance
+                      ? getCalorieBudget(
+                          summaryData.calorieBalance,
+                          calorieGoalPreference
+                        )
+                      : undefined
+                  }
+                  energyUnit={energyUnit}
+                  convertEnergy={convertEnergy}
+                  customNutrients={customNutrients}
+                  exerciseMacroAdded={summaryData?.exerciseMacroAdded}
+                />
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      <Dialog open={isWaterDetailsOpen} onOpenChange={setIsWaterDetailsOpen}>
+        <DialogContent className="dialog-viewport-fit max-w-lg max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{t('diary.waterIntake', 'Water Intake')}</DialogTitle>
+          </DialogHeader>
+          <WaterIntake selectedDate={selectedDate} />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={isExerciseDetailsOpen}
+        onOpenChange={setIsExerciseDetailsOpen}
+      >
+        <DialogContent className="dialog-viewport-fit max-w-4xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{t('diary.exercise', 'Exercise')}</DialogTitle>
+          </DialogHeader>
+          <ExerciseCard
+            selectedDate={selectedDate}
+            initialExercisesToLog={exercisesToLogFromPreset}
+            onExercisesLogged={() => setExercisesToLogFromPreset(undefined)}
+          />
+        </DialogContent>
+      </Dialog>
 
       {/* Food Unit Selector Dialog */}
       {selectedFood && (

@@ -14,6 +14,8 @@ import {
   Plus,
   X,
   Menu,
+  Droplet,
+  Dumbbell,
   Coffee, // Used for Breakfast
   Sandwich, // Used for Lunch
   Cookie, // Used for Snacks
@@ -38,6 +40,12 @@ import GitHubSponsorButton from '@/components/GitHubSponsorButton';
 import HeaderLinkPill from '@/components/HeaderLinkPill';
 import GlobalNotificationIcon from '@/components/GlobalNotificationIcon';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/hooks/useAuth';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
 import { usePreferences } from '@/contexts/PreferencesContext';
@@ -765,6 +773,63 @@ const MainLayout: React.FC<MainLayoutProps> = ({
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              {(!isActingOnBehalf || hasWritePermission('diary')) && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      size="sm"
+                      className="hidden h-9 gap-1.5 rounded-full px-3.5 text-xs font-semibold shadow-xs sm:inline-flex"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      {t('nav.quickLog', 'Quick Log')}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    <DropdownMenuItem
+                      onClick={() => setIsMealTypeSelectOpen(true)}
+                    >
+                      <Salad className="mr-2 h-4 w-4" />
+                      {t('nav.foodLog', 'Food Log')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() =>
+                        navigate('/', {
+                          state: { openOverviewDialog: 'water' },
+                        })
+                      }
+                    >
+                      <Droplet className="mr-2 h-4 w-4" />
+                      {t('diary.waterIntake', 'Water Intake')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() =>
+                        navigate('/', {
+                          state: { openOverviewDialog: 'exercise' },
+                        })
+                      }
+                    >
+                      <Dumbbell className="mr-2 h-4 w-4" />
+                      {t('diary.exercise', 'Exercise')}
+                    </DropdownMenuItem>
+                    {(!isActingOnBehalf || hasWritePermission('checkin')) && (
+                      <DropdownMenuItem onClick={() => navigate('/checkin')}>
+                        <Activity className="mr-2 h-4 w-4" />
+                        {t('nav.checkin', 'Check-In')}
+                      </DropdownMenuItem>
+                    )}
+                    {(!isActingOnBehalf ||
+                      hasWritePermission('can_manage_medications')) &&
+                      isFeatureOn('medications') && (
+                        <DropdownMenuItem
+                          onClick={() => navigate('/medications')}
+                        >
+                          <Pill className="mr-2 h-4 w-4" />
+                          {t('nav.medications', 'Medications')}
+                        </DropdownMenuItem>
+                      )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
               <ProfileSwitcher />
               {onStartOnboarding && (
                 <Button

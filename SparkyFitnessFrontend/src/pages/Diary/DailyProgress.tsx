@@ -876,8 +876,8 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
             </div>
           ) : (
             /* Dynamic / Fixed / Percentage modes: original Net Energy box */
-            <div className="text-center p-2 dark:bg-slate-300 bg-gray-50 rounded-lg">
-              <div className="text-sm font-medium dark:text-black text-gray-700">
+            <div className="text-center p-2.5 bg-muted/60 border border-border/60 rounded-xl">
+              <div className="text-sm font-medium text-foreground">
                 {t(
                   'exercise.dailyProgress.netEnergy',
                   'Net Energy: {{netCalories}}',
@@ -887,7 +887,7 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
                   }
                 )}
               </div>
-              <div className="text-xs dark:text-black text-gray-600">
+              <div className="text-xs text-muted-foreground">
                 {t(
                   'exercise.dailyProgress.netEnergyBreakdown',
                   '{{dailyIntakeCalories}} eaten - {{finalTotalCaloriesBurned}} burned',
