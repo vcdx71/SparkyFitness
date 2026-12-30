@@ -264,7 +264,10 @@
   "layout": {
     "welcome": "Welcome {{activeUserName}}",
     "docs": "Docs",
-    "translate": "Translate"
+    "translate": "Translate",
+    "actingOnBehalf": "Viewing {{name}}",
+    "viewingPastDay": "Viewing past day",
+    "planningFutureDay": "Planning future day"
   },
   "chat": {
     "voice": {
@@ -1294,7 +1297,20 @@
     "challenges": "Challenges",
     "journal": "Journal",
     "social": "Social",
-    "achievements": "Achievements"
+    "achievements": "Achievements",
+    "overview": "Overview",
+    "primaryNavigation": "Primary navigation",
+    "sections": "Sections",
+    "allSections": "All sections",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "sharedProfile": "{{name}} (Shared)",
+    "groups": {
+      "daily": "Daily",
+      "library": "Library",
+      "health": "Health",
+      "progress": "Progress"
+    }
   },
   "nutrition": {
     "calories": "Calories",
@@ -4415,7 +4431,8 @@
         "clearHistory": "delete messages",
         "tokenStats": "cost",
         "messageTimestamps": "date, time, clock, coach",
-        "sourceRanking": "measurement priority, duplicate, preferred source"
+        "sourceRanking": "measurement priority, duplicate, preferred source",
+        "appearance": "theme, dark mode, light mode, colors, accent, sidebar, top bar, navigation, preset, whoop"
       },
       "placeholder": "Search settings",
       "clear": "Clear search",
@@ -4535,6 +4552,64 @@
       "confirmDeleteDesc": "This removes the imported OpenNutrition dataset from this instance. Foods already logged in diaries are kept as snapshots.",
       "release": "Dataset {{version}}.",
       "credit": "Food data: <site>OpenNutrition</site>. Licensed under <odbl>Open Database License (ODbL v1.0)</odbl> and <dbcl>Database Contents License (DbCL v1.0)</dbcl>."
+    },
+    "appearance": {
+      "title": "Appearance & Navigation",
+      "description": "Customize color theme, accent color, and desktop navigation layout",
+      "actingOnBehalf": "Appearance settings belong to your signed-in account and stay personal while viewing another profile.",
+      "colorMode": "Color mode",
+      "switchToLight": "Switch to light mode",
+      "switchToDark": "Switch to dark mode",
+      "modes": {
+        "light": "Light",
+        "dark": "Dark",
+        "system": "System"
+      },
+      "themePreset": "Theme preset",
+      "presets": {
+        "compass": {
+          "title": "Warm Compass",
+          "description": "Warm linen light & espresso dark"
+        },
+        "classic": {
+          "title": "Sparky Classic",
+          "description": "Crisp slate white & midnight"
+        },
+        "whoop": {
+          "title": "WHOOP Dark",
+          "description": "Performance dark slate & teal"
+        },
+        "ocean": {
+          "title": "Calm Ocean",
+          "description": "Cool mist & deep navy"
+        },
+        "forest": {
+          "title": "Sage Botanical",
+          "description": "Soft eucalyptus & pine"
+        }
+      },
+      "accentColor": "Accent color",
+      "accents": {
+        "ember": "Ember",
+        "emerald": "Emerald",
+        "blue": "Ocean Blue",
+        "violet": "Violet",
+        "rose": "Rose",
+        "teal": "WHOOP Teal"
+      },
+      "navLayout": "Desktop navigation layout",
+      "layouts": {
+        "sidebar": "Left Sidebar",
+        "sidebarDesc": "Grouped sections on the left",
+        "collapsed": "Icon Rail",
+        "collapsedDesc": "Compact icons with tooltips",
+        "topbar": "Classic Top Bar",
+        "topbarDesc": "Original horizontal tab bar"
+      },
+      "hoverEffects": "Subtle card hover glow & micro-animations",
+      "hoverEffectsHint": "Automatically turns off when your system prefers reduced motion.",
+      "footnote": "Saved to your account for this website. The mobile app keeps its own device theme.",
+      "reset": "Reset defaults"
     }
   },
   "admin": {

@@ -211,6 +211,7 @@ export * from './constants/foodVariantNutrients.ts';
 export * from './constants/nutrientGoalDefaults.ts';
 export * from './constants/chatToolCategories.ts';
 export * from './constants/webTabs.ts';
+export * from './constants/webAppearance.ts';
 export * from './features/optionalFeatures.ts';
 export * from './constants/exercise.ts';
 export * from './constants/heartRateSource.ts';

@@ -1,11 +1,13 @@
 import type { TFunction } from 'i18next';
 import type { FeatureKey, WebHideableTabId } from '@workspace/shared';
 import {
+  WEB_TAB_GROUPS,
   choiceFeatureLabel,
   cycleTabLabel,
   knownHiddenWebTabs,
   visibleModuleTabs,
   webTabFeature,
+  webTabGroupLabel,
   withWebTabHidden,
 } from '@/constants/webTabs';
 import { translateForTest } from '@/tests/mocks/reactI18next';
@@ -201,5 +203,28 @@ describe('withWebTabHidden', () => {
     ]);
     expect(withWebTabHidden(['labs'], 'labs', true)).toEqual(['labs']);
     expect(withWebTabHidden([], 'labs', false)).toEqual([]);
+  });
+});
+
+describe('sidebar navigation groups', () => {
+  it('assigns every visible module tab to a known group with a label', () => {
+    const tabs = visibleModuleTabs(
+      t,
+      none,
+      allOn,
+      cycleSettings,
+      true,
+      true,
+      true
+    );
+    for (const tab of tabs) {
+      expect(WEB_TAB_GROUPS).toContain(tab.group);
+    }
+    expect(WEB_TAB_GROUPS.map((g) => webTabGroupLabel(t, g))).toEqual([
+      'Daily',
+      'Library',
+      'Health',
+      'Progress',
+    ]);
   });
 });

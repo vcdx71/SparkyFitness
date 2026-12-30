@@ -1,31 +1,16 @@
-import { Moon, Sun, Monitor } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/contexts/ThemeContext';
 
 const ThemeToggle = () => {
-  const { theme, toggleTheme } = useTheme();
+  const { t } = useTranslation();
+  const { resolvedTheme, toggleTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
 
-  const getIcon = () => {
-    switch (theme) {
-      case 'light':
-        return <Sun className="h-4 w-4" />;
-      case 'dark':
-        return <Moon className="h-4 w-4" />;
-      case 'system':
-        return <Monitor className="h-4 w-4" />;
-    }
-  };
-
-  const getLabel = () => {
-    switch (theme) {
-      case 'light':
-        return 'Light mode';
-      case 'dark':
-        return 'Dark mode';
-      case 'system':
-        return 'System theme';
-    }
-  };
+  const label = isDark
+    ? t('settings.appearance.switchToLight', 'Switch to light mode')
+    : t('settings.appearance.switchToDark', 'Switch to dark mode');
 
   return (
     <Button
@@ -33,10 +18,11 @@ const ThemeToggle = () => {
       size="sm"
       onClick={toggleTheme}
       className="w-9 h-9 p-0"
-      title={getLabel()}
+      title={label}
+      aria-label={label}
     >
-      {getIcon()}
-      <span className="sr-only">{getLabel()}</span>
+      {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      <span className="sr-only">{label}</span>
     </Button>
   );
 };

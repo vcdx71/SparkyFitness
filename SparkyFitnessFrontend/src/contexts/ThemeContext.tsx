@@ -1,7 +1,27 @@
-import { whoopCSSVariables } from '@/lib/sleep/whoop-colors';
-import { info } from '@/utils/logging';
 import type React from 'react';
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import type {
+  WebAppearance,
+  WebNavLayout,
+  WebThemeAccent,
+  WebThemeMode,
+  WebThemePreset,
+} from '@workspace/shared';
+import { presetMeta, resolveEffectiveThemeMode } from '@/constants/webThemes';
+import {
+  useWebAppearanceSync,
+  writeCachedAppearance,
+} from '@/hooks/Settings/useWebAppearance';
+import { useAuth } from '@/hooks/useAuth';
+import { info } from '@/utils/logging';
+import { usePreferences } from './PreferencesContext';
 
 type ThemeSetting = 'light' | 'dark' | 'whoop' | 'system';
 type ResolvedTheme = 'light' | 'dark';
@@ -11,6 +31,15 @@ interface ThemeContextType {
   resolvedTheme: ResolvedTheme;
   setTheme: (theme: ThemeSetting) => void;
   toggleTheme: () => void;
+  appearance: WebAppearance;
+  updateAppearance: (patch: Partial<WebAppearance>) => void;
+  resetAppearance: () => void;
+  setNavLayout: (navLayout: WebNavLayout) => void;
+  setThemeMode: (mode: WebThemeMode) => void;
+  setThemePreset: (preset: WebThemePreset) => void;
+  setThemeAccent: (accent: WebThemeAccent) => void;
+  setReducedEffects: (reduced: boolean) => void;
+  isSavingAppearance: boolean;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -23,132 +52,222 @@ export const useTheme = () => {
   return context;
 };
 
-import { usePreferences } from './PreferencesContext';
-
-const getSystemTheme = (): ResolvedTheme => {
+const getSystemPrefersDark = (): boolean => {
   if (typeof window !== 'undefined' && window.matchMedia) {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'dark'
-      : 'light';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
   }
-  return 'light';
-};
-
-/** Apply WHOOP CSS custom properties to the root element */
-const applyWhoopCSS = () => {
-  const root = document.documentElement;
-  for (const [key, value] of Object.entries(whoopCSSVariables)) {
-    root.style.setProperty(key, value);
-  }
-};
-
-/** Remove WHOOP CSS custom properties from the root element */
-const removeWhoopCSS = () => {
-  const root = document.documentElement;
-  for (const key of Object.keys(whoopCSSVariables)) {
-    root.style.removeProperty(key);
-  }
-};
-
-const resolveTheme = (themeValue: ThemeSetting): ResolvedTheme => {
-  if (themeValue === 'system') return getSystemTheme();
-  if (themeValue === 'whoop') return 'dark';
-  return themeValue as ResolvedTheme;
+  return false;
 };
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  const { user } = useAuth();
   const { loggingLevel } = usePreferences();
-  const previousTheme = useRef<ThemeSetting | null>(null);
-  const [theme, setThemeState] = useState<ThemeSetting>(() => {
-    const saved = localStorage.getItem('theme');
-    const initialTheme = (saved as ThemeSetting) || 'system';
-    info(
-      loggingLevel,
-      'ThemeProvider: Initial theme loaded from localStorage:',
-      initialTheme
-    );
-    return initialTheme;
-  });
+  const userId = user?.id ?? null;
 
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() =>
-    resolveTheme((localStorage.getItem('theme') as ThemeSetting) || 'system')
-  );
+  const {
+    appearance,
+    appearanceRef,
+    updateAppearance,
+    resetAppearance,
+    isSavingAppearance,
+  } = useWebAppearanceSync(userId);
+  const [systemPrefersDark, setSystemPrefersDark] =
+    useState<boolean>(getSystemPrefersDark);
 
-  // Listen for system theme changes when in 'system' mode
+  // Listen for OS light/dark changes
   useEffect(() => {
-    if (theme !== 'system') return;
-
+    if (typeof window === 'undefined' || !window.matchMedia) return;
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     const handleChange = (e: MediaQueryListEvent) => {
-      const newResolvedTheme = e.matches ? 'dark' : 'light';
-      info(
-        loggingLevel,
-        'ThemeProvider: System theme changed to:',
-        newResolvedTheme
-      );
-      setResolvedTheme(newResolvedTheme);
+      setSystemPrefersDark(e.matches);
     };
-
     mediaQuery.addEventListener('change', handleChange);
     return () => mediaQuery.removeEventListener('change', handleChange);
-  }, [theme, loggingLevel]);
+  }, []);
 
-  // Apply theme to DOM
+  const resolvedTheme: ResolvedTheme = useMemo(
+    () =>
+      resolveEffectiveThemeMode(
+        appearance.themeMode,
+        appearance.themePreset,
+        systemPrefersDark
+      ),
+    [appearance.themeMode, appearance.themePreset, systemPrefersDark]
+  );
+
+  // Legacy theme string for existing callers/tests compatibility
+  const theme: ThemeSetting =
+    appearance.themePreset === 'whoop' ? 'whoop' : appearance.themeMode;
+
+  // Apply semantic DOM attributes & dark class
   useEffect(() => {
+    const root = document.documentElement;
     info(
       loggingLevel,
-      'ThemeProvider: Theme changed, updating localStorage and DOM.',
-      theme,
+      'ThemeProvider: Applying web appearance:',
+      appearance,
       'resolved:',
       resolvedTheme
     );
-    localStorage.setItem('theme', theme);
 
-    // Apply dark class for dark-based themes
     if (resolvedTheme === 'dark') {
-      document.documentElement.classList.add('dark');
+      root.classList.add('dark');
     } else {
-      document.documentElement.classList.remove('dark');
+      root.classList.remove('dark');
     }
 
-    // WHOOP theme: inject/remove CSS variables
-    if (theme === 'whoop') {
-      applyWhoopCSS();
-    } else if (previousTheme.current === 'whoop') {
-      removeWhoopCSS();
+    root.setAttribute('data-theme-preset', appearance.themePreset);
+    root.setAttribute('data-theme-accent', appearance.themeAccent);
+    root.setAttribute(
+      'data-theme-motion',
+      appearance.reducedEffects ? 'minimal' : 'rich'
+    );
+    root.style.colorScheme = resolvedTheme;
+
+    writeCachedAppearance(userId, appearance);
+  }, [appearance, resolvedTheme, userId, loggingLevel]);
+
+  // Scoped rAF-throttled subtle card hover spotlight (mouse only, disabled
+  // when reducedEffects or OS prefers-reduced-motion is enabled).
+  useEffect(() => {
+    if (appearance.reducedEffects) return;
+    if (
+      typeof window === 'undefined' ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
     }
 
-    previousTheme.current = theme;
-  }, [theme, resolvedTheme, loggingLevel]);
+    let rafId = 0;
+    let pendingTarget: HTMLElement | null = null;
+    let pendingX = 0;
+    let pendingY = 0;
 
-  const setTheme = (newTheme: ThemeSetting) => {
-    info(loggingLevel, 'ThemeProvider: Setting theme to:', newTheme);
-    setThemeState(newTheme);
-    setResolvedTheme(resolveTheme(newTheme));
-  };
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const card =
+        e.target instanceof Element
+          ? (e.target.closest('.sf-card') as HTMLElement | null)
+          : null;
+      if (!card) return;
+      pendingTarget = card;
+      pendingX = e.clientX;
+      pendingY = e.clientY;
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        if (!pendingTarget) return;
+        const rect = pendingTarget.getBoundingClientRect();
+        pendingTarget.style.setProperty('--mx', `${pendingX - rect.left}px`);
+        pendingTarget.style.setProperty('--my', `${pendingY - rect.top}px`);
+      });
+    };
 
-  const toggleTheme = () => {
-    setThemeState((prev) => {
-      const newTheme =
-        prev === 'light'
-          ? 'dark'
-          : prev === 'dark'
-            ? 'whoop'
-            : prev === 'whoop'
-              ? 'system'
-              : 'light';
-      info(loggingLevel, 'ThemeProvider: Toggling theme to:', newTheme);
-      setResolvedTheme(resolveTheme(newTheme));
-      return newTheme;
+    document.addEventListener('pointermove', handlePointerMove, {
+      passive: true,
     });
-  };
+    return () => {
+      document.removeEventListener('pointermove', handlePointerMove);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [appearance.reducedEffects]);
+
+  const setNavLayout = useCallback(
+    (navLayout: WebNavLayout) => updateAppearance({ navLayout }),
+    [updateAppearance]
+  );
+
+  const setThemeMode = useCallback(
+    (themeMode: WebThemeMode) => {
+      const current = appearanceRef.current;
+      // Switching to light or system mode while on dark-only WHOOP moves to Warm Compass
+      if (themeMode !== 'dark' && current.themePreset === 'whoop') {
+        updateAppearance({ themeMode, themePreset: 'compass' });
+        return;
+      }
+      updateAppearance({ themeMode });
+    },
+    [appearanceRef, updateAppearance]
+  );
+
+  const setThemePreset = useCallback(
+    (themePreset: WebThemePreset) => {
+      const meta = presetMeta(themePreset);
+      const patch: Partial<WebAppearance> = {
+        themePreset,
+        themeAccent: meta.defaultAccent,
+      };
+      if (meta.darkOnly) {
+        patch.themeMode = 'dark';
+      }
+      updateAppearance(patch);
+    },
+    [updateAppearance]
+  );
+
+  const setThemeAccent = useCallback(
+    (themeAccent: WebThemeAccent) => updateAppearance({ themeAccent }),
+    [updateAppearance]
+  );
+
+  const setReducedEffects = useCallback(
+    (reducedEffects: boolean) => updateAppearance({ reducedEffects }),
+    [updateAppearance]
+  );
+
+  const setTheme = useCallback(
+    (newTheme: ThemeSetting) => {
+      if (newTheme === 'whoop') {
+        setThemePreset('whoop');
+      } else {
+        setThemeMode(newTheme);
+      }
+    },
+    [setThemeMode, setThemePreset]
+  );
+
+  const toggleTheme = useCallback(() => {
+    const nextMode: WebThemeMode = resolvedTheme === 'dark' ? 'light' : 'dark';
+    setThemeMode(nextMode);
+  }, [resolvedTheme, setThemeMode]);
+
+  const contextValue = useMemo<ThemeContextType>(
+    () => ({
+      theme,
+      resolvedTheme,
+      setTheme,
+      toggleTheme,
+      appearance,
+      updateAppearance,
+      resetAppearance,
+      setNavLayout,
+      setThemeMode,
+      setThemePreset,
+      setThemeAccent,
+      setReducedEffects,
+      isSavingAppearance,
+    }),
+    [
+      theme,
+      resolvedTheme,
+      setTheme,
+      toggleTheme,
+      appearance,
+      updateAppearance,
+      resetAppearance,
+      setNavLayout,
+      setThemeMode,
+      setThemePreset,
+      setThemeAccent,
+      setReducedEffects,
+      isSavingAppearance,
+    ]
+  );
 
   return (
-    <ThemeContext.Provider
-      value={{ theme, resolvedTheme, setTheme, toggleTheme }}
-    >
+    <ThemeContext.Provider value={contextValue}>
       {children}
     </ThemeContext.Provider>
   );

@@ -49,6 +49,7 @@ import { CoachSettings } from './CoachSettings';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
 import CycleSettings from './CycleSettings';
 import { PreferenceSettings } from './PreferenceSettings';
+import { AppearanceSettings } from './AppearanceSettings';
 import { WebTabsSettings } from './WebTabsSettings';
 import { FeatureSettings } from './FeatureSettings';
 import { HeartRateZoneSettings } from './HeartRateZoneSettings';
@@ -70,6 +71,7 @@ export interface PasswordFormState {
 const SECTION_TO_TAB_MAP: Record<string, string> = {
   'profile-information': 'profile-account',
   'user-preferences': 'profile-account',
+  appearance: 'profile-account',
   features: 'profile-account',
   'web-tabs': 'profile-account',
   'account-security': 'profile-account',
@@ -209,6 +211,13 @@ const Settings = () => {
               className="border rounded-lg mb-4 scroll-mt-4"
             >
               <PreferenceSettings />
+            </AccordionItem>
+            <AccordionItem
+              value="appearance"
+              id={settingsSectionElementId('appearance')}
+              className="border rounded-lg mb-4 scroll-mt-4"
+            >
+              <AppearanceSettings />
             </AccordionItem>
             <AccordionItem
               value="features"

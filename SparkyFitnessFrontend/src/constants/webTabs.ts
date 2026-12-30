@@ -32,43 +32,98 @@ import {
  * while that feature is on (Settings > Features). `inPlusMenu` says whether
  * the narrow-screen + menu lists it (Reports is in the bottom bar instead).
  */
+type WebTabGroup = 'daily' | 'library' | 'health' | 'progress';
+
+export const WEB_TAB_GROUPS: readonly WebTabGroup[] = [
+  'daily',
+  'library',
+  'health',
+  'progress',
+];
+
+export function webTabGroupLabel(t: TFunction, group: WebTabGroup): string {
+  switch (group) {
+    case 'daily':
+      return t('nav.groups.daily', 'Daily');
+    case 'library':
+      return t('nav.groups.library', 'Library');
+    case 'health':
+      return t('nav.groups.health', 'Health');
+    case 'progress':
+      return t('nav.groups.progress', 'Progress');
+  }
+}
+
 interface ModuleTabDefinition {
   id: WebHideableTabId | 'cycle';
   path: string;
+  group: WebTabGroup;
   inPlusMenu: boolean;
   feature?: FeatureKey;
 }
 
 const MODULE_TABS: readonly ModuleTabDefinition[] = [
-  { id: 'journal', path: '/journal', inPlusMenu: true },
-  { id: 'checkin', path: '/checkin', inPlusMenu: true },
-  { id: 'cycle', path: '/cycle', inPlusMenu: true, feature: 'cycle' },
+  { id: 'journal', path: '/journal', group: 'daily', inPlusMenu: true },
+  { id: 'checkin', path: '/checkin', group: 'daily', inPlusMenu: true },
+  {
+    id: 'cycle',
+    path: '/cycle',
+    group: 'health',
+    inPlusMenu: true,
+    feature: 'cycle',
+  },
   {
     id: 'medications',
     path: '/medications',
+    group: 'health',
     inPlusMenu: true,
     feature: 'medications',
   },
-  { id: 'labs', path: '/labs', inPlusMenu: true, feature: 'labResults' },
+  {
+    id: 'labs',
+    path: '/labs',
+    group: 'health',
+    inPlusMenu: true,
+    feature: 'labResults',
+  },
   {
     id: 'immunizations',
     path: '/immunizations',
+    group: 'health',
     inPlusMenu: true,
     feature: 'immunizations',
   },
-  { id: 'injuries', path: '/injuries', inPlusMenu: true, feature: 'injuries' },
-  { id: 'reports', path: '/reports', inPlusMenu: false },
-  { id: 'foods', path: '/foods', inPlusMenu: true },
-  { id: 'exercises', path: '/exercises', inPlusMenu: true },
-  { id: 'goals', path: '/goals', inPlusMenu: true },
-  { id: 'challenges', path: '/challenges', inPlusMenu: true },
+  {
+    id: 'injuries',
+    path: '/injuries',
+    group: 'health',
+    inPlusMenu: true,
+    feature: 'injuries',
+  },
+  { id: 'reports', path: '/reports', group: 'progress', inPlusMenu: false },
+  { id: 'foods', path: '/foods', group: 'library', inPlusMenu: true },
+  { id: 'exercises', path: '/exercises', group: 'library', inPlusMenu: true },
+  { id: 'goals', path: '/goals', group: 'library', inPlusMenu: true },
+  {
+    id: 'challenges',
+    path: '/challenges',
+    group: 'progress',
+    inPlusMenu: true,
+  },
   {
     id: 'achievements',
     path: '/achievements',
+    group: 'progress',
     inPlusMenu: true,
     feature: 'achievements',
   },
-  { id: 'social', path: '/social', inPlusMenu: true, feature: 'social' },
+  {
+    id: 'social',
+    path: '/social',
+    group: 'progress',
+    inPlusMenu: true,
+    feature: 'social',
+  },
 ];
 
 const TAB_ICONS: Record<WebHideableTabId, LucideIcon> = {
@@ -197,6 +252,7 @@ export function cycleTabIcon(
 export interface VisibleModuleTab {
   id: WebHideableTabId | 'cycle';
   path: string;
+  group: WebTabGroup;
   label: string;
   icon: LucideIcon;
   inPlusMenu: boolean;

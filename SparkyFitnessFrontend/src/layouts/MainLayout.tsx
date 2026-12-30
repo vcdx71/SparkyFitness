@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, Outlet, useNavigate } from 'react-router-dom';
 import { debug, info, error } from '@/utils/logging';
 import {
-  Home,
+  LayoutGrid,
   Activity, // Used for Check-In
   BarChart3,
   Settings as SettingsIcon,
@@ -13,6 +13,7 @@ import {
   Shield,
   Plus,
   X,
+  Menu,
   Coffee, // Used for Breakfast
   Sandwich, // Used for Lunch
   Cookie, // Used for Snacks
@@ -27,6 +28,8 @@ import { toast } from '@/hooks/use-toast';
 
 import SparkyChat from '../pages/Chat/SparkyChat';
 import AddComp from '@/layouts/AddComp';
+import { SidebarNav, type NavEntry, type NavSection } from './SidebarNav';
+import { MobileNavDrawer } from './MobileNavDrawer';
 import ThemeToggle from '@/components/ThemeToggle';
 import GlobalSyncButton from '@/components/GlobalSyncButton';
 import ProfileSwitcher from '@/components/ProfileSwitcher';
@@ -38,13 +41,18 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
 import { usePreferences } from '@/contexts/PreferencesContext';
+import { useTheme } from '@/contexts/ThemeContext';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useMealTypes } from '@/hooks/Diary/useMealTypes';
 import { useCurrentVersionQuery } from '@/hooks/useGeneralQueries';
 import { useCycleSettings } from '@/hooks/useCycle';
 import { useHiddenWebTabs } from '@/hooks/Settings/useHiddenWebTabs';
 import { useWebFeatures } from '@/hooks/Settings/useWebFeatures';
-import { visibleModuleTabs } from '@/constants/webTabs';
+import {
+  WEB_TAB_GROUPS,
+  visibleModuleTabs,
+  webTabGroupLabel,
+} from '@/constants/webTabs';
 import { AchievementNews } from '@/components/Achievements/AchievementNews';
 import { useAchievementsAvailable } from '@/hooks/Achievements/useAchievements';
 import { useChallengesAvailable } from '@/hooks/Challenges/useChallenges';
@@ -88,11 +96,51 @@ const MainLayout: React.FC<MainLayoutProps> = ({
     activeUserName,
   } = useActiveUser();
   const { getDateRelationToToday, loggingLevel } = usePreferences();
+  const { appearance, setNavLayout } = useTheme();
+  const useSidebarShell = appearance.navLayout !== 'topbar';
   debug(loggingLevel, 'MainLayout: Component rendered.');
 
   const { data: appVersion } = useCurrentVersionQuery();
   const [isAddCompOpen, setIsAddCompOpen] = useState(false);
   const [isMealTypeSelectOpen, setIsMealTypeSelectOpen] = useState(false);
+  const [drawerOpenedAtPath, setDrawerOpenedAtPath] = useState<string | null>(
+    null
+  );
+  const [isTabletViewport, setIsTabletViewport] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(min-width: 768px) and (max-width: 1023px)').matches
+      : false
+  );
+  const [tabletExpandedOverride, setTabletExpandedOverride] = useState<
+    boolean | null
+  >(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(min-width: 768px) and (max-width: 1023px)');
+    const handleChange = (e: MediaQueryListEvent) => {
+      setIsTabletViewport(e.matches);
+      setTabletExpandedOverride(null);
+    };
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
+
+  const isSidebarCollapsed = isTabletViewport
+    ? tabletExpandedOverride !== null
+      ? !tabletExpandedOverride
+      : true
+    : appearance.navLayout === 'collapsed';
+
+  const handleToggleSidebarCollapse = useCallback(() => {
+    if (isTabletViewport) {
+      setTabletExpandedOverride((prev) => (prev === null ? true : !prev));
+      return;
+    }
+    setNavLayout(
+      appearance.navLayout === 'collapsed' ? 'sidebar' : 'collapsed'
+    );
+  }, [isTabletViewport, appearance.navLayout, setNavLayout]);
 
   // Fetch meal types for quick log menu
   const { data: mealTypes } = useMealTypes();
@@ -242,10 +290,14 @@ const MainLayout: React.FC<MainLayoutProps> = ({
       hasPermission,
       hasWritePermission,
     });
-    const tabs = [];
+    const tabs: NavEntry[] = [];
     if (!isActingOnBehalf) {
       tabs.push(
-        { value: '/', label: t('nav.diary'), icon: Home },
+        {
+          value: '/',
+          label: t('nav.overview', 'Overview'),
+          icon: LayoutGrid,
+        },
         ...moduleTabs.map((tab) => ({
           value: tab.path,
           label: tab.label,
@@ -255,7 +307,11 @@ const MainLayout: React.FC<MainLayoutProps> = ({
       );
     } else {
       if (hasWritePermission('diary')) {
-        tabs.push({ value: '/', label: t('nav.diary'), icon: Home });
+        tabs.push({
+          value: '/',
+          label: t('nav.overview', 'Overview'),
+          icon: LayoutGrid,
+        });
       }
       if (hasWritePermission('checkin')) {
         tabs.push({
@@ -305,6 +361,57 @@ const MainLayout: React.FC<MainLayoutProps> = ({
     moduleTabs,
   ]);
 
+  const sidebarSections: NavSection[] = useMemo(() => {
+    if (isActingOnBehalf) {
+      if (availableTabs.length === 0) return [];
+      return [
+        {
+          id: 'shared',
+          label: t('nav.sharedProfile', '{{name}} (Shared)', {
+            name: activeUserName,
+          }),
+          items: availableTabs,
+        },
+      ];
+    }
+
+    return WEB_TAB_GROUPS.map((group): NavSection => {
+      const items: NavEntry[] = [];
+      if (group === 'daily') {
+        items.push({
+          value: '/',
+          label: t('nav.overview', 'Overview'),
+          icon: LayoutGrid,
+        });
+      }
+      items.push(
+        ...moduleTabs
+          .filter((tab) => tab.group === group)
+          .map((tab) => ({
+            value: tab.path,
+            label: tab.label,
+            icon: tab.icon,
+          }))
+      );
+      return {
+        id: group,
+        label: webTabGroupLabel(t, group),
+        items,
+      };
+    }).filter((section) => section.items.length > 0);
+  }, [isActingOnBehalf, availableTabs, activeUserName, moduleTabs, t]);
+
+  const sidebarFooterItems: NavEntry[] = useMemo(() => {
+    if (isActingOnBehalf) return [];
+    const items: NavEntry[] = [
+      { value: '/settings', label: t('nav.settings'), icon: SettingsIcon },
+    ];
+    if (user?.role === 'admin') {
+      items.push({ value: '/admin', label: t('nav.admin'), icon: Shield });
+    }
+    return items;
+  }, [isActingOnBehalf, user?.role, t]);
+
   const availableMobileTabs = useMemo(() => {
     debug(loggingLevel, 'MainLayout: Calculating available tabs (mobile).', {
       isActingOnBehalf,
@@ -316,7 +423,11 @@ const MainLayout: React.FC<MainLayoutProps> = ({
     // Cycle/Pregnancy and Medications live in the "+" Add menu on mobile
     // (see addCompItems), not the bottom bar, to keep the bar uncluttered.
     if (!isActingOnBehalf) {
-      mobileTabs.push({ value: '/', label: t('nav.diary'), icon: Home });
+      mobileTabs.push({
+        value: '/',
+        label: t('nav.overview', 'Overview'),
+        icon: LayoutGrid,
+      });
       if (!hiddenWebTabs.has('reports')) {
         mobileTabs.push({
           value: '/reports',
@@ -334,7 +445,11 @@ const MainLayout: React.FC<MainLayoutProps> = ({
       );
     } else {
       if (hasWritePermission('diary')) {
-        mobileTabs.push({ value: '/', label: t('nav.diary'), icon: Home });
+        mobileTabs.push({
+          value: '/',
+          label: t('nav.overview', 'Overview'),
+          icon: LayoutGrid,
+        });
       }
       if (hasWritePermission('checkin')) {
         mobileTabs.push({
@@ -417,6 +532,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
   const mobileGridClass = getGridClassNormal(availableMobileTabs.length);
 
   const location = useLocation();
+  const isMobileDrawerOpen = drawerOpenedAtPath === location.pathname;
 
   // Whether the current route is reachable for the active profile. When acting
   // on behalf, a delegate only has a subset of tabs; landing on a disallowed
@@ -471,11 +587,249 @@ const MainLayout: React.FC<MainLayoutProps> = ({
     ? getDateRelationToToday(selectedDate)
     : 'today';
 
+  const activePageTitle = useMemo(() => {
+    const match = availableTabs.find((tab) =>
+      isTabActive(location.pathname, tab.value)
+    );
+    if (match) return match.label;
+    if (location.pathname.startsWith('/settings')) {
+      return t('nav.settings', 'Settings');
+    }
+    if (location.pathname.startsWith('/admin')) {
+      return t('nav.admin', 'Admin');
+    }
+    return t('nav.overview', 'Overview');
+  }, [availableTabs, location.pathname, t]);
+
+  const checkPathActive = useCallback(
+    (path: string) => isTabActive(location.pathname, path),
+    [location.pathname]
+  );
+
+  const handleNavigatePath = useCallback(
+    (path: string) => {
+      setIsAddCompOpen(false);
+      navigate(path);
+    },
+    [navigate]
+  );
+
+  const mobileBottomNav = (
+    <nav
+      className={cn(
+        'apple-safe-area md:hidden fixed bottom-0 left-0 right-0 z-40 w-full bg-background/95 backdrop-blur-md border-t transition-colors overflow-hidden',
+        selectedDateRelation === 'past' && 'border-date-past/80',
+        selectedDateRelation === 'future' && 'border-date-future/50'
+      )}
+    >
+      {selectedDateRelation !== 'today' && (
+        <div
+          className={cn(
+            'absolute inset-0 pointer-events-none z-10',
+            selectedDateRelation === 'past' && 'bg-date-past/10',
+            selectedDateRelation === 'future' && 'bg-date-future/10'
+          )}
+        />
+      )}
+      <div
+        className={`relative h-14 grid ${mobileGridClass} items-center justify-items-center`}
+      >
+        {availableMobileTabs.map(({ value, label, icon: Icon }) => (
+          <Button
+            key={value}
+            variant="ghost"
+            aria-label={label}
+            className={`flex flex-col items-center gap-1 py-2 ${
+              value === 'Add' || isTabActive(location.pathname, value)
+                ? 'text-primary'
+                : ''
+            }`}
+            onClick={() => {
+              if (value === 'Add') {
+                setIsAddCompOpen((prev) => !prev);
+              } else {
+                setIsAddCompOpen(false);
+                navigate(value);
+              }
+            }}
+          >
+            <Icon className="h-7 w-7" />
+          </Button>
+        ))}
+      </div>
+    </nav>
+  );
+
+  const sharedOverlays = (
+    <>
+      <MobileNavDrawer
+        open={isMobileDrawerOpen}
+        onClose={() => setDrawerOpenedAtPath(null)}
+        sections={sidebarSections}
+        footerItems={sidebarFooterItems}
+        isActive={checkPathActive}
+        onNavigate={handleNavigatePath}
+        appVersion={appVersion?.version}
+        onShowAboutDialog={onShowAboutDialog}
+        onShowNewReleaseDialog={onShowNewReleaseDialog}
+        showSponsorButton={SHOW_SPONSOR_BUTTON}
+      />
+
+      <AddComp
+        isVisible={isAddCompOpen}
+        onClose={() => setIsAddCompOpen(false)}
+        items={addCompItems}
+        onNavigate={handleNavigateFromAddComp}
+      />
+
+      <AddComp
+        isVisible={isMealTypeSelectOpen}
+        onClose={() => setIsMealTypeSelectOpen(false)}
+        items={mealTypeItems}
+        onNavigate={handleMealTypeSelect}
+        title={t('foodDiary.selectMealType', 'Select Meal Type')}
+      />
+    </>
+  );
+
+  if (useSidebarShell) {
+    return (
+      <div className="flex min-h-screen">
+        <SidebarNav
+          sections={sidebarSections}
+          footerItems={sidebarFooterItems}
+          collapsed={isSidebarCollapsed}
+          onToggleCollapse={handleToggleSidebarCollapse}
+          isActive={checkPathActive}
+          onNavigate={handleNavigatePath}
+          selectedDateRelation={selectedDateRelation}
+          appVersion={appVersion?.version}
+          onShowAboutDialog={onShowAboutDialog}
+          onShowNewReleaseDialog={onShowNewReleaseDialog}
+          showSponsorButton={SHOW_SPONSOR_BUTTON}
+        />
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header
+            className={cn(
+              'sticky top-0 z-20 flex h-[58px] shrink-0 items-center justify-between gap-2 border-b bg-background/85 px-2.5 backdrop-blur-md transition-colors sm:px-5',
+              selectedDateRelation === 'today' && 'border-border',
+              selectedDateRelation === 'past' &&
+                'border-date-past/50 bg-date-past/[0.06]',
+              selectedDateRelation === 'future' &&
+                'border-date-future/50 bg-date-future/[0.06]'
+            )}
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-9 w-9 shrink-0 md:hidden"
+                onClick={() => setDrawerOpenedAtPath(location.pathname)}
+                aria-label={t('nav.allSections', 'All sections')}
+              >
+                <Menu className="h-5 w-5" />
+              </Button>
+              <img
+                src="/images/SparkyFitness.webp"
+                alt={t('mainLayout.sparkyFitnessLogo', 'SparkyFitness Logo')}
+                width={26}
+                height={32}
+                className="h-8 w-[26px] shrink-0 object-contain md:hidden"
+              />
+              <h1 className="truncate text-base font-bold tracking-tight text-foreground sm:text-lg">
+                {activePageTitle}
+              </h1>
+              {isActingOnBehalf && (
+                <span className="hidden lg:inline-flex max-w-[200px] items-center truncate rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+                  {t('layout.actingOnBehalf', 'Viewing {{name}}', {
+                    name: activeUserName,
+                  })}
+                </span>
+              )}
+              {selectedDateRelation !== 'today' && (
+                <span
+                  className={cn(
+                    'hidden sm:inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
+                    selectedDateRelation === 'past' &&
+                      'border-date-past/40 bg-date-past/10 text-date-past',
+                    selectedDateRelation === 'future' &&
+                      'border-date-future/40 bg-date-future/10 text-date-future'
+                  )}
+                >
+                  {selectedDateRelation === 'past'
+                    ? t('layout.viewingPastDay', 'Viewing past day')
+                    : t('layout.planningFutureDay', 'Planning future day')}
+                </span>
+              )}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <ProfileSwitcher />
+              {onStartOnboarding && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={onStartOnboarding}
+                  className="flex items-center gap-2"
+                  title={t('onboarding.completeSetup', 'Complete your setup')}
+                >
+                  <span className="hidden sm:inline">
+                    {t('onboarding.completeSetup', 'Complete Setup')}
+                  </span>
+                  <span className="sm:hidden">
+                    {t('onboarding.setupShort', 'Setup')}
+                  </span>
+                </Button>
+              )}
+              <GlobalNotificationIcon />
+              <GlobalSyncButton />
+              <ThemeToggle />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleSignOut}
+                className="flex items-center gap-2"
+              >
+                <LogOut className="h-4 w-4" />
+                <span className="hidden sm:inline">
+                  {t('auth.signOut', 'Sign Out')}
+                </span>
+              </Button>
+            </div>
+          </header>
+
+          <main className="mx-auto w-full max-w-[1440px] flex-1 px-2.5 py-4 pb-20 sm:px-6 sm:py-6 md:pb-8">
+            <AccountNoticeBanner showRequests={!isActingOnBehalf} />
+            {/* Don't mount a disallowed page while the redirect effect runs, or it
+                fires requests the active profile isn't permitted to make. */}
+            {isCurrentPathAllowed ? <Outlet /> : null}
+            <AchievementNews />
+          </main>
+
+          <SparkyChat />
+        </div>
+
+        {mobileBottomNav}
+        {sharedOverlays}
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8">
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 shrink-0 md:hidden"
+              onClick={() => setDrawerOpenedAtPath(location.pathname)}
+              aria-label={t('nav.allSections', 'All sections')}
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
             <img
               src="/images/SparkyFitness.webp"
               alt={t('mainLayout.sparkyFitnessLogo', 'SparkyFitness Logo')}
@@ -547,7 +901,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
           className={cn(
             // One row while the tabs fit, wrapping only when they do not; a
             // fixed column count left a second row half empty.
-            'relative hidden sm:flex sm:flex-wrap w-full gap-1 mb-6 bg-slate-200/60 dark:bg-muted/50 p-1 rounded-lg border transition-colors overflow-hidden',
+            'relative hidden md:flex md:flex-wrap w-full gap-1 mb-6 bg-muted/60 p-1 rounded-lg border transition-colors overflow-hidden',
             selectedDateRelation === 'today' && 'border-transparent',
             selectedDateRelation === 'past' && 'border-date-past/40',
             selectedDateRelation === 'future' && 'border-date-future/40'
@@ -579,53 +933,11 @@ const MainLayout: React.FC<MainLayoutProps> = ({
           ))}
         </nav>
 
-        {/* Mobile Navigation */}
-        <nav
-          className={cn(
-            'apple-safe-area sm:hidden fixed bottom-0 left-0 right-0 z-50 w-full bg-background border-t transition-colors overflow-hidden',
-            selectedDateRelation === 'past' && 'border-date-past/80',
-            selectedDateRelation === 'future' && 'border-date-future/50'
-          )}
-        >
-          {selectedDateRelation !== 'today' && (
-            <div
-              className={cn(
-                'absolute inset-0 pointer-events-none z-10',
-                selectedDateRelation === 'past' && 'bg-date-past/10',
-                selectedDateRelation === 'future' && 'bg-date-future/10'
-              )}
-            />
-          )}
-          <div
-            className={`relative h-14 grid ${mobileGridClass} items-center justify-items-center`}
-          >
-            {availableMobileTabs.map(({ value, icon: Icon }) => (
-              <Button
-                key={value}
-                variant="ghost"
-                className={`flex flex-col items-center gap-1 py-2 ${
-                  value === 'Add' || isTabActive(location.pathname, value)
-                    ? 'text-primary'
-                    : ''
-                }`}
-                onClick={() => {
-                  if (value === 'Add') {
-                    setIsAddCompOpen((prev) => !prev);
-                  } else {
-                    setIsAddCompOpen(false);
-                    navigate(value);
-                  }
-                }}
-              >
-                <Icon className="h-8 w-8" />
-              </Button>
-            ))}
-          </div>
-        </nav>
+        {mobileBottomNav}
 
         <AccountNoticeBanner showRequests={!isActingOnBehalf} />
 
-        <div className="pb-16 sm:pb-0">
+        <div className="pb-16 md:pb-0">
           {/* Don't mount a disallowed page while the redirect effect runs, or it
               fires requests the active profile isn't permitted to make. */}
           {isCurrentPathAllowed ? <Outlet /> : null}
@@ -635,20 +947,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
         <SparkyChat />
       </div>
 
-      <AddComp
-        isVisible={isAddCompOpen}
-        onClose={() => setIsAddCompOpen(false)}
-        items={addCompItems}
-        onNavigate={handleNavigateFromAddComp}
-      />
-
-      <AddComp
-        isVisible={isMealTypeSelectOpen}
-        onClose={() => setIsMealTypeSelectOpen(false)}
-        items={mealTypeItems}
-        onNavigate={handleMealTypeSelect}
-        title={t('foodDiary.selectMealType', 'Select Meal Type')}
-      />
+      {sharedOverlays}
 
       <footer className="text-center text-muted-foreground text-sm py-4">
         {isMobile ? (

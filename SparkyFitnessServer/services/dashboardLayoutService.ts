@@ -1,4 +1,9 @@
-import { WEB_TABS_PAGE_KEY, isWebHideableTabId } from '@workspace/shared';
+import {
+  WEB_APPEARANCE_PAGE_KEY,
+  WEB_TABS_PAGE_KEY,
+  isWebHideableTabId,
+  webAppearanceSchema,
+} from '@workspace/shared';
 import dashboardLayoutRepository, {
   type DashboardLayoutInput,
 } from '../models/dashboardLayoutRepository.js';
@@ -12,6 +17,7 @@ const ALLOWED_PAGE_KEYS = new Set([
   'reports-measurements',
   'reports-nutrients',
   WEB_TABS_PAGE_KEY,
+  WEB_APPEARANCE_PAGE_KEY,
 ]);
 
 interface HttpError extends Error {
@@ -41,6 +47,18 @@ function webTabsPayload(data: DashboardLayoutInput): DashboardLayoutInput {
     throw badRequest('hidden must list each hideable tab id at most once');
   }
   return { layout: {}, hidden: data.hidden };
+}
+
+// Per-user web navigation & theme appearance: validated strictly against the
+// shared schema, with an empty `hidden` list.
+function webAppearancePayload(
+  data: DashboardLayoutInput
+): DashboardLayoutInput {
+  const parsed = webAppearanceSchema.safeParse(data.layout);
+  if (!parsed.success) {
+    throw badRequest('layout must be a valid web appearance configuration');
+  }
+  return { layout: parsed.data, hidden: [] };
 }
 
 function assertValidPayload(data: DashboardLayoutInput): void {
@@ -78,6 +96,8 @@ async function saveDashboardLayout(
   let payload: DashboardLayoutInput;
   if (pageKey === WEB_TABS_PAGE_KEY) {
     payload = webTabsPayload(data);
+  } else if (pageKey === WEB_APPEARANCE_PAGE_KEY) {
+    payload = webAppearancePayload(data);
   } else {
     assertValidPayload(data);
     payload = { layout: data.layout, hidden: data.hidden };

@@ -275,6 +275,73 @@ describe('dashboardLayoutService', () => {
     });
   });
 
+  describe('web-appearance page', () => {
+    const validAppearance = {
+      navLayout: 'sidebar',
+      themeMode: 'dark',
+      themePreset: 'compass',
+      themeAccent: 'ember',
+      reducedEffects: false,
+    };
+
+    it('accepts the web-appearance page key', async () => {
+      vi.mocked(dashboardLayoutRepository.getDashboardLayout).mockResolvedValue(
+        null
+      );
+
+      await expect(
+        dashboardLayoutService.getDashboardLayout('user-1', 'web-appearance')
+      ).resolves.toBeNull();
+    });
+
+    it('saves a valid appearance payload with an empty hidden list', async () => {
+      vi.mocked(
+        dashboardLayoutRepository.upsertDashboardLayout
+      ).mockResolvedValue({
+        id: 'row-1',
+        user_id: 'user-1',
+        page_key: 'web-appearance',
+        layout: validAppearance,
+        hidden: [],
+        created_at: '2026-01-01T00:00:00.000Z',
+        updated_at: '2026-01-02T00:00:00.000Z',
+      });
+
+      const result = await dashboardLayoutService.saveDashboardLayout(
+        'user-1',
+        'web-appearance',
+        { layout: validAppearance, hidden: ['ignored'] }
+      );
+
+      expect(
+        dashboardLayoutRepository.upsertDashboardLayout
+      ).toHaveBeenCalledWith('user-1', 'web-appearance', {
+        layout: validAppearance,
+        hidden: [],
+      });
+      expect(result.layout).toEqual(validAppearance);
+      expect(result.hidden).toEqual([]);
+    });
+
+    it.each([
+      ['missing fields', { navLayout: 'sidebar' }],
+      ['unknown navLayout', { ...validAppearance, navLayout: 'bottom' }],
+      ['unknown themePreset', { ...validAppearance, themePreset: 'neon' }],
+      ['unknown themeAccent', { ...validAppearance, themeAccent: 'rainbow' }],
+      ['non-object layout', null],
+    ])('rejects %s', async (_label, layout) => {
+      await expect(
+        dashboardLayoutService.saveDashboardLayout('user-1', 'web-appearance', {
+          layout,
+          hidden: [],
+        })
+      ).rejects.toThrow('layout must be a valid web appearance configuration');
+      expect(
+        dashboardLayoutRepository.upsertDashboardLayout
+      ).not.toHaveBeenCalled();
+    });
+  });
+
   describe('resetDashboardLayout', () => {
     it('deletes the saved row', async () => {
       vi.mocked(

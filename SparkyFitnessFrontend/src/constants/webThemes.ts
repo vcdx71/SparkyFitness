@@ -1,0 +1,159 @@
+import type {
+  WebThemeAccent,
+  WebThemeMode,
+  WebThemePreset,
+} from '@workspace/shared';
+
+interface WebThemePresetMeta {
+  id: WebThemePreset;
+  labelKey: string;
+  defaultLabel: string;
+  descriptionKey: string;
+  defaultDescription: string;
+  defaultAccent: WebThemeAccent;
+  darkOnly?: boolean;
+  preview: {
+    bg: string;
+    sidebar: string;
+    card: string;
+    accent: string;
+  };
+}
+
+interface WebThemeAccentMeta {
+  id: WebThemeAccent;
+  labelKey: string;
+  defaultLabel: string;
+  swatch: string;
+}
+
+const DEFAULT_PRESET_META: WebThemePresetMeta = {
+  id: 'compass',
+  labelKey: 'settings.appearance.presets.compass.title',
+  defaultLabel: 'Warm Compass',
+  descriptionKey: 'settings.appearance.presets.compass.description',
+  defaultDescription: 'Warm linen light & espresso dark',
+  defaultAccent: 'ember',
+  preview: {
+    bg: '#faf8f5',
+    sidebar: '#f3eee6',
+    card: '#ffffff',
+    accent: '#d95d39',
+  },
+};
+
+export const WEB_THEME_PRESET_LIST: readonly WebThemePresetMeta[] = [
+  DEFAULT_PRESET_META,
+  {
+    id: 'classic',
+    labelKey: 'settings.appearance.presets.classic.title',
+    defaultLabel: 'Sparky Classic',
+    descriptionKey: 'settings.appearance.presets.classic.description',
+    defaultDescription: 'Crisp slate white & midnight',
+    defaultAccent: 'blue',
+    preview: {
+      bg: '#f8fafc',
+      sidebar: '#e2e8f0',
+      card: '#ffffff',
+      accent: '#2563eb',
+    },
+  },
+  {
+    id: 'whoop',
+    labelKey: 'settings.appearance.presets.whoop.title',
+    defaultLabel: 'WHOOP Dark',
+    descriptionKey: 'settings.appearance.presets.whoop.description',
+    defaultDescription: 'Performance dark slate & teal',
+    defaultAccent: 'teal',
+    darkOnly: true,
+    preview: {
+      bg: '#101518',
+      sidebar: '#1b2429',
+      card: '#283339',
+      accent: '#00f19f',
+    },
+  },
+  {
+    id: 'ocean',
+    labelKey: 'settings.appearance.presets.ocean.title',
+    defaultLabel: 'Calm Ocean',
+    descriptionKey: 'settings.appearance.presets.ocean.description',
+    defaultDescription: 'Cool mist & deep navy',
+    defaultAccent: 'blue',
+    preview: {
+      bg: '#f3f7fb',
+      sidebar: '#e4eef8',
+      card: '#ffffff',
+      accent: '#2563eb',
+    },
+  },
+  {
+    id: 'forest',
+    labelKey: 'settings.appearance.presets.forest.title',
+    defaultLabel: 'Sage Botanical',
+    descriptionKey: 'settings.appearance.presets.forest.description',
+    defaultDescription: 'Soft eucalyptus & pine',
+    defaultAccent: 'emerald',
+    preview: {
+      bg: '#f3f7f4',
+      sidebar: '#e2ede5',
+      card: '#ffffff',
+      accent: '#15803d',
+    },
+  },
+];
+
+export const WEB_THEME_ACCENT_LIST: readonly WebThemeAccentMeta[] = [
+  {
+    id: 'ember',
+    labelKey: 'settings.appearance.accents.ember',
+    defaultLabel: 'Ember',
+    swatch: '#d95d39',
+  },
+  {
+    id: 'emerald',
+    labelKey: 'settings.appearance.accents.emerald',
+    defaultLabel: 'Emerald',
+    swatch: '#16a34a',
+  },
+  {
+    id: 'blue',
+    labelKey: 'settings.appearance.accents.blue',
+    defaultLabel: 'Ocean Blue',
+    swatch: '#2563eb',
+  },
+  {
+    id: 'violet',
+    labelKey: 'settings.appearance.accents.violet',
+    defaultLabel: 'Violet',
+    swatch: '#7c3aed',
+  },
+  {
+    id: 'rose',
+    labelKey: 'settings.appearance.accents.rose',
+    defaultLabel: 'Rose',
+    swatch: '#e11d48',
+  },
+  {
+    id: 'teal',
+    labelKey: 'settings.appearance.accents.teal',
+    defaultLabel: 'WHOOP Teal',
+    swatch: '#00c482',
+  },
+];
+
+export function presetMeta(preset: WebThemePreset): WebThemePresetMeta {
+  return (
+    WEB_THEME_PRESET_LIST.find((p) => p.id === preset) ?? DEFAULT_PRESET_META
+  );
+}
+
+export function resolveEffectiveThemeMode(
+  mode: WebThemeMode,
+  preset: WebThemePreset,
+  systemPrefersDark: boolean
+): 'light' | 'dark' {
+  if (preset === 'whoop') return 'dark';
+  if (mode === 'system') return systemPrefersDark ? 'dark' : 'light';
+  return mode;
+}

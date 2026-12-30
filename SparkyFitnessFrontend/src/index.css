@@ -177,12 +177,411 @@
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
+  /* =========================================================================
+     Curated Web Theme Presets (Light & Dark)
+     ========================================================================= */
+
+  /* Warm Compass (Lovable-inspired warm linen light & espresso dark) */
+  :root[data-theme-preset='compass'] {
+    --background: 36 33% 97%;
+    --foreground: 150 15% 13%;
+    --card: 40 33% 99.5%;
+    --card-foreground: 150 15% 13%;
+    --popover: 40 33% 99.5%;
+    --popover-foreground: 150 15% 13%;
+    --secondary: 36 25% 93%;
+    --secondary-foreground: 150 15% 13%;
+    --muted: 36 25% 93%;
+    --muted-foreground: 145 6% 40%;
+    --accent: 36 24% 91%;
+    --accent-foreground: 150 15% 13%;
+    --border: 36 16% 87%;
+    --input: 36 16% 86%;
+    --radius: 0.75rem;
+    --sidebar-background: 38 33% 98%;
+    --sidebar-foreground: 145 8% 35%;
+    --sidebar-primary: 150 15% 13%;
+    --sidebar-primary-foreground: 36 33% 97%;
+    --sidebar-accent: 36 22% 92%;
+    --sidebar-accent-foreground: 150 15% 13%;
+    --sidebar-border: 36 16% 88%;
+    --app-ambient:
+      radial-gradient(
+        56rem 34rem at 92% -10%,
+        hsl(var(--primary) / 0.085),
+        transparent 68%
+      ),
+      radial-gradient(
+        46rem 30rem at -6% 108%,
+        hsl(142 52% 38% / 0.075),
+        transparent 68%
+      );
+  }
+  .dark[data-theme-preset='compass'] {
+    --background: 150 6% 7.5%;
+    --foreground: 36 26% 93%;
+    --card: 140 6% 11%;
+    --card-foreground: 36 26% 93%;
+    --popover: 140 6% 11%;
+    --popover-foreground: 36 26% 93%;
+    --secondary: 135 5% 15%;
+    --secondary-foreground: 36 26% 93%;
+    --muted: 135 5% 15%;
+    --muted-foreground: 142 6% 64%;
+    --accent: 135 6% 18%;
+    --accent-foreground: 36 26% 93%;
+    --border: 140 6% 19%;
+    --input: 140 6% 20%;
+    --radius: 0.75rem;
+    --sidebar-background: 140 6% 9.5%;
+    --sidebar-foreground: 142 6% 68%;
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: 135 6% 16%;
+    --sidebar-accent-foreground: 36 26% 93%;
+    --sidebar-border: 140 6% 17%;
+    --app-ambient:
+      radial-gradient(
+        54rem 34rem at 92% -10%,
+        hsl(var(--primary) / 0.1),
+        transparent 65%
+      ),
+      radial-gradient(
+        46rem 30rem at -6% 108%,
+        hsl(152 68% 48% / 0.065),
+        transparent 65%
+      );
+  }
+
+  /* Sparky Classic (clean slate white & midnight) */
+  :root[data-theme-preset='classic'] {
+    --background: 210 40% 98%;
+    --card: 0 0% 100%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-primary: 222.2 47.4% 11.2%;
+    --sidebar-primary-foreground: 210 40% 98%;
+    --app-ambient: none;
+  }
+  .dark[data-theme-preset='classic'] {
+    --background: 222.2 84% 4.9%;
+    --card: 222.2 47% 9%;
+    --sidebar-background: 222.2 52% 7%;
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --app-ambient: none;
+  }
+
+  /* WHOOP Dark (performance slate & teal) */
+  :root[data-theme-preset='whoop'],
+  .dark[data-theme-preset='whoop'] {
+    --background: 195 26% 8%;
+    --foreground: 0 0% 100%;
+    --card: 195 19% 14%;
+    --card-foreground: 0 0% 100%;
+    --popover: 195 15% 18%;
+    --popover-foreground: 0 0% 100%;
+    --secondary: 195 15% 18%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 195 15% 18%;
+    --muted-foreground: 200 22% 64%;
+    --accent: 195 20% 17%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 349 100% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 198 18% 23%;
+    --input: 198 18% 23%;
+    --radius: 0.625rem;
+    --sidebar-background: 198 22% 10%;
+    --sidebar-foreground: 200 22% 72%;
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: 195 18% 16%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 198 18% 20%;
+    --app-ambient: radial-gradient(
+      50rem 30rem at 85% -12%,
+      hsl(var(--primary) / 0.08),
+      transparent 65%
+    );
+  }
+
+  /* Calm Ocean (cool mist & deep navy) */
+  :root[data-theme-preset='ocean'] {
+    --background: 210 40% 97%;
+    --foreground: 209 58% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 209 58% 14%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 209 58% 14%;
+    --secondary: 210 38% 93%;
+    --secondary-foreground: 209 58% 14%;
+    --muted: 210 38% 93%;
+    --muted-foreground: 209 22% 41%;
+    --accent: 210 38% 90%;
+    --accent-foreground: 209 58% 14%;
+    --border: 210 28% 87%;
+    --input: 210 28% 86%;
+    --radius: 0.75rem;
+    --sidebar-background: 210 50% 98.5%;
+    --sidebar-foreground: 209 22% 38%;
+    --sidebar-primary: 209 58% 16%;
+    --sidebar-primary-foreground: 210 40% 98%;
+    --sidebar-accent: 210 38% 92%;
+    --sidebar-accent-foreground: 209 58% 14%;
+    --sidebar-border: 210 28% 88%;
+    --app-ambient:
+      radial-gradient(
+        52rem 30rem at 92% -10%,
+        hsl(var(--primary) / 0.075),
+        transparent 66%
+      ),
+      radial-gradient(
+        46rem 28rem at -8% 106%,
+        hsl(199 89% 48% / 0.07),
+        transparent 66%
+      );
+  }
+  .dark[data-theme-preset='ocean'] {
+    --background: 211 51% 8%;
+    --foreground: 210 60% 96%;
+    --card: 211 47% 13%;
+    --card-foreground: 210 60% 96%;
+    --popover: 211 47% 13%;
+    --popover-foreground: 210 60% 96%;
+    --secondary: 210 45% 17%;
+    --secondary-foreground: 210 60% 96%;
+    --muted: 210 45% 17%;
+    --muted-foreground: 211 33% 68%;
+    --accent: 210 45% 20%;
+    --accent-foreground: 210 60% 96%;
+    --border: 210 38% 22%;
+    --input: 210 38% 23%;
+    --radius: 0.75rem;
+    --sidebar-background: 211 49% 10%;
+    --sidebar-foreground: 211 33% 70%;
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: 210 45% 17%;
+    --sidebar-accent-foreground: 210 60% 96%;
+    --sidebar-border: 210 38% 20%;
+    --app-ambient: radial-gradient(
+      52rem 30rem at 92% -10%,
+      hsl(var(--primary) / 0.09),
+      transparent 66%
+    );
+  }
+
+  /* Sage Botanical (soft eucalyptus & pine) */
+  :root[data-theme-preset='forest'] {
+    --background: 140 25% 96.5%;
+    --foreground: 147 31% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 147 31% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 147 31% 11%;
+    --secondary: 138 22% 92%;
+    --secondary-foreground: 147 31% 11%;
+    --muted: 138 22% 92%;
+    --muted-foreground: 143 13% 36%;
+    --accent: 138 22% 89%;
+    --accent-foreground: 147 31% 11%;
+    --border: 138 18% 86%;
+    --input: 138 18% 85%;
+    --radius: 0.75rem;
+    --sidebar-background: 140 30% 98%;
+    --sidebar-foreground: 143 14% 34%;
+    --sidebar-primary: 148 37% 14%;
+    --sidebar-primary-foreground: 140 30% 97%;
+    --sidebar-accent: 138 22% 91%;
+    --sidebar-accent-foreground: 147 31% 11%;
+    --sidebar-border: 138 18% 87%;
+    --app-ambient:
+      radial-gradient(
+        50rem 32rem at 90% -10%,
+        hsl(var(--primary) / 0.075),
+        transparent 66%
+      ),
+      radial-gradient(
+        42rem 28rem at -8% 106%,
+        hsl(38 92% 45% / 0.055),
+        transparent 66%
+      );
+  }
+  .dark[data-theme-preset='forest'] {
+    --background: 147 27% 6.5%;
+    --foreground: 138 38% 95%;
+    --card: 146 27% 10.5%;
+    --card-foreground: 138 38% 95%;
+    --popover: 146 27% 10.5%;
+    --popover-foreground: 138 38% 95%;
+    --secondary: 147 27% 15%;
+    --secondary-foreground: 138 38% 95%;
+    --muted: 147 27% 15%;
+    --muted-foreground: 140 16% 62%;
+    --accent: 147 25% 18%;
+    --accent-foreground: 138 38% 95%;
+    --border: 145 22% 20%;
+    --input: 145 22% 21%;
+    --radius: 0.75rem;
+    --sidebar-background: 146 26% 8.5%;
+    --sidebar-foreground: 140 16% 65%;
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: 147 26% 15%;
+    --sidebar-accent-foreground: 138 38% 95%;
+    --sidebar-border: 145 22% 18%;
+    --app-ambient: radial-gradient(
+      50rem 30rem at 90% -10%,
+      hsl(var(--primary) / 0.085),
+      transparent 66%
+    );
+  }
+
+  /* =========================================================================
+     6 Curated Accent Swatches (WCAG-tuned for Light & Dark)
+     ========================================================================= */
+  :root[data-theme-accent='ember'] {
+    --primary: 14 68% 54%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 14 68% 54%;
+    --sidebar-ring: 14 68% 54%;
+  }
+  .dark[data-theme-accent='ember'] {
+    --primary: 14 84% 64%;
+    --primary-foreground: 15 12% 8%;
+    --ring: 14 84% 64%;
+    --sidebar-ring: 14 84% 64%;
+  }
+
+  :root[data-theme-accent='emerald'] {
+    --primary: 142 72% 29%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 142 72% 29%;
+    --sidebar-ring: 142 72% 29%;
+  }
+  .dark[data-theme-accent='emerald'] {
+    --primary: 142 71% 45%;
+    --primary-foreground: 145 56% 7%;
+    --ring: 142 71% 45%;
+    --sidebar-ring: 142 71% 45%;
+  }
+
+  :root[data-theme-accent='blue'] {
+    --primary: 221 83% 53%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 221 83% 53%;
+    --sidebar-ring: 221 83% 53%;
+  }
+  .dark[data-theme-accent='blue'] {
+    --primary: 213 94% 68%;
+    --primary-foreground: 218 65% 9%;
+    --ring: 213 94% 68%;
+    --sidebar-ring: 213 94% 68%;
+  }
+
+  :root[data-theme-accent='violet'] {
+    --primary: 262 83% 58%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 262 83% 58%;
+    --sidebar-ring: 262 83% 58%;
+  }
+  .dark[data-theme-accent='violet'] {
+    --primary: 255 92% 76%;
+    --primary-foreground: 258 58% 10%;
+    --ring: 255 92% 76%;
+    --sidebar-ring: 255 92% 76%;
+  }
+
+  :root[data-theme-accent='rose'] {
+    --primary: 347 77% 50%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 347 77% 50%;
+    --sidebar-ring: 347 77% 50%;
+  }
+  .dark[data-theme-accent='rose'] {
+    --primary: 351 95% 71%;
+    --primary-foreground: 343 69% 9%;
+    --ring: 351 95% 71%;
+    --sidebar-ring: 351 95% 71%;
+  }
+
+  :root[data-theme-accent='teal'] {
+    --primary: 175 77% 26%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 175 77% 26%;
+    --sidebar-ring: 175 77% 26%;
+  }
+  .dark[data-theme-accent='teal'] {
+    --primary: 159 100% 47%;
+    --primary-foreground: 195 26% 8%;
+    --ring: 159 100% 47%;
+    --sidebar-ring: 159 100% 47%;
+  }
+
   * {
     border-color: var(--color-border);
   }
 
   body {
     @apply bg-background text-foreground;
+    background-image: var(--app-ambient, none);
+    background-attachment: fixed;
+  }
+
+  /* Subtle, thin, theme-aware scrollbars across light & dark modes */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.28) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.24);
+    border-radius: 9999px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.48);
+  }
+  .sidebar-scroll::-webkit-scrollbar-thumb {
+    background: transparent;
+  }
+  .sidebar-scroll:hover::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.28);
+  }
+
+  /* Subtle cursor-tracked hover sheen on cards when rich motion is enabled */
+  .sf-card {
+    position: relative;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.22s ease;
+  }
+  :root[data-theme-motion='rich'] .sf-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      22rem circle at var(--mx, 50%) var(--my, 0%),
+      hsl(var(--primary) / 0.08),
+      transparent 64%
+    );
+    transition: opacity 0.24s ease;
+  }
+  :root[data-theme-motion='rich'] .sf-card:hover::before {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root[data-theme-motion='rich'] .sf-card::before {
+      display: none;
+    }
   }
 
   /* Tailwind v4 removed Preflight's `cursor: pointer` on buttons; restore it

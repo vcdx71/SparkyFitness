@@ -280,6 +280,40 @@ export function buildSettingsSearchIndex(
 
   add(
     profileTab,
+    'appearance',
+    t('settings.appearance.title', 'Appearance & Navigation'),
+    [
+      [
+        'appearance-mode-label',
+        t('settings.appearance.colorMode', 'Color mode'),
+      ],
+      [
+        'appearance-preset-label',
+        t('settings.appearance.themePreset', 'Theme preset'),
+      ],
+      [
+        'appearance-accent-label',
+        t('settings.appearance.accentColor', 'Accent color'),
+      ],
+      [
+        'appearance-nav-layout-label',
+        t('settings.appearance.navLayout', 'Desktop navigation layout'),
+      ],
+      [
+        'appearance-hover-effects',
+        t(
+          'settings.appearance.hoverEffects',
+          'Subtle card hover glow & micro-animations'
+        ),
+      ],
+    ],
+    t(
+      'settings.search.keywords.appearance',
+      'theme, dark mode, light mode, colors, accent, sidebar, top bar, navigation, preset, whoop'
+    )
+  );
+  add(
+    profileTab,
     'features',
     t('settings.features.title', 'Features'),
     available.isActingOnBehalf
