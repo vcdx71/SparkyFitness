@@ -68,6 +68,8 @@ export function CopyYesterdayButton({
   return (
     <>
       <Button
+        variant="outline"
+        size="icon"
         title={label}
         aria-label={label}
         disabled={isPending}

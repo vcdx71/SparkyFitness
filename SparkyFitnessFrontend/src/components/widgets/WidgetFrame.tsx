@@ -61,7 +61,7 @@ const WidgetFrame = ({
       className={
         seamless && !editMode
           ? 'relative h-full w-full'
-          : 'relative h-full w-full overflow-hidden rounded-lg border border-border/60 bg-card'
+          : 'sf-card relative h-full w-full overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs'
       }
     >
       {seamless && rail && !editMode && (

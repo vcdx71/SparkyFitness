@@ -22,16 +22,18 @@ import {
 describe('buildWidgetKeys', () => {
   it('orders fixed widgets, then meals, then exercise', () => {
     expect(buildWidgetKeys(['a', 'b'])).toEqual([
+      'dailyScores',
       'energy',
       'nutrition',
       'water',
-      'dailyScores',
+      'meal:a',
+      'meal:b',
+      'medications',
+      'exercise',
+      'overviewTrends',
       'healthMetrics',
       'bodyBatteryStress',
       'weight',
-      'meal:a',
-      'meal:b',
-      'exercise',
       'challenges',
       'achievements',
       'routines',

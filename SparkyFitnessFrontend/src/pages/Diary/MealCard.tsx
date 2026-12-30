@@ -204,7 +204,7 @@ const EntryThumbnail = ({
     return (
       <button
         type="button"
-        className="flex-shrink-0 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="flex-shrink-0 rounded-full focus:outline-none focus:ring-2 focus:ring-ring"
         onClick={() => onOpen(remaining)}
         aria-label={viewLabel}
       >
@@ -214,7 +214,7 @@ const EntryThumbnail = ({
           key={`${failedCount}:${src}`}
           src={src}
           alt={alt}
-          className="w-16 h-16 object-cover rounded-md cursor-zoom-in"
+          className="h-14 w-14 rounded-full object-cover ring-2 ring-border/70 shadow-xs cursor-zoom-in transition-transform hover:scale-105"
           loading="lazy"
           // A dead provider link shouldn't leave a broken icon.
           onError={() => setFailedCount(failedCount + 1)}
@@ -613,7 +613,8 @@ const MealCard = ({
               </Dialog>
               {meal.entries.length > 0 && (
                 <Button
-                  size="default"
+                  variant="outline"
+                  size="icon"
                   onClick={openSetTimeDialog}
                   title={t('diary.setTimeForEntries', 'Set time for entries')}
                   aria-label={t(
@@ -625,14 +626,16 @@ const MealCard = ({
                 </Button>
               )}
               <Button
-                size="default"
+                variant="outline"
+                size="icon"
                 onClick={() => onCopyClick(meal.typeId)}
                 title={t('mealCopy.toDate', 'Copy meal to date')}
               >
                 <ClipboardCopy className="w-4 h-4" />
               </Button>
               <Button
-                size="default"
+                variant="outline"
+                size="icon"
                 onClick={() => onCopyFamilyClick(meal.type)}
                 title={t('diary.copyFamilyTitle', 'Copy Food with Family')}
               >
@@ -647,7 +650,8 @@ const MealCard = ({
                 onEditPreference={onEditCopyPreference}
               />
               <Button
-                size="default"
+                variant="outline"
+                size="icon"
                 onClick={() => onConvertToMealClick(meal.type)}
                 title={t(
                   'mealCreation.convertToMeal',
@@ -1015,8 +1019,8 @@ const MealCard = ({
                   <div
                     key={item.id} // Use item.id directly
                     className={cn(
-                      'group relative flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg gap-4 transition-all duration-300 hover:shadow-md',
-                      entryIsHighlighted && 'border-2 border-blue-500'
+                      'group relative flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-muted/40 border border-border/60 rounded-xl gap-4 transition-all duration-200 hover:bg-muted/65 hover:border-border',
+                      entryIsHighlighted && 'border-2 border-primary'
                     )}
                   >
                     {checkbox || (

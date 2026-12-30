@@ -39,8 +39,12 @@ import DailyCompletenessBar from './DailyCompletenessBar';
 import InjuryCheckinCard from '@/pages/Injuries/InjuryCheckinCard';
 import { useInjuries } from '@/hooks/Injuries/useInjuries';
 import { isInjuryOpen } from '@workspace/shared';
-import { Bandage } from 'lucide-react';
+import { Bandage, Pill, TrendingUp } from 'lucide-react';
 import DiaryWidgetGrid, { type DiaryWidget } from './DiaryWidgetGrid';
+import OverviewMedicationsCard from './OverviewMedicationsCard';
+import OverviewTrendsCard from './OverviewTrendsCard';
+import { useMedicationEntries, useMedications } from '@/hooks/useMedications';
+import type { MedicationDetail } from '@/types/medications';
 import { YearInReviewCard } from '@/pages/Reports/YearInReview/YearInReviewCard';
 import { customReportWidgetKey, mealWidgetKey } from '@/utils/dashboardLayout';
 import {
@@ -102,6 +106,7 @@ import {
   buildFoodEntryCopyPayload,
   challengeStateNow,
   clockInZone,
+  getDueDosesForDate,
   prefillEntryTime,
   todayInZone,
 } from '@workspace/shared';
@@ -119,11 +124,18 @@ import { getCalorieBudget } from '@/utils/calorieBudget';
 
 const Diary = () => {
   const { t } = useTranslation();
-  const { activeUserId, isActingOnBehalf } = useActiveUser();
+  const { activeUserId, activeUserName, isActingOnBehalf, hasWritePermission } =
+    useActiveUser();
   const location = useLocation();
   const navigate = useNavigate();
-  const { timezone, loggingLevel, energyUnit, convertEnergy } =
-    usePreferences();
+  const {
+    timezone,
+    loggingLevel,
+    energyUnit,
+    convertEnergy,
+    getDateRelationToToday,
+    formatDateInUserTimezone,
+  } = usePreferences();
   const [editingEntry, setEditingEntry] = useState<FoodEntry | null>(null);
   const [editingFoodEntryMeal, setEditingFoodEntryMeal] =
     useState<FoodEntryMeal | null>(null); // State for editing logged meal entry
@@ -555,6 +567,31 @@ const Diary = () => {
     [injuriesEnabled, injuryData, selectedDate]
   );
 
+  // Medications widget: shown while Medications is on and there are doses due on selectedDate.
+  const canLoadMedications =
+    isShown('medications') &&
+    (!isActingOnBehalf || hasWritePermission('can_manage_medications'));
+  const { data: activeMedsRaw } = useMedications(
+    { activeOnly: true },
+    { enabled: canLoadMedications }
+  );
+  const { data: medEntriesToday } = useMedicationEntries(
+    { fromDate: selectedDate, toDate: selectedDate },
+    { enabled: canLoadMedications }
+  );
+  const activeMeds = useMemo(
+    () => (activeMedsRaw ?? []) as MedicationDetail[],
+    [activeMedsRaw]
+  );
+  const hasDueMedsToday = useMemo(
+    () =>
+      canLoadMedications &&
+      activeMeds.length > 0 &&
+      getDueDosesForDate(activeMeds, selectedDate, timezone).length > 0,
+    [canLoadMedications, activeMeds, selectedDate, timezone]
+  );
+  const fastingEnabled = isShown('fasting');
+
   // Build the ordered widget registry: energy, nutrition, water, one card per
   // visible meal type, then exercise. Keys match buildWidgetKeys() so the saved
   // grid layout reconciles cleanly against the user's current meal types.
@@ -697,6 +734,24 @@ const Diary = () => {
       });
     }
 
+    if (hasDueMedsToday) {
+      list.push({
+        key: 'medications',
+        title: t('nav.medications', 'Medications'),
+        icon: Pill,
+        render: () => (
+          <OverviewMedicationsCard
+            selectedDate={selectedDate}
+            meds={activeMeds}
+            entries={medEntriesToday ?? []}
+            canWrite={
+              !isActingOnBehalf || hasWritePermission('can_manage_medications')
+            }
+          />
+        ),
+      });
+    }
+
     list.push({
       key: 'exercise',
       title: t('diary.exercise', 'Exercise'),
@@ -706,6 +761,23 @@ const Diary = () => {
           selectedDate={selectedDate}
           initialExercisesToLog={exercisesToLogFromPreset}
           onExercisesLogged={() => setExercisesToLogFromPreset(undefined)}
+        />
+      ),
+    });
+
+    list.push({
+      key: 'overviewTrends',
+      title: t('diary.overview.trendsTitle', '14-Day Trends'),
+      icon: TrendingUp,
+      seamless: true,
+      rail: false,
+      render: () => (
+        <OverviewTrendsCard
+          selectedDate={selectedDate}
+          stepsGoal={effectiveGoals.target_steps}
+          caffeineMg={dayTotals.caffeine_mg}
+          isActingOnBehalf={isActingOnBehalf}
+          showFasting={fastingEnabled}
         />
       ),
     });
@@ -829,6 +901,54 @@ const Diary = () => {
     bodyBatteryStress,
     showRoutines,
     openInjuries,
+    hasDueMedsToday,
+    activeMeds,
+    medEntriesToday,
+    fastingEnabled,
+    hasWritePermission,
+    t,
+  ]);
+
+  const dateRelation = getDateRelationToToday(selectedDate);
+  const firstName = activeUserName?.trim().split(/\s+/)[0] || '';
+  const overviewEyebrow = isActingOnBehalf
+    ? t('diary.overview.sharedEyebrow', 'Shared Overview')
+    : dateRelation === 'past'
+      ? t('diary.overview.pastEyebrow', 'Past Overview')
+      : dateRelation === 'future'
+        ? t('diary.overview.plannedEyebrow', 'Planned Overview')
+        : t('diary.overview.dailyEyebrow', 'Daily Overview');
+
+  const overviewHeading = useMemo(() => {
+    if (isActingOnBehalf) {
+      return activeUserName || t('nav.overview', 'Overview');
+    }
+    if (dateRelation !== 'today') {
+      return formatDateInUserTimezone(selectedDate);
+    }
+    const hour = Number(clockInZone(timezone).slice(0, 2));
+    if (!firstName) return t('diary.overview.greetingFallback', 'Overview');
+    if (hour < 12) {
+      return t('diary.overview.greetingMorning', 'Good morning, {{name}}', {
+        name: firstName,
+      });
+    }
+    if (hour < 18) {
+      return t('diary.overview.greetingAfternoon', 'Good afternoon, {{name}}', {
+        name: firstName,
+      });
+    }
+    return t('diary.overview.greetingEvening', 'Good evening, {{name}}', {
+      name: firstName,
+    });
+  }, [
+    isActingOnBehalf,
+    activeUserName,
+    dateRelation,
+    formatDateInUserTimezone,
+    selectedDate,
+    timezone,
+    firstName,
     t,
   ]);
 
@@ -841,8 +961,15 @@ const Diary = () => {
           onClose={() => setEditingCopyFor(null)}
         />
       )}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b">
-        <div />
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+            {overviewEyebrow}
+          </p>
+          <h2 className="truncate text-2xl sm:text-[28px] font-bold tracking-tight text-foreground leading-tight">
+            {overviewHeading}
+          </h2>
+        </div>
         <div className="flex min-w-0 flex-wrap items-center gap-2 sm:ml-auto">
           <div
             ref={setToolbarContainer}

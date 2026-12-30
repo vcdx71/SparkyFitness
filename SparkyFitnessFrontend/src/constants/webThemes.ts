@@ -4,6 +4,13 @@ import type {
   WebThemePreset,
 } from '@workspace/shared';
 
+interface ThemePreviewPalette {
+  bg: string;
+  sidebar: string;
+  card: string;
+  accent: string;
+}
+
 interface WebThemePresetMeta {
   id: WebThemePreset;
   labelKey: string;
@@ -13,10 +20,8 @@ interface WebThemePresetMeta {
   defaultAccent: WebThemeAccent;
   darkOnly?: boolean;
   preview: {
-    bg: string;
-    sidebar: string;
-    card: string;
-    accent: string;
+    light: ThemePreviewPalette;
+    dark: ThemePreviewPalette;
   };
 }
 
@@ -35,10 +40,18 @@ const DEFAULT_PRESET_META: WebThemePresetMeta = {
   defaultDescription: 'Warm linen light & espresso dark',
   defaultAccent: 'ember',
   preview: {
-    bg: '#faf8f5',
-    sidebar: '#f3eee6',
-    card: '#ffffff',
-    accent: '#d95d39',
+    light: {
+      bg: '#faf8f5',
+      sidebar: '#f3eee6',
+      card: '#ffffff',
+      accent: '#d95d39',
+    },
+    dark: {
+      bg: '#121413',
+      sidebar: '#171918',
+      card: '#1b1e1c',
+      accent: '#f07d57',
+    },
   },
 };
 
@@ -52,10 +65,18 @@ export const WEB_THEME_PRESET_LIST: readonly WebThemePresetMeta[] = [
     defaultDescription: 'Crisp slate white & midnight',
     defaultAccent: 'blue',
     preview: {
-      bg: '#f8fafc',
-      sidebar: '#e2e8f0',
-      card: '#ffffff',
-      accent: '#2563eb',
+      light: {
+        bg: '#f8fafc',
+        sidebar: '#e2e8f0',
+        card: '#ffffff',
+        accent: '#2563eb',
+      },
+      dark: {
+        bg: '#020817',
+        sidebar: '#09111f',
+        card: '#0c1526',
+        accent: '#60a5fa',
+      },
     },
   },
   {
@@ -67,10 +88,18 @@ export const WEB_THEME_PRESET_LIST: readonly WebThemePresetMeta[] = [
     defaultAccent: 'teal',
     darkOnly: true,
     preview: {
-      bg: '#101518',
-      sidebar: '#1b2429',
-      card: '#283339',
-      accent: '#00f19f',
+      light: {
+        bg: '#101518',
+        sidebar: '#151d21',
+        card: '#1e282d',
+        accent: '#00f19f',
+      },
+      dark: {
+        bg: '#101518',
+        sidebar: '#151d21',
+        card: '#1e282d',
+        accent: '#00f19f',
+      },
     },
   },
   {
@@ -81,10 +110,18 @@ export const WEB_THEME_PRESET_LIST: readonly WebThemePresetMeta[] = [
     defaultDescription: 'Cool mist & deep navy',
     defaultAccent: 'blue',
     preview: {
-      bg: '#f3f7fb',
-      sidebar: '#e4eef8',
-      card: '#ffffff',
-      accent: '#2563eb',
+      light: {
+        bg: '#f3f7fb',
+        sidebar: '#e4eef8',
+        card: '#ffffff',
+        accent: '#2563eb',
+      },
+      dark: {
+        bg: '#0a1420',
+        sidebar: '#0e1927',
+        card: '#122132',
+        accent: '#60a5fa',
+      },
     },
   },
   {
@@ -95,10 +132,18 @@ export const WEB_THEME_PRESET_LIST: readonly WebThemePresetMeta[] = [
     defaultDescription: 'Soft eucalyptus & pine',
     defaultAccent: 'emerald',
     preview: {
-      bg: '#f3f7f4',
-      sidebar: '#e2ede5',
-      card: '#ffffff',
-      accent: '#15803d',
+      light: {
+        bg: '#f3f7f4',
+        sidebar: '#e2ede5',
+        card: '#ffffff',
+        accent: '#15803d',
+      },
+      dark: {
+        bg: '#0c1510',
+        sidebar: '#101b14',
+        card: '#14221a',
+        accent: '#22c55e',
+      },
     },
   },
 ];

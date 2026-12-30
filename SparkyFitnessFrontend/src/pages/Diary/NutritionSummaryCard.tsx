@@ -202,12 +202,16 @@ const NutritionSummaryCard = ({
               </span>
             </Button>
             <Button
+              variant="outline"
+              size="sm"
               onClick={() => setIsCopyDialogOpen(true)}
               title={t('diary.copyAllToDate', 'Copy entire day to date')}
             >
               <ClipboardCopy className="h-4 w-4" />
             </Button>
             <Button
+              variant="outline"
+              size="sm"
               disabled={copyingYesterday}
               onClick={handleCopyAllFromYesterday}
               title={t('diary.copyAllFromYesterday', 'Copy all from yesterday')}

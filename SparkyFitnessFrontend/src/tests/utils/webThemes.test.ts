@@ -51,9 +51,16 @@ describe('web appearance and themes', () => {
     });
   });
 
-  it('returns metadata for each preset', () => {
+  it('returns metadata with both light and dark preview palettes for each preset', () => {
     expect(presetMeta('whoop').darkOnly).toBe(true);
     expect(presetMeta('compass').defaultAccent).toBe('ember');
     expect(presetMeta('forest').defaultAccent).toBe('emerald');
+    for (const preset of WEB_THEME_PRESET_LIST) {
+      expect(preset.preview.light.bg).toMatch(/^#/);
+      expect(preset.preview.dark.bg).toMatch(/^#/);
+      if (!preset.darkOnly) {
+        expect(preset.preview.dark.bg).not.toBe(preset.preview.light.bg);
+      }
+    }
   });
 });

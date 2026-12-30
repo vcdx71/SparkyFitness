@@ -618,8 +618,8 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
 
           {/* Detailed Burned Breakdown (Visible if data present) */}
           {!!(exerciseSource !== 'none' || bmr) && (
-            <div className="text-center p-2 bg-blue-50 rounded-lg space-y-1">
-              <div className="text-sm font-medium text-blue-700">
+            <div className="text-center p-2.5 bg-blue-500/10 border border-blue-500/20 rounded-xl space-y-1">
+              <div className="text-sm font-medium text-blue-700 dark:text-blue-300">
                 {t(
                   'exercise.dailyProgress.energyBurnedBreakdownTitle',
                   'Energy Burned Breakdown'
@@ -627,7 +627,7 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
               </div>
 
               {exerciseSource === 'logged' && (
-                <div className="text-xs text-blue-600">
+                <div className="text-xs text-blue-600 dark:text-blue-300/90">
                   {t(
                     'exercise.dailyProgress.otherExerciseCalories',
                     'Other Exercise: {{exerciseCalories}} {{energyUnit}}',
@@ -640,7 +640,7 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
               )}
 
               {exerciseSource === 'active' && (
-                <div className="text-xs text-blue-600">
+                <div className="text-xs text-blue-600 dark:text-blue-300/90">
                   {t(
                     'exercise.dailyProgress.activeCalories',
                     'Active Calories: {{activeCaloriesFromExercise}} {{energyUnit}}',
@@ -653,7 +653,7 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
               )}
 
               {exerciseSource === 'steps' && (
-                <div className="text-xs text-blue-600 flex items-center justify-center gap-1">
+                <div className="text-xs text-blue-600 dark:text-blue-300/90 flex items-center justify-center gap-1">
                   <Zap className="w-3 h-3" />
                   {t(
                     'exercise.dailyProgress.stepsCalories',
@@ -668,7 +668,7 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
               )}
 
               {!!bmr && (
-                <div className="text-xs text-blue-600">
+                <div className="text-xs text-blue-600 dark:text-blue-300/90">
                   {t(
                     bmrSource === 'measured'
                       ? 'exercise.dailyProgress.bmrMeasured'

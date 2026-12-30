@@ -501,18 +501,23 @@ export const DailyScoresView = ({
 
   return (
     <div className="flex h-full flex-col gap-3">
-      <section className="@container/scores space-y-2 rounded-2xl border border-border/70 bg-card px-3 pb-3 @min-[40rem]/scores:px-4">
-        <div className="flex flex-wrap items-center justify-between gap-x-3">
-          <h2 className="text-sm font-semibold">
-            {t('dailyScores.title', 'Daily scores')}
-          </h2>
+      <section className="sf-card @container/scores space-y-2.5 rounded-2xl border border-border/80 bg-card px-3.5 py-3 shadow-xs @min-[40rem]/scores:px-5 @min-[40rem]/scores:py-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.11em] text-muted-foreground">
+              {t('dailyScores.eyebrow', 'Recovery · Activity · Sleep')}
+            </p>
+            <h2 className="text-base font-bold tracking-tight text-foreground">
+              {t('dailyScores.title', 'Daily scores')}
+            </h2>
+          </div>
           <button
             type="button"
             onClick={(event) => {
               breakdownTrigger.current = event.currentTarget;
               setTab('recovery');
             }}
-            className="flex min-h-11 items-center gap-1 rounded-md px-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-9 items-center gap-1 rounded-full border border-border/70 bg-background/60 px-3 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {t('dailyScores.detailsShort', 'Details')}
             <ArrowRight aria-hidden="true" className="size-3.5" />

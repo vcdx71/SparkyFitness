@@ -309,15 +309,17 @@ export function buildWidgetKeys(
   hasDisplayableHealthMetrics = true
 ): string[] {
   return [
+    'dailyScores',
     'energy',
     'nutrition',
     'water',
-    'dailyScores',
+    ...visibleMealTypeIds.map(mealWidgetKey),
+    'medications',
+    'exercise',
+    'overviewTrends',
     ...(hasDisplayableHealthMetrics ? ['healthMetrics'] : []),
     'bodyBatteryStress',
     'weight',
-    ...visibleMealTypeIds.map(mealWidgetKey),
-    'exercise',
     'challenges',
     'achievements',
     'routines',
@@ -338,83 +340,135 @@ export function buildWidgetKeys(
  * simply never appearing -- which is what happened to the caffeine card.
  */
 export function generateDefaultLayouts(mealKeys: string[]): DashboardLayouts {
-  // lg (12 cols): energy / nutrition / water across the top, then full-width
-  // meal cards and exercise stacked below.
+  // lg (12 cols): Daily Scores hero across the top, energy / nutrition / water
+  // right underneath, then meals, medications, exercise, and 4-up sparklines.
   const lg: WidgetLayout[] = [
-    { i: 'energy', x: 0, y: 0, w: 3, h: 10, minW: 2, minH: 6 },
-    { i: 'nutrition', x: 3, y: 0, w: 6, h: 10, minW: 3, minH: 6 },
-    { i: 'water', x: 9, y: 0, w: 3, h: 10, minW: 2, minH: 6 },
-    { i: 'dailyScores', x: 0, y: 10, w: 12, h: 8, minW: 4, minH: 4 },
-    { i: 'healthMetrics', x: 0, y: 18, w: 12, h: 6, minW: 3, minH: 4 },
-    { i: 'bodyBatteryStress', x: 0, y: 24, w: 12, h: 10, minW: 4, minH: 7 },
-    // Left off a layout saved before it existed (see `hiddenByDefault`).
-    { i: 'weight', x: 0, y: 34, w: 12, h: 10, minW: 3, minH: 6 },
+    { i: 'dailyScores', x: 0, y: 0, w: 12, h: 8, minW: 4, minH: 4 },
+    { i: 'energy', x: 0, y: 8, w: 3, h: 10, minW: 2, minH: 6 },
+    { i: 'nutrition', x: 3, y: 8, w: 6, h: 10, minW: 3, minH: 6 },
+    { i: 'water', x: 9, y: 8, w: 3, h: 10, minW: 2, minH: 6 },
   ];
-  let lgY = 44;
+  let lgY = 18;
   for (const key of mealKeys) {
     lg.push({ i: key, x: 0, y: lgY, w: 12, h: 4, minW: 3, minH: 3 });
     lgY += 4;
   }
-  lg.push({ i: 'exercise', x: 0, y: lgY, w: 12, h: 4, minW: 3, minH: 3 });
+  lg.push({ i: 'medications', x: 0, y: lgY, w: 12, h: 5, minW: 4, minH: 4 });
+  lg.push({ i: 'exercise', x: 0, y: lgY + 5, w: 12, h: 4, minW: 3, minH: 3 });
+  lg.push({
+    i: 'overviewTrends',
+    x: 0,
+    y: lgY + 9,
+    w: 12,
+    h: 5,
+    minW: 4,
+    minH: 4,
+  });
+  lg.push({
+    i: 'healthMetrics',
+    x: 0,
+    y: lgY + 14,
+    w: 12,
+    h: 6,
+    minW: 3,
+    minH: 4,
+  });
+  lg.push({
+    i: 'bodyBatteryStress',
+    x: 0,
+    y: lgY + 20,
+    w: 12,
+    h: 10,
+    minW: 4,
+    minH: 7,
+  });
+  // Left off a layout saved before it existed (see `hiddenByDefault`).
+  lg.push({ i: 'weight', x: 0, y: lgY + 30, w: 12, h: 10, minW: 3, minH: 6 });
   // Registered only for members of a challenge; for anyone else the grid
   // has no child for this tile and compacts the space away.
-  lg.push({ i: 'challenges', x: 0, y: lgY + 4, w: 6, h: 7, minW: 3, minH: 4 });
+  lg.push({ i: 'challenges', x: 0, y: lgY + 40, w: 6, h: 7, minW: 3, minH: 4 });
   lg.push({
     i: 'achievements',
     x: 6,
-    y: lgY + 4,
+    y: lgY + 40,
     w: 6,
     h: 7,
     minW: 3,
     minH: 4,
   });
-  lg.push({ i: 'routines', x: 0, y: lgY + 11, w: 12, h: 6, minW: 3, minH: 4 });
-  lg.push({ i: 'injuries', x: 0, y: lgY + 17, w: 12, h: 7, minW: 3, minH: 5 });
+  lg.push({ i: 'routines', x: 0, y: lgY + 47, w: 12, h: 6, minW: 3, minH: 4 });
+  lg.push({ i: 'injuries', x: 0, y: lgY + 53, w: 12, h: 7, minW: 3, minH: 5 });
   // Full width and last: the caffeine card carries a curve, which is
   // unreadable in a quarter-width tile.
-  lg.push({ i: 'caffeine', x: 0, y: lgY + 24, w: 12, h: 11, minW: 4, minH: 7 });
+  lg.push({ i: 'caffeine', x: 0, y: lgY + 60, w: 12, h: 11, minW: 4, minH: 7 });
   lg.push({
     i: 'bloodAlcohol',
     x: 0,
-    y: lgY + 35,
+    y: lgY + 71,
     w: 12,
     h: 12,
     minW: 4,
     minH: 7,
   });
-  // md (10 cols): energy + nutrition top row, water below, then meals.
+  // md (10 cols): dailyScores hero, energy + nutrition row, water below, then meals.
   const md: WidgetLayout[] = [
-    { i: 'energy', x: 0, y: 0, w: 4, h: 10, minW: 2, minH: 6 },
-    { i: 'nutrition', x: 4, y: 0, w: 6, h: 10, minW: 3, minH: 6 },
-    { i: 'water', x: 0, y: 10, w: 10, h: 6, minW: 2, minH: 4 },
-    { i: 'dailyScores', x: 0, y: 16, w: 10, h: 8, minW: 4, minH: 4 },
-    { i: 'healthMetrics', x: 0, y: 24, w: 10, h: 6, minW: 3, minH: 4 },
-    { i: 'bodyBatteryStress', x: 0, y: 30, w: 10, h: 10, minW: 4, minH: 7 },
-    { i: 'weight', x: 0, y: 40, w: 10, h: 10, minW: 3, minH: 6 },
+    { i: 'dailyScores', x: 0, y: 0, w: 10, h: 8, minW: 4, minH: 4 },
+    { i: 'energy', x: 0, y: 8, w: 4, h: 10, minW: 2, minH: 6 },
+    { i: 'nutrition', x: 4, y: 8, w: 6, h: 10, minW: 3, minH: 6 },
+    { i: 'water', x: 0, y: 18, w: 10, h: 6, minW: 2, minH: 4 },
   ];
-  let mdY = 50;
+  let mdY = 24;
   for (const key of mealKeys) {
     md.push({ i: key, x: 0, y: mdY, w: 10, h: 4, minW: 3, minH: 3 });
     mdY += 4;
   }
-  md.push({ i: 'exercise', x: 0, y: mdY, w: 10, h: 4, minW: 3, minH: 3 });
-  md.push({ i: 'challenges', x: 0, y: mdY + 4, w: 5, h: 7, minW: 3, minH: 4 });
+  md.push({ i: 'medications', x: 0, y: mdY, w: 10, h: 5, minW: 4, minH: 4 });
+  md.push({ i: 'exercise', x: 0, y: mdY + 5, w: 10, h: 4, minW: 3, minH: 3 });
+  md.push({
+    i: 'overviewTrends',
+    x: 0,
+    y: mdY + 9,
+    w: 10,
+    h: 8,
+    minW: 4,
+    minH: 4,
+  });
+  md.push({
+    i: 'healthMetrics',
+    x: 0,
+    y: mdY + 17,
+    w: 10,
+    h: 6,
+    minW: 3,
+    minH: 4,
+  });
+  md.push({
+    i: 'bodyBatteryStress',
+    x: 0,
+    y: mdY + 23,
+    w: 10,
+    h: 10,
+    minW: 4,
+    minH: 7,
+  });
+  md.push({ i: 'weight', x: 0, y: mdY + 33, w: 10, h: 10, minW: 3, minH: 6 });
+  md.push({ i: 'challenges', x: 0, y: mdY + 43, w: 5, h: 7, minW: 3, minH: 4 });
   md.push({
     i: 'achievements',
     x: 5,
-    y: mdY + 4,
+    y: mdY + 43,
     w: 5,
     h: 7,
     minW: 3,
     minH: 4,
   });
-  md.push({ i: 'routines', x: 0, y: mdY + 11, w: 10, h: 6, minW: 3, minH: 4 });
-  md.push({ i: 'injuries', x: 0, y: mdY + 17, w: 10, h: 7, minW: 3, minH: 5 });
-  md.push({ i: 'caffeine', x: 0, y: mdY + 24, w: 10, h: 11, minW: 4, minH: 7 });
+  md.push({ i: 'routines', x: 0, y: mdY + 50, w: 10, h: 6, minW: 3, minH: 4 });
+  md.push({ i: 'injuries', x: 0, y: mdY + 56, w: 10, h: 7, minW: 3, minH: 5 });
+  md.push({ i: 'caffeine', x: 0, y: mdY + 63, w: 10, h: 11, minW: 4, minH: 7 });
   md.push({
     i: 'bloodAlcohol',
     x: 0,
-    y: mdY + 35,
+    y: mdY + 74,
     w: 10,
     h: 12,
     minW: 4,
@@ -433,11 +487,13 @@ export function generateDefaultLayouts(mealKeys: string[]): DashboardLayouts {
     push('dailyScores', 6, 4);
     push('nutrition', 10, 6);
     push('water', 8, 5);
+    for (const key of mealKeys) push(key, 4, 3);
+    push('medications', 6, 4);
+    push('exercise', 4, 3);
+    push('overviewTrends', 10, 5);
     push('healthMetrics', 6, 4);
     push('bodyBatteryStress', 12, 7);
     push('weight', 10, 6);
-    for (const key of mealKeys) push(key, 4, 3);
-    push('exercise', 4, 3);
     push('challenges', 7, 4);
     push('achievements', 6, 4);
     push('routines', 6, 4);

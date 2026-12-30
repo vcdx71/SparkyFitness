@@ -28,6 +28,7 @@ export const AppearanceSettings = () => {
   const { isActingOnBehalf } = useActiveUser();
   const {
     appearance,
+    resolvedTheme,
     setThemeMode,
     setThemePreset,
     setThemeAccent,
@@ -163,6 +164,14 @@ export const AppearanceSettings = () => {
           >
             {WEB_THEME_PRESET_LIST.map((preset) => {
               const active = appearance.themePreset === preset.id;
+              const isDarkPreview =
+                resolvedTheme === 'dark' || Boolean(preset.darkOnly);
+              const palette = isDarkPreview
+                ? preset.preview.dark
+                : preset.preview.light;
+              const borderClass = isDarkPreview
+                ? 'border-white/10'
+                : 'border-black/10';
               return (
                 <button
                   key={preset.id}
@@ -178,22 +187,25 @@ export const AppearanceSettings = () => {
                   )}
                 >
                   <div
-                    className="mb-2 flex h-11 gap-1.5 rounded-lg border border-black/10 p-1.5"
-                    style={{ backgroundColor: preset.preview.bg }}
+                    className={cn(
+                      'mb-2 flex h-11 gap-1.5 rounded-lg border p-1.5',
+                      borderClass
+                    )}
+                    style={{ backgroundColor: palette.bg }}
                     aria-hidden="true"
                   >
                     <div
                       className="w-[28%] rounded"
-                      style={{ backgroundColor: preset.preview.sidebar }}
+                      style={{ backgroundColor: palette.sidebar }}
                     />
                     <div className="flex flex-1 flex-col gap-1">
                       <div
-                        className="flex-1 rounded border border-black/10"
-                        style={{ backgroundColor: preset.preview.card }}
+                        className={cn('flex-1 rounded border', borderClass)}
+                        style={{ backgroundColor: palette.card }}
                       />
                       <div
                         className="h-1.5 w-3/5 rounded-full"
-                        style={{ backgroundColor: preset.preview.accent }}
+                        style={{ backgroundColor: palette.accent }}
                       />
                     </div>
                   </div>

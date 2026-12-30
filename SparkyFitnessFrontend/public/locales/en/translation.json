@@ -1275,7 +1275,10 @@
       "lowDays": "Low when days left reach",
       "stop": "Stop tracking",
       "added": "Amount added ({{unit}})"
-    }
+    },
+    "taken": "Taken",
+    "skipped": "Skipped",
+    "take": "Take"
   },
   "nav": {
     "diary": "Diary",
@@ -5274,7 +5277,9 @@
     "value": "Value",
     "apply": "Apply",
     "done": "Done",
-    "clear": "Clear"
+    "clear": "Clear",
+    "all": "All",
+    "steps": "Steps"
   },
   "diary": {
     "customReport": {
@@ -5774,7 +5779,33 @@
       "added": "+{{amount}} {{unit}} from your workouts",
       "stepLabel": "Workout refuel ({{percentage}}% of {{workout}} {{unit}}):"
     },
-    "fromExercise": "+{{grams}} g from exercise"
+    "fromExercise": "+{{grams}} g from exercise",
+    "overview": {
+      "dailyEyebrow": "Daily Overview",
+      "pastEyebrow": "Past Overview",
+      "plannedEyebrow": "Planned Overview",
+      "sharedEyebrow": "Shared Overview",
+      "greetingMorning": "Good morning, {{name}}",
+      "greetingAfternoon": "Good afternoon, {{name}}",
+      "greetingEvening": "Good evening, {{name}}",
+      "greetingFallback": "Overview",
+      "trendsTitle": "14-Day Trends",
+      "medsProgress": "{{taken}} of {{total}} taken",
+      "moreDoses": "+{{count}} more scheduled",
+      "in14Days": "in 14 days",
+      "noWeightTrend": "Log weight to see trend",
+      "needsMoreEntries": "Not enough history yet",
+      "targetShort": "target {{target}}",
+      "fastProgress": "{{pct}}% of a {{hours}} h fast",
+      "lastFast": "Last fast · goal {{hours}} h",
+      "noActiveFast": "No active fast · goal {{hours}} h",
+      "caffeineShort": "{{mg}} mg caffeine",
+      "restingHrShort": "{{bpm}} bpm rest",
+      "sleepScoreGoal": "Score {{score}} · goal {{hours}} h",
+      "sleepGoalOnly": "Goal {{hours}} h",
+      "stepsGoalProgress": "{{pct}}% of {{goal}}",
+      "stepsGoalOnly": "Goal {{goal}}"
+    }
   },
   "nutrientGoalDirection": {
     "min": "Min",
@@ -12427,7 +12458,7 @@
       "interruptions": "Interruptions",
       "stages": "Deep and REM"
     },
-    "eyebrow": "Behind your numbers",
+    "eyebrow": "Recovery · Activity · Sleep",
     "dialogTitle": "What moved your scores",
     "outOf100": "Out of 100",
     "viewBreakdown": "View breakdown",
