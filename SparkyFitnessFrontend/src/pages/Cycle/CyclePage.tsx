@@ -97,50 +97,49 @@ export default function CyclePage() {
         }
       />
 
-      {/* Beta Notice */}
-      <div className="bg-amber-500/[0.08] border border-amber-500/30 rounded-2xl p-3 sm:p-4 flex items-start gap-3">
-        <Info className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-        <div>
-          <h4 className="text-sm font-semibold text-amber-800 dark:text-amber-200">
-            {t('cycle.beta.title', 'Initial Beta Release')}
-          </h4>
-          <p className="text-xs text-amber-700/90 dark:text-amber-300/80 mt-0.5">
-            {t(
-              'cycle.beta.description',
-              'Please expect some rough edges. If you spot any bugs or issues, raise them on GitHub to help us improve!'
-            )}
-          </p>
-        </div>
-      </div>
-
+      {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-3 rounded-xl bg-muted/50 p-1">
-          <TabsTrigger value="today" className="rounded-lg py-2">
+        <TabsList className="grid w-full max-w-md grid-cols-3 rounded-2xl border border-border/70 bg-muted/45 p-1">
+          <TabsTrigger value="today" className="rounded-xl py-2">
             {t('cycle.tabs.log', 'Log')}
           </TabsTrigger>
-          <TabsTrigger value="insights" className="rounded-lg py-2">
+          <TabsTrigger value="insights" className="rounded-xl py-2">
             {t('cycle.tabs.insights', 'Insights')}
           </TabsTrigger>
-          <TabsTrigger value="care" className="rounded-lg py-2">
+          <TabsTrigger value="care" className="rounded-xl py-2">
             {t('cycle.tabs.care', 'Care')}
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="today" className="mt-4 focus-visible:outline-none">
+        <TabsContent value="today" className="mt-5 focus-visible:outline-none">
           {settings.mode === 'pregnant' ? <PregnancyToday /> : <CycleToday />}
         </TabsContent>
 
         <TabsContent
           value="insights"
-          className="mt-4 focus-visible:outline-none"
+          className="mt-5 focus-visible:outline-none"
         >
           <CycleInsights />
         </TabsContent>
 
-        <TabsContent value="care" className="mt-4 focus-visible:outline-none">
+        <TabsContent value="care" className="mt-5 focus-visible:outline-none">
           <CareHub mode={settings.mode} />
         </TabsContent>
       </Tabs>
+
+      {/* Subtle Beta Footer Notice */}
+      <div className="rounded-2xl border border-border/60 bg-muted/25 px-4 py-3 flex items-center gap-2.5 text-xs text-muted-foreground">
+        <Info className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+        <p>
+          <span className="font-semibold text-foreground/85">
+            {t('cycle.beta.title', 'Initial Beta Release')}:
+          </span>{' '}
+          {t(
+            'cycle.beta.description',
+            'Please expect some rough edges. If you spot any bugs or issues, raise them on GitHub to help us improve!'
+          )}
+        </p>
+      </div>
     </div>
   );
 }

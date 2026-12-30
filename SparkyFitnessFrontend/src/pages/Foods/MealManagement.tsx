@@ -12,7 +12,8 @@ import {
 } from '@/components/ui/dialog';
 import { MarkdownView } from '@/components/ui/MarkdownView';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import {
   Plus,
   Edit,
@@ -791,78 +792,89 @@ const MealManagement: React.FC = () => {
   return (
     <>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-2 pb-4">
-          <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight">
-            {t('mealManagement.manageMeals', 'Meal Management')}
-          </CardTitle>
-          <div className="flex flex-wrap justify-end gap-2">
-            {!isActingOnBehalf && activeUserId && (
-              <Button
-                variant="outline"
-                onClick={() => setShowShoppingList(true)}
-              >
-                <ShoppingCart className="mr-2 h-4 w-4" />
-                {t('shoppingList.title', 'Shopping list')}
-              </Button>
-            )}
-            {showRecipeBook && !isActingOnBehalf && activeUserId && (
-              <Button
-                variant="outline"
-                onClick={() => setSourceImportOwner(activeUserId)}
-              >
-                <Download className="mr-2 h-4 w-4" />
-                {t('recipes.import.button', 'Import a recipe')}
-              </Button>
-            )}
-            {!isActingOnBehalf && activeUserId && (
-              <Button
-                variant="outline"
-                onClick={() => setShowRecipeImport(true)}
-              >
-                {t('recipeImport.title', 'Import Mealie ingredients')}
-              </Button>
-            )}
-            <Button
-              variant="outline"
-              size={isMobile ? 'icon' : 'default'}
-              onClick={toggleEditMode}
-              className={`shrink-0 ${
-                isEditMode
-                  ? 'bg-blue-50 border-blue-200 text-blue-600 dark:bg-blue-900/30 dark:border-blue-800 dark:text-blue-400'
-                  : ''
-              }`}
-              title={
-                isEditMode
-                  ? t('common.cancel', 'Cancel')
-                  : t('common.select', 'Select')
-              }
-            >
-              {isEditMode ? (
-                isMobile ? (
-                  <X className="w-5 h-5" />
-                ) : (
-                  t('common.cancel', 'Cancel')
-                )
-              ) : isMobile ? (
-                <CheckSquare className="w-5 h-5" />
-              ) : (
-                t('common.select', 'Select')
-              )}
-            </Button>
-            <Button
-              onClick={handleCreateNewMeal}
-              size={isMobile ? 'icon' : 'default'}
-              className="shrink-0"
-              title={t('mealManagement.createNewMeal', 'Create New Meal')}
-            >
-              <Plus className={isMobile ? 'h-5 w-5' : 'mr-2 h-4 w-4'} />
-              {!isMobile && (
-                <span>
-                  {t('mealManagement.createNewMeal', 'Create New Meal')}
-                </span>
-              )}
-            </Button>
-          </div>
+        <CardHeader className="pb-4">
+          <SectionHeader
+            icon={ChefHat}
+            tone="amber"
+            eyebrow={t('pageHeader.eyebrows.foods', 'Nutrition Library')}
+            title={t('mealManagement.manageMeals', 'Meal Management')}
+            action={
+              <div className="flex flex-wrap justify-end gap-2">
+                {!isActingOnBehalf && activeUserId && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="rounded-full bg-card"
+                    onClick={() => setShowShoppingList(true)}
+                  >
+                    <ShoppingCart className="mr-1.5 h-4 w-4" />
+                    {t('shoppingList.title', 'Shopping list')}
+                  </Button>
+                )}
+                {showRecipeBook && !isActingOnBehalf && activeUserId && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="rounded-full bg-card"
+                    onClick={() => setSourceImportOwner(activeUserId)}
+                  >
+                    <Download className="mr-1.5 h-4 w-4" />
+                    {t('recipes.import.button', 'Import a recipe')}
+                  </Button>
+                )}
+                {!isActingOnBehalf && activeUserId && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="rounded-full bg-card"
+                    onClick={() => setShowRecipeImport(true)}
+                  >
+                    {t('recipeImport.title', 'Import Mealie ingredients')}
+                  </Button>
+                )}
+                <Button
+                  variant="outline"
+                  size={isMobile ? 'icon' : 'sm'}
+                  onClick={toggleEditMode}
+                  className={`shrink-0 rounded-full ${
+                    isEditMode
+                      ? 'bg-primary/12 border-primary/35 text-primary'
+                      : 'bg-card'
+                  }`}
+                  title={
+                    isEditMode
+                      ? t('common.cancel', 'Cancel')
+                      : t('common.select', 'Select')
+                  }
+                >
+                  {isEditMode ? (
+                    isMobile ? (
+                      <X className="w-4 h-4" />
+                    ) : (
+                      t('common.cancel', 'Cancel')
+                    )
+                  ) : isMobile ? (
+                    <CheckSquare className="w-4 h-4" />
+                  ) : (
+                    t('common.select', 'Select')
+                  )}
+                </Button>
+                <Button
+                  onClick={handleCreateNewMeal}
+                  size={isMobile ? 'icon' : 'sm'}
+                  className="shrink-0 rounded-full px-3.5"
+                  title={t('mealManagement.createNewMeal', 'Create New Meal')}
+                >
+                  <Plus className={isMobile ? 'h-4 w-4' : 'mr-1.5 h-4 w-4'} />
+                  {!isMobile && (
+                    <span>
+                      {t('mealManagement.createNewMeal', 'Create New Meal')}
+                    </span>
+                  )}
+                </Button>
+              </div>
+            }
+          />
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-4 mb-4">

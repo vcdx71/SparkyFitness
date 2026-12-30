@@ -180,10 +180,14 @@ const Labs = () => {
   const loadFailed = customMarkers.isError || latest.isError;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="space-y-6">
       <PageHeader
         eyebrow={t('pageHeader.eyebrows.labs', 'Health Records')}
         title={t('nav.labs', 'Lab results')}
+        description={t(
+          'pageHeader.subtitles.labs',
+          'Track lab biomarkers, reference ranges, and clinical imports.'
+        )}
         actions={
           <div className="flex items-center gap-2">
             <DropdownMenu>
@@ -298,11 +302,11 @@ const Labs = () => {
               }}
             />
           ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start">
               <Card>
-                <CardContent className="p-0">
+                <CardContent className="p-3">
                   <ul
-                    className="divide-y"
+                    className="space-y-1.5"
                     aria-label={t('nav.labs', 'Lab results')}
                   >
                     {markers.map((marker) => (
@@ -314,15 +318,17 @@ const Labs = () => {
                             setSelectedId(marker.id);
                             setFastingFilter('all');
                           }}
-                          className={`flex w-full items-center justify-between gap-2 p-3 text-left hover:bg-accent ${
-                            marker.id === selectedId ? 'bg-accent' : ''
+                          className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                            marker.id === selectedId
+                              ? 'border-primary/40 bg-primary/10 shadow-xs'
+                              : 'border-border/60 bg-muted/20 hover:border-primary/30 hover:bg-muted/35'
                           }`}
                         >
                           <div className="min-w-0">
-                            <div className="truncate font-medium">
+                            <div className="truncate font-semibold text-sm text-foreground">
                               {marker.name}
                             </div>
-                            <div className="text-xs text-muted-foreground">
+                            <div className="text-xs text-muted-foreground tabular-nums">
                               {marker.latest
                                 ? marker.latest.entry_date
                                 : t('labs.noResults', 'No results')}
@@ -330,7 +336,7 @@ const Labs = () => {
                           </div>
                           {marker.latest && (
                             <div className="flex max-w-[60%] shrink-0 items-center gap-2">
-                              <span className="min-w-0 break-words text-sm">
+                              <span className="min-w-0 break-words text-sm font-semibold tabular-nums">
                                 {labResultText(marker.latest)}
                               </span>
                               {statusLabel(marker.latest, marker)}

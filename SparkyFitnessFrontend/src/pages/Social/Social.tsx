@@ -178,6 +178,10 @@ const Social = () => {
       <PageHeader
         eyebrow={t('pageHeader.eyebrows.social', 'Community')}
         title={<Link to="/social">{t('nav.social', 'Social')}</Link>}
+        description={t(
+          'pageHeader.subtitles.social',
+          'Share workouts, meals, and milestones with your community.'
+        )}
         actions={
           <div className="flex items-center gap-1.5">
             <Button

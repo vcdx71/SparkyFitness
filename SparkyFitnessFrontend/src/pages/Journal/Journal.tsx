@@ -52,7 +52,7 @@ import {
   type JournalEditorInitial,
 } from '@/components/journal/JournalEditorDialog';
 import { JournalViewDialog } from '@/components/journal/JournalViewDialog';
-import { PageHeader } from '@/components/PageHeader';
+import { PageHeader, SectionHeader } from '@/components/PageHeader';
 import { cn } from '@/lib/utils';
 
 const DATE_WINDOW_PAST_DAYS = 730;
@@ -301,18 +301,25 @@ const JournalContent = () => {
       <PageHeader
         eyebrow={t('pageHeader.eyebrows.journal', 'Daily Reflection')}
         title={t('nav.journal', 'Journal')}
+        description={t(
+          'pageHeader.subtitles.journal',
+          'Capture reflections, daily prompts, and private notes.'
+        )}
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
         <div className="min-w-0 space-y-5">
           {canWrite && (
             <section className="sf-card rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                {t('journal.startPage', 'Start a page')}
-              </p>
-              <h2 className="mt-1 text-lg font-bold tracking-tight text-foreground">
-                {t('journal.startPageHint', 'How would you like to begin?')}
-              </h2>
+              <SectionHeader
+                icon={Sparkles}
+                tone="amber"
+                eyebrow={t('journal.startPage', 'Start a page')}
+                title={t(
+                  'journal.startPageHint',
+                  'How would you like to begin?'
+                )}
+              />
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
                 {JOURNAL_STARTERS.map((starter) => {
                   const StarterIcon = starter.icon;
@@ -667,10 +674,13 @@ const JournalContent = () => {
             onSelectDate={selectDay}
           />
 
-          <section className="sf-card rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
-            <h2 className="text-base font-bold tracking-tight">
-              {t('journal.insights.kindsOfEntries', 'Kinds of entries')}
-            </h2>
+          <section className="sf-card rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+            <SectionHeader
+              icon={Tag}
+              tone="violet"
+              eyebrow={t('pageHeader.sections.insightsEyebrow', 'Insights')}
+              title={t('journal.insights.kindsOfEntries', 'Kinds of entries')}
+            />
             {stats && stats.categories.length > 0 ? (
               <div className="mt-3 space-y-2.5">
                 {stats.categories.map((item) => (

@@ -1,6 +1,7 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, Sparkles } from 'lucide-react';
+import { SectionHeader } from '@/components/PageHeader';
 import { useTranslation } from 'react-i18next';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { GoalPreset } from '@/types/goals';
@@ -25,33 +26,44 @@ export const GoalPresetsSection = ({
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-2xl font-bold">
-          {t('goals.goalsSettings.goalPresets', 'Goal Presets')}
-        </CardTitle>
-        <Button size="sm" onClick={handleCreatePresetClick}>
-          <PlusCircle className="w-4 h-4 mr-2" />{' '}
-          {t('goals.goalsSettings.createNewPreset', 'Create New Preset')}
-        </Button>
+      <CardHeader className="pb-4">
+        <SectionHeader
+          icon={Sparkles}
+          tone="amber"
+          eyebrow={t('pageHeader.eyebrows.goals', 'Targets & Plans')}
+          title={t('goals.goalsSettings.goalPresets', 'Goal Presets')}
+          action={
+            <Button
+              size="sm"
+              className="rounded-full px-3.5"
+              onClick={handleCreatePresetClick}
+            >
+              <PlusCircle className="w-4 h-4 mr-1.5" />
+              {t('goals.goalsSettings.createNewPreset', 'Create New Preset')}
+            </Button>
+          }
+        />
       </CardHeader>
       <CardContent>
         {goalPresets.length === 0 ? (
-          <p className="text-gray-500">
+          <p className="rounded-xl border border-dashed border-border/70 py-6 text-center text-xs text-muted-foreground">
             {t(
               'goals.goalsSettings.noGoalPresets',
               'No goal presets defined yet. Create one to get started!'
             )}
           </p>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-2.5">
             {goalPresets.map((preset) => (
               <div
                 key={preset.id}
-                className="flex items-center justify-between p-3 border rounded-md"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/20 px-4 py-3 transition-colors hover:border-primary/35 hover:bg-muted/35"
               >
-                <div>
-                  <h4 className="font-semibold">{preset.preset_name}</h4>
-                  <p className="text-sm text-gray-600">
+                <div className="min-w-0">
+                  <h4 className="font-semibold text-sm text-foreground">
+                    {preset.preset_name}
+                  </h4>
+                  <p className="text-xs text-muted-foreground tabular-nums mt-0.5">
                     {t('goals.goalsSettings.presetKcalMacros', {
                       calories: Math.round(
                         convertEnergy(preset.calories, 'kcal', energyUnit)
@@ -71,21 +83,23 @@ export const GoalPresetsSection = ({
                     })}
                   </p>
                 </div>
-                <div className="flex space-x-2">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <Button
                     variant="outline"
                     size="sm"
+                    className="h-8 rounded-full bg-card px-3 text-xs"
                     onClick={() => handleEditPresetClick(preset)}
                   >
-                    <Edit className="w-4 h-4" />{' '}
+                    <Edit className="w-3.5 h-3.5 mr-1" />
                     {t('goals.goalsSettings.edit', 'Edit')}
                   </Button>
                   <Button
-                    variant="destructive"
+                    variant="ghost"
                     size="sm"
+                    className="h-8 rounded-full px-3 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
                     onClick={() => preset.id && handleDeletePreset(preset.id)}
                   >
-                    <Trash2 className="w-4 h-4" />{' '}
+                    <Trash2 className="w-3.5 h-3.5 mr-1" />
                     {t('goals.goalsSettings.delete', 'Delete')}
                   </Button>
                 </div>

@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Activity } from 'lucide-react';
+import { SectionHeader } from '@/components/PageHeader';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfileQuery } from '@/hooks/Settings/useProfile';
@@ -49,13 +51,16 @@ export const GoalBodyFat = () => {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>
-          {t('goals.goalsSettings.bodyFatGoal', 'Body Fat Goal')}
-        </CardTitle>
+      <CardHeader className="pb-4">
+        <SectionHeader
+          icon={Activity}
+          tone="sky"
+          eyebrow={t('pageHeader.sections.bodyTargets', 'Body Targets')}
+          title={t('goals.goalsSettings.bodyFatGoal', 'Body Fat Goal')}
+        />
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs leading-relaxed text-muted-foreground">
           {t(
             'goals.goalsSettings.bodyFatGoalDescription',
             'Your target body fat percentage, for body recomposition. The Body Fat % chart in Reports draws it as a goal line, projects when you will reach it and estimates the weight it means at your current lean mass.'
@@ -67,8 +72,11 @@ export const GoalBodyFat = () => {
             'Body fat readings vary a lot between methods (smart scales, calipers, tape formulas, DEXA) and even day to day on the same scale. Compare readings from one method, taken the same way.'
           )}
         </p>
-        <div className="space-y-1.5 max-w-xs">
-          <Label htmlFor="goal-body-fat" className="text-xs">
+        <div className="space-y-1.5">
+          <Label
+            htmlFor="goal-body-fat"
+            className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+          >
             {t(
               'goals.goalsSettings.bodyFatGoalInputLabel',
               'Body fat goal (%)'
@@ -95,15 +103,21 @@ export const GoalBodyFat = () => {
             </p>
           )}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
+            className="rounded-full"
             onClick={handleSave}
             disabled={saving || draft === null || !isValid}
           >
             {t('goals.goalsSettings.bodyFatGoalSave', 'Save body fat goal')}
           </Button>
           {savedDisplay !== '' && (
-            <Button variant="outline" onClick={handleClear} disabled={saving}>
+            <Button
+              variant="outline"
+              className="rounded-full"
+              onClick={handleClear}
+              disabled={saving}
+            >
               {t('goals.goalsSettings.bodyFatGoalClear', 'Clear')}
             </Button>
           )}

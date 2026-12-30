@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Scale } from 'lucide-react';
+import { SectionHeader } from '@/components/PageHeader';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { usePreferences } from '@/contexts/PreferencesContext';
@@ -106,20 +108,26 @@ export const GoalWeight = () => {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>
-          {t('goals.goalsSettings.goalWeight', 'Goal Weight')}
-        </CardTitle>
+      <CardHeader className="pb-4">
+        <SectionHeader
+          icon={Scale}
+          tone="emerald"
+          eyebrow={t('pageHeader.sections.bodyTargets', 'Body Targets')}
+          title={t('goals.goalsSettings.goalWeight', 'Goal Weight')}
+        />
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs leading-relaxed text-muted-foreground">
           {t(
             'goals.goalsSettings.goalWeightDescription',
             'Your target weight. The weight trend chart uses it to project when you will reach it.'
           )}
         </p>
-        <div className="space-y-1.5 max-w-xs">
-          <Label htmlFor="goal-weight" className="text-xs">
+        <div className="space-y-1.5">
+          <Label
+            htmlFor="goal-weight"
+            className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+          >
             {t('goals.goalsSettings.goalWeightInputLabel', {
               unit: inputUnit,
               defaultValue: 'Goal weight ({{unit}})',
@@ -147,8 +155,11 @@ export const GoalWeight = () => {
             </p>
           )}
         </div>
-        <div className="space-y-1.5 max-w-xs">
-          <Label htmlFor="goal-weight-date" className="text-xs">
+        <div className="space-y-1.5">
+          <Label
+            htmlFor="goal-weight-date"
+            className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+          >
             {t(
               'goals.goalsSettings.goalWeightDateLabel',
               'Target date (optional)'
@@ -168,12 +179,21 @@ export const GoalWeight = () => {
             )}
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button onClick={handleSave} disabled={saving || !dirty || !isValid}>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            className="rounded-full"
+            onClick={handleSave}
+            disabled={saving || !dirty || !isValid}
+          >
             {t('goals.goalsSettings.goalWeightSave', 'Save goal weight')}
           </Button>
           {savedDisplay !== '' && (
-            <Button variant="outline" onClick={handleClear} disabled={saving}>
+            <Button
+              variant="outline"
+              className="rounded-full"
+              onClick={handleClear}
+              disabled={saving}
+            >
               {t('goals.goalsSettings.goalWeightClear', 'Clear')}
             </Button>
           )}

@@ -148,6 +148,10 @@ const Settings = () => {
       <PageHeader
         eyebrow={t('pageHeader.eyebrows.settings', 'Account & Preferences')}
         title={t('nav.settings', 'Settings')}
+        description={t(
+          'pageHeader.subtitles.settings',
+          'Customize themes, features, nutrition preferences, and integrations.'
+        )}
       />
       <Tabs value={activeTab} className="w-full">
         <PendingRequestsCard />

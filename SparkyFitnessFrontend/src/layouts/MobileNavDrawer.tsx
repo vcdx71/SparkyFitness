@@ -129,7 +129,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             <button
               type="button"
               onClick={() => go(streak.targetPath)}
-              className="mb-2 block w-full rounded-2xl bg-foreground px-3.5 py-3 text-left text-background shadow-sm transition-all hover:opacity-95 dark:border dark:border-primary/30 dark:bg-gradient-to-br dark:from-primary/20 dark:via-card dark:to-card dark:text-foreground"
+              className="mb-2 block w-full rounded-2xl bg-foreground px-3.5 py-3 text-left text-background shadow-sm transition-all hover:opacity-95 dark:border dark:border-primary/30 dark:bg-card dark:bg-gradient-to-br dark:from-primary/18 dark:via-card dark:to-card dark:text-foreground"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-medium opacity-75">

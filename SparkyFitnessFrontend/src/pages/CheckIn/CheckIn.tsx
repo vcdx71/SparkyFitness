@@ -40,17 +40,19 @@ import { OralCareSection } from './OralCareSection';
 import { BloodPressureSection } from './BloodPressureSection';
 import { FeatureRoute } from '@/components/FeatureRoute';
 import { useWebFeatures } from '@/hooks/Settings/useWebFeatures';
-import { PageHeader } from '@/components/PageHeader';
+import { PageHeader, SectionHeader } from '@/components/PageHeader';
 import {
   PILL_TAB_RAIL_CLASS,
   pillTabClass,
 } from '@/components/pageHeaderStyles';
 import { cn } from '@/lib/utils';
+import { formatWeight } from '@/utils/numberFormatting';
 
 const CheckIn = () => {
   const { user } = useAuth();
   const { activeUserId } = useActiveUser();
-  const { convertWeight, convertMeasurement } = usePreferences();
+  const { convertWeight, convertMeasurement, weightUnit, measurementUnit } =
+    usePreferences();
 
   const currentUserId = activeUserId || user?.id;
 
@@ -191,11 +193,21 @@ const CheckIn = () => {
     });
   };
 
+  const snapshotWeight = weight || (placeholders.weight?.toString() ?? '');
+  const snapshotBodyFat =
+    bodyFatPercentage || (placeholders.bodyFatPercentage?.toString() ?? '');
+  const snapshotWaist = waist || (placeholders.waist?.toString() ?? '');
+  const snapshotSteps = steps || '';
+
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow={t('pageHeader.eyebrows.checkIn', 'Daily Check-In')}
         title={t('nav.checkIn', 'Check-In')}
+        description={t(
+          'pageHeader.subtitles.checkIn',
+          'Log weight, body composition, sleep, mood, and daily vitals.'
+        )}
         actions={
           <DayNavigator
             selectedDate={selectedDate}
@@ -283,63 +295,119 @@ const CheckIn = () => {
 
         <TabsContent
           value="measurements"
-          className="focus-visible:outline-none space-y-6"
+          className="focus-visible:outline-none"
         >
-          <CheckInForm
-            derivedIndices={derivedIndices}
-            hasRecordedBodyFat={hasRecordedBodyFat}
-            activeUserId={currentUserId}
-            bodyFatPercentage={bodyFatPercentage}
-            boneMassKg={boneMassKg}
-            bodyWaterPercentage={bodyWaterPercentage}
-            muscleMassKg={muscleMassKg}
-            bmr={bmr}
-            customCategories={customCategories}
-            selectedDate={selectedDate}
-            customNotes={customNotes}
-            customPlaceholders={customPlaceholders}
-            customValues={customValues}
-            handleCalculateBodyFat={handleCalculateBodyFat}
-            handleSubmit={handleSubmit}
-            height={height}
-            hips={hips}
-            loading={loading}
-            neck={neck}
-            placeholders={placeholders}
-            setBodyFatPercentage={setBodyFatPercentage}
-            setBoneMassKg={setBoneMassKg}
-            setBodyWaterPercentage={setBodyWaterPercentage}
-            setMuscleMassKg={setMuscleMassKg}
-            setBmr={setBmr}
-            setCustomNotes={setCustomNotes}
-            setCustomValues={setCustomValues}
-            setHeight={setHeight}
-            setHips={setHips}
-            setNeck={setNeck}
-            setSteps={setSteps}
-            setUseMostRecentForCalculation={setUseMostRecentForCalculation}
-            setWaist={setWaist}
-            setWeight={setWeight}
-            shouldConvertCustomMeasurement={shouldConvertCustomMeasurement}
-            steps={steps}
-            useMostRecentForCalculation={useMostRecentForCalculation}
-            waist={waist}
-            weight={weight}
-          />
-          <RecentActivity
-            convertMeasurement={convertMeasurement}
-            convertWeight={convertWeight}
-            handleDeleteMeasurementClick={handleDeleteMeasurementClick}
-            recentMeasurements={recentMeasurements.filter(
-              (m) => m.type === 'standard' || m.type === 'custom'
-            )}
-            shouldConvertCustomMeasurement={shouldConvertCustomMeasurement}
-            title={t('checkIn.recentMeasurements', 'Recent Measurements')}
-            description={t(
-              'checkIn.recentMeasurementsDescription',
-              'Your latest logged weight, body metrics, and custom categories.'
-            )}
-          />
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+            <CheckInForm
+              derivedIndices={derivedIndices}
+              hasRecordedBodyFat={hasRecordedBodyFat}
+              activeUserId={currentUserId}
+              bodyFatPercentage={bodyFatPercentage}
+              boneMassKg={boneMassKg}
+              bodyWaterPercentage={bodyWaterPercentage}
+              muscleMassKg={muscleMassKg}
+              bmr={bmr}
+              customCategories={customCategories}
+              selectedDate={selectedDate}
+              customNotes={customNotes}
+              customPlaceholders={customPlaceholders}
+              customValues={customValues}
+              handleCalculateBodyFat={handleCalculateBodyFat}
+              handleSubmit={handleSubmit}
+              height={height}
+              hips={hips}
+              loading={loading}
+              neck={neck}
+              placeholders={placeholders}
+              setBodyFatPercentage={setBodyFatPercentage}
+              setBoneMassKg={setBoneMassKg}
+              setBodyWaterPercentage={setBodyWaterPercentage}
+              setMuscleMassKg={setMuscleMassKg}
+              setBmr={setBmr}
+              setCustomNotes={setCustomNotes}
+              setCustomValues={setCustomValues}
+              setHeight={setHeight}
+              setHips={setHips}
+              setNeck={setNeck}
+              setSteps={setSteps}
+              setUseMostRecentForCalculation={setUseMostRecentForCalculation}
+              setWaist={setWaist}
+              setWeight={setWeight}
+              shouldConvertCustomMeasurement={shouldConvertCustomMeasurement}
+              steps={steps}
+              useMostRecentForCalculation={useMostRecentForCalculation}
+              waist={waist}
+              weight={weight}
+            />
+
+            <div className="space-y-5">
+              <section className="sf-card rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+                <SectionHeader
+                  icon={Activity}
+                  tone="emerald"
+                  eyebrow={t('pageHeader.sections.snapshot', 'Latest Snapshot')}
+                  title={t('pageHeader.sections.bodyMetrics', 'Body metrics')}
+                />
+                <div className="mt-4 grid grid-cols-2 gap-2.5">
+                  <div className="rounded-xl border border-border/70 bg-muted/25 p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.09em] text-muted-foreground">
+                      {t('checkIn.weight', 'Weight')}
+                    </p>
+                    <p className="mt-1 text-lg font-bold tabular-nums text-foreground">
+                      {snapshotWeight
+                        ? formatWeight(Number(snapshotWeight), weightUnit)
+                        : '—'}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border/70 bg-muted/25 p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.09em] text-muted-foreground">
+                      {t('checkIn.bodyFatPercentage', 'Body Fat %')}
+                    </p>
+                    <p className="mt-1 text-lg font-bold tabular-nums text-foreground">
+                      {snapshotBodyFat
+                        ? `${Number(snapshotBodyFat).toFixed(1)}%`
+                        : '—'}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border/70 bg-muted/25 p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.09em] text-muted-foreground">
+                      {t('checkIn.steps', 'Steps')}
+                    </p>
+                    <p className="mt-1 text-lg font-bold tabular-nums text-foreground">
+                      {snapshotSteps
+                        ? Number(snapshotSteps).toLocaleString()
+                        : '—'}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border/70 bg-muted/25 p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.09em] text-muted-foreground">
+                      {t('checkIn.waist', 'Waist')}
+                    </p>
+                    <p className="mt-1 text-lg font-bold tabular-nums text-foreground">
+                      {snapshotWaist
+                        ? `${Number(snapshotWaist).toFixed(1)} ${measurementUnit}`
+                        : '—'}
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              <RecentActivity
+                convertMeasurement={convertMeasurement}
+                convertWeight={convertWeight}
+                handleDeleteMeasurementClick={handleDeleteMeasurementClick}
+                recentMeasurements={recentMeasurements.filter(
+                  (m) => m.type === 'standard' || m.type === 'custom'
+                )}
+                shouldConvertCustomMeasurement={shouldConvertCustomMeasurement}
+                title={t('checkIn.recentMeasurements', 'Recent Measurements')}
+                description={t(
+                  'checkIn.recentMeasurementsDescription',
+                  'Your latest logged weight, body metrics, and custom categories.'
+                )}
+              />
+            </div>
+          </div>
         </TabsContent>
 
         <TabsContent value="mindfulness" className="focus-visible:outline-none">

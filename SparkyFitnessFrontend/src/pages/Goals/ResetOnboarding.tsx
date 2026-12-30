@@ -1,6 +1,7 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { RotateCcw } from 'lucide-react';
+import { SectionHeader } from '@/components/PageHeader';
 import { useTranslation } from 'react-i18next';
 import { useResetOnboarding } from '@/hooks/Onboarding/useOnboarding';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
@@ -31,13 +32,16 @@ export const ResetOnboarding = () => {
   if (isActingOnBehalf) return null;
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>
-          {t('goals.goalsSettings.resetOnboarding', 'Reset Onboarding')}
-        </CardTitle>
+      <CardHeader className="pb-3">
+        <SectionHeader
+          icon={RotateCcw}
+          tone="rose"
+          eyebrow={t('pageHeader.sections.accountSetup', 'Setup')}
+          title={t('goals.goalsSettings.resetOnboarding', 'Reset Onboarding')}
+        />
       </CardHeader>
       <CardContent>
-        <p className="text-sm text-muted-foreground mb-4">
+        <p className="text-xs leading-relaxed text-muted-foreground mb-4">
           {t(
             'goals.goalsSettings.resetOnboardingDescription',
             'Reset your onboarding status to revisit the initial questionnaire. You will be signed out after resetting.'
@@ -46,9 +50,10 @@ export const ResetOnboarding = () => {
         <Button
           onClick={handleResetOnboarding}
           disabled={saving}
-          variant="destructive"
+          variant="outline"
+          className="rounded-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
         >
-          <RotateCcw className="h-4 w-4 mr-2" />
+          <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
           {t('goals.goalsSettings.resetOnboarding', 'Reset Onboarding')}
         </Button>
       </CardContent>

@@ -36,10 +36,10 @@ export default function DiarySelectionActions(
     <>
       <div
         className={cn(
-          'flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-border/80 bg-card/95 backdrop-blur-md px-3.5 py-2.5 shadow-xl',
+          'flex flex-wrap items-center gap-2',
           inline
-            ? 'sticky bottom-0 z-20 mt-4 w-full justify-between'
-            : 'fixed bottom-20 sm:bottom-5 left-1/2 z-40 w-max max-w-[95vw] -translate-x-1/2'
+            ? 'w-full justify-between'
+            : 'fixed bottom-20 sm:bottom-5 left-1/2 z-40 w-max max-w-[95vw] -translate-x-1/2 justify-center rounded-2xl border border-border/80 bg-card/95 backdrop-blur-md px-3.5 py-2.5 shadow-xl'
         )}
       >
         <span className="px-2 text-sm font-semibold tabular-nums" role="status">

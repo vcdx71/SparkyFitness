@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { toDisplayCarbs } from '@workspace/shared';
 import { useOnChange } from '@/hooks/useOnChange';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -33,6 +33,7 @@ import {
   Trash2,
   Star,
   Globe2,
+  Utensils,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -95,7 +96,7 @@ import {
 } from '@/utils/foodProviderLabels';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { getEnergyUnitString } from '@/utils/nutritionCalculations';
-import { PageHeader } from '@/components/PageHeader';
+import { PageHeader, SectionHeader } from '@/components/PageHeader';
 
 const FoodDatabaseManager = () => {
   const { t } = useTranslation();
@@ -673,14 +674,21 @@ const FoodDatabaseManager = () => {
       <PageHeader
         eyebrow={t('pageHeader.eyebrows.foods', 'Nutrition Library')}
         title={t('nav.foods', 'Foods')}
+        description={t(
+          'pageHeader.subtitles.foods',
+          'Manage your food library, saved meals, and weekly planner.'
+        )}
       />
 
       {/* Food Database Section */}
       <Card>
         <CardHeader className="pb-4">
-          <CardTitle className="text-lg sm:text-xl font-bold tracking-tight">
-            {t('foodDatabaseManager.foodDatabase', 'Food Database')}
-          </CardTitle>
+          <SectionHeader
+            icon={Utensils}
+            tone="emerald"
+            eyebrow={t('pageHeader.sections.foodLibrary', 'Food Library')}
+            title={t('foodDatabaseManager.foodDatabase', 'Food Database')}
+          />
         </CardHeader>
         <CardContent>
           {/* Controls */}

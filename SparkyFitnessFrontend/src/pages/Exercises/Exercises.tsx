@@ -1,7 +1,7 @@
 import { useState, useMemo, lazy, Suspense } from 'react';
 import { useOnChange } from '@/hooks/useOnChange';
 import { useTranslation } from 'react-i18next';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -28,6 +28,7 @@ import {
   Video,
   Search,
   Filter,
+  Dumbbell,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -79,7 +80,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { getEnergyUnitString } from '@/utils/nutritionCalculations';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { Exercise as ExerciseInterface } from '@/types/exercises';
-import { PageHeader } from '@/components/PageHeader';
+import { PageHeader, SectionHeader } from '@/components/PageHeader';
 
 // three.js and the body tracker load only when a guide is opened.
 const MovementGuideDialog = lazy(
@@ -483,14 +484,24 @@ const ExerciseDatabaseManager = () => {
       <PageHeader
         eyebrow={t('pageHeader.eyebrows.exercises', 'Training Library')}
         title={t('nav.exercises', 'Exercises')}
+        description={t(
+          'pageHeader.subtitles.exercises',
+          'Manage exercises, workout presets, plans, and gear.'
+        )}
       />
 
       {/* Exercises Section */}
       <Card>
         <CardHeader className="pb-4">
-          <CardTitle className="text-lg sm:text-xl font-bold tracking-tight">
-            {t('exercise.databaseManager.cardTitle', 'Exercises')}
-          </CardTitle>
+          <SectionHeader
+            icon={Dumbbell}
+            tone="rose"
+            eyebrow={t(
+              'pageHeader.sections.exerciseLibrary',
+              'Exercise Library'
+            )}
+            title={t('exercise.databaseManager.cardTitle', 'Exercises')}
+          />
         </CardHeader>
         <CardContent className="pt-0">
           <div className="flex flex-col gap-4 mb-4">

@@ -77,6 +77,10 @@ const Challenges = () => {
     <PageHeader
       eyebrow={t('pageHeader.eyebrows.challenges', 'Group Progress')}
       title={t('challenges.title', 'Challenges')}
+      description={t(
+        'pageHeader.subtitles.challenges',
+        'Compete with friends and family across custom fitness periods.'
+      )}
       actions={
         available && !challengeId ? (
           <div className="flex gap-2">

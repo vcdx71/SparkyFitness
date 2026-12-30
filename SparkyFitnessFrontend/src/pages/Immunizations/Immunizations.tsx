@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileSpreadsheet, FileUp, Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+  FileSpreadsheet,
+  FileUp,
+  Pencil,
+  Plus,
+  ShieldCheck,
+  Trash2,
+} from 'lucide-react';
 import {
   immunizationDueStatus,
   immunizationsWithOpenDueDates,
@@ -21,7 +28,7 @@ import {
 import ImmunizationDialog from './ImmunizationDialog';
 import ImmunizationImportDialog from './ImmunizationImportDialog';
 import ClinicalRecordImportDialog from '@/pages/Settings/ClinicalRecordImportDialog';
-import { PageHeader } from '@/components/PageHeader';
+import { PageHeader, SectionHeader } from '@/components/PageHeader';
 
 const ImmunizationsPage = () => {
   const { t } = useTranslation();
@@ -62,31 +69,54 @@ const ImmunizationsPage = () => {
     return null;
   };
 
+  const overdueCount = records.filter(
+    (r) =>
+      openDueIds.has(r.id) &&
+      immunizationDueStatus(r.next_due_on, today) === 'overdue'
+  ).length;
+  const dueSoonCount = records.filter(
+    (r) =>
+      openDueIds.has(r.id) &&
+      immunizationDueStatus(r.next_due_on, today) === 'due_soon'
+  ).length;
+  const attentionCount = overdueCount + dueSoonCount;
+  const upToDateCount = Math.max(0, records.length - attentionCount);
+
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="space-y-6">
       <PageHeader
         eyebrow={t('pageHeader.eyebrows.immunizations', 'Health Records')}
         title={t('nav.immunizations', 'Immunizations')}
+        description={t(
+          'pageHeader.subtitles.immunizations',
+          'Keep vaccine records and upcoming due dates in one place.'
+        )}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outline"
-              className="rounded-full bg-card"
+              size="sm"
+              className="rounded-full bg-card h-9 px-3.5"
               onClick={() => setImportOpen(true)}
             >
-              <FileUp className="mr-2 h-4 w-4" />
+              <FileUp className="mr-1.5 h-4 w-4" />
               {t('immunizations.import.cta', 'Import from a record')}
             </Button>
             <Button
               variant="outline"
-              className="rounded-full bg-card"
+              size="sm"
+              className="rounded-full bg-card h-9 px-3.5"
               onClick={() => setClinicalImportOpen(true)}
             >
-              <FileSpreadsheet className="mr-2 h-4 w-4" />
+              <FileSpreadsheet className="mr-1.5 h-4 w-4" />
               {t('immunizations.import.clinicalCta', 'From C-CDA (XML / zip)')}
             </Button>
-            <Button className="rounded-full" onClick={() => setAddOpen(true)}>
-              <Plus className="mr-2 h-4 w-4" />
+            <Button
+              size="sm"
+              className="rounded-full h-9 px-4"
+              onClick={() => setAddOpen(true)}
+            >
+              <Plus className="mr-1.5 h-4 w-4" />
               {t('immunizations.add', 'Add immunization')}
             </Button>
           </div>
@@ -94,7 +124,7 @@ const ImmunizationsPage = () => {
       />
 
       {immunizations.isLoading ? (
-        <Skeleton className="h-48 w-full" />
+        <Skeleton className="h-48 w-full rounded-2xl" />
       ) : immunizations.isError ? (
         <Card>
           <CardContent
@@ -107,73 +137,110 @@ const ImmunizationsPage = () => {
             )}
           </CardContent>
         </Card>
-      ) : records.length === 0 ? (
-        <Card>
-          <CardContent className="py-10 text-center text-muted-foreground">
-            {t(
-              'immunizations.empty',
-              'No immunizations yet. Add the vaccines you have had to keep them in one place.'
-            )}
-          </CardContent>
-        </Card>
       ) : (
-        <Card>
-          <CardContent className="p-0">
-            <ul
-              className="divide-y"
-              aria-label={t('nav.immunizations', 'Immunizations')}
-            >
-              {records.map((record) => (
-                <li
-                  key={record.id}
-                  className="flex items-center justify-between gap-2 p-3"
-                >
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium">
-                        {record.vaccine_name}
-                        {record.dose_number
-                          ? ` · ${t('immunizations.doseShort', 'Dose {{n}}', { n: record.dose_number })}`
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+          <section className="sf-card rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+            <SectionHeader
+              icon={ShieldCheck}
+              tone="emerald"
+              eyebrow={t('pageHeader.sections.recordsEyebrow', 'Records')}
+              title={t('nav.immunizations', 'Immunizations')}
+            />
+            {records.length === 0 ? (
+              <div className="mt-4 rounded-xl border border-dashed border-border/70 py-10 text-center text-sm text-muted-foreground">
+                {t(
+                  'immunizations.empty',
+                  'No immunizations yet. Add the vaccines you have had to keep them in one place.'
+                )}
+              </div>
+            ) : (
+              <ul
+                className="mt-4 space-y-2.5"
+                aria-label={t('nav.immunizations', 'Immunizations')}
+              >
+                {records.map((record) => (
+                  <li
+                    key={record.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/20 px-4 py-3 transition-colors hover:border-primary/35 hover:bg-muted/35"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold text-sm text-foreground">
+                          {record.vaccine_name}
+                          {record.dose_number
+                            ? ` · ${t('immunizations.doseShort', 'Dose {{n}}', { n: record.dose_number })}`
+                            : ''}
+                        </span>
+                        {dueBadge(record)}
+                      </div>
+                      <div className="mt-0.5 text-xs text-muted-foreground tabular-nums">
+                        {record.administered_on}
+                        {record.administered_by
+                          ? ` · ${record.administered_by}`
                           : ''}
-                      </span>
-                      {dueBadge(record)}
+                        {record.next_due_on
+                          ? ` · ${t('immunizations.nextDueOn', 'Next due {{date}}', { date: record.next_due_on })}`
+                          : ''}
+                      </div>
                     </div>
-                    <div className="text-xs text-muted-foreground">
-                      {record.administered_on}
-                      {record.administered_by
-                        ? ` · ${record.administered_by}`
-                        : ''}
-                      {record.next_due_on
-                        ? ` · ${t('immunizations.nextDueOn', 'Next due {{date}}', { date: record.next_due_on })}`
-                        : ''}
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground"
+                        aria-label={t('common.edit', 'Edit')}
+                        onClick={() => setEditing(record)}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-8 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                        aria-label={t(
+                          'immunizations.deleteTitle',
+                          'Delete immunization'
+                        )}
+                        onClick={() => setDeleting(record)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      aria-label={t('common.edit', 'Edit')}
-                      onClick={() => setEditing(record)}
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      aria-label={t(
-                        'immunizations.deleteTitle',
-                        'Delete immunization'
-                      )}
-                      onClick={() => setDeleting(record)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <aside className="space-y-4">
+            <section className="sf-card rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+              <SectionHeader
+                icon={ShieldCheck}
+                tone="sky"
+                eyebrow={t('pageHeader.sections.statusEyebrow', 'Overview')}
+                title={t('pageHeader.sections.summaryTitle', 'Summary')}
+              />
+              <div className="mt-4 grid grid-cols-2 gap-2.5">
+                <div className="rounded-xl border border-border/70 bg-muted/25 p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.09em] text-muted-foreground">
+                    {t('pageHeader.sections.upToDateCount', 'Up to date')}
+                  </p>
+                  <p className="mt-1 text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+                    {upToDateCount}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-border/70 bg-muted/25 p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.09em] text-muted-foreground">
+                    {t('pageHeader.sections.dueCount', 'Due / Overdue')}
+                  </p>
+                  <p className="mt-1 text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
+                    {attentionCount}
+                  </p>
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
       )}
 
       {(addOpen || editing) && (

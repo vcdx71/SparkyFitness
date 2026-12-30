@@ -19,6 +19,10 @@ const AdminPage = () => {
       <PageHeader
         eyebrow={t('pageHeader.eyebrows.admin', 'Server Administration')}
         title={t('nav.admin', 'Admin')}
+        description={t(
+          'pageHeader.subtitles.admin',
+          'Configure authentication, providers, global features, and backups.'
+        )}
       />
       <div className="flex flex-col space-y-4">
         <AuthenticationSettings />

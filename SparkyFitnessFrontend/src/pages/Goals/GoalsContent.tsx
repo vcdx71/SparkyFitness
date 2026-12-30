@@ -147,6 +147,10 @@ export const GoalsContent = ({
       <PageHeader
         eyebrow={t('pageHeader.eyebrows.goals', 'Targets & Plans')}
         title={t('goals.goalsSettings.title', 'Goals Settings')}
+        description={t(
+          'pageHeader.subtitles.goals',
+          'Tune daily nutrition targets, body goals, and weekly schedules.'
+        )}
         actions={
           <Badge
             variant="secondary"
@@ -158,30 +162,43 @@ export const GoalsContent = ({
         }
       />
 
-      {/* Goal Weight */}
-      <GoalWeight />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+        <div className="min-w-0 space-y-6">
+          {/* Daily Goals */}
+          <DailyGoals
+            today={today}
+            goals={goals}
+            setGoals={setGoals}
+            visibleNutrients={visibleNutrients}
+          />
 
-      {/* Body Fat Goal */}
-      <GoalBodyFat />
+          {/* Goal Presets Section */}
+          <GoalPresetsSection
+            goalPresets={goalPresets}
+            handleCreatePresetClick={handleCreatePresetClick}
+            handleDeletePreset={handleDeletePreset}
+            handleEditPresetClick={handleEditPresetClick}
+          />
 
-      {/* Reset Onboarding */}
-      <ResetOnboarding />
+          {/* Weekly Goal Plans Section */}
+          <WeeklyGoalPlansSection
+            handleCreateWeeklyPlanClick={handleCreateWeeklyPlanClick}
+            handleDeleteWeeklyPlan={handleDeleteWeeklyPlan}
+            handleEditWeeklyPlanClick={handleEditWeeklyPlanClick}
+          />
+        </div>
 
-      {/* Daily Goals */}
-      <DailyGoals
-        today={today}
-        goals={goals}
-        setGoals={setGoals}
-        visibleNutrients={visibleNutrients}
-      />
+        <aside className="min-w-0 space-y-5">
+          {/* Goal Weight */}
+          <GoalWeight />
 
-      {/* Goal Presets Section */}
-      <GoalPresetsSection
-        goalPresets={goalPresets}
-        handleCreatePresetClick={handleCreatePresetClick}
-        handleDeletePreset={handleDeletePreset}
-        handleEditPresetClick={handleEditPresetClick}
-      />
+          {/* Body Fat Goal */}
+          <GoalBodyFat />
+
+          {/* Reset Onboarding */}
+          <ResetOnboarding />
+        </aside>
+      </div>
 
       {/* Goal Preset Dialog */}
       <GoalPresetDialog
@@ -190,12 +207,6 @@ export const GoalsContent = ({
         onOpenChange={setIsPresetDialogOpen}
         preset={presetToEdit}
         visibleNutrients={visibleNutrients}
-      />
-      {/* Weekly Goal Plans Section */}
-      <WeeklyGoalPlansSection
-        handleCreateWeeklyPlanClick={handleCreateWeeklyPlanClick}
-        handleDeleteWeeklyPlan={handleDeleteWeeklyPlan}
-        handleEditWeeklyPlanClick={handleEditWeeklyPlanClick}
       />
 
       {/* Weekly Goal Plan Dialog */}

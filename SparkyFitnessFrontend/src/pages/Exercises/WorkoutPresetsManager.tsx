@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { todayInZone } from '@workspace/shared';
 import { formatDateToYYYYMMDD } from '@/lib/utils';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -503,89 +504,111 @@ const WorkoutPresetsManager = () => {
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
-          <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight">
-            {t(
+        <CardHeader className="pb-4">
+          <SectionHeader
+            icon={Play}
+            tone="primary"
+            eyebrow={t('workoutPresetForm.eyebrow', 'Workout Preset')}
+            title={t(
               'exercise.databaseManager.workoutPresetsCardTitle',
               'Workout Presets'
             )}
-          </CardTitle>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size={isMobile ? 'icon' : 'default'}
-              onClick={toggleEditMode}
-              className={`shrink-0 ${
-                isEditMode
-                  ? 'bg-blue-50 border-blue-200 text-blue-600 dark:bg-blue-900/30 dark:border-blue-800 dark:text-blue-400'
-                  : ''
-              }`}
-              title={
-                isEditMode
-                  ? t('common.cancel', 'Cancel')
-                  : t('common.select', 'Select')
-              }
-            >
-              {isEditMode ? (
-                isMobile ? (
-                  <X className="w-5 h-5" />
-                ) : (
-                  t('common.cancel', 'Cancel')
-                )
-              ) : isMobile ? (
-                <CheckSquare className="w-5 h-5" />
-              ) : (
-                t('common.select', 'Select')
-              )}
-            </Button>
-            <Button
-              variant="outline"
-              size={isMobile ? 'icon' : 'default'}
-              onClick={() => setIsStartWorkoutDialogOpen(true)}
-              className="shrink-0"
-              title={t('workoutPresetsManager.startWorkout', 'Start Workout')}
-            >
-              <Play className={isMobile ? 'w-5 h-5' : 'h-4 w-4 mr-2'} />
-              {!isMobile && (
-                <span>
-                  {t('workoutPresetsManager.startWorkout', 'Start Workout')}
-                </span>
-              )}
-            </Button>
-            {!isActingOnBehalf && (
-              <Button
-                variant="outline"
-                size={isMobile ? 'icon' : 'default'}
-                onClick={() => setIsImportDialogOpen(true)}
-                className="shrink-0"
-                title={t('workoutPrograms.import.fromFile', 'Import from file')}
-              >
-                <Upload className={isMobile ? 'w-5 h-5' : 'h-4 w-4 mr-2'} />
-                {!isMobile && (
-                  <span>
-                    {t('workoutPrograms.import.fromFile', 'Import from file')}
-                  </span>
+            action={
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="outline"
+                  size={isMobile ? 'icon' : 'sm'}
+                  onClick={toggleEditMode}
+                  className={`shrink-0 rounded-full ${
+                    isEditMode
+                      ? 'bg-primary/12 border-primary/35 text-primary'
+                      : 'bg-card'
+                  }`}
+                  title={
+                    isEditMode
+                      ? t('common.cancel', 'Cancel')
+                      : t('common.select', 'Select')
+                  }
+                >
+                  {isEditMode ? (
+                    isMobile ? (
+                      <X className="w-4 h-4" />
+                    ) : (
+                      t('common.cancel', 'Cancel')
+                    )
+                  ) : isMobile ? (
+                    <CheckSquare className="w-4 h-4" />
+                  ) : (
+                    t('common.select', 'Select')
+                  )}
+                </Button>
+                <Button
+                  variant="outline"
+                  size={isMobile ? 'icon' : 'sm'}
+                  onClick={() => setIsStartWorkoutDialogOpen(true)}
+                  className="shrink-0 rounded-full bg-card"
+                  title={t(
+                    'workoutPresetsManager.startWorkout',
+                    'Start Workout'
+                  )}
+                >
+                  <Play className={isMobile ? 'w-4 h-4' : 'h-4 w-4 mr-1.5'} />
+                  {!isMobile && (
+                    <span>
+                      {t('workoutPresetsManager.startWorkout', 'Start Workout')}
+                    </span>
+                  )}
+                </Button>
+                {!isActingOnBehalf && (
+                  <Button
+                    variant="outline"
+                    size={isMobile ? 'icon' : 'sm'}
+                    onClick={() => setIsImportDialogOpen(true)}
+                    className="shrink-0 rounded-full bg-card"
+                    title={t(
+                      'workoutPrograms.import.fromFile',
+                      'Import from file'
+                    )}
+                  >
+                    <Upload
+                      className={isMobile ? 'w-4 h-4' : 'h-4 w-4 mr-1.5'}
+                    />
+                    {!isMobile && (
+                      <span>
+                        {t(
+                          'workoutPrograms.import.fromFile',
+                          'Import from file'
+                        )}
+                      </span>
+                    )}
+                  </Button>
                 )}
-              </Button>
-            )}
-            <Button
-              onClick={() => setIsAddPresetDialogOpen(true)}
-              size={isMobile ? 'icon' : 'default'}
-              className="shrink-0"
-              title={t('workoutPresetsManager.addPresetButton', 'Add presets')}
-            >
-              <Plus className={isMobile ? 'w-5 h-5' : 'h-4 w-4 mr-2'} />
-              {!isMobile && (
-                <span>
-                  {t('workoutPresetsManager.addPresetButton', 'Add presets')}
-                </span>
-              )}
-            </Button>
-          </div>
+                <Button
+                  onClick={() => setIsAddPresetDialogOpen(true)}
+                  size={isMobile ? 'icon' : 'sm'}
+                  className="shrink-0 rounded-full px-3.5"
+                  title={t(
+                    'workoutPresetsManager.addPresetButton',
+                    'Add presets'
+                  )}
+                >
+                  <Plus className={isMobile ? 'w-4 h-4' : 'h-4 w-4 mr-1.5'} />
+                  {!isMobile && (
+                    <span>
+                      {t(
+                        'workoutPresetsManager.addPresetButton',
+                        'Add presets'
+                      )}
+                    </span>
+                  )}
+                </Button>
+              </div>
+            }
+          />
         </CardHeader>
         <CardContent>
           {presets.length === 0 && !isLoading ? (
-            <p className="text-center text-gray-400 py-10 italic">
+            <p className="rounded-xl border border-dashed border-border/70 py-10 text-center text-sm text-muted-foreground">
               {t(
                 'workoutPresetsManager.noPresetsFound',
                 'No workout presets found.'

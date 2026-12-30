@@ -5898,6 +5898,42 @@
       "social": "Community",
       "settings": "Account & Preferences",
       "admin": "Server Administration"
+    },
+    "subtitles": {
+      "checkIn": "Log weight, body composition, sleep, mood, and daily vitals.",
+      "journal": "Capture reflections, daily prompts, and private notes.",
+      "foods": "Manage your food library, saved meals, and weekly planner.",
+      "exercises": "Manage exercises, workout presets, plans, and gear.",
+      "goals": "Tune daily nutrition targets, body goals, and weekly schedules.",
+      "reports": "Explore trends across nutrition, measurements, sleep, and training.",
+      "labs": "Track lab biomarkers, reference ranges, and clinical imports.",
+      "immunizations": "Keep vaccine records and upcoming due dates in one place.",
+      "injuries": "Log pain check-ins and track recovery over time.",
+      "challenges": "Compete with friends and family across custom fitness periods.",
+      "achievements": "Track XP, levels, weekly quests, and earned badges.",
+      "social": "Share workouts, meals, and milestones with your community.",
+      "settings": "Customize themes, features, nutrition preferences, and integrations.",
+      "admin": "Configure authentication, providers, global features, and backups."
+    },
+    "sections": {
+      "bodyVitals": "Body & Vitals",
+      "recentLogs": "Recent Logs",
+      "snapshot": "Latest Snapshot",
+      "bodyMetrics": "Body metrics",
+      "foodLibrary": "Food Library",
+      "exerciseLibrary": "Exercise Library",
+      "bodyTargets": "Body Targets",
+      "dailyTargets": "Daily Targets",
+      "accountSetup": "Setup",
+      "calendarEyebrow": "Calendar",
+      "insightsEyebrow": "Insights",
+      "statusEyebrow": "Overview",
+      "summaryTitle": "Summary",
+      "recordsEyebrow": "Records",
+      "openCount": "Open",
+      "recoveredCount": "Recovered",
+      "dueCount": "Due / Overdue",
+      "upToDateCount": "Up to date"
     }
   },
   "nutrientGoalDirection": {

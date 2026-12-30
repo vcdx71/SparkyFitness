@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -24,7 +24,8 @@ import {
   type DerivedBodyIndexKey,
 } from '@workspace/shared';
 import { CheckInPlaceholders } from '@/types/checkin';
-import { History, ScanLine } from 'lucide-react';
+import { Activity, History, ScanLine } from 'lucide-react';
+import { SectionHeader } from '@/components/PageHeader';
 import BodyScanDialog from './BodyScanDialog';
 import {
   healthMetricLabel,
@@ -374,17 +375,25 @@ export const CheckInForm: React.FC<CheckInFormProps> = ({
 
   return (
     <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
-        <CardTitle>{t('checkIn.dailyCheckIn', 'Daily Check-In')}</CardTitle>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => setScanOpen(true)}
-        >
-          <ScanLine className="mr-2 h-4 w-4" />
-          {t('checkIn.bodyScan.cta', 'Scan result sheet')}
-        </Button>
+      <CardHeader className="pb-4">
+        <SectionHeader
+          icon={Activity}
+          tone="primary"
+          eyebrow={t('pageHeader.sections.bodyVitals', 'Body & Vitals')}
+          title={t('checkIn.dailyCheckIn', 'Daily Check-In')}
+          action={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-full bg-card px-3.5"
+              onClick={() => setScanOpen(true)}
+            >
+              <ScanLine className="mr-1.5 h-3.5 w-3.5" />
+              {t('checkIn.bodyScan.cta', 'Scan result sheet')}
+            </Button>
+          }
+        />
       </CardHeader>
       {scanOpen && (
         <BodyScanDialog
@@ -810,7 +819,7 @@ export const CheckInForm: React.FC<CheckInFormProps> = ({
           {derivedIndices && (
             <section
               data-testid="derived-body-indices"
-              className="space-y-2 rounded-md border p-3"
+              className="space-y-3 rounded-2xl border border-border/75 bg-muted/20 p-4"
             >
               <div>
                 <h3 className="text-sm font-medium">
@@ -878,8 +887,12 @@ export const CheckInForm: React.FC<CheckInFormProps> = ({
             </section>
           )}
 
-          <div className="flex justify-center">
-            <Button type="submit" disabled={loading} size="sm">
+          <div className="flex justify-end border-t border-border/60 pt-4">
+            <Button
+              type="submit"
+              disabled={loading}
+              className="rounded-full px-6"
+            >
               {loading
                 ? t('checkIn.saving', 'Saving...')
                 : t('checkIn.saveCheckIn', 'Save Check-In')}

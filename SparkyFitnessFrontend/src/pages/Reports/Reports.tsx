@@ -804,6 +804,10 @@ const Reports = () => {
       <PageHeader
         eyebrow={t('pageHeader.eyebrows.reports', 'Progress & Analytics')}
         title={t('nav.reports', 'Reports')}
+        description={t(
+          'pageHeader.subtitles.reports',
+          'Explore trends across nutrition, measurements, sleep, and training.'
+        )}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <DoctorReportButton />

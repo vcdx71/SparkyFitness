@@ -128,6 +128,10 @@ const Achievements = () => {
       <PageHeader
         eyebrow={t('pageHeader.eyebrows.achievements', 'Milestones & XP')}
         title={t('achievements.title', 'Achievements')}
+        description={t(
+          'pageHeader.subtitles.achievements',
+          'Track XP, levels, weekly quests, and earned badges.'
+        )}
       />
       {content()}
     </div>

@@ -261,7 +261,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             <button
               type="button"
               onClick={() => onNavigate(streak.targetPath)}
-              className="mb-2 block w-full rounded-2xl bg-foreground px-3.5 py-3 text-left text-background shadow-sm transition-all hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring dark:border dark:border-primary/30 dark:bg-gradient-to-br dark:from-primary/20 dark:via-card dark:to-card dark:text-foreground"
+              className="mb-2 block w-full rounded-2xl bg-foreground px-3.5 py-3 text-left text-background shadow-sm transition-all hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring dark:border dark:border-primary/30 dark:bg-card dark:bg-gradient-to-br dark:from-primary/18 dark:via-card dark:to-card dark:text-foreground"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-medium opacity-75">
@@ -316,11 +316,11 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             </TooltipContent>
           </Tooltip>
         ) : (
-          <div className="mt-1 flex items-center justify-between gap-1 px-2 pt-1.5 text-[11px] text-muted-foreground">
-            <div className="flex min-w-0 items-center gap-1.5 truncate">
+          <div className="mt-1.5 space-y-1.5 border-t border-sidebar-border/70 px-2 pt-2 text-[11px] text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
               <button
                 type="button"
-                className="truncate hover:text-foreground hover:underline"
+                className="font-medium hover:text-foreground hover:underline"
                 onClick={onShowAboutDialog}
                 title={t('nav.sparkyFitnessV', 'SparkyFitness v{{version}}', {
                   version: appVersion ?? '',
@@ -331,13 +331,13 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
               <span aria-hidden="true">·</span>
               <button
                 type="button"
-                className="truncate hover:text-foreground hover:underline"
+                className="hover:text-foreground hover:underline"
                 onClick={onShowNewReleaseDialog}
               >
                 {t('release.whatsNew', "What's New")}
               </button>
             </div>
-            <div className="flex shrink-0 items-center gap-0.5">
+            <div className="flex items-center gap-1">
               <a
                 href="https://codewithcj.github.io/SparkyFitness/"
                 target="_blank"

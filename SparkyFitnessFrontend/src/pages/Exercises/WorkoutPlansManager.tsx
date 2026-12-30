@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 
 import {
   Plus,
@@ -502,75 +503,88 @@ const WorkoutPlansManager = () => {
       )}
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
-          <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight">
-            {t(
+        <CardHeader className="pb-4">
+          <SectionHeader
+            icon={CalendarDays}
+            tone="violet"
+            eyebrow={t('addWorkoutPlanDialog.eyebrow', 'Workout Plan')}
+            title={t(
               'exercise.databaseManager.workoutPlansCardTitle',
               'Workout Plans'
             )}
-          </CardTitle>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size={isMobile ? 'icon' : 'default'}
-              onClick={toggleEditMode}
-              className={`shrink-0 ${
-                isEditMode
-                  ? 'bg-blue-50 border-blue-200 text-blue-600 dark:bg-blue-900/30 dark:border-blue-800 dark:text-blue-400'
-                  : ''
-              }`}
-              title={
-                isEditMode
-                  ? t('common.cancel', 'Cancel')
-                  : t('common.select', 'Select')
-              }
-            >
-              {isEditMode ? (
-                isMobile ? (
-                  <X className="w-5 h-5" />
-                ) : (
-                  t('common.cancel', 'Cancel')
-                )
-              ) : isMobile ? (
-                <CheckSquare className="w-5 h-5" />
-              ) : (
-                t('common.select', 'Select')
-              )}
-            </Button>
-            {!isActingOnBehalf && (
-              <Button
-                variant="outline"
-                size={isMobile ? 'icon' : 'default'}
-                onClick={() => setIsImportDialogOpen(true)}
-                className="shrink-0"
-                title={t('workoutPrograms.import.fromFile', 'Import from file')}
-              >
-                <Upload className={isMobile ? 'w-5 h-5' : 'h-4 w-4 mr-2'} />
-                {!isMobile && (
-                  <span>
-                    {t('workoutPrograms.import.fromFile', 'Import from file')}
-                  </span>
+            action={
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="outline"
+                  size={isMobile ? 'icon' : 'sm'}
+                  onClick={toggleEditMode}
+                  className={`shrink-0 rounded-full ${
+                    isEditMode
+                      ? 'bg-primary/12 border-primary/35 text-primary'
+                      : 'bg-card'
+                  }`}
+                  title={
+                    isEditMode
+                      ? t('common.cancel', 'Cancel')
+                      : t('common.select', 'Select')
+                  }
+                >
+                  {isEditMode ? (
+                    isMobile ? (
+                      <X className="w-4 h-4" />
+                    ) : (
+                      t('common.cancel', 'Cancel')
+                    )
+                  ) : isMobile ? (
+                    <CheckSquare className="w-4 h-4" />
+                  ) : (
+                    t('common.select', 'Select')
+                  )}
+                </Button>
+                {!isActingOnBehalf && (
+                  <Button
+                    variant="outline"
+                    size={isMobile ? 'icon' : 'sm'}
+                    onClick={() => setIsImportDialogOpen(true)}
+                    className="shrink-0 rounded-full bg-card"
+                    title={t(
+                      'workoutPrograms.import.fromFile',
+                      'Import from file'
+                    )}
+                  >
+                    <Upload
+                      className={isMobile ? 'w-4 h-4' : 'h-4 w-4 mr-1.5'}
+                    />
+                    {!isMobile && (
+                      <span>
+                        {t(
+                          'workoutPrograms.import.fromFile',
+                          'Import from file'
+                        )}
+                      </span>
+                    )}
+                  </Button>
                 )}
-              </Button>
-            )}
-            <Button
-              onClick={() => setIsAddPlanDialogOpen(true)}
-              size={isMobile ? 'icon' : 'default'}
-              className="shrink-0"
-              title={t('workoutPlansManager.addPlanButton', 'Add Plan')}
-            >
-              <Plus className={isMobile ? 'h-5 w-5' : 'h-4 w-4 mr-2'} />
-              {!isMobile && (
-                <span>
-                  {t('workoutPlansManager.addPlanButton', 'Add Plan')}
-                </span>
-              )}
-            </Button>
-          </div>
+                <Button
+                  onClick={() => setIsAddPlanDialogOpen(true)}
+                  size={isMobile ? 'icon' : 'sm'}
+                  className="shrink-0 rounded-full px-3.5"
+                  title={t('workoutPlansManager.addPlanButton', 'Add Plan')}
+                >
+                  <Plus className={isMobile ? 'h-4 w-4' : 'h-4 w-4 mr-1.5'} />
+                  {!isMobile && (
+                    <span>
+                      {t('workoutPlansManager.addPlanButton', 'Add Plan')}
+                    </span>
+                  )}
+                </Button>
+              </div>
+            }
+          />
         </CardHeader>
         <CardContent>
           {plans.length === 0 ? (
-            <p className="text-center text-gray-400 py-10 italic">
+            <p className="rounded-xl border border-dashed border-border/70 py-10 text-center text-sm text-muted-foreground">
               {t(
                 'workoutPlansManager.noPlansFound',
                 'No workout plans found. Create one to get started!'

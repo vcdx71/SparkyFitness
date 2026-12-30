@@ -1,4 +1,6 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Flame } from 'lucide-react';
+import { SectionHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { NumericInput } from '@/components/NumericInput';
@@ -165,19 +167,20 @@ export const DailyGoals = ({
   return (
     <>
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center">
-            {t(
+        <CardHeader className="pb-4">
+          <SectionHeader
+            icon={Flame}
+            tone="primary"
+            eyebrow={t('pageHeader.sections.dailyTargets', 'Daily Targets')}
+            title={t(
               'goals.goalsSettings.dailyNutritionGoals',
               'Daily Nutrition Goals'
             )}
-            <div className="text-sm font-normal text-gray-600 ml-2">
-              {t(
-                'goals.goalsSettings.changesCascadeInfo',
-                '(Updates your daily goals for the next 6 months or until your next scheduled goal change)'
-              )}
-            </div>
-          </CardTitle>
+            description={t(
+              'goals.goalsSettings.changesCascadeInfo',
+              '(Updates your daily goals for the next 6 months or until your next scheduled goal change)'
+            )}
+          />
         </CardHeader>
         <CardContent>
           {/* Top section: Calories, Macros By toggle */}
