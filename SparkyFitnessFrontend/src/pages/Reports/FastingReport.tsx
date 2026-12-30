@@ -308,7 +308,7 @@ export const FastingReport = ({ fastingData }: FastingReportProps) => {
                       </BarChart>
                     </ResponsiveContainer>
                   ) : (
-                    <div className="h-full flex items-center justify-center bg-gray-50 dark:bg-gray-900 rounded-md">
+                    <div className="h-full flex items-center justify-center bg-muted/35 border border-dashed border-border/70 rounded-xl">
                       <span className="text-xs text-muted-foreground">
                         {t('common.loading', 'Loading charts...')}
                       </span>
@@ -360,7 +360,7 @@ export const FastingReport = ({ fastingData }: FastingReportProps) => {
               </PieChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-[300px] flex items-center justify-center bg-gray-50 dark:bg-gray-900 rounded-md">
+            <div className="h-[300px] flex items-center justify-center bg-muted/35 border border-dashed border-border/70 rounded-xl">
               <span className="text-xs text-muted-foreground">
                 {t('common.loading', 'Loading charts...')}
               </span>
@@ -555,7 +555,7 @@ export const FastingReport = ({ fastingData }: FastingReportProps) => {
                       </LineChart>
                     </ResponsiveContainer>
                   ) : (
-                    <div className="h-full flex items-center justify-center bg-gray-50 dark:bg-gray-900 rounded-md">
+                    <div className="h-full flex items-center justify-center bg-muted/35 border border-dashed border-border/70 rounded-xl">
                       <span className="text-xs text-muted-foreground">
                         {t('common.loading', 'Loading charts...')}
                       </span>

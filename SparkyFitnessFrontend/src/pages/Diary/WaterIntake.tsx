@@ -344,37 +344,37 @@ const WaterIntake = ({ selectedDate }: WaterIntakeProps) => {
             <div className="w-5 h-1.5 bg-blue-400 rounded-t-sm mb-0.5"></div>
 
             {/* Bottle Neck */}
-            <div className="w-7 h-5 bg-gray-100 dark:bg-slate-200 border-2 border-blue-400 rounded-sm mb-0.5"></div>
+            <div className="w-7 h-5 bg-muted/60 border-2 border-sky-400/80 rounded-sm mb-0.5"></div>
 
             {/* Main Bottle Body */}
-            <div className="relative w-16 h-32 border-3 dark:bg-slate-300 border-blue-400 rounded-xl bg-gray-50 overflow-hidden">
+            <div className="relative w-16 h-32 border-3 border-sky-400/80 rounded-xl bg-muted/40 overflow-hidden">
               {/* Water Fill */}
               <div
-                className="absolute bottom-0 w-full bg-gradient-to-t from-blue-500 via-blue-400 to-blue-300 transition-all duration-700 ease-out rounded-b-xl"
+                className="absolute bottom-0 w-full bg-gradient-to-t from-sky-500 via-sky-400 to-sky-300 transition-all duration-700 ease-out rounded-b-xl"
                 style={{ height: `${fillPercentage}%` }}
               >
                 {/* Water Surface Ripple Effect */}
                 {fillPercentage > 0 && (
-                  <div className="absolute top-0 w-full h-0.5 bg-blue-200 opacity-60 animate-pulse"></div>
+                  <div className="absolute top-0 w-full h-0.5 bg-sky-200 opacity-60 animate-pulse"></div>
                 )}
               </div>
 
               {/* Bottle Highlight */}
-              <div className="absolute top-3 left-2 w-2.5 h-10 bg-white opacity-30 rounded-full"></div>
+              <div className="absolute top-3 left-2 w-2.5 h-10 bg-white opacity-25 rounded-full"></div>
 
               {/* Water Level Lines */}
               <div className="absolute inset-0 flex flex-col justify-between p-0.5">
                 {[...Array(4)].map((_, i) => (
                   <div
                     key={i}
-                    className="w-full h-px bg-blue-200 opacity-40"
+                    className="w-full h-px bg-sky-200 opacity-30"
                   ></div>
                 ))}
               </div>
             </div>
 
             {/* Progress Percentage */}
-            <div className="text-xs text-gray-600 mt-1.5 font-medium">
+            <div className="text-xs text-muted-foreground mt-1.5 font-semibold tabular-nums">
               {Math.round(fillPercentage)}%
             </div>
           </div>
@@ -471,8 +471,8 @@ const WaterIntake = ({ selectedDate }: WaterIntakeProps) => {
 
         {/* Quick-Add Drink Presets */}
         {quickAddPresets.length > 0 && (
-          <div className="mt-3 pt-2 border-t border-gray-100 dark:border-slate-800">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-1.5">
+          <div className="mt-3 pt-3 border-t border-border/60">
+            <div className="text-[10px] font-bold uppercase tracking-[0.11em] text-muted-foreground mb-2">
               {t('drink_presets.quickAdd', 'Quick-Add Drinks')}
             </div>
             <div className="grid grid-cols-2 gap-1.5">
@@ -481,10 +481,10 @@ const WaterIntake = ({ selectedDate }: WaterIntakeProps) => {
                   key={preset.id}
                   onClick={() => saveWaterIntake(1, preset.id)}
                   disabled={loading}
-                  className="flex items-center justify-between p-1.5 rounded-lg border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-800/60 hover:bg-blue-50/50 dark:hover:bg-slate-700/50 text-left transition-colors cursor-pointer group"
+                  className="flex items-center justify-between p-2 rounded-xl border border-border/70 bg-muted/30 hover:border-primary/40 hover:bg-muted/55 text-left transition-colors cursor-pointer group"
                 >
                   <div className="min-w-0 pr-1">
-                    <div className="text-xs font-medium text-gray-800 dark:text-gray-200 truncate">
+                    <div className="text-xs font-semibold text-foreground truncate">
                       {preset.name}
                     </div>
                     <div className="text-[10px] text-muted-foreground flex items-center gap-1">
@@ -503,7 +503,7 @@ const WaterIntake = ({ selectedDate }: WaterIntakeProps) => {
                       )}
                     </div>
                   </div>
-                  <div className="shrink-0 h-5 w-5 rounded-full bg-blue-50 dark:bg-blue-950/60 group-hover:bg-blue-600 group-hover:text-white text-blue-600 dark:text-blue-400 flex items-center justify-center transition-colors">
+                  <div className="shrink-0 h-5 w-5 rounded-full bg-primary/12 group-hover:bg-primary group-hover:text-primary-foreground text-primary flex items-center justify-center transition-colors">
                     <Plus className="h-3 w-3" />
                   </div>
                 </button>

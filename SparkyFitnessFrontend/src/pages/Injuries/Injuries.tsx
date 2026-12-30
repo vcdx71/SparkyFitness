@@ -12,6 +12,7 @@ import { useInjuries } from '@/hooks/Injuries/useInjuries';
 import InjuryDialog from './InjuryDialog';
 import { injuryName } from './labels';
 import SafetyNote from './SafetyNote';
+import { PageHeader } from '@/components/PageHeader';
 
 const InjuriesList = () => {
   const { t } = useTranslation();
@@ -20,16 +21,17 @@ const InjuriesList = () => {
   const records = injuries.data ?? [];
 
   return (
-    <div className="container mx-auto max-w-3xl space-y-4 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">
-          {t('injuries.title', 'Injuries')}
-        </h1>
-        <Button onClick={() => setAdding(true)}>
-          <Plus className="mr-2 h-4 w-4" />
-          {t('injuries.add', 'Add injury')}
-        </Button>
-      </div>
+    <div className="mx-auto max-w-4xl space-y-6">
+      <PageHeader
+        eyebrow={t('pageHeader.eyebrows.injuries', 'Recovery & Pain')}
+        title={t('injuries.title', 'Injuries')}
+        actions={
+          <Button className="rounded-full" onClick={() => setAdding(true)}>
+            <Plus className="mr-2 h-4 w-4" />
+            {t('injuries.add', 'Add injury')}
+          </Button>
+        }
+      />
 
       {injuries.isLoading ? (
         <Skeleton className="h-48 w-full" />

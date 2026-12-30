@@ -11,7 +11,7 @@ import {
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { MessageCircle, Trash2, Minus, ChevronUp, X } from 'lucide-react';
+import { Trash2, Minus, ChevronUp, X } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -132,21 +132,34 @@ const SparkyChat = () => {
             onInteractOutside={(e) => e.preventDefault()}
             onPointerDownOutside={(e) => e.preventDefault()}
             className={cn(
-              'fixed z-50 flex flex-col bg-background shadow-2xl border transition-all duration-300 ease-in-out',
+              'fixed z-50 flex flex-col bg-card text-card-foreground shadow-2xl border border-border/80 transition-all duration-300 ease-in-out',
               'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
               isMinimized
-                ? 'bottom-4 right-4 h-14 w-[calc(100%-2rem)] sm:w-80 rounded-lg overflow-hidden'
+                ? 'bottom-4 right-4 h-14 w-[calc(100%-2rem)] sm:w-80 rounded-2xl overflow-hidden'
                 : 'inset-y-0 right-0 w-full sm:w-[500px] sm:max-w-[500px] border-l p-0'
             )}
           >
             <div className="flex flex-col h-full">
-              <div className="p-4 border-b flex flex-col space-y-2 text-left">
+              <div className="p-4 border-b border-border/70 flex flex-col space-y-2 text-left">
                 <div className="flex items-center justify-between gap-2">
                   <DialogPrimitive.Title
-                    className="flex items-center gap-2 shrink-0 text-lg font-semibold text-foreground cursor-pointer"
+                    className="flex items-center gap-2.5 shrink-0 text-base font-bold tracking-tight text-foreground cursor-pointer"
                     onClick={() => isMinimized && setIsMinimized(false)}
                   >
-                    <MessageCircle className="h-5 w-5" />
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-xs">
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="h-3.5 w-3.5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.1"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+                      </svg>
+                    </span>
                     {t('chat.sparkyChat.sparkyAICoach', 'Sparky AI Coach')}
                   </DialogPrimitive.Title>
                   <DialogPrimitive.Description className="sr-only">

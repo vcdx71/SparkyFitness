@@ -52,10 +52,10 @@ export function JournalCalendar({
   return (
     <section
       aria-label={t('journal.calendar.title', 'Journal calendar')}
-      className="rounded-xl border bg-card p-4"
+      className="sf-card rounded-2xl border border-border/80 bg-card p-4 shadow-xs"
     >
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="font-serif text-lg font-semibold">
+        <h3 className="text-base font-bold tracking-tight">
           {format(monthDate, 'MMMM yyyy')}
         </h3>
         <div className="flex items-center gap-0.5">
@@ -113,11 +113,11 @@ export function JournalCalendar({
               aria-pressed={isSelected}
               onClick={() => onSelectDate(key)}
               className={cn(
-                'mx-auto flex h-8 w-8 items-center justify-center rounded-md text-xs transition-colors sm:h-9 sm:w-9',
+                'mx-auto flex h-8 w-8 items-center justify-center rounded-lg text-xs transition-colors sm:h-9 sm:w-9',
                 !inMonth && 'text-muted-foreground/40',
                 inMonth && 'text-foreground hover:bg-muted',
                 count > 0 &&
-                  'bg-[#DCE8D3] font-medium text-[#24402F] hover:bg-[#D2E1C7] dark:bg-[#263B2E] dark:text-[#CFE2D5] dark:hover:bg-[#30493A]',
+                  'bg-primary/15 font-semibold text-primary hover:bg-primary/25',
                 isToday && 'ring-1 ring-[#2F4A3C] dark:ring-[#8FB09C]',
                 isSelected &&
                   'bg-[#1C3A2D] font-semibold text-[#F7F2E8] hover:bg-[#1C3A2D] dark:bg-[#8FB09C] dark:text-[#14261D] dark:hover:bg-[#8FB09C]'

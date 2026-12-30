@@ -105,7 +105,7 @@ export function JournalEntryList({
                         className={cn(
                           'text-[10px] font-semibold uppercase tracking-wide',
                           entryIsToday
-                            ? 'text-[#C2672A] dark:text-[#E7A777]'
+                            ? 'text-primary'
                             : 'text-muted-foreground'
                         )}
                       >
@@ -120,22 +120,22 @@ export function JournalEntryList({
                   </div>
                   <div className="relative w-4 shrink-0" aria-hidden>
                     {!isFirst && (
-                      <span className="absolute left-1/2 top-0 h-[20px] w-px -translate-x-1/2 bg-[#DDD3C3] dark:bg-border" />
+                      <span className="absolute left-1/2 top-0 h-[20px] w-px -translate-x-1/2 bg-border" />
                     )}
                     {!isLast && (
-                      <span className="absolute bottom-0 left-1/2 top-[30px] w-px -translate-x-1/2 bg-[#DDD3C3] dark:bg-border" />
+                      <span className="absolute bottom-0 left-1/2 top-[30px] w-px -translate-x-1/2 bg-border" />
                     )}
                     <span
                       className={cn(
                         'absolute left-1/2 top-[20px] h-2.5 w-2.5 -translate-x-1/2 rounded-full border-2',
                         entryIsToday
-                          ? 'border-[#C2672A] bg-[#C2672A] dark:border-[#E7A777] dark:bg-[#E7A777]'
-                          : 'border-[#2F4A3C] bg-background dark:border-[#8FB09C]'
+                          ? 'border-primary bg-primary'
+                          : 'border-primary/60 bg-background'
                       )}
                     />
-                    <span className="absolute left-1/2 top-[24.5px] h-px w-4 bg-[#DDD3C3] dark:bg-border sm:w-5" />
+                    <span className="absolute left-1/2 top-[24.5px] h-px w-4 bg-border sm:w-5" />
                   </div>
-                  <div className="mb-3 min-w-0 flex-1 rounded-xl border bg-card p-4 transition-colors hover:border-primary/30">
+                  <div className="sf-card mb-3 min-w-0 flex-1 rounded-2xl border border-border/80 bg-card p-4 shadow-xs transition-colors hover:border-primary/35">
                     <div className="flex items-start gap-3">
                       <div className="min-w-0 flex-1">
                         <button

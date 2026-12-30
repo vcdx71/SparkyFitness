@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { PageHeader } from '@/components/PageHeader';
 import AuthenticationSettings from './AuthenticationSettings';
 import BackupSettings from './BackupSettings';
 import OidcSettings from './OidcSettings';
@@ -11,19 +13,26 @@ import { SocialSettings } from './SocialSettings';
 import { ChildAccountsSettings } from './ChildAccountsSettings';
 
 const AdminPage = () => {
+  const { t } = useTranslation();
   return (
-    <div className="flex flex-col space-y-4">
-      <AuthenticationSettings />
-      <OidcSettings />
-      <GlobalAISettings />
-      <GlobalProviderSettings />
-      <CustomFoodSourceSettings />
-      <ChallengesSettings />
-      <AchievementsSettings />
-      <SocialSettings />
-      <ChildAccountsSettings />
-      <BackupSettings />
-      <UserManagement />
+    <div className="flex flex-col space-y-6">
+      <PageHeader
+        eyebrow={t('pageHeader.eyebrows.admin', 'Server Administration')}
+        title={t('nav.admin', 'Admin')}
+      />
+      <div className="flex flex-col space-y-4">
+        <AuthenticationSettings />
+        <OidcSettings />
+        <GlobalAISettings />
+        <GlobalProviderSettings />
+        <CustomFoodSourceSettings />
+        <ChallengesSettings />
+        <AchievementsSettings />
+        <SocialSettings />
+        <ChildAccountsSettings />
+        <BackupSettings />
+        <UserManagement />
+      </div>
     </div>
   );
 };

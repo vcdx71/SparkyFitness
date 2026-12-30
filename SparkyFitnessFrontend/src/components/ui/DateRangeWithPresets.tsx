@@ -155,7 +155,7 @@ export const DateRangePickerWithPresets = ({
       <PopoverTrigger asChild>
         <Button
           variant="outline"
-          className="gap-2 font-normal rounded-md px-4 text-sm h-9 border-border/60 hover:border-border transition-colors"
+          className="gap-2 font-medium rounded-full bg-card px-4 text-xs sm:text-sm h-9 border-border/75 shadow-xs hover:border-border hover:bg-muted/40 transition-colors"
         >
           <CalendarIcon className="h-3.5 w-3.5 text-muted-foreground" />
           <span>
@@ -167,7 +167,7 @@ export const DateRangePickerWithPresets = ({
       </PopoverTrigger>
 
       <PopoverContent
-        className="w-auto p-0 rounded-md shadow-lg border-border/60 overflow-hidden"
+        className="w-auto p-0 rounded-2xl shadow-xl border-border/80 overflow-hidden"
         align="end"
         sideOffset={8}
       >

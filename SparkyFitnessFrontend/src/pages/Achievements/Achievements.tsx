@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Award } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import { PageHeader } from '@/components/PageHeader';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
@@ -124,11 +124,11 @@ const Achievements = () => {
   };
 
   return (
-    <div className="space-y-4">
-      <h1 className="flex items-center gap-2 text-2xl font-bold">
-        <Award className="h-6 w-6" aria-hidden />
-        {t('achievements.title', 'Achievements')}
-      </h1>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow={t('pageHeader.eyebrows.achievements', 'Milestones & XP')}
+        title={t('achievements.title', 'Achievements')}
+      />
       {content()}
     </div>
   );

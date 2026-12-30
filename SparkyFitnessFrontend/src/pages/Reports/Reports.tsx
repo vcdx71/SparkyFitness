@@ -80,6 +80,7 @@ import CustomReportsTab from '@/pages/Reports/CustomReports/CustomReportsTab';
 import { customReportWidgetKey } from '@/utils/dashboardLayout';
 import { CustomReportWidget } from '@/pages/Reports/CustomReports/CustomReportWidget';
 import { useCustomReportList } from '@/hooks/Reports/useCustomReports';
+import { PageHeader } from '@/components/PageHeader';
 
 const NO_MEDICATIONS: Medication[] = [];
 
@@ -799,7 +800,18 @@ const Reports = () => {
   );
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow={t('pageHeader.eyebrows.reports', 'Progress & Analytics')}
+        title={t('nav.reports', 'Reports')}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <DoctorReportButton />
+            <YearInReviewButton />
+            <ReportsShareMenu />
+          </div>
+        }
+      />
       {startDate && endDate ? (
         <ReportsControls
           startDate={startDate}
@@ -809,13 +821,6 @@ const Reports = () => {
           activeTab={activeTab}
           onTabChange={handleTabChange}
           showDateRange={activeTab !== 'compare'}
-          action={
-            <>
-              <DoctorReportButton />
-              <YearInReviewButton />
-              <ReportsShareMenu />
-            </>
-          }
           allTimeStart={
             activeTab === 'measurements' ? firstMeasurementDay : null
           }

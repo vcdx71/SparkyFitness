@@ -79,6 +79,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { getEnergyUnitString } from '@/utils/nutritionCalculations';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { Exercise as ExerciseInterface } from '@/types/exercises';
+import { PageHeader } from '@/components/PageHeader';
 
 // three.js and the body tracker load only when a guide is opened.
 const MovementGuideDialog = lazy(
@@ -113,7 +114,7 @@ const ExerciseRowThumbnail = ({
   }
 
   return (
-    <div className="flex-shrink-0 w-10 h-10 rounded-md overflow-hidden ring-1 ring-gray-200 dark:ring-gray-700 bg-gray-50 dark:bg-gray-800">
+    <div className="flex-shrink-0 w-10 h-10 rounded-xl overflow-hidden ring-1 ring-border/70 bg-muted/40">
       <img
         src={src}
         alt={exercise.name}
@@ -479,18 +480,23 @@ const ExerciseDatabaseManager = () => {
 
   return (
     <div className="space-y-6">
+      <PageHeader
+        eyebrow={t('pageHeader.eyebrows.exercises', 'Training Library')}
+        title={t('nav.exercises', 'Exercises')}
+      />
+
       {/* Exercises Section */}
       <Card>
-        <CardHeader className="pb-2">
-          <CardTitle>
+        <CardHeader className="pb-4">
+          <CardTitle className="text-lg sm:text-xl font-bold tracking-tight">
             {t('exercise.databaseManager.cardTitle', 'Exercises')}
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-0">
           <div className="flex flex-col gap-4 mb-4">
-            <div className="flex flex-row flex-wrap items-center gap-4">
+            <div className="flex flex-row flex-wrap items-center gap-3">
               <div className="relative flex-1 min-w-[180px]">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
                   type="text"
                   placeholder={t(
@@ -508,7 +514,7 @@ const ExerciseDatabaseManager = () => {
               </div>
 
               <div className="flex items-center gap-2 whitespace-nowrap">
-                <Filter className="h-4 w-4 text-gray-500" />
+                <Filter className="h-4 w-4 text-muted-foreground" />
                 <Select
                   onValueChange={(val) => {
                     setCategoryFilter(val);
@@ -595,9 +601,9 @@ const ExerciseDatabaseManager = () => {
                   variant="outline"
                   size={isMobile ? 'icon' : 'default'}
                   onClick={toggleEditMode}
-                  className={`shrink-0 ${
+                  className={`shrink-0 rounded-full ${
                     isEditMode
-                      ? 'bg-blue-50 border-blue-200 text-blue-600 dark:bg-blue-900/30 dark:border-blue-800 dark:text-blue-400'
+                      ? 'bg-primary/12 border-primary/35 text-primary'
                       : ''
                   }`}
                   title={
@@ -619,7 +625,7 @@ const ExerciseDatabaseManager = () => {
                   )}
                 </Button>
                 <Button
-                  className="bg-slate-900 hover:bg-slate-800 text-white"
+                  className="rounded-full"
                   onClick={() => setIsAddExerciseDialogOpen(true)}
                 >
                   <Plus className="w-4 h-4 mr-2" />

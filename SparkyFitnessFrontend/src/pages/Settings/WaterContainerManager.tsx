@@ -681,7 +681,7 @@ const WaterContainerManager: React.FC = () => {
         <CardContent className="space-y-6">
           <form
             onSubmit={handleAddContainer}
-            className="space-y-4 border p-4 rounded-lg bg-gray-50/50 dark:bg-slate-900/40"
+            className="space-y-4 border border-border/70 p-4 rounded-2xl bg-muted/25"
           >
             <Tabs value={addMode} onValueChange={handleAddModeChange}>
               <TabsList className="grid w-full grid-cols-2 sm:inline-flex sm:w-auto">
@@ -873,7 +873,7 @@ const WaterContainerManager: React.FC = () => {
                       }}
                     />
                   ) : linkedFood ? (
-                    <div className="flex flex-col gap-2 p-2 border rounded-md bg-white dark:bg-slate-800">
+                    <div className="flex flex-col gap-2 p-2.5 border border-border/70 rounded-xl bg-card">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1.5 text-sm font-medium">
                           <Utensils className="w-4 h-4 text-blue-500" />

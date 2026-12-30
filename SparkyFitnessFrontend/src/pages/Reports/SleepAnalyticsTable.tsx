@@ -239,7 +239,7 @@ const SleepAnalyticsTable = ({
                   {isExpanded && sleepEntry.stage_events && (
                     <TableRow>
                       <TableCell colSpan={13} className="p-0">
-                        <div className="bg-gray-50 dark:bg-gray-900 p-4">
+                        <div className="bg-muted/30 p-4">
                           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-2">
                             <h4 className="font-semibold text-sm">
                               {t(

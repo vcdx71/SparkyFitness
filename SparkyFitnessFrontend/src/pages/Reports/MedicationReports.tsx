@@ -539,7 +539,7 @@ const MedicationReports = ({
       </div>
 
       {showConfig && (
-        <Card className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+        <Card className="bg-muted/35 border border-border/80">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-semibold">
               {t(
@@ -1116,7 +1116,7 @@ const MedicationReports = ({
                     {hydrationConstipation.confidence}%
                   </span>
                 </div>
-                <div className="flex gap-3 bg-slate-50 dark:bg-slate-900 p-3 rounded-md border border-slate-100 dark:border-slate-800 text-xs">
+                <div className="flex gap-3 bg-muted/35 p-3 rounded-xl border border-border/70 text-xs">
                   {hydrationConstipation.r < 0 ? (
                     <>
                       <Smile className="w-5 h-5 text-emerald-500 shrink-0" />
@@ -1197,7 +1197,7 @@ const MedicationReports = ({
                     {proteinNausea.confidence}%
                   </span>
                 </div>
-                <div className="flex gap-3 bg-slate-50 dark:bg-slate-900 p-3 rounded-md border border-slate-100 dark:border-slate-800 text-xs">
+                <div className="flex gap-3 bg-muted/35 p-3 rounded-xl border border-border/70 text-xs">
                   {proteinNausea.r < 0 ? (
                     <>
                       <Smile className="w-5 h-5 text-emerald-500 shrink-0" />
@@ -1278,7 +1278,7 @@ const MedicationReports = ({
                     {sleepFatigue.confidence}%
                   </span>
                 </div>
-                <div className="flex gap-3 bg-slate-50 dark:bg-slate-900 p-3 rounded-md border border-slate-100 dark:border-slate-800 text-xs">
+                <div className="flex gap-3 bg-muted/35 p-3 rounded-xl border border-border/70 text-xs">
                   {sleepFatigue.r < 0 ? (
                     <>
                       <Smile className="w-5 h-5 text-emerald-500 shrink-0" />
@@ -1359,7 +1359,7 @@ const MedicationReports = ({
                     {doseNausea.confidence}%
                   </span>
                 </div>
-                <div className="flex gap-3 bg-slate-50 dark:bg-slate-900 p-3 rounded-md border border-slate-100 dark:border-slate-800 text-xs">
+                <div className="flex gap-3 bg-muted/35 p-3 rounded-xl border border-border/70 text-xs">
                   {doseNausea.r > 0 ? (
                     <>
                       <Frown className="w-5 h-5 text-rose-500 shrink-0" />

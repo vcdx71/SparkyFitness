@@ -5840,7 +5840,29 @@
       "weekStreak": "{{weeks}}-week streak",
       "levelBadge": "Lv {{level}}",
       "netShort": "Net: {{net}} {{unit}}",
-      "macroSplit": "P {{p}}% · C {{c}}% · F {{f}}%"
+      "macroSplit": "P {{p}}% · C {{c}}% · F {{f}}%",
+      "morePresets": "+{{count}} more",
+      "addDrinkPresets": "Add quick-add drinks"
+    }
+  },
+  "pageHeader": {
+    "eyebrows": {
+      "checkIn": "Daily Check-In",
+      "journal": "Daily Reflection",
+      "foods": "Nutrition Library",
+      "exercises": "Training Library",
+      "goals": "Targets & Plans",
+      "reports": "Progress & Analytics",
+      "medications": "Health & Adherence",
+      "cycle": "Health & Cycle",
+      "labs": "Health Records",
+      "immunizations": "Health Records",
+      "injuries": "Recovery & Pain",
+      "challenges": "Group Progress",
+      "achievements": "Milestones & XP",
+      "social": "Community",
+      "settings": "Account & Preferences",
+      "admin": "Server Administration"
     }
   },
   "nutrientGoalDirection": {

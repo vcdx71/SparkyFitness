@@ -74,7 +74,7 @@ const SleepHeartRateCard = ({ data }: SleepHeartRateCardProps) => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="h-32 flex items-center justify-center bg-gray-50 dark:bg-gray-900 rounded-md">
+          <div className="h-32 flex items-center justify-center bg-muted/35 border border-dashed border-border/70 rounded-xl">
             <span className="text-xs text-muted-foreground">
               {t('common.loading', 'Loading...')}
             </span>

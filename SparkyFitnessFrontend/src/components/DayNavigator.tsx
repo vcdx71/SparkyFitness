@@ -111,9 +111,9 @@ const DayNavigator = ({
       </div>
       <div
         className={cn(
-          'relative flex items-center gap-0 rounded-full border border-border/60 bg-background overflow-hidden transition-colors',
-          selectedDateRelation === 'past' && 'border-date-past/40',
-          selectedDateRelation === 'future' && 'border-date-future/40',
+          'relative flex items-center gap-0 rounded-full border border-border/75 bg-card shadow-xs overflow-hidden transition-colors',
+          selectedDateRelation === 'past' && 'border-date-past/45',
+          selectedDateRelation === 'future' && 'border-date-future/45',
           'h-12 sm:h-9'
         )}
       >

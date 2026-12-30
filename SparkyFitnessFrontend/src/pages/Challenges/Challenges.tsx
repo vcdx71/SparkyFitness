@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Plus, Ticket, Trophy } from 'lucide-react';
+import { Plus, Ticket } from 'lucide-react';
 import { challengeStateNow, type ChallengeDetail } from '@workspace/shared';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -22,6 +22,7 @@ import CreateChallengeDialog from './CreateChallengeDialog';
 import JoinChallengeDialog from './JoinChallengeDialog';
 import LoadError from './LoadError';
 import { metricLabel, periodLabel } from './challengeCopy';
+import { PageHeader } from '@/components/PageHeader';
 
 /** The display name a form starts with: the first name, never the email. */
 const firstName = (fullName: string | null | undefined) =>
@@ -73,24 +74,31 @@ const Challenges = () => {
     });
 
   const heading = (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className="flex items-center gap-2 text-2xl font-bold">
-        <Trophy className="h-6 w-6" aria-hidden />
-        {t('challenges.title', 'Challenges')}
-      </h1>
-      {available && !challengeId && (
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setJoinOpen(true)}>
-            <Ticket className="mr-2 h-4 w-4" />
-            {t('challenges.join.button', 'Join with a code')}
-          </Button>
-          <Button onClick={() => setCreateOpen(true)}>
-            <Plus className="mr-2 h-4 w-4" />
-            {t('challenges.create.button', 'New challenge')}
-          </Button>
-        </div>
-      )}
-    </div>
+    <PageHeader
+      eyebrow={t('pageHeader.eyebrows.challenges', 'Group Progress')}
+      title={t('challenges.title', 'Challenges')}
+      actions={
+        available && !challengeId ? (
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              className="rounded-full bg-card"
+              onClick={() => setJoinOpen(true)}
+            >
+              <Ticket className="mr-2 h-4 w-4" />
+              {t('challenges.join.button', 'Join with a code')}
+            </Button>
+            <Button
+              className="rounded-full"
+              onClick={() => setCreateOpen(true)}
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              {t('challenges.create.button', 'New challenge')}
+            </Button>
+          </div>
+        ) : undefined
+      }
+    />
   );
 
   if (isActingOnBehalf) {

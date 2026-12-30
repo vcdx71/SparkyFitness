@@ -31,6 +31,7 @@ import { Sidebar } from './Sidebar';
 import { SocialAvatar } from './SocialAvatar';
 import LoadError from '@/pages/Challenges/LoadError';
 import { entryFor, type SharedEntry } from './shareDraft';
+import { PageHeader } from '@/components/PageHeader';
 
 const Notice = ({ children }: { children: string }) => (
   <Card>
@@ -173,21 +174,30 @@ const Social = () => {
     ) : null;
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-4 lg:grid-cols-[minmax(0,600px)_minmax(0,1fr)]">
-      <div className="min-w-0 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-2xl font-bold">
-            <Link to="/social">{t('nav.social', 'Social')}</Link>
-          </h1>
-          <div className="flex items-center gap-1">
-            <Button asChild variant="ghost" size="sm">
+    <div className="mx-auto max-w-5xl space-y-6">
+      <PageHeader
+        eyebrow={t('pageHeader.eyebrows.social', 'Community')}
+        title={<Link to="/social">{t('nav.social', 'Social')}</Link>}
+        actions={
+          <div className="flex items-center gap-1.5">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="rounded-full bg-card"
+            >
               <Link to="/social/people">
                 <Users className="mr-1.5 h-4 w-4" />
                 {t('social.people', 'People')}
                 {count(requests)}
               </Link>
             </Button>
-            <Button asChild variant="ghost" size="sm">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="rounded-full bg-card"
+            >
               <Link
                 to="/social/notifications"
                 aria-label={t('social.notifications', 'Notifications')}
@@ -199,107 +209,116 @@ const Social = () => {
             <Link
               to={`/social/u/${profile.handle}`}
               aria-label={t('social.yourProfile', 'Your profile')}
+              className="rounded-full ring-2 ring-border/70 transition-all hover:ring-primary/50"
             >
               <SocialAvatar person={profile} className="h-8 w-8" />
             </Link>
           </div>
+        }
+      />
+
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,600px)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4">
+          {view === 'feed' && (
+            <>
+              <Card className="space-y-3 p-4">
+                <button
+                  type="button"
+                  className="flex w-full items-center gap-3 text-left"
+                  onClick={() => setComposing('text')}
+                >
+                  <SocialAvatar person={profile} />
+                  <span className="flex-1 rounded-full border bg-muted/40 px-4 py-2 text-sm text-muted-foreground">
+                    {t('social.prompt', 'Share a workout, a meal or a thought')}
+                  </span>
+                </button>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept={SOCIAL_PHOTO_TYPES.join(',')}
+                  multiple
+                  hidden
+                  data-testid="social-start-photos"
+                  onChange={(event) => {
+                    const pictures = Array.from(event.target.files ?? []);
+                    event.target.value = '';
+                    if (pictures.length > 0) setComposing({ pictures });
+                  }}
+                />
+                <div className="flex justify-around border-t pt-2">
+                  {(
+                    [
+                      [ImagePlus, t('social.composer.photo', 'Photo'), 'photo'],
+                      [
+                        NotebookPen,
+                        t('social.composer.diary', 'From diary'),
+                        'diary',
+                      ],
+                      [
+                        MapPin,
+                        t('social.composer.checkIn', 'Check in'),
+                        'place',
+                      ],
+                    ] as const
+                  ).map(([Icon, label, step]) => (
+                    <Button
+                      key={label}
+                      variant="ghost"
+                      size="sm"
+                      className="text-muted-foreground"
+                      onClick={() => {
+                        if (step === 'photo') fileRef.current?.click();
+                        else if (step === 'diary') setPicking(true);
+                        else setComposing('place');
+                      }}
+                    >
+                      <Icon className="mr-1.5 h-4 w-4" />
+                      {label}
+                    </Button>
+                  ))}
+                </div>
+              </Card>
+              <Tabs
+                value={scope}
+                onValueChange={(value) => setScope(value as SocialFeedScope)}
+              >
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="following">
+                    {t('social.following', 'Following')}
+                  </TabsTrigger>
+                  <TabsTrigger value="everyone">
+                    {t('social.audience.public', 'Everyone')}
+                  </TabsTrigger>
+                  <TabsTrigger value="saved">
+                    {t('social.saved', 'Saved')}
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+              <Feed scope={scope} profile={profile} isChild={isChild} />
+            </>
+          )}
+          {view === 'people' && <People isChild={isChild} />}
+          {view === 'notifications' && <Notifications />}
+          {view === 'profile' && (
+            <Profile
+              key={handle}
+              handle={handle!}
+              own={profile}
+              isChild={isChild}
+            />
+          )}
+          {view === 'post' && (
+            <SinglePost
+              key={postId}
+              id={postId!}
+              profile={profile}
+              isChild={isChild}
+            />
+          )}
         </div>
 
-        {view === 'feed' && (
-          <>
-            <Card className="space-y-3 p-4">
-              <button
-                type="button"
-                className="flex w-full items-center gap-3 text-left"
-                onClick={() => setComposing('text')}
-              >
-                <SocialAvatar person={profile} />
-                <span className="flex-1 rounded-full border bg-muted/40 px-4 py-2 text-sm text-muted-foreground">
-                  {t('social.prompt', 'Share a workout, a meal or a thought')}
-                </span>
-              </button>
-              <input
-                ref={fileRef}
-                type="file"
-                accept={SOCIAL_PHOTO_TYPES.join(',')}
-                multiple
-                hidden
-                data-testid="social-start-photos"
-                onChange={(event) => {
-                  const pictures = Array.from(event.target.files ?? []);
-                  event.target.value = '';
-                  if (pictures.length > 0) setComposing({ pictures });
-                }}
-              />
-              <div className="flex justify-around border-t pt-2">
-                {(
-                  [
-                    [ImagePlus, t('social.composer.photo', 'Photo'), 'photo'],
-                    [
-                      NotebookPen,
-                      t('social.composer.diary', 'From diary'),
-                      'diary',
-                    ],
-                    [MapPin, t('social.composer.checkIn', 'Check in'), 'place'],
-                  ] as const
-                ).map(([Icon, label, step]) => (
-                  <Button
-                    key={label}
-                    variant="ghost"
-                    size="sm"
-                    className="text-muted-foreground"
-                    onClick={() => {
-                      if (step === 'photo') fileRef.current?.click();
-                      else if (step === 'diary') setPicking(true);
-                      else setComposing('place');
-                    }}
-                  >
-                    <Icon className="mr-1.5 h-4 w-4" />
-                    {label}
-                  </Button>
-                ))}
-              </div>
-            </Card>
-            <Tabs
-              value={scope}
-              onValueChange={(value) => setScope(value as SocialFeedScope)}
-            >
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="following">
-                  {t('social.following', 'Following')}
-                </TabsTrigger>
-                <TabsTrigger value="everyone">
-                  {t('social.audience.public', 'Everyone')}
-                </TabsTrigger>
-                <TabsTrigger value="saved">
-                  {t('social.saved', 'Saved')}
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-            <Feed scope={scope} profile={profile} isChild={isChild} />
-          </>
-        )}
-        {view === 'people' && <People isChild={isChild} />}
-        {view === 'notifications' && <Notifications />}
-        {view === 'profile' && (
-          <Profile
-            key={handle}
-            handle={handle!}
-            own={profile}
-            isChild={isChild}
-          />
-        )}
-        {view === 'post' && (
-          <SinglePost
-            key={postId}
-            id={postId!}
-            profile={profile}
-            isChild={isChild}
-          />
-        )}
+        <Sidebar profile={profile} isChild={isChild} view={view} />
       </div>
-
-      <Sidebar profile={profile} isChild={isChild} view={view} />
 
       <DiaryPicker
         open={picking}

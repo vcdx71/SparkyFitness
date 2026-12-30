@@ -21,6 +21,7 @@ import {
 import ImmunizationDialog from './ImmunizationDialog';
 import ImmunizationImportDialog from './ImmunizationImportDialog';
 import ClinicalRecordImportDialog from '@/pages/Settings/ClinicalRecordImportDialog';
+import { PageHeader } from '@/components/PageHeader';
 
 const ImmunizationsPage = () => {
   const { t } = useTranslation();
@@ -62,26 +63,35 @@ const ImmunizationsPage = () => {
   };
 
   return (
-    <div className="container mx-auto max-w-3xl space-y-4 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">
-          {t('nav.immunizations', 'Immunizations')}
-        </h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" onClick={() => setImportOpen(true)}>
-            <FileUp className="mr-2 h-4 w-4" />
-            {t('immunizations.import.cta', 'Import from a record')}
-          </Button>
-          <Button variant="outline" onClick={() => setClinicalImportOpen(true)}>
-            <FileSpreadsheet className="mr-2 h-4 w-4" />
-            {t('immunizations.import.clinicalCta', 'From C-CDA (XML / zip)')}
-          </Button>
-          <Button onClick={() => setAddOpen(true)}>
-            <Plus className="mr-2 h-4 w-4" />
-            {t('immunizations.add', 'Add immunization')}
-          </Button>
-        </div>
-      </div>
+    <div className="mx-auto max-w-4xl space-y-6">
+      <PageHeader
+        eyebrow={t('pageHeader.eyebrows.immunizations', 'Health Records')}
+        title={t('nav.immunizations', 'Immunizations')}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              className="rounded-full bg-card"
+              onClick={() => setImportOpen(true)}
+            >
+              <FileUp className="mr-2 h-4 w-4" />
+              {t('immunizations.import.cta', 'Import from a record')}
+            </Button>
+            <Button
+              variant="outline"
+              className="rounded-full bg-card"
+              onClick={() => setClinicalImportOpen(true)}
+            >
+              <FileSpreadsheet className="mr-2 h-4 w-4" />
+              {t('immunizations.import.clinicalCta', 'From C-CDA (XML / zip)')}
+            </Button>
+            <Button className="rounded-full" onClick={() => setAddOpen(true)}>
+              <Plus className="mr-2 h-4 w-4" />
+              {t('immunizations.add', 'Add immunization')}
+            </Button>
+          </div>
+        }
+      />
 
       {immunizations.isLoading ? (
         <Skeleton className="h-48 w-full" />

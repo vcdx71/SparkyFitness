@@ -189,7 +189,7 @@ const ExerciseSearch = ({
             );
           }}
         >
-          <SelectTrigger className="w-full h-9 text-sm border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
+          <SelectTrigger className="w-full h-9 text-sm">
             <SelectValue
               placeholder={t(
                 'exercises.exerciseSearch.selectAProvider',
@@ -210,7 +210,7 @@ const ExerciseSearch = ({
       {/* Search bar */}
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
           <Input
             type="text"
             placeholder={t(
@@ -222,19 +222,19 @@ const ExerciseSearch = ({
             onKeyDown={(e) => {
               if (e.key === 'Enter') triggerSearch();
             }}
-            className="pl-9 h-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 focus-visible:ring-blue-500"
+            className="pl-9 h-10"
           />
         </div>
         {searchSource === 'internal' && (
           <div className="flex items-center gap-1 shrink-0">
-            <Filter className="h-4 w-4 text-gray-500 shrink-0" />
+            <Filter className="h-4 w-4 text-muted-foreground shrink-0" />
             <Select
               value={ownershipFilter}
               onValueChange={(value: 'all' | 'mine' | 'family' | 'public') =>
                 setOwnershipFilter(value)
               }
             >
-              <SelectTrigger className="w-32 h-10 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 focus:ring-blue-500">
+              <SelectTrigger className="w-32 h-10">
                 <SelectValue
                   placeholder={t('exercises.exerciseSearch.all', 'All')}
                 />
@@ -259,7 +259,7 @@ const ExerciseSearch = ({
         <Button
           onClick={triggerSearch}
           disabled={loading}
-          className="h-10 px-4 bg-blue-600 hover:bg-blue-700 text-white shrink-0"
+          className="h-10 px-4 rounded-xl shrink-0"
         >
           {loading ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -279,8 +279,8 @@ const ExerciseSearch = ({
               className={`text-xs px-2.5 py-1 rounded-full border font-medium transition-colors capitalize
                 ${
                   equipmentFilter.includes(eq)
-                    ? 'bg-blue-600 border-blue-600 text-white'
-                    : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:border-blue-400 hover:text-blue-600'
+                    ? 'bg-primary border-primary text-primary-foreground'
+                    : 'bg-card border-border/75 text-muted-foreground hover:border-primary/45 hover:text-foreground'
                 }`}
             >
               {localizeEquipment(t, eq)}

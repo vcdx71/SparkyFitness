@@ -14,6 +14,7 @@ import {
 import { useSerumCurve } from '@/hooks/useMedications';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { secondaryChipClass } from '@/components/pageHeaderStyles';
 import { Button } from '@/components/ui/button';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import type { Medication } from '@/types/medications';
@@ -102,34 +103,22 @@ export default function Glp1Coach({ med }: Glp1CoachProps) {
               {canShowDates && chartData.length > 0 && (
                 <span className="flex items-center gap-1">
                   <Button
-                    variant={axisMode === 'date' ? 'secondary' : 'ghost'}
+                    variant="ghost"
                     size="sm"
                     onClick={() => setAxisMode('date')}
                     aria-pressed={axisMode === 'date'}
-                    className={`rounded-full px-3 h-7 transition-all ${
-                      axisMode === 'date'
-                        ? 'bg-slate-200/60 dark:bg-muted shadow-sm text-foreground'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-                    }`}
+                    className={secondaryChipClass(axisMode === 'date')}
                   >
-                    <span className="text-xs font-semibold">
-                      {t('medications.glp1.pkAxisDates', 'Dates')}
-                    </span>
+                    <span>{t('medications.glp1.pkAxisDates', 'Dates')}</span>
                   </Button>
                   <Button
-                    variant={axisMode === 'day' ? 'secondary' : 'ghost'}
+                    variant="ghost"
                     size="sm"
                     onClick={() => setAxisMode('day')}
                     aria-pressed={axisMode === 'day'}
-                    className={`rounded-full px-3 h-7 transition-all ${
-                      axisMode === 'day'
-                        ? 'bg-slate-200/60 dark:bg-muted shadow-sm text-foreground'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-                    }`}
+                    className={secondaryChipClass(axisMode === 'day')}
                   >
-                    <span className="text-xs font-semibold">
-                      {t('medications.glp1.pkAxisDays', 'Days')}
-                    </span>
+                    <span>{t('medications.glp1.pkAxisDays', 'Days')}</span>
                   </Button>
                 </span>
               )}

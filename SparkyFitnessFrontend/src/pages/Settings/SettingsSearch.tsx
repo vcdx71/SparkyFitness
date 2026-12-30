@@ -73,8 +73,8 @@ export function SettingsSearch() {
   };
 
   return (
-    <div className="relative mb-4 max-w-md">
-      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+    <div className="relative w-full lg:w-72">
+      <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         value={query}
         onChange={(event) => setQuery(event.target.value)}
@@ -84,13 +84,13 @@ export function SettingsSearch() {
         }}
         placeholder={t('settings.search.placeholder', 'Search settings')}
         aria-label={t('settings.search.placeholder', 'Search settings')}
-        className="px-9"
+        className="h-10 rounded-full bg-card pl-10 pr-9 border-border/75 shadow-xs"
       />
       {query !== '' && (
         <Button
           variant="ghost"
           size="icon"
-          className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2"
+          className="absolute right-1.5 top-1/2 h-7 w-7 -translate-y-1/2 rounded-full"
           onClick={() => setQuery('')}
           aria-label={t('settings.search.clear', 'Clear search')}
         >
@@ -98,7 +98,7 @@ export function SettingsSearch() {
         </Button>
       )}
       {query.trim() !== '' && (
-        <ul className="absolute z-30 mt-1 max-h-96 w-full overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
+        <ul className="absolute z-30 mt-1.5 max-h-96 w-full overflow-y-auto rounded-2xl border border-border/80 bg-popover p-1.5 text-popover-foreground shadow-xl">
           {results.length === 0 ? (
             <li className="px-3 py-2 text-sm text-muted-foreground">
               {t('settings.search.noResults', 'No settings found')}

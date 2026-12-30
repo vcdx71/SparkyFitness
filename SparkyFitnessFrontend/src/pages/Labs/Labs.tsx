@@ -66,6 +66,7 @@ import LabResultMoveDialog from './LabResultMoveDialog';
 import LabResultsByDate from './LabResultsByDate';
 import { LabFastingBadge } from './LabFastingControl';
 import { formatLabRange, labResultText } from './labFormat';
+import { PageHeader } from '@/components/PageHeader';
 
 const statusVariant = (status: string) =>
   status === 'in_range' ? 'secondary' : 'destructive';
@@ -179,68 +180,75 @@ const Labs = () => {
   const loadFailed = customMarkers.isError || latest.isError;
 
   return (
-    <div className="container mx-auto max-w-5xl space-y-4 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">
-          {t('nav.labs', 'Lab results')}
-        </h1>
-        <div className="flex items-center gap-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="flex items-center gap-1.5">
-                <FileUp className="h-4 w-4" />
-                <span>{t('labs.import.dataCta', 'Import data')}</span>
-                <ChevronDown className="h-3.5 w-3.5 opacity-60" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuItem
-                onSelect={() => setImportOpen(true)}
-                className="cursor-pointer"
-              >
-                <FileUp className="mr-2 h-4 w-4" />
-                <span>
-                  {t('labs.import.fromReport', 'From a report (PDF / image)')}
-                </span>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onSelect={() => setClinicalImportOpen(true)}
-                className="cursor-pointer"
-              >
-                <FileSpreadsheet className="mr-2 h-4 w-4" />
-                <span>
-                  {t('labs.import.clinicalRecord', 'From C-CDA (XML / zip)')}
-                </span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+    <div className="mx-auto max-w-5xl space-y-6">
+      <PageHeader
+        eyebrow={t('pageHeader.eyebrows.labs', 'Health Records')}
+        title={t('nav.labs', 'Lab results')}
+        actions={
+          <div className="flex items-center gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="flex items-center gap-1.5 rounded-full bg-card"
+                >
+                  <FileUp className="h-4 w-4" />
+                  <span>{t('labs.import.dataCta', 'Import data')}</span>
+                  <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuItem
+                  onSelect={() => setImportOpen(true)}
+                  className="cursor-pointer"
+                >
+                  <FileUp className="mr-2 h-4 w-4" />
+                  <span>
+                    {t('labs.import.fromReport', 'From a report (PDF / image)')}
+                  </span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={() => setClinicalImportOpen(true)}
+                  className="cursor-pointer"
+                >
+                  <FileSpreadsheet className="mr-2 h-4 w-4" />
+                  <span>
+                    {t('labs.import.clinicalRecord', 'From C-CDA (XML / zip)')}
+                  </span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
 
-          <Button onClick={() => setAddOpen(true)}>
-            <Plus className="mr-2 h-4 w-4" />
-            {t('labs.add', 'Add lab result')}
-          </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={t('labs.moreActions', 'More actions')}
-              >
-                <MoreVertical className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => setMerge({ source: selected })}>
-                <Merge className="mr-2 h-4 w-4" />
-                {t('labs.merge.menu', 'Merge markers…')}
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setDeleteImports(true)}>
-                {t('labs.import.deleteTitle', 'Delete imported results')}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </div>
+            <Button className="rounded-full" onClick={() => setAddOpen(true)}>
+              <Plus className="mr-2 h-4 w-4" />
+              {t('labs.add', 'Add lab result')}
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-full"
+                  aria-label={t('labs.moreActions', 'More actions')}
+                >
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  onSelect={() => setMerge({ source: selected })}
+                >
+                  <Merge className="mr-2 h-4 w-4" />
+                  {t('labs.merge.menu', 'Merge markers…')}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setDeleteImports(true)}>
+                  {t('labs.import.deleteTitle', 'Delete imported results')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        }
+      />
 
       {loading ? (
         <Skeleton className="h-48 w-full" />

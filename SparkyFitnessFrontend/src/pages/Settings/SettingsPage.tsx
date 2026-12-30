@@ -62,6 +62,12 @@ import {
 } from '@/hooks/Settings/useOpenSettingsSections';
 import { useSettingsJump } from '@/hooks/Settings/useSettingsJump';
 import { SettingsSearch } from './SettingsSearch';
+import { PageHeader } from '@/components/PageHeader';
+import {
+  PILL_TAB_RAIL_CLASS,
+  pillTabClass,
+} from '@/components/pageHeaderStyles';
+import { cn } from '@/lib/utils';
 
 export interface PasswordFormState {
   current_password: string;
@@ -139,56 +145,63 @@ const Settings = () => {
 
   return (
     <div className="space-y-6 w-full">
+      <PageHeader
+        eyebrow={t('pageHeader.eyebrows.settings', 'Account & Preferences')}
+        title={t('nav.settings', 'Settings')}
+      />
       <Tabs value={activeTab} className="w-full">
         <PendingRequestsCard />
 
-        <SettingsSearch />
-        {/* Navigation Pills */}
-        <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-6">
-          {[
-            {
-              id: 'profile-account',
-              label: t('settings.tabs.profileAccount', 'Profile & Account'),
-              icon: User,
-            },
-            {
-              id: 'nutrition-diet',
-              label: t('settings.tabs.nutritionDiet', 'Nutrition & Diet'),
-              icon: UtensilsCrossed,
-            },
-            {
-              id: 'wellness',
-              label: t('settings.tabs.wellness', 'Wellness'),
-              icon: Heart,
-            },
-            {
-              id: 'developer-integrations',
-              label: t(
-                'settings.tabs.developerIntegrations',
-                'Developer & Integrations'
-              ),
-              icon: SettingsIcon,
-            },
-          ].map((type) => {
-            const Icon = type.icon;
-            const isActive = activeTab === type.id;
-            return (
-              <Button
-                key={type.id}
-                variant={isActive ? 'secondary' : 'ghost'}
-                size="sm"
-                onClick={() => handleTabChange(type.id)}
-                className={`rounded-full px-4 h-9 gap-2 transition-all ${
-                  isActive
-                    ? 'bg-slate-200/60 dark:bg-muted shadow-sm text-foreground font-semibold'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/50 font-normal'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span className="text-xs">{type.label}</span>
-              </Button>
-            );
-          })}
+        {/* Navigation Pills + Settings Search */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6">
+          <div className={PILL_TAB_RAIL_CLASS}>
+            {[
+              {
+                id: 'profile-account',
+                label: t('settings.tabs.profileAccount', 'Profile & Account'),
+                icon: User,
+              },
+              {
+                id: 'nutrition-diet',
+                label: t('settings.tabs.nutritionDiet', 'Nutrition & Diet'),
+                icon: UtensilsCrossed,
+              },
+              {
+                id: 'wellness',
+                label: t('settings.tabs.wellness', 'Wellness'),
+                icon: Heart,
+              },
+              {
+                id: 'developer-integrations',
+                label: t(
+                  'settings.tabs.developerIntegrations',
+                  'Developer & Integrations'
+                ),
+                icon: SettingsIcon,
+              },
+            ].map((type) => {
+              const Icon = type.icon;
+              const isActive = activeTab === type.id;
+              return (
+                <Button
+                  key={type.id}
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleTabChange(type.id)}
+                  className={pillTabClass(isActive)}
+                >
+                  <Icon
+                    className={cn(
+                      'w-4 h-4',
+                      isActive ? 'text-primary' : 'text-muted-foreground'
+                    )}
+                  />
+                  <span>{type.label}</span>
+                </Button>
+              );
+            })}
+          </div>
+          <SettingsSearch />
         </div>
 
         <TabsContent value="profile-account" className="mt-0">
@@ -201,35 +214,35 @@ const Settings = () => {
             <AccordionItem
               value="profile-information"
               id={settingsSectionElementId('profile-information')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <ProfileInformation />
             </AccordionItem>
             <AccordionItem
               value="user-preferences"
               id={settingsSectionElementId('user-preferences')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <PreferenceSettings />
             </AccordionItem>
             <AccordionItem
               value="appearance"
               id={settingsSectionElementId('appearance')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <AppearanceSettings />
             </AccordionItem>
             <AccordionItem
               value="features"
               id={settingsSectionElementId('features')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <FeatureSettings />
             </AccordionItem>
             <AccordionItem
               value="web-tabs"
               id={settingsSectionElementId('web-tabs')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <WebTabsSettings
                 onManageFeatures={() => openSection('features')}
@@ -238,14 +251,14 @@ const Settings = () => {
             <AccordionItem
               value="heart-rate-zones"
               id={settingsSectionElementId('heart-rate-zones')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <HeartRateZoneSettings />
             </AccordionItem>
             <AccordionItem
               value="family-access"
               id={settingsSectionElementId('family-access')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <AccordionTrigger
                 className="flex items-center gap-2 p-4 hover:no-underline"
@@ -264,7 +277,7 @@ const Settings = () => {
             <AccordionItem
               value="account-history"
               id={settingsSectionElementId('account-history')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <AccordionTrigger
                 className="flex items-center gap-2 p-4 hover:no-underline"
@@ -283,7 +296,7 @@ const Settings = () => {
             <AccordionItem
               value="data-management"
               id={settingsSectionElementId('data-management')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <AccordionTrigger
                 className="flex items-center gap-2 p-4 hover:no-underline"
@@ -314,7 +327,7 @@ const Settings = () => {
             <AccordionItem
               value="allergen-preferences"
               id={settingsSectionElementId('allergen-preferences')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <AccordionTrigger
                 className="flex items-center gap-2 p-4 hover:no-underline"
@@ -336,7 +349,7 @@ const Settings = () => {
             <AccordionItem
               value="custom-nutrients"
               id={settingsSectionElementId('custom-nutrients')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <AccordionTrigger
                 className="flex items-center gap-2 p-4 hover:no-underline"
@@ -355,7 +368,7 @@ const Settings = () => {
             <AccordionItem
               value="nutrient-display"
               id={settingsSectionElementId('nutrient-display')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <AccordionTrigger
                 className="flex items-center gap-2 p-4 hover:no-underline"
@@ -374,7 +387,7 @@ const Settings = () => {
             <AccordionItem
               value="nutrient-goal-direction"
               id={settingsSectionElementId('nutrient-goal-direction')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <AccordionTrigger
                 className="flex items-center gap-2 p-4 hover:no-underline"
@@ -396,7 +409,7 @@ const Settings = () => {
             <AccordionItem
               value="custom-meals"
               id={settingsSectionElementId('custom-meals')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <AccordionTrigger
                 className="flex items-center gap-2 p-4 hover:no-underline"
@@ -415,7 +428,7 @@ const Settings = () => {
             <AccordionItem
               value="calculation-settings"
               id={settingsSectionElementId('calculation-settings')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <AccordionTrigger
                 className="flex items-center gap-2 p-4 hover:no-underline"
@@ -437,14 +450,14 @@ const Settings = () => {
             <AccordionItem
               value="water-tracking"
               id={settingsSectionElementId('water-tracking')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <WaterTrackingSettings />
             </AccordionItem>
             <AccordionItem
               value="fasting-settings"
               id={settingsSectionElementId('fasting-settings')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <FastingSettings />
             </AccordionItem>
@@ -461,14 +474,14 @@ const Settings = () => {
             <AccordionItem
               value="cycle-settings"
               id={settingsSectionElementId('cycle-settings')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <CycleSettings />
             </AccordionItem>
             <AccordionItem
               value="guided-workouts"
               id={settingsSectionElementId('guided-workouts')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <GuidedWorkoutSettings />
             </AccordionItem>
@@ -476,7 +489,7 @@ const Settings = () => {
               <AccordionItem
                 value="coaches"
                 id={settingsSectionElementId('coaches')}
-                className="border rounded-lg mb-4 scroll-mt-4"
+                className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
               >
                 <CoachSettings />
               </AccordionItem>
@@ -484,7 +497,7 @@ const Settings = () => {
             <AccordionItem
               value="custom-categories"
               id={settingsSectionElementId('custom-categories')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <AccordionTrigger
                 className="flex items-center gap-2 p-4 hover:no-underline"
@@ -513,7 +526,7 @@ const Settings = () => {
             <AccordionItem
               value="food-and-exercise-data-providers"
               id={settingsSectionElementId('food-and-exercise-data-providers')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <AccordionTrigger
                 className="flex items-center gap-2 p-4 hover:no-underline"
@@ -542,7 +555,7 @@ const Settings = () => {
             <AccordionItem
               value="ai-service"
               id={settingsSectionElementId('ai-service')}
-              className="border rounded-lg mb-4 scroll-mt-4"
+              className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
             >
               <AccordionTrigger
                 className="flex items-center gap-2 p-4 hover:no-underline"

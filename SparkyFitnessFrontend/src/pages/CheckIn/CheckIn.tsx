@@ -40,6 +40,12 @@ import { OralCareSection } from './OralCareSection';
 import { BloodPressureSection } from './BloodPressureSection';
 import { FeatureRoute } from '@/components/FeatureRoute';
 import { useWebFeatures } from '@/hooks/Settings/useWebFeatures';
+import { PageHeader } from '@/components/PageHeader';
+import {
+  PILL_TAB_RAIL_CLASS,
+  pillTabClass,
+} from '@/components/pageHeaderStyles';
+import { cn } from '@/lib/utils';
 
 const CheckIn = () => {
   const { user } = useAuth();
@@ -187,54 +193,57 @@ const CheckIn = () => {
 
   return (
     <div className="space-y-6">
+      <PageHeader
+        eyebrow={t('pageHeader.eyebrows.checkIn', 'Daily Check-In')}
+        title={t('nav.checkIn', 'Check-In')}
+        actions={
+          <DayNavigator
+            selectedDate={selectedDate}
+            onDateChange={(dateString) => {
+              setSelectedDate(dateString);
+              setSearchParams((prev) => {
+                prev.set('date', dateString);
+                return prev;
+              });
+            }}
+            markedDates={photoDates}
+            markedDatesLabel={t(
+              'checkIn.photos.calendarLegend',
+              'Progress photos'
+            )}
+            className="grid-cols-none flex mb-0 items-center gap-2"
+          />
+        }
+      />
+
       <Tabs
         value={activeTab}
         onValueChange={handleTabChange}
         className="w-full"
       >
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-2 border-b">
-          {/* Tab Selector on the Left */}
-          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-1">
+        <div className="mb-6">
+          <div className={cn(PILL_TAB_RAIL_CLASS, 'w-full sm:w-auto')}>
             {filterByFeature(checkInTabs, isShown).map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
                 <Button
                   key={tab.id}
-                  variant={isActive ? 'secondary' : 'ghost'}
+                  variant="ghost"
                   size="sm"
                   onClick={() => handleTabChange(tab.id)}
-                  className={`rounded-full px-4 h-9 gap-2 transition-all ${
-                    isActive
-                      ? 'bg-slate-200/60 dark:bg-muted shadow-sm text-foreground'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-                  }`}
+                  className={pillTabClass(isActive)}
                 >
-                  <Icon className="w-4.5 h-4.5" />
-                  <span className="text-xs font-semibold">{tab.label}</span>
+                  <Icon
+                    className={cn(
+                      'w-4 h-4',
+                      isActive ? 'text-primary' : 'text-muted-foreground'
+                    )}
+                  />
+                  <span>{tab.label}</span>
                 </Button>
               );
             })}
-          </div>
-
-          {/* Date Filter on the Right */}
-          <div className="flex flex-col sm:flex-row items-center gap-2 w-full lg:w-auto lg:justify-end">
-            <DayNavigator
-              selectedDate={selectedDate}
-              onDateChange={(dateString) => {
-                setSelectedDate(dateString);
-                setSearchParams((prev) => {
-                  prev.set('date', dateString);
-                  return prev;
-                });
-              }}
-              markedDates={photoDates}
-              markedDatesLabel={t(
-                'checkIn.photos.calendarLegend',
-                'Progress photos'
-              )}
-              className="grid-cols-none flex mb-0 items-center gap-2"
-            />
           </div>
         </div>
 

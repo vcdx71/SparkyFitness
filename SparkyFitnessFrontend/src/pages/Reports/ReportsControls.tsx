@@ -19,6 +19,11 @@ import {
 import { filterByFeature, type FeatureKey } from '@workspace/shared';
 import Tooth from '@/components/icons/Tooth';
 import { useWebFeatures } from '@/hooks/Settings/useWebFeatures';
+import {
+  PILL_TAB_RAIL_CLASS,
+  pillTabClass,
+} from '@/components/pageHeaderStyles';
+import { cn } from '@/lib/utils';
 
 interface ReportsControlsProps {
   startDate: string;
@@ -128,50 +133,46 @@ const ReportsControls = ({
   ];
 
   return (
-    <div className="w-full flex flex-col lg:flex-row items-center gap-4 lg:gap-6">
+    <div className="w-full flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       {/* Navigation Pills */}
-      <div className="flex flex-wrap items-center justify-center lg:justify-start gap-1 flex-1">
+      <div className={cn(PILL_TAB_RAIL_CLASS, 'flex-1 justify-start')}>
         {filterByFeature(reportTypes, isShown).map((type) => {
           const Icon = type.icon;
           const isActive = activeTab === type.id;
           return (
             <Button
               key={type.id}
-              variant={isActive ? 'secondary' : 'ghost'}
+              variant="ghost"
               size="sm"
               onClick={() => onTabChange(type.id)}
-              className={`rounded-full px-4 h-9 gap-2 transition-all ${
-                isActive
-                  ? 'bg-slate-200/60 dark:bg-muted shadow-sm text-foreground'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-              }`}
+              className={pillTabClass(isActive)}
             >
-              <Icon className="w-4 h-4" />
-              <span className="text-xs font-semibold">{type.label}</span>
+              <Icon
+                className={cn(
+                  'w-4 h-4',
+                  isActive ? 'text-primary' : 'text-muted-foreground'
+                )}
+              />
+              <span>{type.label}</span>
             </Button>
           );
         })}
       </div>
 
       {(showDateRange || action) && (
-        <>
-          {/* Vertical Divider (Desktop Only) */}
-          <div className="hidden lg:block w-px h-6 bg-border" />
-
-          <div className="shrink-0 flex flex-col items-center lg:items-end gap-2">
-            {/* Secondary Filter: Date Picker */}
-            {showDateRange && (
-              <DateRangePickerWithPresets
-                startDate={startDate}
-                endDate={endDate}
-                onStartDateChange={onStartDateChange}
-                onEndDateChange={onEndDateChange}
-                allTimeStart={allTimeStart}
-              />
-            )}
-            {action}
-          </div>
-        </>
+        <div className="shrink-0 flex flex-wrap items-center justify-center lg:justify-end gap-2">
+          {/* Secondary Filter: Date Picker */}
+          {showDateRange && (
+            <DateRangePickerWithPresets
+              startDate={startDate}
+              endDate={endDate}
+              onStartDateChange={onStartDateChange}
+              onEndDateChange={onEndDateChange}
+              allTimeStart={allTimeStart}
+            />
+          )}
+          {action}
+        </div>
       )}
     </div>
   );

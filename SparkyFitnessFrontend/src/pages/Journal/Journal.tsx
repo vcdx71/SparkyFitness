@@ -52,6 +52,7 @@ import {
   type JournalEditorInitial,
 } from '@/components/journal/JournalEditorDialog';
 import { JournalViewDialog } from '@/components/journal/JournalViewDialog';
+import { PageHeader } from '@/components/PageHeader';
 import { cn } from '@/lib/utils';
 
 const DATE_WINDOW_PAST_DAYS = 730;
@@ -296,15 +297,20 @@ const JournalContent = () => {
   ];
 
   return (
-    <div className="rounded-xl border bg-background p-4 text-foreground sm:p-6">
+    <div className="space-y-6 text-foreground">
+      <PageHeader
+        eyebrow={t('pageHeader.eyebrows.journal', 'Daily Reflection')}
+        title={t('nav.journal', 'Journal')}
+      />
+
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-5">
           {canWrite && (
-            <section className="rounded-xl border bg-card p-5">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <section className="sf-card rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                 {t('journal.startPage', 'Start a page')}
               </p>
-              <h2 className="mt-1 font-serif text-xl font-semibold leading-snug">
+              <h2 className="mt-1 text-lg font-bold tracking-tight text-foreground">
                 {t('journal.startPageHint', 'How would you like to begin?')}
               </h2>
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -315,14 +321,13 @@ const JournalContent = () => {
                       key={starter.nameKey}
                       type="button"
                       onClick={() => openNew(starter.content)}
-                      className="flex w-full items-center gap-3 rounded-lg border bg-background/60 p-3 text-left transition-colors hover:bg-muted/60"
+                      className="flex w-full items-center gap-3 rounded-xl border border-border/70 bg-muted/30 p-3 text-left transition-colors hover:border-primary/40 hover:bg-muted/55"
                     >
-                      <StarterIcon
-                        className="h-4 w-4 shrink-0 text-muted-foreground"
-                        aria-hidden
-                      />
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/12 text-primary">
+                        <StarterIcon className="h-4 w-4" aria-hidden />
+                      </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold">
+                        <span className="block truncate text-sm font-semibold text-foreground">
                           {t(starter.nameKey, starter.nameFallback)}
                         </span>
                         <span className="block truncate text-xs text-muted-foreground">
@@ -376,7 +381,7 @@ const JournalContent = () => {
           </div>
 
           {filtersOpen && (
-            <section className="space-y-4 rounded-xl border bg-card p-4">
+            <section className="sf-card space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
                   {t('journal.editor.typeLabel', 'Entry type')}
@@ -662,8 +667,8 @@ const JournalContent = () => {
             onSelectDate={selectDay}
           />
 
-          <section className="rounded-xl border bg-card p-4">
-            <h2 className="font-serif text-lg font-semibold">
+          <section className="sf-card rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
+            <h2 className="text-base font-bold tracking-tight">
               {t('journal.insights.kindsOfEntries', 'Kinds of entries')}
             </h2>
             {stats && stats.categories.length > 0 ? (
@@ -676,15 +681,15 @@ const JournalContent = () => {
                     <span className="w-28 shrink-0 truncate text-xs">
                       {journalCategoryLabel(t, item.category)}
                     </span>
-                    <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#EFE9DF] dark:bg-muted">
+                    <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                       <span
-                        className="block h-full rounded-full bg-[#2F4A3C] dark:bg-[#8FB09C]"
+                        className="block h-full rounded-full bg-primary"
                         style={{
                           width: `${(item.count / Math.max(1, stats.totalEntries)) * 100}%`,
                         }}
                       />
                     </span>
-                    <span className="w-5 text-right text-xs text-muted-foreground">
+                    <span className="w-5 text-right text-xs tabular-nums text-muted-foreground">
                       {item.count}
                     </span>
                   </div>
@@ -708,34 +713,30 @@ const JournalContent = () => {
                 <div
                   key={card.key}
                   className={cn(
-                    'rounded-xl border p-3',
+                    'sf-card rounded-2xl border p-3.5 shadow-xs',
                     isWarm
-                      ? 'border-[#EED8C2] bg-[#FCE7D4] text-[#4A2A12] dark:border-[#5A4232] dark:bg-[#3A2A1E] dark:text-[#F5D9BF]'
-                      : 'bg-card'
+                      ? 'border-primary/35 bg-primary/10 text-foreground'
+                      : 'border-border/80 bg-card'
                   )}
                 >
                   <p
                     className={cn(
-                      'flex items-center gap-1 text-[11px] font-medium',
-                      isWarm
-                        ? 'text-[#8A4B20] dark:text-[#E7B98F]'
-                        : 'text-muted-foreground'
+                      'flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.06em]',
+                      isWarm ? 'text-primary' : 'text-muted-foreground'
                     )}
                   >
                     {Icon && <Icon className="h-3 w-3" aria-hidden />}
                     {card.label}
                   </p>
-                  <p className="mt-1.5 flex items-baseline gap-1">
-                    <span className="font-serif text-2xl font-semibold leading-none">
+                  <p className="mt-1.5 flex items-baseline gap-1 tabular-nums">
+                    <span className="text-2xl font-bold leading-none">
                       {card.value}
                     </span>
                     {'unit' in card && card.unit && (
                       <span
                         className={cn(
-                          'text-[11px]',
-                          isWarm
-                            ? 'text-[#8A4B20] dark:text-[#E7B98F]'
-                            : 'text-muted-foreground'
+                          'text-[11px] font-medium',
+                          isWarm ? 'text-primary' : 'text-muted-foreground'
                         )}
                       >
                         {card.unit}

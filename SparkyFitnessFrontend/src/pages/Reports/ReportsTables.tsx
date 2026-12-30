@@ -590,7 +590,7 @@ const ReportsTables = ({
                         key={index}
                         className={
                           entry.isTotal
-                            ? 'bg-gray-50 dark:bg-gray-900 font-semibold border-t-2'
+                            ? 'bg-muted/40 font-semibold border-t-2'
                             : ''
                         }
                       >

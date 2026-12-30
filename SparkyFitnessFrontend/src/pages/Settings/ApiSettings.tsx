@@ -118,7 +118,7 @@ export const ApiSettings = () => {
     <AccordionItem
       value="api-key-management"
       id={settingsSectionElementId('api-key-management')}
-      className="border rounded-lg mb-4 scroll-mt-4"
+      className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs mb-3 scroll-mt-4 overflow-hidden"
     >
       <AccordionTrigger
         className="flex items-center gap-2 p-4 hover:no-underline"

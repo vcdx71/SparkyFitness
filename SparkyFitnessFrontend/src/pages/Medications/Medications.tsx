@@ -58,6 +58,13 @@ import SymptomsHub from '../Symptoms/SymptomsHub';
 import MedicationDisclaimer from './MedicationDisclaimer';
 import StockBadge from './StockBadge';
 import StockCard from './StockCard';
+import { PageHeader } from '@/components/PageHeader';
+import {
+  PILL_TAB_RAIL_CLASS,
+  pillTabClass,
+  secondaryChipClass,
+} from '@/components/pageHeaderStyles';
+import { cn } from '@/lib/utils';
 
 export default function Medications() {
   const { t } = useTranslation();
@@ -210,8 +217,47 @@ export default function Medications() {
 
   return (
     <div className="space-y-6">
+      <PageHeader
+        eyebrow={t('pageHeader.eyebrows.medications', 'Health & Adherence')}
+        title={t('nav.medications', 'Medications')}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <AddMedicationDialog
+              trigger={
+                <Button size="sm" className="rounded-full h-9 gap-1.5 px-3.5">
+                  <Plus className="h-4 w-4" />
+                  <span className="text-xs font-semibold">
+                    {t('medications.cabinet.addMed', 'Add medication')}
+                  </span>
+                </Button>
+              }
+            />
+            <AddMedicationDialog
+              defaultIsSupplement
+              trigger={
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="rounded-full h-9 gap-1.5 px-3.5 bg-card"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span className="text-xs font-semibold">
+                    {t('medications.cabinet.addSupplement', 'Add supplement')}
+                  </span>
+                </Button>
+              }
+            />
+            <DayNavigator
+              selectedDate={selectedDate}
+              onDateChange={(d) => setSearchParams({ date: d })}
+              className="grid-cols-none flex items-center justify-end gap-2 mb-0"
+            />
+          </div>
+        }
+      />
+
       {/* Beta Notice */}
-      <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 rounded-xl p-3 sm:p-4 flex items-start gap-3">
+      <div className="bg-amber-500/[0.08] border border-amber-500/30 rounded-2xl p-3 sm:p-4 flex items-start gap-3">
         <Info className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
         <div>
           <h4 className="text-sm font-semibold text-amber-800 dark:text-amber-200">
@@ -226,126 +272,85 @@ export default function Medications() {
         </div>
       </div>
 
-      {/* Navigation & Date Filter Row */}
-      <div className="w-full flex flex-col lg:flex-row items-center gap-4 lg:gap-6 border-b pb-3 mb-6">
-        {/* Navigation Pills */}
-        <div className="flex flex-wrap items-center justify-center lg:justify-start gap-1 flex-1">
+      {/* Navigation & Subtype Filter Row */}
+      <div className="w-full flex flex-wrap items-center justify-between gap-3">
+        <div className={PILL_TAB_RAIL_CLASS}>
           <Button
-            variant={activeTab === 'today' ? 'secondary' : 'ghost'}
+            variant="ghost"
             size="sm"
             onClick={() => setActiveTab('today')}
-            className={`rounded-full px-4 h-9 gap-2 transition-all ${
-              activeTab === 'today'
-                ? 'bg-slate-200/60 dark:bg-muted shadow-sm text-foreground'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-            }`}
+            className={pillTabClass(activeTab === 'today')}
           >
-            <Clock className="w-4 h-4" />
-            <span className="text-xs font-semibold">
-              {t('medications.tabs.log', 'Log')}
-            </span>
+            <Clock
+              className={cn(
+                'w-4 h-4',
+                activeTab === 'today' ? 'text-primary' : 'text-muted-foreground'
+              )}
+            />
+            <span>{t('medications.tabs.log', 'Log')}</span>
           </Button>
           <Button
-            variant={activeTab === 'cabinet' ? 'secondary' : 'ghost'}
+            variant="ghost"
             size="sm"
             onClick={() => setActiveTab('cabinet')}
-            className={`rounded-full px-4 h-9 gap-2 transition-all ${
-              activeTab === 'cabinet'
-                ? 'bg-slate-200/60 dark:bg-muted shadow-sm text-foreground'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-            }`}
+            className={pillTabClass(activeTab === 'cabinet')}
           >
-            <Package className="w-4 h-4" />
-            <span className="text-xs font-semibold">
-              {t('medications.tabs.cabinet', 'Cabinet')}
-            </span>
+            <Package
+              className={cn(
+                'w-4 h-4',
+                activeTab === 'cabinet'
+                  ? 'text-primary'
+                  : 'text-muted-foreground'
+              )}
+            />
+            <span>{t('medications.tabs.cabinet', 'Cabinet')}</span>
           </Button>
           {showSymptomsTab && (
             <Button
-              variant={activeTab === 'symptoms' ? 'secondary' : 'ghost'}
+              variant="ghost"
               size="sm"
               onClick={() => setActiveTab('symptoms')}
-              className={`rounded-full px-4 h-9 gap-2 transition-all ${
-                activeTab === 'symptoms'
-                  ? 'bg-slate-200/60 dark:bg-muted shadow-sm text-foreground'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-              }`}
+              className={pillTabClass(activeTab === 'symptoms')}
             >
-              <Activity className="w-4 h-4" />
-              <span className="text-xs font-semibold">
-                {t('medications.tabs.symptoms', 'Symptoms')}
-              </span>
+              <Activity
+                className={cn(
+                  'w-4 h-4',
+                  activeTab === 'symptoms'
+                    ? 'text-primary'
+                    : 'text-muted-foreground'
+                )}
+              />
+              <span>{t('medications.tabs.symptoms', 'Symptoms')}</span>
             </Button>
           )}
-          <span className="mx-2 text-muted-foreground/30 hidden sm:inline">
-            |
-          </span>
-          <AddMedicationDialog
-            trigger={
-              <Button size="sm" className="rounded-full h-9 gap-2">
-                <Plus className="h-4 w-4" />
-                <span className="text-xs font-semibold">
-                  {t('medications.cabinet.addMed', 'Add medication')}
-                </span>
-              </Button>
-            }
-          />
-          <AddMedicationDialog
-            defaultIsSupplement
-            trigger={
-              <Button size="sm" className="rounded-full h-9 gap-2">
-                <Plus className="h-4 w-4" />
-                <span className="text-xs font-semibold">
-                  {t('medications.cabinet.addSupplement', 'Add supplement')}
-                </span>
-              </Button>
-            }
-          />
         </div>
 
-        {/* Vertical Divider (Desktop Only) */}
-        <div className="hidden lg:block w-px h-6 bg-border" />
-
-        {/* Date Filter */}
-        <div className="shrink-0">
-          <DayNavigator
-            selectedDate={selectedDate}
-            onDateChange={(d) => setSearchParams({ date: d })}
-            className="flex items-center justify-end gap-2 mb-0"
-          />
-        </div>
-      </div>
-
-      {/* Subtype filter — reuses the sub-tab button styling for visual consistency.
-          Symptoms has no meds list, so the filter is hidden there. */}
-      {activeTab !== 'symptoms' && (
-        <div className="-mt-2 flex flex-wrap items-center justify-center gap-1 lg:justify-start">
-          {(
-            [
-              ['all', t('medications.subtype.all', 'All')],
-              ['meds', t('medications.subtype.meds', 'Meds')],
+        {/* Subtype filter — Symptoms has no meds list, so the filter is hidden there. */}
+        {activeTab !== 'symptoms' && (
+          <div className="flex flex-wrap items-center gap-1">
+            {(
               [
-                'supplements',
-                t('medications.subtype.supplements', 'Supplements'),
-              ],
-            ] as [MedSubtype, string][]
-          ).map(([value, label]) => (
-            <Button
-              key={value}
-              variant={subtype === value ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => setSubtypeFilter(value)}
-              className={`rounded-full px-4 h-8 transition-all ${
-                subtype === value
-                  ? 'bg-slate-200/60 dark:bg-muted shadow-sm text-foreground'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-              }`}
-            >
-              <span className="text-xs font-semibold">{label}</span>
-            </Button>
-          ))}
-        </div>
-      )}
+                ['all', t('medications.subtype.all', 'All')],
+                ['meds', t('medications.subtype.meds', 'Meds')],
+                [
+                  'supplements',
+                  t('medications.subtype.supplements', 'Supplements'),
+                ],
+              ] as [MedSubtype, string][]
+            ).map(([value, label]) => (
+              <Button
+                key={value}
+                variant="ghost"
+                size="sm"
+                onClick={() => setSubtypeFilter(value)}
+                className={secondaryChipClass(subtype === value)}
+              >
+                <span>{label}</span>
+              </Button>
+            ))}
+          </div>
+        )}
+      </div>
 
       {activeTab === 'today' && (
         <TodayMedications

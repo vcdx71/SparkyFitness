@@ -21,6 +21,7 @@ import { ResetOnboarding } from './ResetOnboarding';
 import { GoalPresetDialog } from './GoalPresetDialog';
 import { useCustomNutrients } from '@/hooks/Foods/useCustomNutrients';
 import { DEFAULT_GOALS } from '@/constants/goals';
+import { PageHeader } from '@/components/PageHeader';
 
 export const GoalsContent = ({
   today,
@@ -143,15 +144,19 @@ export const GoalsContent = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">
-          {t('goals.goalsSettings.title', 'Goals Settings')}
-        </h2>
-        <Badge variant="outline" className="text-lg px-3 py-1">
-          <Target className="w-4 h-4 mr-2" />
-          {t('goals.goalsSettings.cascadingGoals', 'Cascading Goals')}
-        </Badge>
-      </div>
+      <PageHeader
+        eyebrow={t('pageHeader.eyebrows.goals', 'Targets & Plans')}
+        title={t('goals.goalsSettings.title', 'Goals Settings')}
+        actions={
+          <Badge
+            variant="secondary"
+            className="rounded-full border border-border/75 bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-xs"
+          >
+            <Target className="w-3.5 h-3.5 mr-1.5 text-primary" />
+            {t('goals.goalsSettings.cascadingGoals', 'Cascading Goals')}
+          </Badge>
+        }
+      />
 
       {/* Goal Weight */}
       <GoalWeight />

@@ -285,7 +285,7 @@ const SleepAnalyticsCharts = ({
   if (!isMounted) {
     return (
       <div className="space-y-6">
-        <div className="h-64 flex items-center justify-center bg-gray-50 dark:bg-gray-900 rounded-lg">
+        <div className="h-64 flex items-center justify-center bg-muted/35 border border-dashed border-border/70 rounded-xl">
           <span className="text-sm text-muted-foreground">
             {t('common.loading', 'Loading Sleep Analytics...')}
           </span>

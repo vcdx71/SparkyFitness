@@ -95,6 +95,7 @@ import {
 } from '@/utils/foodProviderLabels';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { getEnergyUnitString } from '@/utils/nutritionCalculations';
+import { PageHeader } from '@/components/PageHeader';
 
 const FoodDatabaseManager = () => {
   const { t } = useTranslation();
@@ -669,19 +670,24 @@ const FoodDatabaseManager = () => {
 
   return (
     <div className="space-y-6">
+      <PageHeader
+        eyebrow={t('pageHeader.eyebrows.foods', 'Nutrition Library')}
+        title={t('nav.foods', 'Foods')}
+      />
+
       {/* Food Database Section */}
       <Card>
         <CardHeader className="pb-4">
-          <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight">
+          <CardTitle className="text-lg sm:text-xl font-bold tracking-tight">
             {t('foodDatabaseManager.foodDatabase', 'Food Database')}
           </CardTitle>
         </CardHeader>
         <CardContent>
           {/* Controls */}
           <div className="flex flex-col gap-4 mb-4">
-            <div className="flex flex-row flex-wrap items-center gap-4">
+            <div className="flex flex-row flex-wrap items-center gap-3">
               <div className="relative flex-1 min-w-[180px]">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder={t(
                     'foodDatabaseManager.searchFoodsPlaceholder',
@@ -695,7 +701,7 @@ const FoodDatabaseManager = () => {
 
               {/* Filter dropdown */}
               <div className="flex items-center gap-2 whitespace-nowrap">
-                <Filter className="h-4 w-4 text-gray-500" />
+                <Filter className="h-4 w-4 text-muted-foreground" />
                 <Select
                   value={foodFilter}
                   onValueChange={(value: MealFilter) => {
@@ -768,9 +774,9 @@ const FoodDatabaseManager = () => {
                   variant="outline"
                   size={isMobile ? 'icon' : 'default'}
                   onClick={toggleEditMode}
-                  className={`shrink-0 ${
+                  className={`shrink-0 rounded-full ${
                     isEditMode
-                      ? 'bg-blue-50 border-blue-200 text-blue-600 dark:bg-blue-900/30 dark:border-blue-800 dark:text-blue-400'
+                      ? 'bg-primary/12 border-primary/35 text-primary'
                       : ''
                   }`}
                   title={
@@ -794,7 +800,7 @@ const FoodDatabaseManager = () => {
                 <Button
                   size={isMobile ? 'icon' : 'default'}
                   onClick={() => setShowFoodSearchDialog(true)}
-                  className="shrink-0"
+                  className="shrink-0 rounded-full"
                   title={t('foodDatabaseManager.addNewFood', 'Add New Food')}
                 >
                   <Plus className={isMobile ? 'w-5 h-5' : 'w-4 h-4 mr-2'} />
@@ -1067,14 +1073,14 @@ const FoodDatabaseManager = () => {
               return (
                 <div
                   key={nutrient}
-                  className="flex flex-col p-3 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700"
+                  className="flex flex-col p-3 rounded-xl bg-muted/40 border border-border/70"
                 >
-                  <span className="text-[10px] uppercase font-bold text-gray-500 mb-1">
+                  <span className="text-[10px] uppercase font-bold text-muted-foreground mb-1">
                     {t(meta.label, meta.defaultLabel)}
                   </span>
                   <span className={cn('text-lg font-bold', meta.color)}>
                     {formatNutrientValue(nutrient, val, customNutrients)}
-                    <span className="text-xs ml-1 font-normal text-gray-400">
+                    <span className="text-xs ml-1 font-normal text-muted-foreground">
                       {meta.unit}
                     </span>
                   </span>
