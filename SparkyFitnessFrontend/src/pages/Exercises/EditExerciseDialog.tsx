@@ -59,9 +59,12 @@ export default function EditExerciseDialog({ form }: EditExerciseDialogProps) {
       open={form.isEditDialogOpen}
       onOpenChange={form.setIsEditDialogOpen}
     >
-      <DialogContent className="sm:max-w-[625px] overflow-y-auto max-h-[80vh]">
-        <DialogHeader>
-          <DialogTitle>
+      <DialogContent className="sm:max-w-[680px] overflow-y-auto max-h-[85vh]">
+        <DialogHeader className="pb-2 border-b border-border/60">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+            {t('pageHeader.eyebrows.exercises', 'Training Library')}
+          </p>
+          <DialogTitle className="text-xl font-bold tracking-tight">
             {isDuplicate
               ? t(
                   'exercise.databaseManager.duplicateExerciseDialogTitle',
@@ -86,7 +89,7 @@ export default function EditExerciseDialog({ form }: EditExerciseDialogProps) {
         </DialogHeader>
 
         {form.selectedExercise && (
-          <div className="grid gap-4 py-4">
+          <div className="grid gap-4 rounded-2xl border border-border/70 bg-muted/15 p-4 sm:p-5 my-1">
             {/* Name */}
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="edit-name" className="text-right">
@@ -536,11 +539,25 @@ export default function EditExerciseDialog({ form }: EditExerciseDialogProps) {
           </div>
         )}
 
-        <Button onClick={form.handleEditExercise} disabled={form.isSubmitting}>
-          {isDuplicate
-            ? t('exercise.databaseManager.saveCopy', 'Save Copy')
-            : t('common.saveChanges', 'Save Changes')}
-        </Button>
+        <div className="flex justify-end gap-2 border-t border-border/60 pt-4">
+          <Button
+            type="button"
+            variant="outline"
+            className="rounded-full"
+            onClick={() => form.setIsEditDialogOpen(false)}
+          >
+            {t('common.cancel', 'Cancel')}
+          </Button>
+          <Button
+            className="rounded-full px-5"
+            onClick={form.handleEditExercise}
+            disabled={form.isSubmitting}
+          >
+            {isDuplicate
+              ? t('exercise.databaseManager.saveCopy', 'Save Copy')
+              : t('common.saveChanges', 'Save Changes')}
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );

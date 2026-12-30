@@ -602,13 +602,13 @@ export const SortableExerciseItem = ({
       <div>
         <Label
           htmlFor={`machine-${sortableId}`}
-          className="text-[11px] font-semibold text-muted-foreground uppercase mb-1 block"
+          className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground mb-1 block"
         >
           {t('machines.machine', 'Machine')}
         </Label>
         <select
           id={`machine-${sortableId}`}
-          className="h-8 w-full text-xs rounded-md border border-input bg-background px-2 py-1 text-foreground"
+          className="h-9 w-full text-xs rounded-xl border border-input bg-background/90 px-2.5 py-1 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           value={linkedMachineDeleted ? 'none' : (machineId ?? 'none')}
           onChange={(e) => handleMachineChange(e.target.value)}
         >
@@ -675,47 +675,57 @@ export const SortableExerciseItem = ({
     <div
       ref={setNodeRef}
       style={style}
-      className={`border p-3 rounded-md space-y-3 bg-card transition-colors ${
+      className={`sf-card rounded-2xl border border-border/80 p-4 space-y-4 bg-card shadow-xs transition-colors ${
         supersetConfig ? `border-l-4 ${supersetConfig.border}` : ''
       }`}
       {...attributes}
     >
-      <div className="flex justify-between items-center">
-        <div className="flex items-center space-x-2">
+      <div className="flex justify-between items-center gap-2">
+        <div className="flex items-center space-x-2.5 min-w-0">
           <div {...listeners}>
-            <GripVertical className="h-5 w-5 text-muted-foreground cursor-grab" />
+            <GripVertical className="h-4 w-4 text-muted-foreground/70 hover:text-foreground cursor-grab" />
           </div>
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              {isWorkoutPreset ? (
-                <Book className="h-4 w-4 text-primary" />
-              ) : isCardio ? (
-                <HeartPulse className="h-4 w-4 text-red-500" />
-              ) : (
-                <Dumbbell className="h-4 w-4 text-muted-foreground" />
-              )}
-              <h4 className="font-bold text-sm leading-tight">{displayName}</h4>
+          <span
+            className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${
+              isCardio
+                ? 'bg-rose-500/12 text-rose-500'
+                : 'bg-primary/12 text-primary'
+            }`}
+          >
+            {isWorkoutPreset ? (
+              <Book className="h-4 w-4" />
+            ) : isCardio ? (
+              <HeartPulse className="h-4 w-4" />
+            ) : (
+              <Dumbbell className="h-4 w-4" />
+            )}
+          </span>
+          <div className="flex flex-col min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h4 className="font-bold text-sm sm:text-base leading-tight tracking-tight truncate">
+                {displayName}
+              </h4>
               {supersetConfig && (
                 <span
-                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${supersetConfig.bg} ${supersetConfig.text}`}
+                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${supersetConfig.bg} ${supersetConfig.text}`}
                 >
                   {supersetConfig.label}
                 </span>
               )}
             </div>
             {linkedPreset && (
-              <div className="flex items-center text-[10px] text-muted-foreground uppercase mt-0.5 font-medium">
+              <div className="flex items-center text-[10px] text-muted-foreground uppercase mt-0.5 font-semibold tracking-wider">
                 {linkedPreset.name}
               </div>
             )}
           </div>
         </div>
-        <div className="flex items-center space-x-1">
+        <div className="flex items-center space-x-1 shrink-0">
           {(hasSets || isCardio) && (
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8"
+              className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground"
               onClick={() => setIsExpanded(!isExpanded)}
             >
               {isExpanded ? (
@@ -729,7 +739,7 @@ export const SortableExerciseItem = ({
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8"
+              className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground"
               title={t(
                 'workoutPresetForm.replaceExerciseButton',
                 'Replace exercise'
@@ -747,7 +757,7 @@ export const SortableExerciseItem = ({
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8"
+              className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground"
               title={t(
                 'workoutPresetForm.duplicateExerciseButton',
                 'Duplicate exercise'
@@ -765,7 +775,7 @@ export const SortableExerciseItem = ({
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8"
+              className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground"
               onClick={() => onCopyExercise(ex)}
             >
               <Copy className="h-4 w-4" />
@@ -774,7 +784,7 @@ export const SortableExerciseItem = ({
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 text-destructive"
+            className="h-8 w-8 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10"
             onClick={() => onRemoveExercise(exerciseIndex)}
           >
             <X className="h-4 w-4" />
@@ -788,8 +798,8 @@ export const SortableExerciseItem = ({
       {/* Cardio and timed exercises have no progression settings, but can
           still be done on a machine (#3990). */}
       {machinePicker && isExpanded && (isCardio || modality === 'duration') && (
-        <div className="bg-muted/40 p-3 rounded-lg border border-border/50">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-2.5 items-end">
+        <div className="bg-muted/25 p-3.5 rounded-xl border border-border/70">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
             {machinePicker}
           </div>
         </div>
@@ -800,11 +810,11 @@ export const SortableExerciseItem = ({
         !isCardio &&
         modality !== 'duration' &&
         isExpanded && (
-          <div className="bg-muted/40 p-3 rounded-lg border border-border/50 space-y-2.5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-2.5 items-end">
+          <div className="bg-muted/25 p-3.5 rounded-xl border border-border/70 space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 items-end">
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <Label className="text-[11px] font-semibold text-muted-foreground uppercase">
+                  <Label className="text-[10px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                     {t(
                       'exercises.sortableExerciseItem.progressionMode',
                       'Progression Mode'
@@ -813,7 +823,7 @@ export const SortableExerciseItem = ({
                   <button
                     type="button"
                     onClick={() => setIsGuideOpen(true)}
-                    className="text-muted-foreground hover:text-primary transition-colors p-0.5 rounded"
+                    className="text-muted-foreground hover:text-primary transition-colors p-0.5 rounded-full"
                     title={t(
                       'exercises.sortableExerciseItem.progressionOverloadGuide',
                       'Progression & Overload Guide'
@@ -823,7 +833,7 @@ export const SortableExerciseItem = ({
                   </button>
                 </div>
                 <select
-                  className="h-8 w-full text-xs rounded-md border border-input bg-background px-2 py-1 text-foreground"
+                  className="h-9 w-full text-xs rounded-xl border border-input bg-background/90 px-2.5 py-1 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   value={progressionMode}
                   onChange={(e) =>
                     handleModeChange(
@@ -895,7 +905,7 @@ export const SortableExerciseItem = ({
                         min={1}
                         max={REP_RANGE_MIN_MAX}
                         step={1}
-                        className="h-8 text-xs bg-background"
+                        className="h-9 text-xs bg-background/90"
                         aria-label={t(
                           'exercises.sortableExerciseItem.repRangeMin',
                           'Bottom of the range'
@@ -919,7 +929,7 @@ export const SortableExerciseItem = ({
                       <span className="text-xs text-muted-foreground">–</span>
                       <Input
                         type="number"
-                        className="h-8 text-xs bg-background"
+                        className="h-9 text-xs bg-background/90"
                         aria-label={t(
                           'exercises.sortableExerciseItem.repRangeMax',
                           'Top of the range'
@@ -935,7 +945,7 @@ export const SortableExerciseItem = ({
                   ) : (
                     <Input
                       type="number"
-                      className="h-8 text-xs bg-background"
+                      className="h-9 text-xs bg-background/90"
                       placeholder="e.g. 24"
                       value={repGoal}
                       onChange={(e) => handleRepGoalChange(e.target.value)}
@@ -962,7 +972,7 @@ export const SortableExerciseItem = ({
                     min={1}
                     max={REP_STEP_MAX}
                     step={1}
-                    className="h-8 text-xs bg-background"
+                    className="h-9 text-xs bg-background/90"
                     placeholder={String(DEFAULT_DOUBLE_PROGRESSION_REP_STEP)}
                     {...failureSettingInput('rep_step', repStep, setRepStep)}
                   />
@@ -981,7 +991,7 @@ export const SortableExerciseItem = ({
                       )}
                     </Label>
                     <select
-                      className="h-8 w-full text-xs rounded-md border border-input bg-background px-2 py-1 text-foreground disabled:opacity-50"
+                      className="h-9 w-full text-xs rounded-xl border border-input bg-background/90 px-2.5 py-1 text-foreground disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       value={incrementType}
                       onChange={(e) =>
                         handleIncrementTypeChange(
@@ -1025,7 +1035,7 @@ export const SortableExerciseItem = ({
                   <Input
                     type="number"
                     step="any"
-                    className="h-8 text-xs bg-background"
+                    className="h-9 text-xs bg-background/90"
                     placeholder="+5"
                     value={incrementValue}
                     onChange={(e) => handleIncrementValueChange(e.target.value)}
@@ -1063,7 +1073,7 @@ export const SortableExerciseItem = ({
                       min={0}
                       max={FAILURES_ALLOWED_MAX}
                       step={1}
-                      className="h-8 text-xs bg-background"
+                      className="h-9 text-xs bg-background/90"
                       placeholder={t(
                         'workoutPresetForm.rampPlaceholder',
                         'Off'
@@ -1080,7 +1090,7 @@ export const SortableExerciseItem = ({
                       min={DELOAD_PERCENT_MIN}
                       max={DELOAD_PERCENT_MAX}
                       step="any"
-                      className="h-8 w-16 shrink-0 text-xs bg-background"
+                      className="h-9 w-16 shrink-0 text-xs bg-background/90"
                       aria-label={t(
                         'exercises.sortableExerciseItem.deloadPercent',
                         'Deload %'
@@ -1123,7 +1133,7 @@ export const SortableExerciseItem = ({
                       min={1}
                       max={AMRAP_BONUS_REPS_MAX}
                       step={1}
-                      className="h-8 text-xs bg-background"
+                      className="h-9 text-xs bg-background/90"
                       placeholder={t(
                         'workoutPresetForm.rampPlaceholder',
                         'Off'
@@ -1140,7 +1150,7 @@ export const SortableExerciseItem = ({
                       min={FAILURE_SETTING_BOUNDS.amrap_bonus_multiplier.min}
                       max={AMRAP_BONUS_MULTIPLIER_MAX}
                       step={0.1}
-                      className="h-8 w-16 shrink-0 text-xs bg-background"
+                      className="h-9 w-16 shrink-0 text-xs bg-background/90"
                       aria-label={t(
                         'exercises.sortableExerciseItem.amrapBonusMultiplier',
                         'Increment multiple'
@@ -1167,7 +1177,7 @@ export const SortableExerciseItem = ({
                   )}
                 </Label>
                 <select
-                  className="h-8 w-full text-xs rounded-md border border-input bg-background px-2 py-1 text-foreground"
+                  className="h-9 w-full text-xs rounded-xl border border-input bg-background/90 px-2.5 py-1 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   value={supersetGroup ? String(supersetGroup) : 'none'}
                   onChange={(e) => handleSupersetChange(e.target.value)}
                 >
@@ -1214,7 +1224,7 @@ export const SortableExerciseItem = ({
                 </Label>
                 <Input
                   type="text"
-                  className="h-8 text-xs bg-background"
+                  className="h-9 text-xs bg-background/90"
                   placeholder={t(
                     'exercises.sortableExerciseItem.eGHammerStrength',
                     'e.g. Hammer Strength'
@@ -1248,7 +1258,7 @@ export const SortableExerciseItem = ({
                     id={`ramp-increment-${sortableId}`}
                     type="number"
                     step="any"
-                    className="h-8 text-xs bg-background"
+                    className="h-9 text-xs bg-background/90"
                     placeholder={t('workoutPresetForm.rampPlaceholder', 'Off')}
                     value={rampIncrement}
                     onChange={(e) => handleRampIncrementChange(e.target.value)}
@@ -1367,16 +1377,16 @@ export const SortableExerciseItem = ({
             </SortableContext>
           </DndContext>
 
-          <div className="flex justify-between items-center mt-2 border-t pt-2">
+          <div className="flex justify-between items-center mt-2 border-t border-border/60 pt-3">
             {onAddSet && !isWorkoutPreset ? (
               <Button
                 type="button"
-                variant="secondary"
+                variant="outline"
                 size="sm"
-                className="h-8 text-xs font-semibold"
+                className="h-8 rounded-full px-3.5 text-xs font-semibold"
                 onClick={() => onAddSet(exerciseIndex)}
               >
-                <Plus className="h-3 w-3 mr-2" />{' '}
+                <Plus className="h-3.5 w-3.5 mr-1.5" />{' '}
                 {t('exercises.sortableExerciseItem.addSet', 'Add Set')}
               </Button>
             ) : (

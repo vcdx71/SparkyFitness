@@ -92,7 +92,7 @@ export default function AddCustomExerciseForm({
   } = form;
 
   return (
-    <div className="grid gap-4 py-4">
+    <div className="grid gap-4 rounded-2xl border border-border/70 bg-muted/15 p-4 sm:p-5 mt-3">
       {/* Name */}
       <div className="grid grid-cols-4 items-center gap-4">
         <Label htmlFor="name" className="text-right">
@@ -503,9 +503,15 @@ export default function AddCustomExerciseForm({
         </div>
       </div>
 
-      <Button onClick={handleAddCustomExercise} disabled={isSubmitting}>
-        {t('exercise.addExerciseDialog.addButton', 'Add Exercise')}
-      </Button>
+      <div className="flex justify-end border-t border-border/60 pt-4 mt-1">
+        <Button
+          className="rounded-full px-5"
+          onClick={handleAddCustomExercise}
+          disabled={isSubmitting}
+        >
+          {t('exercise.addExerciseDialog.addButton', 'Add Exercise')}
+        </Button>
+      </div>
     </div>
   );
 }

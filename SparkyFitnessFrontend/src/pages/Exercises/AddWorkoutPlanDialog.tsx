@@ -188,8 +188,11 @@ const AddWorkoutPlanDialog = ({
           requireConfirmation
           className="sm:max-w-[1200px] max-h-[90vh] overflow-y-auto"
         >
-          <DialogHeader>
-            <DialogTitle>
+          <DialogHeader className="pb-2 border-b border-border/60">
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+              {t('addWorkoutPlanDialog.eyebrow', 'Workout Plan')}
+            </p>
+            <DialogTitle className="text-xl font-bold tracking-tight">
               {initialData
                 ? t('addWorkoutPlanDialog.editTitle', 'Edit Workout Plan')
                 : t('addWorkoutPlanDialog.addTitle', 'Add New Workout Plan')}
@@ -206,34 +209,42 @@ const AddWorkoutPlanDialog = ({
                   )}
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="planName">
-                {t('addWorkoutPlanDialog.planNameLabel', 'Plan Name')}
-              </Label>
-              <Input
-                id="planName"
-                value={planName}
-                onChange={(e) => setPlanName(e.target.value)}
-                placeholder={t(
-                  'addWorkoutPlanDialog.planNamePlaceholder',
-                  'e.g., Summer Shred'
-                )}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="description">
-                {t('addWorkoutPlanDialog.descriptionLabel', 'Description')}
-              </Label>
-              <Textarea
-                id="description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder={t(
-                  'addWorkoutPlanDialog.descriptionPlaceholder',
-                  'Optional plan description...'
-                )}
-              />
+          <div className="grid gap-4 py-2">
+            <div className="rounded-2xl border border-border/75 bg-muted/20 p-4 sm:p-5 grid gap-4">
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="planName"
+                  className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+                >
+                  {t('addWorkoutPlanDialog.planNameLabel', 'Plan Name')}
+                </Label>
+                <Input
+                  id="planName"
+                  value={planName}
+                  onChange={(e) => setPlanName(e.target.value)}
+                  placeholder={t(
+                    'addWorkoutPlanDialog.planNamePlaceholder',
+                    'e.g., Summer Shred'
+                  )}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="description"
+                  className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+                >
+                  {t('addWorkoutPlanDialog.descriptionLabel', 'Description')}
+                </Label>
+                <Textarea
+                  id="description"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder={t(
+                    'addWorkoutPlanDialog.descriptionPlaceholder',
+                    'Optional plan description...'
+                  )}
+                />
+              </div>
             </div>
 
             <div className="space-y-2">

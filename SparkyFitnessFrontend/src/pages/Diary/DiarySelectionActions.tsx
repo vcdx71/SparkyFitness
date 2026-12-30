@@ -12,10 +12,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
 import CopyFoodEntryDialog from './CopyFoodEntryDialog';
 
-export default function DiarySelectionActions(props: SelectionProps) {
-  const { rows, busy, sourceDate, timeChoice } = props;
+type DiarySelectionActionsProps = SelectionProps & {
+  /**
+   * When rendered inside an open modal (e.g., Overview meal dialog), keep the
+   * action bar inside the dialog layer instead of fixed behind the backdrop.
+   */
+  inline?: boolean;
+};
+
+export default function DiarySelectionActions(
+  props: DiarySelectionActionsProps
+) {
+  const { rows, busy, sourceDate, timeChoice, inline = false } = props;
   const { t } = useTranslation();
   const { action, setAction, selected, submit, remove, cancel, dialog } =
     useDiarySelectionActions(props);
@@ -23,35 +34,57 @@ export default function DiarySelectionActions(props: SelectionProps) {
   const first = selected[0];
   return (
     <>
-      <div className="fixed bottom-20 sm:bottom-5 left-1/2 z-40 flex w-max max-w-[95vw] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-xl border bg-background p-3 shadow-lg">
-        <span className="px-2 text-sm font-medium" role="status">
+      <div
+        className={cn(
+          'flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-border/80 bg-card/95 backdrop-blur-md px-3.5 py-2.5 shadow-xl',
+          inline
+            ? 'sticky bottom-0 z-20 mt-4 w-full justify-between'
+            : 'fixed bottom-20 sm:bottom-5 left-1/2 z-40 w-max max-w-[95vw] -translate-x-1/2'
+        )}
+      >
+        <span className="px-2 text-sm font-semibold tabular-nums" role="status">
           {t('diarySelection.count', {
             defaultValue: '{{count}} selected',
             count: rows.size,
           })}
         </span>
-        <Button size="sm" disabled={disabled} onClick={() => setAction('copy')}>
-          {t('copyFoodEntryDialog.copyButton', 'Copy')}
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={disabled}
-          onClick={() => setAction('move')}
-        >
-          {t('diarySelection.move', 'Move')}
-        </Button>
-        <Button
-          size="sm"
-          variant="destructive"
-          disabled={disabled}
-          onClick={() => setAction('delete')}
-        >
-          {t('common.delete', 'Delete')}
-        </Button>
-        <Button size="sm" variant="ghost" disabled={busy} onClick={cancel}>
-          {t('common.cancel', 'Cancel')}
-        </Button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button
+            size="sm"
+            className="rounded-full"
+            disabled={disabled}
+            onClick={() => setAction('copy')}
+          >
+            {t('copyFoodEntryDialog.copyButton', 'Copy')}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            className="rounded-full"
+            disabled={disabled}
+            onClick={() => setAction('move')}
+          >
+            {t('diarySelection.move', 'Move')}
+          </Button>
+          <Button
+            size="sm"
+            variant="destructive"
+            className="rounded-full"
+            disabled={disabled}
+            onClick={() => setAction('delete')}
+          >
+            {t('common.delete', 'Delete')}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="rounded-full"
+            disabled={busy}
+            onClick={cancel}
+          >
+            {t('common.cancel', 'Cancel')}
+          </Button>
+        </div>
       </div>
       {first && (action === 'copy' || action === 'move') && (
         <CopyFoodEntryDialog

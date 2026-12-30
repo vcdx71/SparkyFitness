@@ -1,49 +1,46 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Clock,
-  Syringe,
-  Pill,
-  Tablets,
-  CheckCircle2,
-  X,
-  RotateCcw,
-  Calendar,
-  Pencil,
-  Trash2,
-  Activity,
-  Trophy,
-  Flame,
   AlertTriangle,
-  type LucideIcon,
+  Check,
+  CheckCircle2,
+  Clock,
+  Flame,
+  MoreHorizontal,
+  Pencil,
+  Pill,
+  Plus,
+  RotateCcw,
+  Syringe,
+  Trash2,
+  Utensils,
+  X,
 } from 'lucide-react';
 import {
   adherenceBar,
-  adherenceTier,
-  computeAdherence,
   assignEntriesToDues,
+  computeAdherence,
   computeChecklistProgress,
   doseSlotKey,
+  formatDoseWithTotal,
+  formatStrengthPerUnit,
   getDueDosesForDate,
+  getStockStatus,
+  INJECTION_SITES,
   localDateTimeToUtc,
   utcToLocalDateTimeInput,
-  visibleDoseCards,
-  formatDoseWithTotal,
-  INJECTION_SITES,
   type MedSubtype,
-  type SharedScheduleRule,
   type MedicationWithMeal,
+  type SharedScheduleRule,
 } from '@workspace/shared';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { DateTimeInput } from '@/components/ui/TimeInput';
-import { Label } from '@/components/ui/label';
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
-  CardDescription,
 } from '@/components/ui/card';
 import {
   Dialog,
@@ -53,39 +50,72 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
-import { formatTimeOfDayString } from '@/utils/timeFormatters';
-import { translateMealRelation } from './medicationUtils';
+import { DateTimeInput } from '@/components/ui/TimeInput';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import {
   useCreateMedicationEntryMutation,
-  useUpdateMedicationEntryMutation,
+  useDeleteInjectionEntryMutation,
   useDeleteMedicationEntryMutation,
   useLogGlpInjectionEntryMutation,
   useUpdateInjectionEntryMutation,
-  useDeleteInjectionEntryMutation,
+  useUpdateMedicationEntryMutation,
 } from '@/hooks/useMedications';
+import { cn } from '@/lib/utils';
 import type {
   Medication,
   MedicationDetail,
   MedicationEntry,
   MedicationSchedule,
 } from '@/types/medications';
+import { formatTimeOfDayString } from '@/utils/timeFormatters';
 import { MedTypeIcon } from './AddMedicationDialog';
-import GlpDailyCheckIn from './GlpDailyCheckIn';
 import Glp1QuickLogDialog from './Glp1QuickLogDialog';
+import GlpDailyCheckIn from './GlpDailyCheckIn';
 import MedicationLogCalendar from './MedicationLogCalendar';
+import {
+  formatAllSchedulesSummary,
+  translateMealRelation,
+} from './medicationUtils';
 
 export interface DueDose {
   medication: MedicationDetail;
   schedule: SharedScheduleRule & { id: string };
+}
+
+type TimeBucketId = 'morning' | 'midday' | 'evening' | 'bedtime' | 'anytime';
+
+const TIME_BUCKET_ORDER: readonly TimeBucketId[] = [
+  'morning',
+  'midday',
+  'evening',
+  'bedtime',
+  'anytime',
+];
+
+function bucketForTime(timeOfDay: string | null | undefined): TimeBucketId {
+  if (!timeOfDay) return 'anytime';
+  const hour = parseInt(timeOfDay.split(':')[0] ?? '', 10);
+  if (Number.isNaN(hour)) return 'anytime';
+  if (hour < 12) return 'morning';
+  if (hour < 17) return 'midday';
+  if (hour < 21) return 'evening';
+  return 'bedtime';
 }
 
 // GLP-1 injectable doses are logged as injection entries (single source of truth with
@@ -102,6 +132,7 @@ export interface TodayMedicationsProps {
   loadingMeds: boolean;
   loadingEntries: boolean;
   onSelectDate: (date: string) => void;
+  onOpenCabinetItem?: (medId: string) => void;
   subtype?: MedSubtype;
 }
 
@@ -114,22 +145,19 @@ export default function TodayMedications({
   loadingMeds,
   loadingEntries,
   onSelectDate,
+  onOpenCabinetItem,
   subtype = 'all',
 }: TodayMedicationsProps) {
   const { t } = useTranslation();
   const { timezone, formatTime, timeFormat } = usePreferences();
   const { hasPermission, activeUserName } = useActiveUser();
 
-  // The GLP-1 check-in stores its data as check-in custom measurements, so it
-  // requires check-in access. A delegate with only medications access would
-  // otherwise trigger a 403 loading custom categories.
   const canViewGlpCheckIn = hasPermission('checkin');
   const hasGlpMed = meds.some((m) => m.is_glp1);
 
-  // Notes state for logging
   const [logNotes, setLogNotes] = useState<Record<string, string>>({});
+  const [notingSlot, setNotingSlot] = useState<string | null>(null);
 
-  // Edit-time dialog state (correct the "when" of an already-logged dose)
   const [editingEntry, setEditingEntry] = useState<MedicationEntry | null>(
     null
   );
@@ -137,7 +165,6 @@ export default function TodayMedications({
   const [editNotes, setEditNotes] = useState('');
   const [editSite, setEditSite] = useState('none');
 
-  // GLP-1 injectable dose awaiting the compact site prompt before logging
   const [pendingInjection, setPendingInjection] = useState<{
     medication: MedicationDetail;
     takenAt: string;
@@ -145,7 +172,6 @@ export default function TodayMedications({
     notes: string | null;
   } | null>(null);
 
-  // Mutations
   const createEntryMutation = useCreateMedicationEntryMutation();
   const updateEntryMutation = useUpdateMedicationEntryMutation();
   const deleteEntryMutation = useDeleteMedicationEntryMutation();
@@ -161,14 +187,11 @@ export default function TodayMedications({
     updateInjectionMutation.isPending ||
     deleteInjectionMutation.isPending;
 
-  // Schedules evaluation
   const dueDoses = useMemo(() => {
     if (loadingMeds || meds.length === 0) return [];
     return getDueDosesForDate(meds, selectedDate, timezone);
   }, [meds, selectedDate, timezone, loadingMeds]);
 
-  // Each logged entry fills at most one slot, so one dose logged without a slot (API,
-  // MCP, Shortcuts) never completes every slot of a several-times-a-day medication.
   const entryBySlot = useMemo(
     () => assignEntriesToDues(dueDoses, entries, timezone),
     [dueDoses, entries, timezone]
@@ -179,7 +202,6 @@ export default function TodayMedications({
   const prnMeds = useMemo(() => {
     return meds.filter((m) => {
       if (!m.is_active) return false;
-      // Exclude if it's currently due today to prevent showing it twice
       if (dueDoses.some((d) => d.medication.id === m.id)) return false;
       if (!m.schedules || m.schedules.length === 0) return true;
       return m.schedules.some(
@@ -188,338 +210,38 @@ export default function TodayMedications({
     });
   }, [meds, dueDoses]);
 
-  // Split the ALREADY subtype-filtered lists for the two Log cards. Partitioning at
-  // render time rather than re-deriving keeps the adherence overview, the progress
-  // ring and completedDosesCount reading the full filtered set, exactly as before.
-  const medicationDues = useMemo(
-    () => dueDoses.filter((d) => !d.medication.is_supplement),
-    [dueDoses]
-  );
-  const supplementDues = useMemo(
-    () => dueDoses.filter((d) => Boolean(d.medication.is_supplement)),
-    [dueDoses]
-  );
-  const medicationPrns = useMemo(
-    () => prnMeds.filter((m) => !m.is_supplement),
-    [prnMeds]
-  );
-  const supplementPrns = useMemo(
-    () => prnMeds.filter((m) => Boolean(m.is_supplement)),
-    [prnMeds]
-  );
-
-  // The medications card also carries the "nothing scheduled at all" empty state, so
-  // it stays in the All view even with no medications; the narrowed views show
-  // exactly one card, and All only grows the supplement card once there is one.
-  const { medications: showMedicationCard, supplements: showSupplementCard } =
-    visibleDoseCards(
-      subtype,
-      supplementDues.length > 0 || supplementPrns.length > 0
-    );
-
-  // Renders the Log card once per subtype so medications and supplements read as
-  // separate sections instead of one mixed list. Deliberately a render FUNCTION and
-  // not a child component: the body closes over ~a dozen handlers and per-row note
-  // state, and a component would take a new identity each render, remounting the
-  // note inputs and stealing focus mid-typing.
-  const renderDoseCard = ({
-    title,
-    description,
-    emptyDueText,
-    emptyPrnText,
-    loadingPrnText,
-    Icon,
-    accentBg,
-    accentFg,
-    dues,
-    prns,
-  }: {
-    title: string;
-    description: string;
-    emptyDueText: string;
-    emptyPrnText: string;
-    loadingPrnText: string;
-    Icon: LucideIcon;
-    accentBg: string;
-    accentFg: string;
-    dues: typeof dueDoses;
-    prns: typeof prnMeds;
-  }) => (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base font-semibold">
-          <span
-            className={`inline-flex h-6 w-6 items-center justify-center rounded-full ${accentBg}`}
-          >
-            <Icon className={`h-3.5 w-3.5 ${accentFg}`} />
-          </span>
-          {title}
-        </CardTitle>
-        <CardDescription>{description}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {/* Due Today Group */}
-        <div className="space-y-3">
-          <h3 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
-            <Clock className="h-3.5 w-3.5" />{' '}
-            {t('medications.today.dueToday', 'Due today')}
-          </h3>
-
-          {loadingMeds && (
-            <p className="text-sm text-muted-foreground">
-              {t('medications.today.loadingChecklist', 'Loading checklist…')}
-            </p>
-          )}
-          {!loadingMeds && dues.length === 0 && (
-            <div className="text-sm text-muted-foreground bg-muted/30 p-3 rounded-lg border border-dashed text-center">
-              {emptyDueText}
-            </div>
-          )}
-          {!loadingMeds &&
-            dues.map((due, idx) => {
-              const entry = entryForDue(due);
-              const isLogged =
-                entry &&
-                (entry.status === 'taken' || entry.status === 'skipped');
-              const isSnoozed = entry && entry.status === 'snoozed';
-              const doseLabel = formatDoseWithTotal(
-                due.medication,
-                due.schedule
-              );
-
-              return (
-                <div
-                  key={`${due.medication.id}-${due.schedule.id}-${idx}`}
-                  className={`flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 border rounded-lg transition-all ${
-                    isLogged
-                      ? 'bg-muted/30 border-muted text-muted-foreground'
-                      : isSnoozed
-                        ? 'border-amber-200 bg-amber-50/20'
-                        : 'bg-card border-border hover:shadow-sm'
-                  }`}
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="mt-0.5 shrink-0">
-                      {isLogged && entry.status === 'taken' ? (
-                        <CheckCircle2 className="h-5 w-5 text-green-500" />
-                      ) : isLogged && entry.status === 'skipped' ? (
-                        <X className="h-5 w-5 text-muted-foreground" />
-                      ) : (
-                        <MedTypeIcon
-                          typeId={due.medication.type_id}
-                          isGlp1={due.medication.is_glp1}
-                          className="h-5 w-5"
-                        />
-                      )}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <p
-                          className={`font-semibold text-sm ${isLogged ? 'line-through' : ''}`}
-                        >
-                          {due.medication.display_name || due.medication.name}
-                        </p>
-                        <Badge
-                          variant="outline"
-                          className="text-[9px] px-1.5 py-0 border-blue-200 text-blue-700 bg-blue-50/50 dark:border-blue-900 dark:text-blue-300 dark:bg-blue-950/30"
-                        >
-                          {t('medications.today.scheduled', 'Scheduled')}
-                        </Badge>
-                      </div>
-                      <div className="flex flex-wrap gap-x-2 text-xs text-muted-foreground mt-0.5">
-                        {doseLabel != null && (
-                          <>
-                            <span>{doseLabel}</span>
-                            <span>•</span>
-                          </>
-                        )}
-                        <span className="flex items-center gap-1 font-medium text-primary">
-                          <Clock className="h-3 w-3" />
-                          {due.schedule.time_of_day
-                            ? formatTimeOfDayString(
-                                due.schedule.time_of_day,
-                                timeFormat
-                              )
-                            : t('medications.schedule.anyTime', 'Any time')}
-                        </span>
-                        {due.schedule.with_meal && (
-                          <>
-                            <span>•</span>
-                            <span className="font-medium text-foreground">
-                              {translateMealRelation(
-                                due.schedule.with_meal as MedicationWithMeal
-                              )}
-                            </span>
-                          </>
-                        )}
-                      </div>
-                      {!isLogged && (
-                        <Input
-                          placeholder={t(
-                            'medications.today.addNote',
-                            'Add note...'
-                          )}
-                          value={logNotes[due.schedule.id] || ''}
-                          onChange={(e) =>
-                            setLogNotes((prev) => ({
-                              ...prev,
-                              [due.schedule.id]: e.target.value,
-                            }))
-                          }
-                          className="h-7 text-xs mt-2 max-w-[200px]"
-                        />
-                      )}
-                      {isLogged && entry?.notes && (
-                        <p className="text-xs text-muted-foreground italic mt-1.5">
-                          {t('medications.today.note2', 'Note: {{notes}}', {
-                            notes: entry.notes,
-                          })}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-end gap-2 mt-3 sm:mt-0 shrink-0">
-                    {isLogged && entry ? (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-8 px-2 text-xs hover:bg-destructive/10 hover:text-destructive flex items-center gap-1"
-                        onClick={() => handleUndoEntry(entry)}
-                        disabled={isPending}
-                      >
-                        <RotateCcw className="h-3.5 w-3.5" />{' '}
-                        {t('medications.today.undo', 'Undo')}
-                      </Button>
-                    ) : (
-                      <>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-8 text-xs text-amber-600 border-amber-200 hover:bg-amber-50"
-                          onClick={() => handleLogScheduled(due, 'snoozed')}
-                          disabled={isPending || isSnoozed}
-                        >
-                          {isSnoozed
-                            ? t('medications.today.snoozed', 'Snoozed')
-                            : t('medications.today.snooze', 'Snooze')}
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-8 text-xs text-muted-foreground hover:bg-muted"
-                          onClick={() => handleLogScheduled(due, 'skipped')}
-                          disabled={isPending}
-                        >
-                          {t('medications.today.skip', 'Skip')}
-                        </Button>
-                        <Button
-                          size="sm"
-                          className="h-8 text-xs bg-green-600 hover:bg-green-700 text-white"
-                          onClick={() => handleLogScheduled(due, 'taken')}
-                          disabled={isPending}
-                        >
-                          {t('medications.today.take', 'Take')}
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-        </div>
-
-        {/* As Needed Group */}
-        <div className="space-y-3 pt-4 border-t border-border">
-          <div>
-            <h3 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
-              <Pill className="h-3.5 w-3.5" />{' '}
-              {t('medications.today.asNeeded', 'As needed')}
-            </h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {t(
-                'medications.today.asNeededHint',
-                'Tap to log a dose now (no fixed schedule or not due today).'
-              )}
-            </p>
-          </div>
-
-          {loadingMeds && (
-            <p className="text-sm text-muted-foreground">{loadingPrnText}</p>
-          )}
-          {!loadingMeds && prns.length === 0 && (
-            <p className="text-sm text-muted-foreground py-2 text-center bg-muted/10 rounded-lg border border-dashed">
-              {emptyPrnText}
-            </p>
-          )}
-          <div className="grid gap-3 sm:grid-cols-2">
-            {prns.map((med) => {
-              const prnSched = med.schedules?.find(
-                (s) => s.schedule_type_id === 'prn'
-              );
-              const schedId = prnSched?.id || med.id;
-              return (
-                <div
-                  key={med.id}
-                  className="flex flex-col p-3 border rounded-lg bg-card border-border hover:shadow-sm"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <MedTypeIcon
-                        typeId={med.type_id}
-                        isGlp1={med.is_glp1}
-                        className="h-4.5 w-4.5 shrink-0"
-                      />
-                      <div className="text-left truncate">
-                        <p className="font-semibold text-xs truncate">
-                          {med.display_name || med.name}
-                        </p>
-                        <p className="text-[10px] text-muted-foreground">
-                          {formatDoseWithTotal(med) ?? med.type_id}
-                        </p>
-                      </div>
-                    </div>
-                    <Badge
-                      variant="secondary"
-                      className="text-[9px] px-1.5 py-0 bg-purple-100 text-purple-700 hover:bg-purple-100 dark:bg-purple-950 dark:text-purple-300 dark:hover:bg-purple-950 shrink-0"
-                    >
-                      {t('medications.todayMedications.prn', 'PRN')}
-                    </Badge>
-                  </div>
-                  <Input
-                    placeholder={t('medications.today.addNote', 'Add note...')}
-                    value={logNotes[schedId] || ''}
-                    onChange={(e) =>
-                      setLogNotes((prev) => ({
-                        ...prev,
-                        [schedId]: e.target.value,
-                      }))
-                    }
-                    className="h-7 text-xs mt-2"
-                  />
-                  <Button
-                    size="sm"
-                    className="h-7 text-xs bg-purple-600 hover:bg-purple-700 text-white mt-2 w-full"
-                    onClick={() => handleLogPrn(med)}
-                    disabled={isPending}
-                  >
-                    {t('medications.today.logIntake', 'Log Intake')}
-                  </Button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
+  const groupedSchedule = useMemo(() => {
+    const map = new Map<TimeBucketId, DueDose[]>();
+    for (const bucket of TIME_BUCKET_ORDER) map.set(bucket, []);
+    for (const due of dueDoses) {
+      const bucket = bucketForTime(due.schedule.time_of_day);
+      map.get(bucket)?.push(due);
+    }
+    const labels: Record<TimeBucketId, string> = {
+      morning: t('medications.today.groupMorning', 'Morning'),
+      midday: t('medications.today.groupMidday', 'Midday'),
+      evening: t('medications.today.groupEvening', 'Evening'),
+      bedtime: t('medications.today.groupBedtime', 'Bedtime'),
+      anytime: t('medications.today.groupAnytime', 'Any time'),
+    };
+    return TIME_BUCKET_ORDER.map((id) => {
+      const list = [...(map.get(id) ?? [])].sort((a, b) => {
+        const ta = a.schedule.time_of_day ?? '99:99';
+        const tb = b.schedule.time_of_day ?? '99:99';
+        if (ta !== tb) return ta.localeCompare(tb);
+        return (a.medication.display_name || a.medication.name).localeCompare(
+          b.medication.display_name || b.medication.name
+        );
+      });
+      return { id, label: labels[id], dues: list };
+    }).filter((g) => g.dues.length > 0);
+  }, [dueDoses, t]);
 
   const { completed: completedDosesCount, pct: progressPercentage } = useMemo(
     () => computeChecklistProgress(dueDoses, entries, timezone),
     [dueDoses, entries, timezone]
   );
 
-  // True 14-day adherence: evaluate each day's scheduled doses vs. what was taken.
   const adherence14 = useMemo(
     () =>
       computeAdherence({
@@ -531,12 +253,28 @@ export default function TodayMedications({
     [meds, selectedDate, recentEntries, timezone]
   );
 
-  // The next GLP-1 dose due today (if any), for the next-injection banner.
+  const activeMeds = useMemo(() => meds.filter((m) => m.is_active), [meds]);
+
+  const cabinetStockList = useMemo(() => {
+    return activeMeds.map((med) => ({
+      med,
+      status: getStockStatus(med, today, timezone),
+    }));
+  }, [activeMeds, today, timezone]);
+
+  const lowStockItems = useMemo(
+    () =>
+      cabinetStockList.filter(
+        ({ status }) =>
+          status != null && (status.level === 'low' || status.level === 'out')
+      ),
+    [cabinetStockList]
+  );
+
   const nextGlpDue = useMemo(() => {
     return (
       dueDoses.find((d) => {
         if (!d.medication.is_glp1) return false;
-        // Check if already logged on the selected date to hide the due banner once taken/skipped
         const entry = entryBySlot.get(
           doseSlotKey(d.medication.id, d.schedule.id)
         );
@@ -552,8 +290,6 @@ export default function TodayMedications({
     let scheduledFor = null;
     if (due.schedule.time_of_day) {
       try {
-        // Wall-clock time on the selected day, so a dose on a clock-change day
-        // is not stored an hour off.
         const [h = '0', m = '0'] = due.schedule.time_of_day.split(':');
         scheduledFor = localDateTimeToUtc(
           `${selectedDate}T${h.padStart(2, '0')}:${m.padStart(2, '0')}`,
@@ -564,26 +300,28 @@ export default function TodayMedications({
       }
     }
 
-    const notesVal = logNotes[due.schedule.id]?.trim() || null;
+    const slotId = due.schedule.id;
+    const notesVal = logNotes[slotId]?.trim() || null;
     const takenAt =
       selectedDate === today
         ? new Date().toISOString()
         : `${selectedDate}T12:00:00.000Z`;
-    const clearNote = () =>
+    const clearNote = () => {
       setLogNotes((prev) => {
         const copy = { ...prev };
-        delete copy[due.schedule.id];
+        delete copy[slotId];
         return copy;
       });
+      setNotingSlot((curr) =>
+        curr === doseSlotKey(due.medication.id, due.schedule.id) ? null : curr
+      );
+    };
 
-    // Taking a GLP-1 injectable logs a real injection (deducting the auto-picked pen)
-    // so the Cabinet and this tab stay in sync. A compact prompt captures the
-    // injection site first. Skip/snooze stay adherence entries.
     if (status === 'taken' && isGlp1Injectable(due.medication)) {
       setPendingInjection({
         medication: due.medication,
         takenAt,
-        noteKey: due.schedule.id,
+        noteKey: slotId,
         notes: notesVal,
       });
       return;
@@ -660,6 +398,7 @@ export default function TodayMedications({
             delete copy[noteKey];
             return copy;
           });
+          setNotingSlot(null);
           setPendingInjection(null);
         },
       }
@@ -667,8 +406,6 @@ export default function TodayMedications({
   };
 
   const handleUndoEntry = (entry: MedicationEntry) => {
-    // Merged injection rows carry injection ids; deleting through the injection
-    // endpoint also credits the dose back to the pen it was deducted from.
     if (entry.entry_type === 'injection') {
       deleteInjectionMutation.mutate(entry.id);
     } else {
@@ -689,7 +426,6 @@ export default function TodayMedications({
     const takenAtUtc = editTime
       ? localDateTimeToUtc(editTime, timezone).toISOString()
       : undefined;
-    // Keep the calendar day aligned with the edited local time.
     const entryDate = editTime ? editTime.substring(0, 10) : undefined;
     const onSuccess = () => setEditingEntry(null);
 
@@ -724,314 +460,522 @@ export default function TodayMedications({
   const formatEntryTime = (timestamp: string) => {
     try {
       return formatTime(timestamp);
-    } catch (e) {
+    } catch {
       return '--:--';
     }
   };
 
-  const ringColor = useMemo(() => {
-    const tier = adherenceTier(adherence14.pct);
-    return tier === 'good'
-      ? '#22c55e'
-      : tier === 'fair'
-        ? '#f59e0b'
-        : '#ef4444';
-  }, [adherence14.pct]);
-
-  const tiles = useMemo(() => {
-    return [
-      {
-        label:
-          selectedDate === today
-            ? t('medications.today.dosesToday', 'Doses today')
-            : t('medications.today.doses', 'Doses'),
-        value: `${completedDosesCount}/${dueDoses.length}`,
-        Icon: Pill,
-        grad: 'from-emerald-50 to-white dark:from-emerald-950/40 dark:to-transparent',
-        chip: 'bg-emerald-100 dark:bg-emerald-900/50',
-        num: 'text-emerald-600 dark:text-emerald-400',
-      },
-      {
-        label: t('medications.today.adherence14', '14-day adherence'),
-        value: `${adherence14.pct}%`,
-        Icon: CheckCircle2,
-        grad: 'from-blue-50 to-white dark:from-blue-950/40 dark:to-transparent',
-        chip: 'bg-blue-100 dark:bg-blue-900/50',
-        num: 'text-blue-600 dark:text-blue-400',
-      },
-      {
-        label: t('medications.today.perfectDays', 'Perfect days (14d)'),
-        value: String(adherence14.perfectDays),
-        Icon: Trophy,
-        grad: 'from-amber-50 to-white dark:from-amber-950/40 dark:to-transparent',
-        chip: 'bg-amber-100 dark:bg-amber-900/50',
-        num: 'text-amber-600 dark:text-amber-400',
-      },
-    ];
-  }, [
-    selectedDate,
-    today,
-    completedDosesCount,
-    dueDoses.length,
-    adherence14.pct,
-    adherence14.perfectDays,
-    t,
-  ]);
+  const ringRadius = 34;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset =
+    ringCircumference -
+    (Math.min(100, Math.max(0, progressPercentage)) / 100) * ringCircumference;
 
   return (
     <div className="space-y-6">
       {/* Next GLP-1 injection banner */}
       {nextGlpDue && (
-        <Card className="border-blue-500/30 bg-blue-50/40 dark:bg-blue-950/20">
-          <CardContent className="flex items-center justify-between gap-4 p-4">
-            <div className="flex items-center gap-3">
-              <Syringe className="h-5 w-5 text-blue-500" />
-              <div>
-                <p className="font-semibold">
-                  {selectedDate === today
-                    ? t('medications.today.injectionDueToday', {
-                        defaultValue: '{{name}} injection — due today',
-                        name:
-                          nextGlpDue.medication.display_name ||
-                          nextGlpDue.medication.name,
-                      })
-                    : t('medications.today.injectionScheduled', {
-                        defaultValue: '{{name}} injection — scheduled',
-                        name:
-                          nextGlpDue.medication.display_name ||
-                          nextGlpDue.medication.name,
-                      })}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {nextGlpDue.schedule.time_of_day
-                    ? t('medications.today.scheduledAt', {
-                        defaultValue: 'Scheduled {{time}}',
-                        time: formatTimeOfDayString(
-                          nextGlpDue.schedule.time_of_day,
-                          timeFormat
-                        ),
-                      })
-                    : selectedDate === today
-                      ? t('medications.today.anyTimeToday', 'Any time today')
-                      : t('medications.schedule.anyTime', 'Any time')}
-                </p>
-              </div>
+        <div className="sf-card rounded-2xl border border-primary/30 bg-primary/[0.06] p-4 flex items-center justify-between gap-4 shadow-xs">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
+              <Syringe className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="font-semibold text-sm truncate">
+                {selectedDate === today
+                  ? t('medications.today.injectionDueToday', {
+                      defaultValue: '{{name}} injection — due today',
+                      name:
+                        nextGlpDue.medication.display_name ||
+                        nextGlpDue.medication.name,
+                    })
+                  : t('medications.today.injectionScheduled', {
+                      defaultValue: '{{name}} injection — scheduled',
+                      name:
+                        nextGlpDue.medication.display_name ||
+                        nextGlpDue.medication.name,
+                    })}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {nextGlpDue.schedule.time_of_day
+                  ? t('medications.today.scheduledAt', {
+                      defaultValue: 'Scheduled {{time}}',
+                      time: formatTimeOfDayString(
+                        nextGlpDue.schedule.time_of_day,
+                        timeFormat
+                      ),
+                    })
+                  : selectedDate === today
+                    ? t('medications.today.anyTimeToday', 'Any time today')
+                    : t('medications.schedule.anyTime', 'Any time')}
+              </p>
             </div>
-            {!(
-              entryForDue(nextGlpDue)?.status === 'taken' ||
-              entryForDue(nextGlpDue)?.status === 'skipped'
-            ) && (
-              <Button
-                size="sm"
-                className="bg-blue-600 text-white hover:bg-blue-700"
-                onClick={() => handleLogScheduled(nextGlpDue, 'taken')}
-                disabled={isPending}
-              >
-                {t('medications.today.logShot', 'Log shot')}
-              </Button>
-            )}
-          </CardContent>
-        </Card>
+          </div>
+          {!(
+            entryForDue(nextGlpDue)?.status === 'taken' ||
+            entryForDue(nextGlpDue)?.status === 'skipped'
+          ) && (
+            <Button
+              size="sm"
+              className="rounded-full shrink-0 px-4"
+              onClick={() => handleLogScheduled(nextGlpDue, 'taken')}
+              disabled={isPending}
+            >
+              {t('medications.today.logShot', 'Log shot')}
+            </Button>
+          )}
+        </div>
       )}
 
-      {/* Adherence overview + Today's Checklist (left) alongside the log calendar (right) */}
-      {/* One grid, two flowing columns. The log calendar is taller than the
-          adherence stack, so keeping these as two separate stacked grids left a
-          dead gap under the checklist until the calendar row ended. Column order
-          is unchanged: adherence then doses on the left, calendar then activity
-          on the right. */}
-      <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:items-start">
-        <div className="space-y-6">
-          {/* Today stats + 14-day adherence ring */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-900/50">
-                  <Activity className="h-3.5 w-3.5 text-indigo-500" />
-                </span>
-                {t('medications.today.adherenceTitle', 'Adherence overview')}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 pt-0">
-              <div className="flex flex-col items-center gap-5 sm:flex-row sm:justify-between">
-                <div className="grid w-full grid-cols-3 gap-3">
-                  {tiles.map((tile) => (
-                    <div
-                      key={tile.label}
-                      className={`rounded-xl border bg-gradient-to-br ${tile.grad} p-3`}
-                    >
-                      <div
-                        className={`mb-1.5 inline-flex h-8 w-8 items-center justify-center rounded-full ${tile.chip}`}
-                      >
-                        <tile.Icon className="h-4.5 w-4.5" />
-                      </div>
-                      <p
-                        className={`text-2xl font-bold leading-none tabular-nums ${tile.num}`}
-                      >
-                        {tile.value}
+      {/* Two-Column Editorial Schedule & Right Rail */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+        {/* Left Column: Time-of-Day Grouped Schedule + PRN */}
+        <div className="space-y-5">
+          {loadingMeds && (
+            <div className="sf-card rounded-2xl border border-border/80 bg-card p-6 text-sm text-muted-foreground">
+              {t('medications.today.loadingChecklist', 'Loading checklist…')}
+            </div>
+          )}
+
+          {!loadingMeds && groupedSchedule.length === 0 && (
+            <div className="sf-card rounded-2xl border border-dashed border-border/80 bg-card p-8 text-center">
+              <span className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-xl bg-muted text-muted-foreground">
+                <Pill className="h-5 w-5" />
+              </span>
+              <p className="text-sm font-semibold text-foreground">
+                {selectedDate === today
+                  ? t(
+                      'medications.today.noScheduledToday',
+                      'No scheduled doses for today.'
+                    )
+                  : t(
+                      'medications.today.noScheduledDay',
+                      'No scheduled doses for this day.'
+                    )}
+              </p>
+            </div>
+          )}
+
+          {!loadingMeds &&
+            groupedSchedule.map((group) => {
+              const groupTaken = group.dues.filter((due) => {
+                const entry = entryForDue(due);
+                return (
+                  entry?.status === 'taken' || entry?.status === 'prn_taken'
+                );
+              }).length;
+
+              return (
+                <section
+                  key={group.id}
+                  className="sf-card rounded-2xl border border-border/80 bg-card p-5 shadow-xs"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400">
+                      <Pill className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.11em] text-muted-foreground tabular-nums">
+                        {t(
+                          'medications.today.groupTakenCount',
+                          '{{taken}} of {{total}} taken',
+                          { taken: groupTaken, total: group.dues.length }
+                        )}
                       </p>
-                      <p className="mt-1 text-[11px] font-medium text-muted-foreground">
-                        {tile.label}
-                      </p>
+                      <h2 className="text-lg font-bold leading-tight tracking-tight text-foreground">
+                        {group.label}
+                      </h2>
                     </div>
-                  ))}
-                </div>
-                <div className="relative h-24 w-24 shrink-0">
-                  <svg viewBox="0 0 36 36" className="h-24 w-24 -rotate-90">
-                    <circle
-                      cx="18"
-                      cy="18"
-                      r="15.9155"
-                      fill="none"
-                      className="stroke-muted"
-                      strokeWidth="3"
-                    />
-                    <circle
-                      cx="18"
-                      cy="18"
-                      r="15.9155"
-                      fill="none"
-                      stroke={ringColor}
-                      strokeWidth="3"
-                      strokeDasharray={`${adherence14.pct}, 100`}
-                      strokeLinecap="round"
-                      style={{ transition: 'stroke-dasharray 0.6s ease' }}
-                    />
-                  </svg>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span
-                      className="text-lg font-bold tabular-nums"
-                      style={{ color: ringColor }}
-                    >
-                      {adherence14.pct}%
-                    </span>
-                    <span className="text-[9px] text-muted-foreground">
-                      {t('medications.today.ring14Day', '14-day')}
-                    </span>
                   </div>
+
+                  <div className="mt-4 space-y-2.5">
+                    {group.dues.map((due, idx) => {
+                      const slotKey = doseSlotKey(
+                        due.medication.id,
+                        due.schedule.id
+                      );
+                      const entry = entryForDue(due);
+                      const isTaken =
+                        entry?.status === 'taken' ||
+                        entry?.status === 'prn_taken';
+                      const isSkipped = entry?.status === 'skipped';
+                      const isSnoozed = entry?.status === 'snoozed';
+                      const isLogged = isTaken || isSkipped;
+                      const doseLabel = formatDoseWithTotal(
+                        due.medication,
+                        due.schedule
+                      );
+                      const mealRelation = due.schedule.with_meal
+                        ? translateMealRelation(
+                            due.schedule.with_meal as MedicationWithMeal
+                          )
+                        : null;
+                      const timeText = due.schedule.time_of_day
+                        ? formatTimeOfDayString(
+                            due.schedule.time_of_day,
+                            timeFormat
+                          )
+                        : t('medications.schedule.anyTime', 'Any time');
+                      const showNoteInput = notingSlot === slotKey && !isLogged;
+
+                      return (
+                        <div
+                          key={`${slotKey}-${idx}`}
+                          className={cn(
+                            'rounded-xl border px-3.5 py-3 transition-all',
+                            isTaken
+                              ? 'border-emerald-500/30 bg-emerald-500/[0.08]'
+                              : isSkipped
+                                ? 'border-border/60 bg-muted/35 opacity-75'
+                                : isSnoozed
+                                  ? 'border-amber-500/35 bg-amber-500/[0.08]'
+                                  : 'border-border/70 bg-muted/20 hover:border-primary/35 hover:bg-muted/35'
+                          )}
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0 flex-1">
+                              {/* 1-Tap Check Circle */}
+                              <button
+                                type="button"
+                                disabled={isPending}
+                                onClick={() => {
+                                  if (isLogged && entry) {
+                                    handleUndoEntry(entry);
+                                  } else {
+                                    handleLogScheduled(due, 'taken');
+                                  }
+                                }}
+                                aria-label={
+                                  isLogged
+                                    ? t('medications.today.undo', 'Undo')
+                                    : t('medications.today.take', 'Take')
+                                }
+                                title={
+                                  isLogged
+                                    ? t('medications.today.undo', 'Undo')
+                                    : t('medications.today.take', 'Take')
+                                }
+                                className={cn(
+                                  'grid h-7 w-7 shrink-0 place-items-center rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+                                  isTaken
+                                    ? 'bg-emerald-600 text-white shadow-xs hover:bg-emerald-700'
+                                    : isSkipped
+                                      ? 'bg-muted text-muted-foreground hover:bg-muted/80'
+                                      : 'border-2 border-border bg-card hover:border-emerald-500 hover:bg-emerald-500/10'
+                                )}
+                              >
+                                {isTaken ? (
+                                  <Check className="h-4 w-4 stroke-[2.5]" />
+                                ) : isSkipped ? (
+                                  <X className="h-3.5 w-3.5" />
+                                ) : null}
+                              </button>
+
+                              {/* Name, RX/SUPP badge & dose meta */}
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span
+                                    className={cn(
+                                      'text-sm font-semibold text-foreground truncate',
+                                      isLogged &&
+                                        'line-through text-muted-foreground'
+                                    )}
+                                  >
+                                    {due.medication.display_name ||
+                                      due.medication.name}
+                                  </span>
+                                  <span
+                                    className={cn(
+                                      'rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0',
+                                      due.medication.is_supplement
+                                        ? 'bg-sky-500/12 text-sky-600 dark:text-sky-400'
+                                        : 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
+                                    )}
+                                  >
+                                    {due.medication.is_supplement
+                                      ? t('medications.today.suppTag', 'SUPP')
+                                      : t('medications.today.rxTag', 'RX')}
+                                  </span>
+                                  {due.medication.is_glp1 && (
+                                    <span className="rounded-md bg-primary/12 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary shrink-0">
+                                      {t('medications.glp1Name', 'GLP-1')}
+                                    </span>
+                                  )}
+                                  {isSnoozed && (
+                                    <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300 shrink-0">
+                                      {t(
+                                        'medications.today.snoozed',
+                                        'Snoozed'
+                                      )}
+                                    </span>
+                                  )}
+                                  {isSkipped && (
+                                    <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground shrink-0">
+                                      {t(
+                                        'medications.calendar.skipped',
+                                        'Skipped'
+                                      )}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+                                  {doseLabel && <span>{doseLabel}</span>}
+                                  {doseLabel && mealRelation && (
+                                    <span aria-hidden>·</span>
+                                  )}
+                                  {mealRelation && (
+                                    <span className="inline-flex items-center gap-1">
+                                      {mealRelation}
+                                      <Utensils className="h-3 w-3 opacity-70" />
+                                    </span>
+                                  )}
+                                </div>
+                                {isLogged && entry?.notes && (
+                                  <p className="mt-1 text-xs italic text-muted-foreground">
+                                    {t(
+                                      'medications.today.note2',
+                                      'Note: {{notes}}',
+                                      { notes: entry.notes }
+                                    )}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Scheduled Time + Secondary Actions Menu */}
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <span className="text-sm font-medium tabular-nums text-muted-foreground">
+                                {timeText}
+                              </span>
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
+                                    aria-label={t(
+                                      'medications.today.moreActions',
+                                      'More dose actions'
+                                    )}
+                                    disabled={isPending}
+                                  >
+                                    <MoreHorizontal className="h-4 w-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  {isLogged && entry ? (
+                                    <>
+                                      <DropdownMenuItem
+                                        onClick={() => openEditEntry(entry)}
+                                      >
+                                        <Pencil className="mr-2 h-3.5 w-3.5" />
+                                        {t(
+                                          'medications.today.editLogged',
+                                          'Edit logged dose'
+                                        )}
+                                      </DropdownMenuItem>
+                                      <DropdownMenuSeparator />
+                                      <DropdownMenuItem
+                                        className="text-destructive focus:text-destructive"
+                                        onClick={() => handleUndoEntry(entry)}
+                                      >
+                                        <RotateCcw className="mr-2 h-3.5 w-3.5" />
+                                        {t('medications.today.undo', 'Undo')}
+                                      </DropdownMenuItem>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <DropdownMenuItem
+                                        onClick={() => setNotingSlot(slotKey)}
+                                      >
+                                        <Pencil className="mr-2 h-3.5 w-3.5" />
+                                        {t(
+                                          'medications.today.logWithNote',
+                                          'Log with note'
+                                        )}
+                                      </DropdownMenuItem>
+                                      <DropdownMenuItem
+                                        disabled={isSnoozed}
+                                        onClick={() =>
+                                          handleLogScheduled(due, 'snoozed')
+                                        }
+                                      >
+                                        <Clock className="mr-2 h-3.5 w-3.5" />
+                                        {isSnoozed
+                                          ? t(
+                                              'medications.today.snoozed',
+                                              'Snoozed'
+                                            )
+                                          : t(
+                                              'medications.today.snooze',
+                                              'Snooze'
+                                            )}
+                                      </DropdownMenuItem>
+                                      <DropdownMenuItem
+                                        onClick={() =>
+                                          handleLogScheduled(due, 'skipped')
+                                        }
+                                      >
+                                        <X className="mr-2 h-3.5 w-3.5" />
+                                        {t('medications.today.skip', 'Skip')}
+                                      </DropdownMenuItem>
+                                    </>
+                                  )}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </div>
+                          </div>
+
+                          {/* Optional inline note drawer when user chooses Log with note */}
+                          {showNoteInput && (
+                            <div className="mt-2.5 flex items-center gap-2 pl-10">
+                              <Input
+                                placeholder={t(
+                                  'medications.today.addNote',
+                                  'Add note...'
+                                )}
+                                value={logNotes[due.schedule.id] || ''}
+                                onChange={(e) =>
+                                  setLogNotes((prev) => ({
+                                    ...prev,
+                                    [due.schedule.id]: e.target.value,
+                                  }))
+                                }
+                                className="h-8 text-xs flex-1"
+                              />
+                              <Button
+                                type="button"
+                                size="sm"
+                                className="h-8 rounded-full px-3 text-xs"
+                                disabled={isPending}
+                                onClick={() => handleLogScheduled(due, 'taken')}
+                              >
+                                {t('common.save', 'Save')}
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 rounded-full"
+                                onClick={() => setNotingSlot(null)}
+                                aria-label={t('common.cancel', 'Cancel')}
+                              >
+                                <X className="h-3.5 w-3.5" />
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              );
+            })}
+
+          {/* As-Needed / PRN Section */}
+          {!loadingMeds && prnMeds.length > 0 && (
+            <section className="sf-card rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+              <div className="flex items-center gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-500/12 text-violet-600 dark:text-violet-400">
+                  <Pill className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.11em] text-muted-foreground">
+                    {t('medications.today.asNeeded', 'As needed')} ·{' '}
+                    {t('medications.todayMedications.prn', 'PRN')}
+                  </p>
+                  <h2 className="text-lg font-bold leading-tight tracking-tight text-foreground">
+                    {t('medications.today.takeWhenNeeded', 'Take when needed')}
+                  </h2>
                 </div>
               </div>
 
-              {/* 14-day adherence strip + streak */}
-              <div>
-                <div className="mb-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
-                  <span>{t('medications.today.last14', 'Last 14 days')}</span>
-                  {adherence14.streak > 0 && (
-                    <span className="flex items-center gap-1 font-semibold text-orange-500">
-                      <Flame className="h-3.5 w-3.5 fill-orange-500/20" />{' '}
-                      {t('medications.today.streak', '{{count}}-day streak', {
-                        count: adherence14.streak,
-                      })}
-                    </span>
-                  )}
-                </div>
-                <div className="flex h-10 items-end gap-1">
-                  {adherence14.days.map((d, i) => {
-                    const noScheduled = d.due === 0;
-                    const hasPrn = d.prnTaken > 0;
-                    const { level, heightPct } = adherenceBar(d);
-                    const idle = level === 'idle';
-
-                    // d.pct already includes PRN contribution
-                    const color = {
-                      idle: 'bg-muted',
-                      full: 'bg-green-500',
-                      partial: 'bg-amber-500',
-                      low: 'bg-orange-500',
-                      missed: 'bg-red-500',
-                    }[level];
-
-                    const tooltip = noScheduled
-                      ? hasPrn
-                        ? `${d.date}: ${d.prnTaken} PRN dose${d.prnTaken > 1 ? 's' : ''}`
-                        : `${d.date}: no doses`
-                      : `${d.date}: ${d.taken}/${d.due} taken${d.prnTaken > 0 ? ` + ${d.prnTaken} PRN` : ''}`;
-
-                    return (
-                      <div
-                        key={i}
-                        title={tooltip}
-                        className={`flex-1 rounded-sm transition-all hover:opacity-80 ${color} ${idle ? 'opacity-40' : ''}`}
-                        style={{
-                          height: `${heightPct}%`,
-                        }}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Progress Banner */}
-          <Card className="bg-gradient-to-r from-blue-500/10 to-teal-500/10 border border-blue-500/20 shadow-sm">
-            <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <CardTitle className="text-lg font-bold flex items-center gap-2">
-                  <Calendar className="h-5 w-5 text-blue-500" />{' '}
-                  {selectedDate === today
-                    ? t('medications.today.checklistToday', "Today's Checklist")
-                    : t(
-                        'medications.today.checklistMed',
-                        'Medication Checklist'
-                      )}
-                </CardTitle>
-                <CardDescription className="mt-1">
-                  {dueDoses.length === 0
-                    ? selectedDate === today
-                      ? t(
-                          'medications.today.noScheduledToday',
-                          'No scheduled doses for today.'
-                        )
-                      : t(
-                          'medications.today.noScheduledDay',
-                          'No scheduled doses for this day.'
-                        )
-                    : selectedDate === today
-                      ? t('medications.today.loggedToday', {
-                          completed: completedDosesCount,
-                          total: dueDoses.length,
-                          defaultValue: `${completedDosesCount} of ${dueDoses.length} doses logged today.`,
-                        })
-                      : t('medications.today.loggedDay', {
-                          completed: completedDosesCount,
-                          total: dueDoses.length,
-                          defaultValue: `${completedDosesCount} of ${dueDoses.length} doses logged for this day.`,
-                        })}
-                </CardDescription>
-              </div>
-              {dueDoses.length > 0 && (
-                <div className="flex items-center gap-3 w-full sm:w-auto">
-                  <div className="w-full bg-muted rounded-full h-2.5 max-w-[200px] overflow-hidden">
+              <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                {prnMeds.map((med) => {
+                  const prnSched = med.schedules?.find(
+                    (s) => s.schedule_type_id === 'prn'
+                  );
+                  const schedId = prnSched?.id || med.id;
+                  return (
                     <div
-                      className="bg-blue-500 h-2.5 rounded-full transition-all duration-500"
-                      style={{ width: `${progressPercentage}%` }}
-                    ></div>
-                  </div>
-                  <span className="text-sm font-semibold">
-                    {progressPercentage}%
-                  </span>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                      key={med.id}
+                      className="flex flex-col justify-between gap-2.5 rounded-xl border border-border/70 bg-muted/20 p-3.5"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <p className="truncate text-sm font-semibold text-foreground">
+                              {med.display_name || med.name}
+                            </p>
+                            <span
+                              className={cn(
+                                'rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0',
+                                med.is_supplement
+                                  ? 'bg-sky-500/12 text-sky-600 dark:text-sky-400'
+                                  : 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
+                              )}
+                            >
+                              {med.is_supplement
+                                ? t('medications.today.suppTag', 'SUPP')
+                                : t('medications.today.rxTag', 'RX')}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            {formatDoseWithTotal(med) ?? med.type_id}
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="h-8 rounded-full px-3 text-xs font-semibold shrink-0 bg-card hover:bg-primary hover:text-primary-foreground hover:border-primary"
+                          onClick={() => handleLogPrn(med)}
+                          disabled={isPending}
+                        >
+                          <Plus className="h-3.5 w-3.5 mr-1" />
+                          {t('medications.today.logIntake', 'Log Intake')}
+                        </Button>
+                      </div>
+                      <Input
+                        placeholder={t(
+                          'medications.today.addNote',
+                          'Add note...'
+                        )}
+                        value={logNotes[schedId] || ''}
+                        onChange={(e) =>
+                          setLogNotes((prev) => ({
+                            ...prev,
+                            [schedId]: e.target.value,
+                          }))
+                        }
+                        className="h-8 text-xs bg-background/80"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* GLP-1 Daily Check-In */}
           {hasGlpMed &&
             (canViewGlpCheckIn ? (
               <GlpDailyCheckIn selectedDate={selectedDate} />
             ) : (
-              <Card className="border-amber-300 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-950/30">
+              <Card className="border-amber-500/30 bg-amber-500/[0.08]">
                 <CardContent className="flex items-start gap-3 py-4">
-                  <span className="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/50">
-                    <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                  <span className="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                    <AlertTriangle className="h-4 w-4" />
                   </span>
                   <div className="space-y-0.5 text-sm">
-                    <p className="font-medium">
+                    <p className="font-semibold">
                       {t(
                         'medications.checkin.noAccessTitle',
                         'GLP-1 daily check-in needs check-in access'
                       )}
                     </p>
-                    <p className="text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {t('medications.checkin.noAccessBody', {
                         defaultValue:
                           'Ask {{name}} to share Check-in access to track hunger, food noise, fullness and energy here.',
@@ -1042,196 +986,426 @@ export default function TodayMedications({
                 </CardContent>
               </Card>
             ))}
-          {/* Today's Medications */}
-          {showMedicationCard &&
-            renderDoseCard({
-              title: t(
-                'medications.today.medicationsTitle',
-                "Today's medications"
-              ),
-              description: t(
-                'medications.today.medicationsDescription',
-                'Track scheduled doses and log as-needed medications'
-              ),
-              emptyDueText: t(
-                'medications.today.noMedicationDoses',
-                'No scheduled doses today — log any medication as-needed below.'
-              ),
-              emptyPrnText: t(
-                'medications.today.noPrnMedications',
-                'No as-needed or non-scheduled medications configured.'
-              ),
-              loadingPrnText: t(
-                'medications.today.loadingMedications',
-                'Loading active medications…'
-              ),
-              Icon: Pill,
-              accentBg: 'bg-blue-100 dark:bg-blue-900/50',
-              accentFg: 'text-blue-500',
-              dues: medicationDues,
-              prns: medicationPrns,
-            })}
-          {showSupplementCard &&
-            renderDoseCard({
-              title: t(
-                'medications.today.supplementsTitle',
-                "Today's supplements"
-              ),
-              description: t(
-                'medications.today.supplementsDescription',
-                'Track scheduled doses and log as-needed supplements'
-              ),
-              emptyDueText: t(
-                'medications.today.noSupplementDoses',
-                'No scheduled doses today — log any supplement as-needed below.'
-              ),
-              emptyPrnText: t(
-                'medications.today.noPrnSupplements',
-                'No as-needed or non-scheduled supplements configured.'
-              ),
-              loadingPrnText: t(
-                'medications.today.loadingSupplements',
-                'Loading active supplements…'
-              ),
-              Icon: Tablets,
-              accentBg: 'bg-emerald-100 dark:bg-emerald-900/50',
-              accentFg: 'text-emerald-500',
-              dues: supplementDues,
-              prns: supplementPrns,
-            })}
-        </div>
 
-        <div className="space-y-6">
+          {/* Monthly Calendar below schedule on desktop */}
           <MedicationLogCalendar
             medications={meds}
             selectedDate={selectedDate}
             onSelectDate={onSelectDate}
             subtype={subtype}
           />
-          {/* Today Activity Log Column */}
-          <div>
-            <Card className="h-full">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/50">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
-                  </span>
-                  {t('medications.today.loggedActivity', 'Logged today')}
-                </CardTitle>
-                <CardDescription>
-                  {t(
-                    'medications.today.loggedActivityDescription',
-                    "Everything you've taken or skipped on this date."
-                  )}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {loadingEntries && (
-                  <p className="text-sm text-muted-foreground">
-                    {t('medications.today.loadingHistory', 'Loading history…')}
-                  </p>
-                )}
-                {!loadingEntries && entries.length === 0 && (
-                  <div className="text-center py-8 text-sm text-muted-foreground">
-                    {t(
-                      'medications.today.noIntake',
-                      'No entries logged yet today.'
-                    )}
-                  </div>
-                )}
-                {entries.map((entry) => (
-                  <div
-                    key={entry.id}
-                    className="flex items-center justify-between p-2.5 rounded-lg border bg-muted/10 text-sm"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <MedTypeIcon
-                        typeId={
-                          meds.find((m) => m.id === entry.medication_id)
-                            ?.type_id
-                        }
-                        isGlp1={
-                          meds.find((m) => m.id === entry.medication_id)
-                            ?.is_glp1
-                        }
-                        className="h-4 w-4 shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <p className="font-medium text-foreground truncate">
-                          {entry.med_name_snapshot}
-                        </p>
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
-                          <span className="tabular-nums font-medium">
-                            {formatEntryTime(entry.taken_at)}
-                          </span>
-                          <span>•</span>
-                          <Badge
-                            variant="secondary"
-                            className={`text-[10px] px-1.5 py-0 border-none font-semibold ${
-                              entry.status === 'taken'
-                                ? 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300'
-                                : entry.status === 'prn_taken'
-                                  ? 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300'
-                                  : entry.status === 'snoozed'
-                                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                                    : 'bg-gray-100 text-gray-800 dark:bg-gray-850 dark:text-gray-300'
-                            }`}
-                          >
-                            {entry.status === 'taken'
-                              ? t('medications.today.taken', 'Taken')
-                              : entry.status === 'prn_taken'
-                                ? t('medications.today.prnTaken', 'PRN Taken')
-                                : entry.status === 'snoozed'
-                                  ? t('medications.today.snoozed', 'Snoozed')
-                                  : t(
-                                      'medications.calendar.skipped',
-                                      'Skipped'
-                                    )}
-                          </Badge>
-                        </div>
-                        {entry.notes && (
-                          <p className="text-[11px] text-muted-foreground italic mt-1">
-                            {t('medications.today.note2', 'Note: {{notes}}', {
-                              notes: entry.notes,
-                            })}
-                          </p>
-                        )}
-                      </div>
-                    </div>
+        </div>
 
-                    <div className="flex items-center gap-1 shrink-0">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 text-muted-foreground"
-                        onClick={() => openEditEntry(entry)}
-                        disabled={isPending}
-                        aria-label={t(
-                          'medications.today.editEntryTime',
-                          'Edit entry time'
-                        )}
-                      >
-                        <Pencil className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                        onClick={() => handleUndoEntry(entry)}
-                        disabled={isPending}
-                        aria-label={t(
-                          'medications.today.removeEntry',
-                          'Remove entry'
-                        )}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
+        {/* Right Rail: Adherence Donut + 14d Grid, Refill Soon, Cabinet Overview, Logged Today */}
+        <div className="space-y-4">
+          {/* Card 1: THIS DAY / Adherence */}
+          <section className="sf-card rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+            <p className="text-[11px] font-bold uppercase tracking-[0.11em] text-muted-foreground">
+              {selectedDate === today
+                ? t('medications.today.thisDayEyebrow', 'This day')
+                : t('medications.today.selectedDayEyebrow', 'Selected day')}
+            </p>
+            <div className="flex items-center justify-between gap-2 mt-0.5">
+              <h2 className="text-lg font-bold tracking-tight text-foreground">
+                {t('medications.today.adherenceShort', 'Adherence')}
+              </h2>
+              {adherence14.streak > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
+                  <Flame className="h-3 w-3" />
+                  {t('medications.today.streak', '{{count}}-day streak', {
+                    count: adherence14.streak,
+                  })}
+                </span>
+              )}
+            </div>
+
+            <div className="mt-4 flex items-center gap-5">
+              <div className="relative h-24 w-24 shrink-0">
+                <svg viewBox="0 0 84 84" className="h-24 w-24 -rotate-90">
+                  <circle
+                    cx="42"
+                    cy="42"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="8"
+                    className="text-muted/60"
+                  />
+                  <circle
+                    cx="42"
+                    cy="42"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="8"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringOffset}
+                    strokeLinecap="round"
+                    className="text-emerald-600 dark:text-emerald-500 transition-[stroke-dashoffset] duration-500"
+                  />
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="text-xl font-bold tabular-nums text-foreground">
+                    {progressPercentage}%
+                  </span>
+                </div>
+              </div>
+
+              <div className="min-w-0 space-y-2.5">
+                <div>
+                  <p className="text-xs text-muted-foreground">
+                    {t('medications.today.takenLabel', 'Taken')}
+                  </p>
+                  <p className="text-xl font-bold leading-tight tabular-nums text-foreground">
+                    {completedDosesCount}/{dueDoses.length}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">
+                    {t('medications.today.avg14DayLabel', '14-day average')}
+                  </p>
+                  <p className="text-lg font-bold leading-tight tabular-nums text-foreground">
+                    {adherence14.pct}%
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* 14-day capsule grid (2 rows x 7 days) */}
+            <div className="mt-4 grid grid-cols-7 gap-1.5">
+              {adherence14.days.map((d) => {
+                const { level } = adherenceBar(d);
+                const noScheduled = d.due === 0;
+                const hasPrn = d.prnTaken > 0;
+                const pillColor = {
+                  idle: 'bg-muted',
+                  full: 'bg-emerald-600 dark:bg-emerald-500',
+                  partial: 'bg-amber-400/85 dark:bg-amber-500/80',
+                  low: 'bg-orange-400/85 dark:bg-orange-500/80',
+                  missed: 'bg-rose-400/85 dark:bg-rose-500/80',
+                }[level];
+
+                const tooltip = noScheduled
+                  ? hasPrn
+                    ? `${d.date}: ${d.prnTaken} PRN`
+                    : `${d.date}: no doses`
+                  : `${d.date}: ${d.taken}/${d.due} taken${d.prnTaken > 0 ? ` + ${d.prnTaken} PRN` : ''}`;
+
+                return (
+                  <button
+                    key={d.date}
+                    type="button"
+                    onClick={() => onSelectDate(d.date)}
+                    title={tooltip}
+                    aria-label={tooltip}
+                    className={cn(
+                      'h-5 rounded-full transition-all hover:opacity-85',
+                      pillColor,
+                      level === 'idle' && 'opacity-50',
+                      d.date === selectedDate &&
+                        'ring-2 ring-foreground/50 ring-offset-2 ring-offset-card'
+                    )}
+                  />
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Card 2: RUNNING LOW / Refill soon */}
+          {lowStockItems.length > 0 && (
+            <section className="sf-card rounded-2xl border border-rose-500/30 bg-card p-5 shadow-xs">
+              <div className="flex items-center gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-rose-500/12 text-rose-600 dark:text-rose-400">
+                  <AlertTriangle className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.11em] text-muted-foreground">
+                    {t('medications.today.runningLowEyebrow', 'Running low')}
+                  </p>
+                  <h2 className="text-base font-bold leading-tight tracking-tight text-foreground">
+                    {t('medications.today.refillSoonTitle', 'Refill soon')}
+                  </h2>
+                </div>
+              </div>
+
+              <div className="mt-3.5 divide-y divide-border/60">
+                {lowStockItems.map(({ med, status }) => {
+                  const statusText =
+                    status?.level === 'out'
+                      ? t('medications.today.outOfStockShort', 'Out')
+                      : status?.daysLeft != null
+                        ? t(
+                            'medications.today.daysLeftShort',
+                            '{{count}} days left',
+                            { count: status.daysLeft }
+                          )
+                        : t(
+                            'medications.today.remainingShort',
+                            '{{count}} left',
+                            { count: status?.remaining ?? 0 }
+                          );
+
+                  return (
+                    <button
+                      key={med.id}
+                      type="button"
+                      onClick={() => onOpenCabinetItem?.(med.id)}
+                      className="flex w-full items-center justify-between gap-2 py-2 text-left text-sm transition-colors hover:text-primary"
+                    >
+                      <span className="truncate font-medium text-foreground">
+                        {med.display_name || med.name}
+                      </span>
+                      <span className="shrink-0 text-xs font-semibold tabular-nums text-rose-600 dark:text-rose-400">
+                        {statusText}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Card 3: Cabinet Quick Glance */}
+          {cabinetStockList.length > 0 && (
+            <section className="sf-card rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+              <div className="flex items-center gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400">
+                  <Pill className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.11em] text-muted-foreground">
+                    {t(
+                      'medications.today.cabinetItemsEyebrow',
+                      '{{count}} items · tap for history',
+                      { count: cabinetStockList.length }
+                    )}
+                  </p>
+                  <h2 className="text-base font-bold leading-tight tracking-tight text-foreground">
+                    {t('medications.tabs.cabinet', 'Cabinet')}
+                  </h2>
+                </div>
+              </div>
+
+              <div className="mt-4 space-y-3">
+                {cabinetStockList.slice(0, 8).map(({ med, status }) => {
+                  const strength =
+                    formatStrengthPerUnit(med) || formatDoseWithTotal(med);
+                  const isLow =
+                    status?.level === 'low' || status?.level === 'out';
+                  const barPct = status
+                    ? status.level === 'out'
+                      ? 4
+                      : status.daysLeft != null
+                        ? Math.min(
+                            100,
+                            Math.max(
+                              10,
+                              Math.round((status.daysLeft / 60) * 100)
+                            )
+                          )
+                        : Math.min(
+                            100,
+                            Math.max(
+                              12,
+                              Math.round((status.remaining / 90) * 100)
+                            )
+                          )
+                    : null;
+
+                  return (
+                    <button
+                      key={med.id}
+                      type="button"
+                      onClick={() => onOpenCabinetItem?.(med.id)}
+                      className="group block w-full text-left"
+                    >
+                      <div className="flex items-baseline justify-between gap-2 text-xs">
+                        <span className="truncate">
+                          <span className="font-semibold text-foreground group-hover:text-primary transition-colors">
+                            {med.display_name || med.name}
+                          </span>
+                          {strength && (
+                            <span className="ml-1.5 text-muted-foreground">
+                              {strength}
+                            </span>
+                          )}
+                        </span>
+                        <span
+                          className={cn(
+                            'shrink-0 tabular-nums text-[11px]',
+                            isLow
+                              ? 'font-semibold text-rose-600 dark:text-rose-400'
+                              : 'text-muted-foreground'
+                          )}
+                        >
+                          {status
+                            ? t(
+                                'medications.today.remainingShort',
+                                '{{count}} left',
+                                { count: status.remaining }
+                              )
+                            : med.schedules && med.schedules.length > 0
+                              ? formatAllSchedulesSummary(
+                                  med.schedules,
+                                  timeFormat
+                                )
+                              : t('medications.todayMedications.prn', 'PRN')}
+                        </span>
+                      </div>
+                      {barPct !== null && (
+                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                          <div
+                            className={cn(
+                              'h-full rounded-full transition-all',
+                              isLow
+                                ? 'bg-rose-500'
+                                : 'bg-amber-500/85 dark:bg-amber-400/85'
+                            )}
+                            style={{ width: `${barPct}%` }}
+                          />
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+
+                {cabinetStockList.length > 8 && onOpenCabinetItem && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const first = cabinetStockList[0];
+                      if (first) onOpenCabinetItem(first.med.id);
+                    }}
+                    className="pt-1 text-xs font-semibold text-primary hover:underline"
+                  >
+                    {t(
+                      'medications.today.viewAllCabinet',
+                      'View all in Cabinet'
+                    )}
+                  </button>
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* Card 4: Logged Today Activity */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-base font-bold">
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+                  <CheckCircle2 className="h-4 w-4" />
+                </span>
+                {t('medications.today.loggedActivity', 'Logged today')}
+              </CardTitle>
+              <CardDescription className="text-xs">
+                {t(
+                  'medications.today.loggedActivityDescription',
+                  "Everything you've taken or skipped on this date."
+                )}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2.5">
+              {loadingEntries && (
+                <p className="text-xs text-muted-foreground">
+                  {t('medications.today.loadingHistory', 'Loading history…')}
+                </p>
+              )}
+              {!loadingEntries && entries.length === 0 && (
+                <div className="rounded-xl border border-dashed border-border/70 py-6 text-center text-xs text-muted-foreground">
+                  {t(
+                    'medications.today.noIntake',
+                    'No entries logged yet today.'
+                  )}
+                </div>
+              )}
+              {entries.map((entry) => (
+                <div
+                  key={entry.id}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-border/70 bg-muted/20 p-2.5 text-sm"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <MedTypeIcon
+                      typeId={
+                        meds.find((m) => m.id === entry.medication_id)?.type_id
+                      }
+                      isGlp1={
+                        meds.find((m) => m.id === entry.medication_id)?.is_glp1
+                      }
+                      className="h-4 w-4 shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-xs text-foreground truncate">
+                        {entry.med_name_snapshot}
+                      </p>
+                      <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-0.5">
+                        <span className="tabular-nums font-medium">
+                          {formatEntryTime(entry.taken_at)}
+                        </span>
+                        <span>·</span>
+                        <Badge
+                          variant="secondary"
+                          className={cn(
+                            'text-[10px] px-1.5 py-0 border-none font-semibold',
+                            entry.status === 'taken'
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                              : entry.status === 'prn_taken'
+                                ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
+                                : entry.status === 'snoozed'
+                                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                  : 'bg-muted text-muted-foreground'
+                          )}
+                        >
+                          {entry.status === 'taken'
+                            ? t('medications.today.taken', 'Taken')
+                            : entry.status === 'prn_taken'
+                              ? t('medications.today.prnTaken', 'PRN Taken')
+                              : entry.status === 'snoozed'
+                                ? t('medications.today.snoozed', 'Snoozed')
+                                : t('medications.calendar.skipped', 'Skipped')}
+                        </Badge>
+                      </div>
+                      {entry.notes && (
+                        <p className="text-[11px] text-muted-foreground italic mt-1 truncate">
+                          {t('medications.today.note2', 'Note: {{notes}}', {
+                            notes: entry.notes,
+                          })}
+                        </p>
+                      )}
                     </div>
                   </div>
-                ))}
-              </CardContent>
-            </Card>
-          </div>
+
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7 rounded-full text-muted-foreground"
+                      onClick={() => openEditEntry(entry)}
+                      disabled={isPending}
+                      aria-label={t(
+                        'medications.today.editEntryTime',
+                        'Edit entry time'
+                      )}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                      onClick={() => handleUndoEntry(entry)}
+                      disabled={isPending}
+                      aria-label={t(
+                        'medications.today.removeEntry',
+                        'Remove entry'
+                      )}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
         </div>
       </div>
 
@@ -1258,7 +1432,7 @@ export default function TodayMedications({
           </DialogHeader>
           <div className="space-y-4 py-2">
             {editingEntry?.med_name_snapshot && (
-              <p className="text-sm font-medium">
+              <p className="text-sm font-semibold">
                 {editingEntry.med_name_snapshot}
               </p>
             )}
@@ -1306,10 +1480,18 @@ export default function TodayMedications({
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setEditingEntry(null)}>
+            <Button
+              variant="ghost"
+              className="rounded-full"
+              onClick={() => setEditingEntry(null)}
+            >
               {t('common.cancel', 'Cancel')}
             </Button>
-            <Button onClick={handleSaveEditEntry} disabled={isPending}>
+            <Button
+              className="rounded-full"
+              onClick={handleSaveEditEntry}
+              disabled={isPending}
+            >
               {isPending
                 ? t('common.saving', 'Saving...')
                 : t('common.save', 'Save')}

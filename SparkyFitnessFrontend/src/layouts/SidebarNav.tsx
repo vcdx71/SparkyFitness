@@ -2,6 +2,7 @@ import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   BookOpen,
+  Flame,
   Heart,
   Languages,
   PanelLeftClose,
@@ -28,9 +29,17 @@ export interface NavSection {
   items: NavEntry[];
 }
 
+export interface SidebarStreakInfo {
+  current: number;
+  longest: number;
+  sinceLabel: string | null;
+  targetPath: string;
+}
+
 interface SidebarNavProps {
   sections: NavSection[];
   footerItems: NavEntry[];
+  streak?: SidebarStreakInfo | null;
   collapsed: boolean;
   onToggleCollapse: () => void;
   isActive: (path: string) => boolean;
@@ -92,6 +101,7 @@ const SidebarNavButton: React.FC<{
 export const SidebarNav: React.FC<SidebarNavProps> = ({
   sections,
   footerItems,
+  streak,
   collapsed,
   onToggleCollapse,
   isActive,
@@ -204,7 +214,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         ))}
       </nav>
 
-      {/* Pinned footer (Settings, Admin, Collapse/Expand, Community & Version) */}
+      {/* Pinned footer (Logging Streak, Settings, Admin, Collapse/Expand, Community & Version) */}
       <div
         className={cn(
           'shrink-0 border-t border-sidebar-border bg-sidebar/95 py-2.5',
@@ -213,6 +223,72 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             : 'space-y-1 px-2.5'
         )}
       >
+        {streak &&
+          (collapsed ? (
+            <Tooltip delayDuration={150}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => onNavigate(streak.targetPath)}
+                  aria-label={t('nav.currentStreakLabel', 'Current streak')}
+                  className="mb-1 flex h-11 w-11 flex-col items-center justify-center rounded-xl bg-foreground text-background shadow-xs transition-transform hover:scale-105 dark:border dark:border-primary/35 dark:bg-primary/18 dark:text-primary"
+                >
+                  <Flame className="h-3.5 w-3.5 text-amber-400 dark:text-primary" />
+                  <span className="mt-0.5 text-[10px] font-bold leading-none tabular-nums">
+                    {streak.current}
+                  </span>
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right" sideOffset={10}>
+                <p className="font-semibold">
+                  {t('nav.currentStreakLabel', 'Current streak')}:{' '}
+                  {t('nav.streakDays', '{{count}} days', {
+                    count: streak.current,
+                  })}
+                </p>
+                {streak.current > 0 && streak.sinceLabel && (
+                  <p className="text-xs text-muted-foreground">
+                    {t(
+                      'nav.streakSince',
+                      'Logged something every day since {{date}}.',
+                      { date: streak.sinceLabel }
+                    )}
+                  </p>
+                )}
+              </TooltipContent>
+            </Tooltip>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onNavigate(streak.targetPath)}
+              className="mb-2 block w-full rounded-2xl bg-foreground px-3.5 py-3 text-left text-background shadow-sm transition-all hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring dark:border dark:border-primary/30 dark:bg-gradient-to-br dark:from-primary/20 dark:via-card dark:to-card dark:text-foreground"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-medium opacity-75">
+                  {t('nav.currentStreakLabel', 'Current streak')}
+                </span>
+                <Flame className="h-3.5 w-3.5 shrink-0 text-amber-400 dark:text-primary" />
+              </div>
+              <p className="mt-1 text-2xl font-bold leading-none tracking-tight tabular-nums">
+                {t('nav.streakDays', '{{count}} days', {
+                  count: streak.current,
+                })}
+              </p>
+              <p className="mt-1.5 text-[11px] leading-snug opacity-75">
+                {streak.current > 0 && streak.sinceLabel
+                  ? t(
+                      'nav.streakSince',
+                      'Logged something every day since {{date}}.',
+                      { date: streak.sinceLabel }
+                    )
+                  : t(
+                      'nav.streakEmptyHint',
+                      'Log a meal, drink, or workout to start.'
+                    )}
+              </p>
+            </button>
+          ))}
+
         {footerItems.map((item) => (
           <SidebarNavButton
             key={item.value}

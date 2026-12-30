@@ -100,13 +100,16 @@ const AddExerciseDialog = ({
         requireConfirmation
         className="sm:max-w-[800px] overflow-y-auto max-h-[90vh]"
       >
-        <DialogHeader>
-          <DialogTitle className="text-center">
+        <DialogHeader className="pb-2 border-b border-border/60 text-left">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+            {t('pageHeader.eyebrows.exercises', 'Training Library')}
+          </p>
+          <DialogTitle className="text-xl font-bold tracking-tight">
             {replaceFor
               ? t('exercise.addExerciseDialog.replaceTitle', 'Replace Exercise')
               : t('exercise.addExerciseDialog.title', 'Add Exercise')}
           </DialogTitle>
-          <DialogDescription className="text-center">
+          <DialogDescription>
             {t(
               'exercise.addExerciseDialog.description',
               'Add a new exercise to your database, either by creating a custom one or importing from an external source.'

@@ -218,13 +218,27 @@ export default function Medications() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={t('pageHeader.eyebrows.medications', 'Health & Adherence')}
-        title={t('nav.medications', 'Medications')}
+        eyebrow={t('nav.medications', 'Medications')}
+        title={
+          activeTab === 'cabinet'
+            ? t('medications.tabs.cabinet', 'Cabinet')
+            : activeTab === 'symptoms'
+              ? t('medications.tabs.symptoms', 'Symptoms')
+              : t('medications.today.scheduleTitle', 'Your schedule')
+        }
+        description={
+          activeTab === 'today'
+            ? t(
+                'medications.today.scheduleSubtitle',
+                "Tap a dose when you've taken it. Supplements live here too."
+              )
+            : undefined
+        }
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <AddMedicationDialog
               trigger={
-                <Button size="sm" className="rounded-full h-9 gap-1.5 px-3.5">
+                <Button size="sm" className="rounded-full h-9 gap-1.5 px-4">
                   <Plus className="h-4 w-4" />
                   <span className="text-xs font-semibold">
                     {t('medications.cabinet.addMed', 'Add medication')}
@@ -255,22 +269,6 @@ export default function Medications() {
           </div>
         }
       />
-
-      {/* Beta Notice */}
-      <div className="bg-amber-500/[0.08] border border-amber-500/30 rounded-2xl p-3 sm:p-4 flex items-start gap-3">
-        <Info className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-        <div>
-          <h4 className="text-sm font-semibold text-amber-800 dark:text-amber-200">
-            {t('medications.beta.title', 'Initial Beta Release')}
-          </h4>
-          <p className="text-xs text-amber-700/90 dark:text-amber-300/80 mt-0.5">
-            {t(
-              'medications.beta.description',
-              'Please expect some rough edges. If you spot any bugs or issues, raise them on GitHub to help us improve!'
-            )}
-          </p>
-        </div>
-      </div>
 
       {/* Navigation & Subtype Filter Row */}
       <div className="w-full flex flex-wrap items-center justify-between gap-3">
@@ -363,6 +361,10 @@ export default function Medications() {
           loadingEntries={loadingEntries}
           subtype={subtype}
           onSelectDate={(d) => setSearchParams({ date: d })}
+          onOpenCabinetItem={(id) => {
+            setSelectedId(id);
+            setActiveTab('cabinet');
+          }}
         />
       )}
 
@@ -775,6 +777,20 @@ export default function Medications() {
           />
         </FeatureRoute>
       )}
+
+      {/* Subtle Beta Footer Notice */}
+      <div className="rounded-2xl border border-border/60 bg-muted/25 px-4 py-3 flex items-center gap-2.5 text-xs text-muted-foreground">
+        <Info className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+        <p>
+          <span className="font-semibold text-foreground/85">
+            {t('medications.beta.title', 'Initial Beta Release')}:
+          </span>{' '}
+          {t(
+            'medications.beta.description',
+            'Please expect some rough edges. If you spot any bugs or issues, raise them on GitHub to help us improve!'
+          )}
+        </p>
+      </div>
     </div>
   );
 }

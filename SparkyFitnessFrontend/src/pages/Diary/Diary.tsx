@@ -1095,7 +1095,7 @@ const Diary = () => {
         </div>
       </div>
 
-      {selection.rows && (
+      {selection.rows && !activeMealObj && (
         <DiarySelectionActions
           key={JSON.stringify([activeUserId, selectedDate])}
           rows={selection.rows}
@@ -1122,6 +1122,7 @@ const Diary = () => {
             if (!open) {
               setActiveMealModalId(null);
               setOpenFoodSearchForMealType(null);
+              setSelection({ rows: null, busy: false });
             }
           }}
         >
@@ -1142,40 +1143,53 @@ const Diary = () => {
                 effectiveGoals
               );
               return (
-                <MealCard
-                  selection={selection}
-                  onSelectionChange={setSelection}
-                  copyTimeChoice={copyTimeChoice}
-                  onEditCopyPreference={() => setEditingCopyFor(activeUserId)}
-                  meal={{
-                    ...meal,
-                    name,
-                    selectedDate,
-                    defaultTime: activeMealObj.default_time ?? null,
-                  }}
-                  totals={getMealTotals(meal.entries)}
-                  onFoodSelect={handleFoodSelect}
-                  onEditEntry={handleEditEntry}
-                  selectedDate={selectedDate}
-                  onRemoveEntry={(itemId, itemType) =>
-                    handleRemoveEntry(itemId, itemType)
-                  }
-                  getEntryNutrition={getEntryNutrition}
-                  onCopyClick={handleCopyClick}
-                  onCopyEntry={(entry) =>
-                    setCopyingEntry({ ...entry, meal_type_id: meal.typeId })
-                  }
-                  onCopyFamilyClick={handleCopyFamilyClick}
-                  onConvertToMealClick={handleConvertToMealClick}
-                  energyUnit={energyUnit}
-                  convertEnergy={convertEnergy}
-                  customNutrients={customNutrients}
-                  shouldOpenFoodSearch={
-                    openFoodSearchForMealType?.toLowerCase() ===
-                    activeMealObj.name.toLowerCase()
-                  }
-                  onFoodSearchClose={() => setOpenFoodSearchForMealType(null)}
-                />
+                <>
+                  <MealCard
+                    selection={selection}
+                    onSelectionChange={setSelection}
+                    copyTimeChoice={copyTimeChoice}
+                    onEditCopyPreference={() => setEditingCopyFor(activeUserId)}
+                    meal={{
+                      ...meal,
+                      name,
+                      selectedDate,
+                      defaultTime: activeMealObj.default_time ?? null,
+                    }}
+                    totals={getMealTotals(meal.entries)}
+                    onFoodSelect={handleFoodSelect}
+                    onEditEntry={handleEditEntry}
+                    selectedDate={selectedDate}
+                    onRemoveEntry={(itemId, itemType) =>
+                      handleRemoveEntry(itemId, itemType)
+                    }
+                    getEntryNutrition={getEntryNutrition}
+                    onCopyClick={handleCopyClick}
+                    onCopyEntry={(entry) =>
+                      setCopyingEntry({ ...entry, meal_type_id: meal.typeId })
+                    }
+                    onCopyFamilyClick={handleCopyFamilyClick}
+                    onConvertToMealClick={handleConvertToMealClick}
+                    energyUnit={energyUnit}
+                    convertEnergy={convertEnergy}
+                    customNutrients={customNutrients}
+                    shouldOpenFoodSearch={
+                      openFoodSearchForMealType?.toLowerCase() ===
+                      activeMealObj.name.toLowerCase()
+                    }
+                    onFoodSearchClose={() => setOpenFoodSearchForMealType(null)}
+                  />
+                  {selection.rows && (
+                    <DiarySelectionActions
+                      key={JSON.stringify([activeUserId, selectedDate])}
+                      inline
+                      rows={selection.rows}
+                      busy={selection.busy}
+                      sourceDate={selectedDate}
+                      timeChoice={dateCopyChoice}
+                      update={setSelection}
+                    />
+                  )}
+                </>
               );
             })()}
           </DialogContent>

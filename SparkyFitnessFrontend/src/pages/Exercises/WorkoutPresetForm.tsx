@@ -125,19 +125,25 @@ const WorkoutPresetForm: React.FC<WorkoutPresetFormProps> = ({
         requireConfirmation
         className="max-w-[95vw] sm:max-w-[1200px] max-h-[90vh] overflow-y-auto"
       >
-        <DialogHeader>
-          <DialogTitle>
+        <DialogHeader className="pb-2 border-b border-border/60">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+            {t('workoutPresetForm.eyebrow', 'Workout Preset')}
+          </p>
+          <DialogTitle className="text-xl font-bold tracking-tight">
             {initialPreset
               ? t('workoutPresetForm.editTitle', 'Edit Workout Preset')
               : t('workoutPresetForm.createTitle', 'Create Workout Preset')}
           </DialogTitle>
         </DialogHeader>
 
-        <div className="grid gap-6 py-2 px-2">
-          <div className="grid gap-4">
-            <div className="flex flex-col md:flex-row md:items-center gap-4">
-              <div className="flex-1 space-y-1">
-                <Label htmlFor="name" className="text-xs font-semibold">
+        <div className="grid gap-6 py-2">
+          <div className="rounded-2xl border border-border/75 bg-muted/20 p-4 sm:p-5 grid gap-4">
+            <div className="flex flex-col md:flex-row md:items-end gap-4">
+              <div className="flex-1 space-y-1.5">
+                <Label
+                  htmlFor="name"
+                  className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+                >
                   {t('workoutPresetForm.nameLabel', 'Preset Name')}
                 </Label>
                 <Input
@@ -147,23 +153,26 @@ const WorkoutPresetForm: React.FC<WorkoutPresetFormProps> = ({
                   required
                 />
               </div>
-              <div className="flex items-center gap-2 pt-0 md:pt-5">
+              <div className="flex items-center gap-2.5 h-10 px-3.5 rounded-xl border border-border/70 bg-card/80">
                 <Switch
                   id="isPublic"
                   checked={isPublic}
                   onCheckedChange={setIsPublic}
                 />
-                <Label htmlFor="isPublic" className="text-sm font-medium">
+                <Label
+                  htmlFor="isPublic"
+                  className="text-xs font-semibold cursor-pointer"
+                >
                   {t('workoutPresetForm.shareWithPublicLabel', 'Public Preset')}
                 </Label>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <Label
                   htmlFor="workoutFormat"
-                  className="text-xs font-semibold"
+                  className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
                 >
                   {t('workoutPresetForm.formatLabel', 'Workout Format')}
                 </Label>
@@ -173,7 +182,7 @@ const WorkoutPresetForm: React.FC<WorkoutPresetFormProps> = ({
                   onChange={(e) =>
                     setWorkoutFormat(e.target.value as typeof workoutFormat)
                   }
-                  className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="w-full h-10 rounded-xl border border-input bg-background/80 px-3 py-1.5 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
                 >
                   <option value="standard">
                     {t('workoutPresetForm.formatStandard', 'Standard')}
@@ -199,8 +208,11 @@ const WorkoutPresetForm: React.FC<WorkoutPresetFormProps> = ({
               {(workoutFormat === 'amrap' ||
                 workoutFormat === 'for_time' ||
                 workoutFormat === 'emom') && (
-                <div className="space-y-1">
-                  <Label htmlFor="timeCap" className="text-xs font-semibold">
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="timeCap"
+                    className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+                  >
                     {t('workoutPresetForm.timeCapLabel', 'Time Cap (minutes)')}
                   </Label>
                   <Input
@@ -224,13 +236,16 @@ const WorkoutPresetForm: React.FC<WorkoutPresetFormProps> = ({
               )}
             </div>
 
-            <div className="space-y-1">
-              <Label htmlFor="description" className="text-xs font-semibold">
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="description"
+                className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+              >
                 {t('workoutPresetForm.descriptionLabel', 'Description')}
               </Label>
               <Textarea
                 id="description"
-                className="resize-none h-16"
+                className="resize-none min-h-[72px]"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
@@ -238,12 +253,22 @@ const WorkoutPresetForm: React.FC<WorkoutPresetFormProps> = ({
           </div>
 
           <div>
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-semibold">
-                {t('workoutPresetForm.exercisesLabel', 'Exercises')}
-              </h3>
-              <Button type="button" size="sm" onClick={handleOpenAddExercise}>
-                <Plus className="h-4 w-4 mr-2" />
+            <div className="flex justify-between items-center mb-3.5">
+              <div className="flex items-center gap-2.5">
+                <h3 className="text-base font-bold tracking-tight">
+                  {t('workoutPresetForm.exercisesLabel', 'Exercises')}
+                </h3>
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-muted px-2 text-[11px] font-semibold tabular-nums text-muted-foreground">
+                  {exercises.length}
+                </span>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                className="rounded-full px-3.5"
+                onClick={handleOpenAddExercise}
+              >
+                <Plus className="h-4 w-4 mr-1.5" />
                 {t('workoutPresetForm.addExerciseButton', 'Add Exercise')}
               </Button>
             </div>
@@ -307,11 +332,11 @@ const WorkoutPresetForm: React.FC<WorkoutPresetFormProps> = ({
           </div>
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+        <DialogFooter className="border-t border-border/60 pt-4 gap-2">
+          <Button variant="outline" className="rounded-full" onClick={onClose}>
             {t('common.cancel', 'Cancel')}
           </Button>
-          <Button onClick={handleSubmit}>
+          <Button className="rounded-full px-5" onClick={handleSubmit}>
             {initialPreset
               ? t('common.saveChanges', 'Save Changes')
               : t('workoutPresetForm.createPresetButton', 'Create Preset')}

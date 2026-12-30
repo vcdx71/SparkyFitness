@@ -98,7 +98,7 @@ export const SortableSetItem = React.memo(
         className="group flex flex-col"
         {...attributes}
       >
-        <div className="flex items-center gap-2 px-1 py-1 rounded-md hover:bg-muted/50 transition-colors">
+        <div className="flex items-center gap-2 px-1.5 py-1.5 rounded-xl hover:bg-muted/40 transition-colors">
           {/* Drag handle */}
           <div {...listeners} className="cursor-grab shrink-0">
             <GripVertical className="h-4 w-4 text-muted-foreground/50" />
@@ -106,7 +106,7 @@ export const SortableSetItem = React.memo(
 
           <div className={gridClass}>
             {/* Set number badge */}
-            <div className="h-8 flex items-center justify-center rounded-md border border-border/50 bg-muted text-xs font-semibold text-muted-foreground">
+            <div className="h-9 flex items-center justify-center rounded-xl border border-border/60 bg-muted/60 text-xs font-bold tabular-nums text-muted-foreground">
               {set.set_number}
             </div>
 
@@ -117,7 +117,7 @@ export const SortableSetItem = React.memo(
                 onSetChange(exerciseIndex, setIndex, 'set_type', v)
               }
             >
-              <SelectTrigger className="h-8 text-xs font-medium px-2">
+              <SelectTrigger className="h-9 text-xs font-medium px-2">
                 <span
                   className={cn(
                     'px-1.5 py-0.5 rounded-full text-[11px] font-medium truncate',
@@ -147,7 +147,7 @@ export const SortableSetItem = React.memo(
             {/* Reps */}
             {showReps && (
               <Input
-                className="h-8 text-sm"
+                className="h-9 text-sm"
                 type="number"
                 placeholder="—"
                 value={set.reps ?? ''}

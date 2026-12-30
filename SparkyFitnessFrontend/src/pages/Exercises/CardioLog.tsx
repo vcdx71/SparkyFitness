@@ -71,7 +71,7 @@ export const CardioLog = ({
   });
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-5 gap-3 py-2">
+    <div className="rounded-xl border border-border/70 bg-muted/20 p-3.5 grid grid-cols-2 md:grid-cols-4 gap-3">
       <div className="flex flex-col gap-1.5">
         <Label className="text-[10px] text-muted-foreground uppercase font-bold flex items-center">
           <Timer className="h-3 w-3 mr-1 text-purple-500" />

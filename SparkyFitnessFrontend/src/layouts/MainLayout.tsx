@@ -30,6 +30,7 @@ import { toast } from '@/hooks/use-toast';
 
 import SparkyChat from '../pages/Chat/SparkyChat';
 import AddComp from '@/layouts/AddComp';
+import { addDays, todayInZone } from '@workspace/shared';
 import { SidebarNav, type NavEntry, type NavSection } from './SidebarNav';
 import { MobileNavDrawer } from './MobileNavDrawer';
 import ThemeToggle from '@/components/ThemeToggle';
@@ -65,6 +66,7 @@ import { AchievementNews } from '@/components/Achievements/AchievementNews';
 import { useAchievementsAvailable } from '@/hooks/Achievements/useAchievements';
 import { useChallengesAvailable } from '@/hooks/Challenges/useChallenges';
 import { useSocialStatus } from '@/hooks/Social/useSocial';
+import { useLoggingStreak } from '@/hooks/useLoggingStreak';
 import { cn } from '@/lib/utils';
 import { AccountNoticeBanner } from '@/components/Account/AccountNoticeBanner';
 import { getGridClassNormal } from '@/utils/layout';
@@ -103,12 +105,18 @@ const MainLayout: React.FC<MainLayoutProps> = ({
     hasWritePermission,
     activeUserName,
   } = useActiveUser();
-  const { getDateRelationToToday, loggingLevel } = usePreferences();
+  const {
+    getDateRelationToToday,
+    loggingLevel,
+    timezone,
+    formatDateInUserTimezone,
+  } = usePreferences();
   const { appearance, setNavLayout } = useTheme();
   const useSidebarShell = appearance.navLayout !== 'topbar';
   debug(loggingLevel, 'MainLayout: Component rendered.');
 
   const { data: appVersion } = useCurrentVersionQuery();
+  const { data: loggingStreak } = useLoggingStreak(!isActingOnBehalf);
   const [isAddCompOpen, setIsAddCompOpen] = useState(false);
   const [isMealTypeSelectOpen, setIsMealTypeSelectOpen] = useState(false);
   const [drawerOpenedAtPath, setDrawerOpenedAtPath] = useState<string | null>(
@@ -164,6 +172,21 @@ const MainLayout: React.FC<MainLayoutProps> = ({
   const socialStatus = useSocialStatus();
   const socialAvailable = socialStatus.data?.enabled === true;
   const achievementsAvailable = useAchievementsAvailable();
+  const streakCard = (() => {
+    if (!loggingStreak || isActingOnBehalf) return null;
+    const { current, longest } = loggingStreak;
+    const sinceDay =
+      current > 0 ? addDays(todayInZone(timezone), -(current - 1)) : null;
+    const sinceLabel = sinceDay
+      ? formatDateInUserTimezone(sinceDay, 'MMM d')
+      : null;
+    return {
+      current,
+      longest,
+      sinceLabel,
+      targetPath: achievementsAvailable ? '/achievements' : '/reports',
+    };
+  })();
   const moduleTabs = useMemo(
     () =>
       visibleModuleTabs(
@@ -675,6 +698,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
         onClose={() => setDrawerOpenedAtPath(null)}
         sections={sidebarSections}
         footerItems={sidebarFooterItems}
+        streak={streakCard}
         isActive={checkPathActive}
         onNavigate={handleNavigatePath}
         appVersion={appVersion?.version}
@@ -706,6 +730,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
         <SidebarNav
           sections={sidebarSections}
           footerItems={sidebarFooterItems}
+          streak={streakCard}
           collapsed={isSidebarCollapsed}
           onToggleCollapse={handleToggleSidebarCollapse}
           isActive={checkPathActive}
