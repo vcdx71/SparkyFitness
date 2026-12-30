@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Settings2 } from 'lucide-react';
+import { Activity, CheckCircle2, Settings2 } from 'lucide-react';
 import {
   addDays,
   todayInZone,
@@ -10,7 +10,8 @@ import {
   recentSymptomNames,
 } from '@workspace/shared';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import {
   Dialog,
   DialogContent,
@@ -111,22 +112,22 @@ export default function SymptomsHub({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold">
-            {t('symptoms.hub.title', 'Symptoms')}
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {t(
-              'symptoms.hub.subtitle',
-              'Track symptoms and episodes, and see what tends to come with them.'
-            )}
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SectionHeader
+          icon={Activity}
+          tone="rose"
+          eyebrow={t('symptoms.hub.eyebrow', 'Symptom Tracker')}
+          title={t('symptoms.hub.title', 'Symptoms')}
+          description={t(
+            'symptoms.hub.subtitle',
+            'Track symptoms and episodes, and see what tends to come with them.'
+          )}
+        />
         <Button
           type="button"
           size="sm"
           variant="outline"
+          className="rounded-full bg-card px-3.5"
           onClick={() => setManageOpen(true)}
         >
           <Settings2 className="mr-1.5 h-4 w-4" />
@@ -143,20 +144,21 @@ export default function SymptomsHub({
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-6">
           <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">
-                {t('symptoms.hub.anyToday', 'Any symptoms on {{date}}?', {
+            <CardContent className="p-5 flex flex-col gap-4">
+              <SectionHeader
+                icon={CheckCircle2}
+                tone="emerald"
+                eyebrow={t('symptoms.hub.dailyCheckEyebrow', 'Daily Check')}
+                title={t('symptoms.hub.anyToday', 'Any symptoms on {{date}}?', {
                   date:
                     selectedDate === today
                       ? t('symptoms.hub.today', 'today')
                       : selectedDate,
                 })}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3">
+              />
               {markedFree ? (
-                <div className="flex items-center justify-between gap-2 rounded-lg bg-green-500/10 p-3 text-sm">
-                  <span>
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
+                  <span className="font-medium">
                     {t(
                       'symptoms.hub.markedFree',
                       'Marked as a symptom-free day.'
@@ -166,6 +168,7 @@ export default function SymptomsHub({
                     type="button"
                     size="sm"
                     variant="ghost"
+                    className="rounded-full"
                     disabled={unmarkFree.isPending}
                     onClick={() => unmarkFree.mutate(selectedDate)}
                   >
@@ -176,16 +179,17 @@ export default function SymptomsHub({
                 <Button
                   type="button"
                   variant="outline"
-                  className="self-start"
+                  className="self-start rounded-full px-4"
                   disabled={markFree.isPending}
                   onClick={() => markFree.mutate(selectedDate)}
                 >
+                  <CheckCircle2 className="mr-1.5 h-4 w-4 text-emerald-500" />
                   {t('symptoms.hub.noneToday', 'No symptoms')}
                 </Button>
               )}
               {quickChips.length > 0 && (
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <div className="flex flex-col gap-2 border-t border-border/50 pt-3">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                     {t('symptoms.hub.logAgain', 'Log again')}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -195,7 +199,7 @@ export default function SymptomsHub({
                         type="button"
                         size="sm"
                         variant="outline"
-                        className="h-8 rounded-full px-3 text-xs"
+                        className="h-8 rounded-full bg-muted/25 px-3 text-xs hover:border-primary/40 hover:bg-primary/10"
                         onClick={() => {
                           setFormSymptom(c.name);
                           setFormKey((k) => k + 1);

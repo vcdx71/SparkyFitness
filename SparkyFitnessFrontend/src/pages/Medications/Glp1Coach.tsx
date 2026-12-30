@@ -12,8 +12,9 @@ import {
   YAxis,
 } from 'recharts';
 import { useSerumCurve } from '@/hooks/useMedications';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { SectionHeader } from '@/components/PageHeader';
 import { secondaryChipClass } from '@/components/pageHeaderStyles';
 import { Button } from '@/components/ui/button';
 import { usePreferences } from '@/contexts/PreferencesContext';
@@ -86,57 +87,61 @@ export default function Glp1Coach({ med }: Glp1CoachProps) {
 
       {/* PK serum curve */}
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center justify-between text-base font-semibold">
-            <span>
-              {t(
-                'medications.glp1.pkSerumLevel',
-                'PK serum level — {{drugName}}',
-                {
-                  drugName:
-                    curveQ.data?.drugName ?? curveQ.data?.drugId ?? med.name,
-                }
-              )}
-            </span>
-            <span className="flex items-center gap-2">
-              {/* Only offer the switch when there is an anchor date to switch to. */}
-              {canShowDates && chartData.length > 0 && (
-                <span className="flex items-center gap-1">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setAxisMode('date')}
-                    aria-pressed={axisMode === 'date'}
-                    className={secondaryChipClass(axisMode === 'date')}
-                  >
-                    <span>{t('medications.glp1.pkAxisDates', 'Dates')}</span>
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setAxisMode('day')}
-                    aria-pressed={axisMode === 'day'}
-                    className={secondaryChipClass(axisMode === 'day')}
-                  >
-                    <span>{t('medications.glp1.pkAxisDays', 'Days')}</span>
-                  </Button>
-                </span>
-              )}
-              {curveQ.data?.currentLevelFraction != null && (
-                <Badge variant="secondary">
-                  {t('medications.glp1.now', '~{{currentLevelFraction}}% now', {
-                    currentLevelFraction: Math.round(
-                      curveQ.data.currentLevelFraction * 100
-                    ),
-                  })}
-                </Badge>
-              )}
-            </span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+        <CardContent className="p-5 space-y-4">
+          <SectionHeader
+            icon={Syringe}
+            tone="sky"
+            eyebrow={t('medications.glp1.pkEyebrow', 'Pharmacokinetics')}
+            title={t(
+              'medications.glp1.pkSerumLevel',
+              'PK serum level — {{drugName}}',
+              {
+                drugName:
+                  curveQ.data?.drugName ?? curveQ.data?.drugId ?? med.name,
+              }
+            )}
+            action={
+              <div className="flex flex-wrap items-center gap-2">
+                {canShowDates && chartData.length > 0 && (
+                  <span className="flex items-center gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setAxisMode('date')}
+                      aria-pressed={axisMode === 'date'}
+                      className={secondaryChipClass(axisMode === 'date')}
+                    >
+                      <span>{t('medications.glp1.pkAxisDates', 'Dates')}</span>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setAxisMode('day')}
+                      aria-pressed={axisMode === 'day'}
+                      className={secondaryChipClass(axisMode === 'day')}
+                    >
+                      <span>{t('medications.glp1.pkAxisDays', 'Days')}</span>
+                    </Button>
+                  </span>
+                )}
+                {curveQ.data?.currentLevelFraction != null && (
+                  <Badge className="rounded-full bg-sky-500/12 text-sky-600 dark:text-sky-400 border-none">
+                    {t(
+                      'medications.glp1.now',
+                      '~{{currentLevelFraction}}% now',
+                      {
+                        currentLevelFraction: Math.round(
+                          curveQ.data.currentLevelFraction * 100
+                        ),
+                      }
+                    )}
+                  </Badge>
+                )}
+              </div>
+            }
+          />
           {chartData.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
+            <p className="rounded-xl border border-dashed border-border/60 bg-muted/15 p-4 text-sm text-muted-foreground">
               {t(
                 'medications.glp1.pkEmpty',
                 'Log injections to model your serum level. (Needs a recognized GLP-1 drug — set it on the medication.)'
@@ -148,13 +153,19 @@ export default function Glp1Coach({ med }: Glp1CoachProps) {
                 <AreaChart data={chartData}>
                   <defs>
                     <linearGradient id="pk" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.4} />
+                      <stop
+                        offset="5%"
+                        stopColor="#3b82f6"
+                        stopOpacity={0.35}
+                      />
                       <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid
                     strokeDasharray="3 3"
-                    className="stroke-muted"
+                    vertical={false}
+                    stroke="hsl(var(--border))"
+                    strokeOpacity={0.5}
                   />
                   <XAxis
                     dataKey={effectiveAxisMode === 'date' ? 'ts' : 'day'}
@@ -166,13 +177,25 @@ export default function Glp1Coach({ med }: Glp1CoachProps) {
                         : `D${Math.round(value)}`
                     }
                     fontSize={11}
+                    axisLine={false}
+                    tickLine={false}
                   />
-                  <YAxis domain={[0, 100]} unit="%" fontSize={11} />
+                  <YAxis
+                    domain={[0, 100]}
+                    unit="%"
+                    fontSize={11}
+                    axisLine={false}
+                    tickLine={false}
+                  />
                   <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--popover))',
+                      borderColor: 'hsl(var(--border))',
+                      borderRadius: '0.75rem',
+                      color: 'hsl(var(--popover-foreground))',
+                    }}
                     formatter={(value) => [`${value}%`, 'Level']}
                     labelFormatter={(label) => {
-                      // Recharts types this as ReactNode; the axis is numeric, so
-                      // coerce and fall back to the raw label if it ever isn't.
                       const value = Number(label);
                       if (Number.isNaN(value)) return label;
                       return effectiveAxisMode === 'date'
@@ -182,8 +205,6 @@ export default function Glp1Coach({ med }: Glp1CoachProps) {
                           });
                     }}
                   />
-                  {/* Injection markers (each logged shot). The x value must be in the
-                      same units as the axis, or every marker lands in the wrong place. */}
                   {(curveQ.data?.doseDays ?? []).map((d, i) => (
                     <ReferenceLine
                       key={`dose-${i}`}
@@ -192,7 +213,8 @@ export default function Glp1Coach({ med }: Glp1CoachProps) {
                           ? anchorMs + d * DAY_MS
                           : d
                       }
-                      stroke="#9ca3af"
+                      stroke="hsl(var(--muted-foreground))"
+                      strokeOpacity={0.5}
                       strokeDasharray="2 2"
                       label={
                         i === 0
@@ -215,13 +237,16 @@ export default function Glp1Coach({ med }: Glp1CoachProps) {
                     type="monotone"
                     dataKey="pct"
                     stroke="#3b82f6"
+                    strokeWidth={2}
                     fill="url(#pk)"
                   />
                 </AreaChart>
               </ResponsiveContainer>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {curveQ.data?.disclaimer}
-              </p>
+              {curveQ.data?.disclaimer && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {curveQ.data.disclaimer}
+                </p>
+              )}
             </>
           )}
         </CardContent>

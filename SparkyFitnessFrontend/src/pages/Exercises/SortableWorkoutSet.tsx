@@ -98,7 +98,7 @@ export const SortableSetItem = React.memo(
         className="group flex flex-col"
         {...attributes}
       >
-        <div className="flex items-center gap-2 px-1.5 py-1.5 rounded-xl hover:bg-muted/40 transition-colors">
+        <div className="flex items-center gap-2 px-2 py-1.5 rounded-xl border border-border/50 bg-card/75 hover:border-border transition-colors">
           {/* Drag handle */}
           <div {...listeners} className="cursor-grab shrink-0">
             <GripVertical className="h-4 w-4 text-muted-foreground/50" />
@@ -165,7 +165,7 @@ export const SortableSetItem = React.memo(
             {/* Carry distance (stored in km, edited in metres/yards) */}
             {showDistance && (
               <NumericInput
-                className="h-8 text-sm"
+                className="h-9 text-sm"
                 placeholder="—"
                 decimals={1}
                 step={1}
@@ -189,7 +189,7 @@ export const SortableSetItem = React.memo(
             {showWeight && (
               <UnitInput
                 value={set.weight ?? ''}
-                inputClassName="h-8"
+                inputClassName="h-9"
                 unit={weightUnit}
                 type="weight"
                 // Bodyweight: blank is body weight alone; + adds, − assists.
@@ -202,7 +202,7 @@ export const SortableSetItem = React.memo(
 
             {/* RPE */}
             <Input
-              className="h-8 text-sm"
+              className="h-9 text-sm"
               type="number"
               min="0"
               max="10"
@@ -221,7 +221,7 @@ export const SortableSetItem = React.memo(
 
             {showRir && (
               <Input
-                className="h-8 text-sm"
+                className="h-9 text-sm"
                 type="number"
                 min={RIR_MIN}
                 max={RIR_MAX}
@@ -247,7 +247,7 @@ export const SortableSetItem = React.memo(
 
             {/* Duration */}
             <NumericInput
-              className="h-8 text-sm"
+              className="h-9 text-sm"
               placeholder="—"
               decimals={0}
               step={1}
@@ -259,7 +259,7 @@ export const SortableSetItem = React.memo(
 
             {/* Rest */}
             <Input
-              className="h-8 text-sm"
+              className="h-9 text-sm"
               type="number"
               placeholder="—"
               value={set.rest_time ?? ''}

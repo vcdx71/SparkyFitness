@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { useSymptomEntries, useSymptomFreeDays } from '@/hooks/useSymptoms';
 import { cn } from '@/lib/utils';
@@ -88,32 +89,37 @@ export default function SymptomCalendar({
 
   return (
     <Card>
-      <CardHeader className="flex-row items-center justify-between space-y-0">
-        <CardTitle className="text-base">{title}</CardTitle>
-        <div className="flex gap-1">
-          <Button
-            type="button"
-            size="icon"
-            variant="ghost"
-            className="h-8 w-8"
-            aria-label={t('symptoms.calendar.previous', 'Previous month')}
-            onClick={() => shift(-1)}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <Button
-            type="button"
-            size="icon"
-            variant="ghost"
-            className="h-8 w-8"
-            aria-label={t('symptoms.calendar.next', 'Next month')}
-            onClick={() => shift(1)}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="p-5 space-y-4">
+        <SectionHeader
+          icon={CalendarDays}
+          tone="rose"
+          eyebrow={t('symptoms.calendar.eyebrow', 'Monthly Log')}
+          title={title}
+          action={
+            <div className="flex gap-1">
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8 rounded-full"
+                aria-label={t('symptoms.calendar.previous', 'Previous month')}
+                onClick={() => shift(-1)}
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="h-8 w-8 rounded-full"
+                aria-label={t('symptoms.calendar.next', 'Next month')}
+                onClick={() => shift(1)}
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          }
+        />
         <div className="grid grid-cols-7 gap-1 text-center text-xs tabular-nums">
           {WEEKDAYS.map((d, i) => (
             <span key={i} className="pb-1 text-[11px] text-muted-foreground">

@@ -12,6 +12,7 @@ import { useWebFeatures } from '@/hooks/Settings/useWebFeatures';
 import { FeatureRoute } from '@/components/FeatureRoute';
 import {
   NUTRITION_MINIMUM_PERCENTAGES,
+  addDays,
   withoutHiddenCategories,
   type CustomReportPlacement,
 } from '@workspace/shared';
@@ -81,6 +82,7 @@ import { customReportWidgetKey } from '@/utils/dashboardLayout';
 import { CustomReportWidget } from '@/pages/Reports/CustomReports/CustomReportWidget';
 import { useCustomReportList } from '@/hooks/Reports/useCustomReports';
 import { PageHeader } from '@/components/PageHeader';
+import WeeklyReportTab from '@/pages/Reports/WeeklyReportTab';
 
 const NO_MEDICATIONS: Medication[] = [];
 
@@ -163,11 +165,26 @@ const Reports = () => {
   );
 
   const [activeTab, setActiveTab] = useState(
-    searchParams.get('tab') || 'charts'
+    searchParams.get('tab') || 'overview'
   );
   const { data: customReports = [] } = useCustomReportList(
     activeTab !== 'compare' && activeTab !== 'table'
   );
+
+  // Prior equal-length range for the Weekly report comparison card.
+  const { rangeDays, priorStartDate, priorEndDate } = useMemo(() => {
+    const startMs = Date.parse(`${startDate}T00:00:00Z`);
+    const endMs = Date.parse(`${endDate}T00:00:00Z`);
+    const days =
+      Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs
+        ? Math.max(1, Math.round((endMs - startMs) / 86_400_000) + 1)
+        : 7;
+    return {
+      rangeDays: days,
+      priorEndDate: addDays(startDate, -1),
+      priorStartDate: addDays(startDate, -days),
+    };
+  }, [startDate, endDate]);
 
   const [selectedTable, setSelectedTable] = useState<TableFilterValue>('all');
 
@@ -194,6 +211,12 @@ const Reports = () => {
     startDate,
     endDate,
     activeUserId
+  );
+  const { data: priorReportsData } = useReportsData(
+    priorStartDate,
+    priorEndDate,
+    activeUserId,
+    activeTab === 'overview'
   );
 
   // Folded into `loading` below so the calorie chart never paints raw goals first and
@@ -444,13 +467,15 @@ const Reports = () => {
   };
 
   const renderTrackingFilter = () => (
-    <label className="flex flex-wrap items-center gap-2">
-      {t(
-        'reports.trackingFilter',
-        'Exclude days logged below this share of their calorie goal'
-      )}
+    <label className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+      <span>
+        {t(
+          'reports.trackingFilter',
+          'Exclude days logged below this share of their calorie goal'
+        )}
+      </span>
       <select
-        className="rounded border bg-background px-2 py-1"
+        className="h-8 rounded-full border border-border/70 bg-background/85 px-3 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         value={averages.minimum}
         onChange={(event) => averages.setMinimum(Number(event.target.value))}
       >
@@ -465,10 +490,25 @@ const Reports = () => {
 
   const renderActiveContent = () => {
     switch (activeTab) {
+      case 'overview':
+        return (
+          <ChartErrorBoundary>
+            <WeeklyReportTab
+              startDate={startDate}
+              endDate={endDate}
+              rangeDays={rangeDays}
+              currentData={reportsData}
+              priorData={priorReportsData}
+              goalData={goalData}
+              moodData={moodData}
+              onSelectTab={handleTabChange}
+            />
+          </ChartErrorBoundary>
+        );
       case 'charts':
         return (
           <ChartErrorBoundary>
-            <div className="mb-4 space-y-2 text-sm">
+            <div className="mb-5 rounded-2xl border border-border/65 bg-card px-4 py-3.5 space-y-2 text-sm">
               {renderTrackingFilter()}
               {goalDataUnavailableForAverages ? (
                 <p>
@@ -479,8 +519,8 @@ const Reports = () => {
                 </p>
               ) : (
                 <>
-                  <details>
-                    <summary className="cursor-pointer">
+                  <details className="text-xs text-muted-foreground">
+                    <summary className="cursor-pointer font-medium hover:text-foreground">
                       {t(
                         'reports.averagedDays',
                         '{{included}} of {{total}} days averaged',
@@ -490,7 +530,7 @@ const Reports = () => {
                         }
                       )}
                     </summary>
-                    <p>
+                    <p className="mt-1.5">
                       {t(
                         'reports.excludedIntake',
                         'Excluded days · Set Food to complete or partial in the diary to override the tracking estimate.'
@@ -802,11 +842,11 @@ const Reports = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={t('pageHeader.eyebrows.reports', 'Progress & Analytics')}
-        title={t('nav.reports', 'Reports')}
+        eyebrow={t('pageHeader.eyebrows.reports', 'Insights')}
+        title={t('reports.patternsTitle', 'Your patterns')}
         description={t(
           'pageHeader.subtitles.reports',
-          'Explore trends across nutrition, measurements, sleep, and training.'
+          'What the last weeks are telling you across nutrition, body, training, and sleep.'
         )}
         actions={
           <div className="flex flex-wrap items-center gap-2">

@@ -46,32 +46,33 @@ export default function ExerciseLoadConventionField({
     options.find((option) => option.value === value) ??
     EXERCISE_LOAD_CONVENTION_OPTIONS[0];
   return (
-    <div className="grid grid-cols-4 items-center gap-4">
-      <Label htmlFor={id} className="text-right">
+    <div className="space-y-1.5">
+      <Label
+        htmlFor={id}
+        className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+      >
         {t('exercise.addExerciseDialog.loadConventionLabel', 'Volume counting')}
       </Label>
-      <div className="col-span-3 space-y-1">
-        <Select
-          value={current.value}
-          onValueChange={(v) => {
-            if (isExerciseLoadConvention(v)) onChange(v);
-          }}
-        >
-          <SelectTrigger id={id}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {options.map(({ value: option, labelKey, defaultLabel }) => (
-              <SelectItem key={option} value={option}>
-                {t(labelKey, defaultLabel)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <p className="text-xs text-muted-foreground">
-          {t(current.hintKey, current.defaultHint)}
-        </p>
-      </div>
+      <Select
+        value={current.value}
+        onValueChange={(v) => {
+          if (isExerciseLoadConvention(v)) onChange(v);
+        }}
+      >
+        <SelectTrigger id={id}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map(({ value: option, labelKey, defaultLabel }) => (
+            <SelectItem key={option} value={option}>
+              {t(labelKey, defaultLabel)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <p className="text-xs text-muted-foreground">
+        {t(current.hintKey, current.defaultHint)}
+      </p>
     </div>
   );
 }

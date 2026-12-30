@@ -67,8 +67,11 @@ export default function BodyweightPercentageField({
   }
 
   return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>
+    <div className="space-y-1.5">
+      <Label
+        htmlFor={id}
+        className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+      >
         {t('exercises.bodyweightPercentage', 'Bodyweight %')}
       </Label>
       {input}

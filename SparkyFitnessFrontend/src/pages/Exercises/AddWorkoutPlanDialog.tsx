@@ -186,9 +186,9 @@ const AddWorkoutPlanDialog = ({
       <TooltipProvider>
         <DialogContent
           requireConfirmation
-          className="sm:max-w-[1200px] max-h-[90vh] overflow-y-auto"
+          className="sm:max-w-[1160px] max-h-[90vh] flex flex-col overflow-hidden p-0 gap-0"
         >
-          <DialogHeader className="pb-2 border-b border-border/60">
+          <DialogHeader className="shrink-0 px-6 pt-6 pb-4 border-b border-border/60">
             <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
               {t('addWorkoutPlanDialog.eyebrow', 'Workout Plan')}
             </p>
@@ -209,7 +209,7 @@ const AddWorkoutPlanDialog = ({
                   )}
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-2">
+          <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
             <div className="rounded-2xl border border-border/75 bg-muted/20 p-4 sm:p-5 grid gap-4">
               <div className="space-y-1.5">
                 <Label
@@ -422,7 +422,7 @@ const AddWorkoutPlanDialog = ({
               </Label>
             </div>
             <p
-              className="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 mt-2 text-sm"
+              className="rounded-2xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-300"
               role="alert"
             >
               <span className="font-bold">
@@ -729,13 +729,17 @@ const AddWorkoutPlanDialog = ({
               </DndContext>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="shrink-0 border-t border-border/60 bg-card/95 px-6 py-4 gap-2">
             <DialogClose asChild>
-              <Button variant="outline" onClick={onClose}>
+              <Button
+                variant="outline"
+                className="rounded-full"
+                onClick={onClose}
+              >
                 {t('addWorkoutPlanDialog.cancelButton', 'Cancel')}
               </Button>
             </DialogClose>
-            <Button onClick={handleSave}>
+            <Button className="rounded-full px-5" onClick={handleSave}>
               {t('addWorkoutPlanDialog.saveButton', 'Save Plan')}
             </Button>
           </DialogFooter>

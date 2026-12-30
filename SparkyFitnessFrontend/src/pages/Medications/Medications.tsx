@@ -14,6 +14,7 @@ import {
   Pill,
   Syringe,
   Plus,
+  Search,
 } from 'lucide-react';
 import {
   todayInZone,
@@ -31,7 +32,6 @@ import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
-  CardHeader,
   CardTitle,
   CardDescription,
 } from '@/components/ui/card';
@@ -58,7 +58,8 @@ import SymptomsHub from '../Symptoms/SymptomsHub';
 import MedicationDisclaimer from './MedicationDisclaimer';
 import StockBadge from './StockBadge';
 import StockCard from './StockCard';
-import { PageHeader } from '@/components/PageHeader';
+import { Input } from '@/components/ui/input';
+import { PageHeader, SectionHeader } from '@/components/PageHeader';
 import {
   PILL_TAB_RAIL_CLASS,
   pillTabClass,
@@ -78,6 +79,7 @@ export default function Medications() {
     'today'
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [cabinetSearch, setCabinetSearch] = useState('');
 
   // `All | Meds | Supplements` view filter. Persisted so it survives navigation, and it
   // filters the shared meds list rather than fetching a separate one — the whole point of
@@ -199,9 +201,23 @@ export default function Medications() {
   const handleDeleteMed = (id: string) =>
     removeMedMutation.mutate(id, { onSuccess: () => setSelectedId(null) });
 
-  // Resolve the detail pane from the FILTERED list, so switching the subtype filter clears
-  // a selection that is no longer visible instead of leaving its Edit/Delete card orphaned.
-  const selected = visibleMeds.find((m) => m.id === selectedId) ?? null;
+  // Resolve the detail pane from the FILTERED list, auto-selecting the first item
+  // when none is explicitly selected so Cabinet never opens to an empty void.
+  const filteredCabinetMeds = useMemo(() => {
+    const q = cabinetSearch.trim().toLowerCase();
+    if (!q) return visibleMeds;
+    return visibleMeds.filter((m) =>
+      [m.display_name, m.name, m.prescriber, m.reason_text]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(q))
+    );
+  }, [visibleMeds, cabinetSearch]);
+
+  const selected =
+    visibleMeds.find((m) => m.id === selectedId) ??
+    filteredCabinetMeds[0] ??
+    visibleMeds[0] ??
+    null;
 
   // If no medications AND no symptom entries exist (and user hasn't accepted
   // this session), show the disclaimer gate — similar to CycleOnboarding.
@@ -227,12 +243,20 @@ export default function Medications() {
               : t('medications.today.scheduleTitle', 'Your schedule')
         }
         description={
-          activeTab === 'today'
+          activeTab === 'cabinet'
             ? t(
-                'medications.today.scheduleSubtitle',
-                "Tap a dose when you've taken it. Supplements live here too."
+                'medications.cabinet.subtitle',
+                'Manage prescriptions, supplements, refill stock, and schedule rules.'
               )
-            : undefined
+            : activeTab === 'symptoms'
+              ? t(
+                  'medications.symptoms.subtitle',
+                  'Log symptoms and episodes alongside your medication history.'
+                )
+              : t(
+                  'medications.today.scheduleSubtitle',
+                  "Tap a dose when you've taken it. Supplements live here too."
+                )
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -371,47 +395,59 @@ export default function Medications() {
       {activeTab === 'cabinet' && (
         <div className="space-y-6">
           {/* KPI tiles (real counts only — no cost) */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
             {[
               {
+                eyebrow: t('medications.cabinet.activeEyebrow', 'Active'),
                 label: t('medications.cabinet.activeScripts', 'Active scripts'),
                 value: visibleMeds.filter((m) => m.is_active).length,
                 Icon: Pill,
-                color: 'text-rose-500',
+                tone: 'bg-rose-500/12 text-rose-500',
               },
               {
+                eyebrow: t('medications.cabinet.glp1Eyebrow', 'Injectable'),
                 label: t('medications.cabinet.glp1Meds', 'GLP-1 meds'),
                 value: visibleMeds.filter((m) => m.is_active && m.is_glp1)
                   .length,
                 Icon: Syringe,
-                color: 'text-blue-500',
+                tone: 'bg-sky-500/12 text-sky-500',
               },
               {
+                eyebrow: t('medications.cabinet.todayEyebrow', 'Schedule'),
                 label: t(
                   'medications.cabinet.scheduledToday',
                   'Scheduled today'
                 ),
                 value: dueTodayCount,
                 Icon: Clock,
-                color: 'text-amber-500',
+                tone: 'bg-amber-500/12 text-amber-500',
               },
               {
-                label: t('medications.cabinet.totalMeds', 'Total meds'),
+                eyebrow: t('medications.cabinet.cabinetEyebrow', 'Cabinet'),
+                label: t('medications.cabinet.totalMeds', 'Total items'),
                 value: visibleMeds.length,
-                Icon: Activity,
-                color: 'text-slate-500',
+                Icon: Package,
+                tone: 'bg-primary/12 text-primary',
               },
             ].map((kpi) => (
               <Card key={kpi.label}>
-                <CardContent className="flex items-center gap-3 p-4">
-                  <div className={`rounded-lg bg-muted p-2 ${kpi.color}`}>
+                <CardContent className="flex items-center gap-3.5 p-4">
+                  <div
+                    className={cn(
+                      'grid h-10 w-10 shrink-0 place-items-center rounded-xl',
+                      kpi.tone
+                    )}
+                  >
                     <kpi.Icon className="h-5 w-5" />
                   </div>
-                  <div>
-                    <p className="text-2xl font-bold leading-none">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                      {kpi.eyebrow}
+                    </p>
+                    <p className="mt-0.5 text-2xl font-bold leading-none tabular-nums text-foreground">
                       {kpi.value}
                     </p>
-                    <p className="mt-1 text-[11px] font-medium text-muted-foreground">
+                    <p className="mt-1 truncate text-xs text-muted-foreground">
                       {kpi.label}
                     </p>
                   </div>
@@ -420,123 +456,205 @@ export default function Medications() {
             ))}
           </div>
 
-          <div className="grid gap-6 md:grid-cols-[380px_1fr]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start">
             {/* Medications List */}
-            <div className="space-y-4">
-              {visibleMeds.length === 0 && (
-                <Card>
-                  <CardContent className="p-6 text-center text-sm text-muted-foreground">
-                    {subtype === 'supplements'
-                      ? t(
-                          'medications.cabinet.emptySupplements',
-                          'No supplements yet. Add your first one to get started.'
-                        )
-                      : subtype === 'meds'
-                        ? t(
-                            'medications.cabinet.emptyMeds',
-                            'No medications yet. Add your first one to get started.'
-                          )
-                        : t(
-                            'medications.cabinet.empty',
-                            'No medications yet. Add your first one to get started.'
-                          )}
-                  </CardContent>
-                </Card>
-              )}
-              {visibleMeds.map((med) => (
-                <Card
-                  key={med.id}
-                  onClick={() => setSelectedId(med.id)}
-                  className={`cursor-pointer transition hover:shadow-sm ${
-                    selectedId === med.id
-                      ? 'border-primary ring-1 ring-primary'
-                      : ''
-                  }`}
-                >
-                  <CardContent className="flex items-center justify-between gap-2 p-4">
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <MedTypeIcon
-                        typeId={med.type_id}
-                        isGlp1={med.is_glp1}
-                        className="h-5 w-5 shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <p className="font-medium truncate">
-                          {med.display_name || med.name}
-                        </p>
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
-                          <span>{formatDoseWithTotal(med) ?? med.type_id}</span>
-                          {med.schedules && med.schedules.length > 0 && (
-                            <>
-                              <span>·</span>
-                              <span>
-                                {formatAllSchedulesSummary(
-                                  med.schedules,
-                                  timeFormat
-                                )}
-                              </span>
-                            </>
-                          )}
-                          {med.prescriber && (
-                            <>
-                              <span>·</span>
-                              <span className="truncate">
-                                {t(
-                                  'medications.cabinet.drPrescriber',
-                                  'Dr. {{prescriber}}',
-                                  { prescriber: med.prescriber }
-                                )}
-                              </span>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    </div>
+            <Card>
+              <CardContent className="p-4 sm:p-5 space-y-4">
+                <SectionHeader
+                  icon={Package}
+                  tone="primary"
+                  eyebrow={t(
+                    'medications.cabinet.listEyebrow',
+                    '{{count}} items',
+                    { count: visibleMeds.length }
+                  )}
+                  title={t('medications.tabs.cabinet', 'Cabinet')}
+                />
 
-                    <StockBadge
-                      level={
-                        getStockStatus(med, today, timezone)?.level ?? 'ok'
-                      }
+                {visibleMeds.length > 5 && (
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      value={cabinetSearch}
+                      onChange={(e) => setCabinetSearch(e.target.value)}
+                      placeholder={t(
+                        'medications.cabinet.searchPlaceholder',
+                        'Filter cabinet...'
+                      )}
+                      className="h-9 rounded-full bg-muted/30 pl-9 text-sm"
                     />
-                    {med.source_id && (
-                      <Badge
-                        variant="outline"
-                        className="shrink-0 text-[10px]"
-                        title={t(
-                          'medications.common.appleHealthHint',
-                          'Imported from Apple Health. Changes here do not update Apple Health.'
-                        )}
-                      >
-                        {t('medications.common.appleHealth', 'Apple Health')}
-                      </Badge>
-                    )}
-                    {!med.is_active && (
-                      <Badge
-                        variant="secondary"
-                        className="shrink-0 text-[10px]"
-                      >
-                        {t('medications.common.inactive', 'Inactive')}
-                      </Badge>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                  </div>
+                )}
 
-            {/* Selected Medication Details (Drawer-like Right Column) */}
-            <div>
+                {filteredCabinetMeds.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-border/70 bg-muted/20 p-6 text-center text-sm text-muted-foreground">
+                    {visibleMeds.length > 0
+                      ? t(
+                          'medications.cabinet.noMatches',
+                          'No matching items in your cabinet.'
+                        )
+                      : subtype === 'supplements'
+                        ? t(
+                            'medications.cabinet.emptySupplements',
+                            'No supplements yet. Add your first one to get started.'
+                          )
+                        : subtype === 'meds'
+                          ? t(
+                              'medications.cabinet.emptyMeds',
+                              'No medications yet. Add your first one to get started.'
+                            )
+                          : t(
+                              'medications.cabinet.empty',
+                              'No medications yet. Add your first one to get started.'
+                            )}
+                  </div>
+                ) : (
+                  <div className="space-y-2 max-h-[680px] overflow-y-auto pr-0.5">
+                    {filteredCabinetMeds.map((med) => {
+                      const isSelected = selected?.id === med.id;
+                      const stockStatus = getStockStatus(med, today, timezone);
+                      const stockPct =
+                        stockStatus?.daysLeft != null
+                          ? Math.min(
+                              100,
+                              Math.max(
+                                8,
+                                Math.round((stockStatus.daysLeft / 60) * 100)
+                              )
+                            )
+                          : null;
+
+                      return (
+                        <button
+                          key={med.id}
+                          type="button"
+                          onClick={() => setSelectedId(med.id)}
+                          aria-pressed={isSelected}
+                          className={cn(
+                            'w-full rounded-xl border px-3.5 py-3 text-left transition-all',
+                            isSelected
+                              ? 'border-primary/45 bg-primary/[0.08] shadow-xs'
+                              : 'border-border/60 bg-muted/20 hover:border-primary/30 hover:bg-muted/35'
+                          )}
+                        >
+                          <div className="flex items-start justify-between gap-2.5">
+                            <div className="flex min-w-0 flex-1 items-start gap-3">
+                              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-background/80 border border-border/60">
+                                <MedTypeIcon
+                                  typeId={med.type_id}
+                                  isGlp1={med.is_glp1}
+                                  className="h-4 w-4 shrink-0"
+                                />
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="font-semibold text-sm text-foreground truncate">
+                                    {med.display_name || med.name}
+                                  </span>
+                                  <span
+                                    className={cn(
+                                      'inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider',
+                                      med.is_supplement
+                                        ? 'bg-sky-500/12 text-sky-600 dark:text-sky-400'
+                                        : 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
+                                    )}
+                                  >
+                                    {med.is_supplement
+                                      ? t('medications.badge.supp', 'SUPP')
+                                      : t('medications.badge.rx', 'RX')}
+                                  </span>
+                                  {!med.is_active && (
+                                    <Badge
+                                      variant="secondary"
+                                      className="h-4 px-1.5 text-[9px]"
+                                    >
+                                      {t(
+                                        'medications.common.inactive',
+                                        'Inactive'
+                                      )}
+                                    </Badge>
+                                  )}
+                                </div>
+                                <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+                                  <span>
+                                    {formatDoseWithTotal(med) ?? med.type_id}
+                                  </span>
+                                  {med.schedules &&
+                                    med.schedules.length > 0 && (
+                                      <>
+                                        <span>·</span>
+                                        <span className="line-clamp-1">
+                                          {formatAllSchedulesSummary(
+                                            med.schedules,
+                                            timeFormat
+                                          )}
+                                        </span>
+                                      </>
+                                    )}
+                                </div>
+                                {stockStatus && stockPct !== null && (
+                                  <div className="mt-2 flex items-center gap-2">
+                                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                                      <div
+                                        className={cn(
+                                          'h-full rounded-full transition-all',
+                                          stockStatus.level === 'out' ||
+                                            stockStatus.level === 'low'
+                                            ? 'bg-rose-500'
+                                            : 'bg-amber-500'
+                                        )}
+                                        style={{ width: `${stockPct}%` }}
+                                      />
+                                    </div>
+                                    <span className="text-[10px] font-medium tabular-nums text-muted-foreground">
+                                      {stockStatus.daysLeft}d
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="flex shrink-0 flex-col items-end gap-1">
+                              <StockBadge level={stockStatus?.level ?? 'ok'} />
+                              {med.source_id && (
+                                <Badge
+                                  variant="outline"
+                                  className="text-[9px] px-1.5 py-0"
+                                  title={t(
+                                    'medications.common.appleHealthHint',
+                                    'Imported from Apple Health. Changes here do not update Apple Health.'
+                                  )}
+                                >
+                                  {t(
+                                    'medications.common.appleHealth',
+                                    'Apple Health'
+                                  )}
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Selected Medication Details */}
+            <div className="min-w-0">
               {!selected ? (
-                <Card className="h-full border-dashed flex flex-col items-center justify-center p-8 text-center text-muted-foreground">
-                  <div className="rounded-full bg-muted p-3 mb-3">
+                <Card className="border-dashed flex flex-col items-center justify-center p-10 text-center text-muted-foreground">
+                  <div className="grid h-12 w-12 place-items-center rounded-2xl bg-muted/60 mb-3">
                     <Info className="h-6 w-6" />
                   </div>
-                  <CardTitle className="text-sm font-semibold">
+                  <CardTitle className="text-sm font-semibold text-foreground">
                     {t(
                       'medications.noSelection.title',
                       'No medication selected'
                     )}
                   </CardTitle>
-                  <CardDescription className="max-w-[240px] mt-1 text-xs">
+                  <CardDescription className="max-w-[260px] mt-1 text-xs">
                     {t(
                       'medications.noSelection.description',
                       'Select a medication from the list to view schedules, notes, and GLP-1 coaching tools.'
@@ -544,130 +662,190 @@ export default function Medications() {
                   </CardDescription>
                 </Card>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <Card>
-                    <CardHeader className="pb-3 flex flex-row items-start justify-between gap-4">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <CardTitle className="text-base font-bold break-words">
-                            {selected.display_name || selected.name}
-                          </CardTitle>
-                          {selected.is_glp1 && (
-                            <Badge className="bg-blue-600 hover:bg-blue-700 text-white text-[10px] px-1.5 py-0">
-                              {t('medications.glp1Name', 'GLP-1')}
-                            </Badge>
-                          )}
-                          {selected.is_supplement &&
-                            countMedicationNutrients(selected.nutrients) >
-                              0 && (
-                              <Badge
-                                variant="secondary"
-                                className="text-[10px] px-1.5 py-0"
-                              >
-                                {t('medications.cabinet.nutrientCount', {
-                                  defaultValue: '{{count}} nutrient',
-                                  defaultValue_other: '{{count}} nutrients',
-                                  count: countMedicationNutrients(
-                                    selected.nutrients
-                                  ),
-                                })}
-                              </Badge>
-                            )}
+                    <CardContent className="p-5 sm:p-6 space-y-5">
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div className="flex items-start gap-3.5 min-w-0">
+                          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary/12 border border-primary/15">
+                            <MedTypeIcon
+                              typeId={selected.type_id}
+                              isGlp1={selected.is_glp1}
+                              className="h-5 w-5"
+                            />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                                {selected.is_supplement
+                                  ? t(
+                                      'medications.cabinet.supplementEyebrow',
+                                      'Supplement'
+                                    )
+                                  : t(
+                                      'medications.cabinet.prescriptionEyebrow',
+                                      'Medication'
+                                    )}
+                              </span>
+                              {selected.is_glp1 && (
+                                <Badge className="rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20 border-none text-[10px] px-2 py-0">
+                                  {t('medications.glp1Name', 'GLP-1')}
+                                </Badge>
+                              )}
+                              {selected.is_supplement &&
+                                countMedicationNutrients(selected.nutrients) >
+                                  0 && (
+                                  <Badge
+                                    variant="secondary"
+                                    className="rounded-full text-[10px] px-2 py-0"
+                                  >
+                                    {t('medications.cabinet.nutrientCount', {
+                                      defaultValue: '{{count}} nutrient',
+                                      defaultValue_other: '{{count}} nutrients',
+                                      count: countMedicationNutrients(
+                                        selected.nutrients
+                                      ),
+                                    })}
+                                  </Badge>
+                                )}
+                              {!selected.is_active && (
+                                <Badge
+                                  variant="secondary"
+                                  className="rounded-full text-[10px] px-2 py-0"
+                                >
+                                  {t('medications.common.inactive', 'Inactive')}
+                                </Badge>
+                              )}
+                            </div>
+                            <h3 className="mt-0.5 text-xl font-bold tracking-tight text-foreground break-words">
+                              {selected.display_name || selected.name}
+                            </h3>
+                            <p className="mt-0.5 text-sm text-muted-foreground">
+                              {[
+                                formatDoseWithTotal(selected),
+                                formatStrengthPerUnit(selected),
+                              ]
+                                .filter(Boolean)
+                                .join(' · ') || selected.type_id}
+                            </p>
+                          </div>
                         </div>
-                        <CardDescription className="text-xs mt-0.5">
-                          {[
-                            formatDoseWithTotal(selected),
-                            formatStrengthPerUnit(selected),
-                          ]
-                            .filter(Boolean)
-                            .join(' · ') || selected.type_id}
-                        </CardDescription>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1">
-                        <AddMedicationDialog
-                          key={selected.id}
-                          editMed={selected}
-                          trigger={
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-muted-foreground"
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                          }
-                        />
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                          onClick={() => handleDeleteMed(selected.id)}
-                          disabled={removeMedMutation.isPending}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-4 text-sm">
-                      {/* Advanced details cards / sections */}
-                      <div className="grid grid-cols-2 gap-2 text-xs">
-                        {selected.prescriber && (
-                          <div className="rounded-lg bg-muted/40 p-2 border">
-                            <p className="text-[10px] font-semibold text-muted-foreground">
-                              {t(
-                                'medications.cabinet.prescriberDetail',
-                                'Prescriber'
-                              )}
-                            </p>
-                            <p className="font-medium mt-0.5 truncate">
-                              {selected.prescriber}
-                            </p>
-                          </div>
-                        )}
-                        {selected.pharmacy && (
-                          <div className="rounded-lg bg-muted/40 p-2 border">
-                            <p className="text-[10px] font-semibold text-muted-foreground">
-                              {t(
-                                'medications.cabinet.pharmacyDetail',
-                                'Pharmacy'
-                              )}
-                            </p>
-                            <p className="font-medium mt-0.5 truncate">
-                              {selected.pharmacy}
-                            </p>
-                          </div>
-                        )}
-                        {selected.rx_number && (
-                          <div className="rounded-lg bg-muted/40 p-2 border col-span-2">
-                            <p className="text-[10px] font-semibold text-muted-foreground">
-                              {t(
-                                'medications.cabinet.rxNumberDetail',
-                                'Rx Number'
-                              )}
-                            </p>
-                            <p className="font-medium mt-0.5 truncate">
-                              {selected.rx_number}
-                            </p>
-                          </div>
-                        )}
+
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <AddMedicationDialog
+                            key={selected.id}
+                            editMed={selected}
+                            trigger={
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-8 rounded-full px-3 text-xs gap-1.5"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                                <span>{t('common.edit', 'Edit')}</span>
+                              </Button>
+                            }
+                          />
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                            onClick={() => handleDeleteMed(selected.id)}
+                            disabled={removeMedMutation.isPending}
+                            aria-label={t('common.delete', 'Delete')}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </div>
 
-                      {/* Photo / Pill Image Display (Phase A) */}
+                      {/* Metadata grid */}
+                      {(selected.prescriber ||
+                        selected.pharmacy ||
+                        selected.rx_number ||
+                        selected.effectiveness_rating != null) && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                          {selected.prescriber && (
+                            <div className="rounded-xl border border-border/60 bg-muted/25 px-3.5 py-2.5">
+                              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                                {t(
+                                  'medications.cabinet.prescriberDetail',
+                                  'Prescriber'
+                                )}
+                              </p>
+                              <p className="mt-1 text-sm font-semibold text-foreground truncate">
+                                {selected.prescriber}
+                              </p>
+                            </div>
+                          )}
+                          {selected.pharmacy && (
+                            <div className="rounded-xl border border-border/60 bg-muted/25 px-3.5 py-2.5">
+                              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                                {t(
+                                  'medications.cabinet.pharmacyDetail',
+                                  'Pharmacy'
+                                )}
+                              </p>
+                              <p className="mt-1 text-sm font-semibold text-foreground truncate">
+                                {selected.pharmacy}
+                              </p>
+                            </div>
+                          )}
+                          {selected.rx_number && (
+                            <div className="rounded-xl border border-border/60 bg-muted/25 px-3.5 py-2.5">
+                              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                                {t(
+                                  'medications.cabinet.rxNumberDetail',
+                                  'Rx Number'
+                                )}
+                              </p>
+                              <p className="mt-1 text-sm font-semibold tabular-nums text-foreground truncate">
+                                {selected.rx_number}
+                              </p>
+                            </div>
+                          )}
+                          {selected.effectiveness_rating != null && (
+                            <div className="rounded-xl border border-border/60 bg-muted/25 px-3.5 py-2.5">
+                              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                                {t(
+                                  'medications.cabinet.effectivenessDetail',
+                                  'Effectiveness'
+                                )}
+                              </p>
+                              <div className="mt-1 flex items-center gap-1">
+                                {Array.from({ length: 5 }).map((_, i) => (
+                                  <Star
+                                    key={i}
+                                    className={`h-4 w-4 ${
+                                      i < (selected.effectiveness_rating ?? 0)
+                                        ? 'fill-amber-400 text-amber-400'
+                                        : 'text-muted-foreground/30'
+                                    }`}
+                                  />
+                                ))}
+                                <span className="ml-1 text-xs font-semibold tabular-nums text-muted-foreground">
+                                  {selected.effectiveness_rating}/5
+                                </span>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       {selected.photo_path && (
                         <div className="space-y-1.5">
-                          <p className="text-xs font-semibold text-muted-foreground">
+                          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
                             {t(
                               'medications.cabinet.packagingPhoto',
                               'Pill/Packaging Photo'
                             )}
                           </p>
-                          <div className="relative aspect-video rounded-lg overflow-hidden border bg-muted flex items-center justify-center">
+                          <div className="relative aspect-video rounded-xl overflow-hidden border border-border/60 bg-muted/30 flex items-center justify-center">
                             <img
                               src={selected.photo_path}
                               alt={selected.display_name || selected.name}
                               className="object-cover w-full h-full"
                               onError={(e) => {
-                                // hide broken images gracefully
                                 e.currentTarget.style.display = 'none';
                               }}
                             />
@@ -675,50 +853,28 @@ export default function Medications() {
                         </div>
                       )}
 
-                      {/* Effectiveness Rating (Phase A) */}
-                      {selected.effectiveness_rating != null && (
-                        <div className="space-y-1">
-                          <p className="text-xs font-semibold text-muted-foreground">
-                            {t(
-                              'medications.cabinet.effectivenessDetail',
-                              'Effectiveness'
-                            )}
-                          </p>
-                          <div className="flex items-center gap-1">
-                            {Array.from({ length: 5 }).map((_, i) => (
-                              <Star
-                                key={i}
-                                className={`h-4 w-4 ${
-                                  i < (selected.effectiveness_rating ?? 0)
-                                    ? 'fill-amber-400 text-amber-400'
-                                    : 'text-muted/40'
-                                }`}
-                              />
-                            ))}
-                            <span className="text-xs font-medium text-muted-foreground ml-1">
-                              ({selected.effectiveness_rating}/5)
-                            </span>
-                          </div>
-                        </div>
-                      )}
-
-                      {selected.reason_text && (
-                        <div>
-                          <p className="text-xs font-semibold text-muted-foreground">
-                            {t('medications.cabinet.reason', 'Reason')}
-                          </p>
-                          <p className="mt-0.5">{selected.reason_text}</p>
-                        </div>
-                      )}
-
-                      {selected.notes && (
-                        <div>
-                          <p className="text-xs font-semibold text-muted-foreground">
-                            {t('medications.cabinet.notes', 'Notes')}
-                          </p>
-                          <p className="whitespace-pre-wrap mt-0.5">
-                            {selected.notes}
-                          </p>
+                      {(selected.reason_text || selected.notes) && (
+                        <div className="space-y-3 border-t border-border/50 pt-4 text-sm">
+                          {selected.reason_text && (
+                            <div>
+                              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                                {t('medications.cabinet.reason', 'Reason')}
+                              </p>
+                              <p className="mt-1 text-foreground/90">
+                                {selected.reason_text}
+                              </p>
+                            </div>
+                          )}
+                          {selected.notes && (
+                            <div>
+                              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                                {t('medications.cabinet.notes', 'Notes')}
+                              </p>
+                              <p className="mt-1 whitespace-pre-wrap text-foreground/90">
+                                {selected.notes}
+                              </p>
+                            </div>
+                          )}
                         </div>
                       )}
                     </CardContent>
@@ -729,33 +885,29 @@ export default function Medications() {
                   )}
 
                   {selected.is_glp1 ? (
-                    <div className="space-y-4">
+                    <div className="space-y-5">
                       <Glp1Coach med={selected} />
                       <ScheduleManager med={selected} />
                     </div>
                   ) : (
-                    <div className="space-y-4">
-                      <Card>
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                            <Activity className="h-4 w-4 text-primary" />{' '}
-                            {t(
-                              'medications.today.adherenceTitle',
-                              'Adherence overview'
-                            )}
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="text-sm text-muted-foreground">
+                    <div className="space-y-5">
+                      <ScheduleManager med={selected} />
+                      <div className="rounded-2xl border border-border/60 bg-muted/20 px-4 py-3 text-xs text-muted-foreground flex items-center gap-2.5">
+                        <Activity className="h-4 w-4 shrink-0 text-primary" />
+                        <span>
                           <Trans
                             i18nKey="medications.cabinet.schedulesAndDailyChecklistsFor"
                             defaults={
-                              'Schedules and daily checklists for non-GLP-1 medications are fully active. Manage schedule rules below, and log daily intake from the <strong>Today</strong> tab.'
+                              'Schedules and daily checklists for non-GLP-1 medications are fully active. Manage schedule rules above, and log daily intake from the <strong>Log</strong> tab.'
                             }
-                            components={{ strong: <strong /> }}
+                            components={{
+                              strong: (
+                                <strong className="font-semibold text-foreground" />
+                              ),
+                            }}
                           />
-                        </CardContent>
-                      </Card>
-                      <ScheduleManager med={selected} />
+                        </span>
+                      </div>
                     </div>
                   )}
                 </div>

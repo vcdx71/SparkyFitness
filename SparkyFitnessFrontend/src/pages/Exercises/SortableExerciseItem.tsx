@@ -16,8 +16,7 @@ import {
   Dumbbell,
   HeartPulse,
   Trophy,
-  Layers,
-  Info, // <-- Added Info icon
+  Info,
 } from 'lucide-react';
 import {
   DndContext,
@@ -599,16 +598,16 @@ export const SortableExerciseItem = ({
   // the edits can be saved (the preset form, which passes `machines`).
   const machinePicker =
     onExerciseFieldChange && !isWorkoutPreset && machines ? (
-      <div>
+      <div className="space-y-1">
         <Label
           htmlFor={`machine-${sortableId}`}
-          className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground mb-1 block"
+          className="text-[11px] font-medium text-muted-foreground block"
         >
           {t('machines.machine', 'Machine')}
         </Label>
         <select
           id={`machine-${sortableId}`}
-          className="h-9 w-full text-xs rounded-xl border border-input bg-background/90 px-2.5 py-1 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-9 w-full text-xs rounded-xl border border-border/70 bg-background/80 px-2.5 py-1 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           value={linkedMachineDeleted ? 'none' : (machineId ?? 'none')}
           onChange={(e) => handleMachineChange(e.target.value)}
         >
@@ -792,492 +791,6 @@ export const SortableExerciseItem = ({
         </div>
       </div>
 
-      {/* Per-Exercise Progression, Superset & Notes Settings Bar. Only where
-          the edits can be saved (the preset form); plan assignments have no
-          columns for any of these. */}
-      {/* Cardio and timed exercises have no progression settings, but can
-          still be done on a machine (#3990). */}
-      {machinePicker && isExpanded && (isCardio || modality === 'duration') && (
-        <div className="bg-muted/25 p-3.5 rounded-xl border border-border/70">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-            {machinePicker}
-          </div>
-        </div>
-      )}
-
-      {onExerciseFieldChange &&
-        !isWorkoutPreset &&
-        !isCardio &&
-        modality !== 'duration' &&
-        isExpanded && (
-          <div className="bg-muted/25 p-3.5 rounded-xl border border-border/70 space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 items-end">
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <Label className="text-[10px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
-                    {t(
-                      'exercises.sortableExerciseItem.progressionMode',
-                      'Progression Mode'
-                    )}
-                  </Label>
-                  <button
-                    type="button"
-                    onClick={() => setIsGuideOpen(true)}
-                    className="text-muted-foreground hover:text-primary transition-colors p-0.5 rounded-full"
-                    title={t(
-                      'exercises.sortableExerciseItem.progressionOverloadGuide',
-                      'Progression & Overload Guide'
-                    )}
-                  >
-                    <Info className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-                <select
-                  className="h-9 w-full text-xs rounded-xl border border-input bg-background/90 px-2.5 py-1 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  value={progressionMode}
-                  onChange={(e) =>
-                    handleModeChange(
-                      e.target.value as
-                        | 'rep_goal'
-                        | 'fixed'
-                        | 'step_load'
-                        | 'manual'
-                        | 'double_progression'
-                    )
-                  }
-                >
-                  <option value="rep_goal">
-                    {t(
-                      'exercises.sortableExerciseItem.totalRepGoal',
-                      'Total Rep Goal'
-                    )}
-                  </option>
-                  <option value="fixed">
-                    {t(
-                      'exercises.sortableExerciseItem.fixedTarget',
-                      'Fixed Target'
-                    )}
-                  </option>
-                  <option value="step_load">
-                    {t(
-                      'exercises.sortableExerciseItem.stepLoadRepsOnly',
-                      'Step-Load (Reps Only)'
-                    )}
-                  </option>
-                  <option value="double_progression">
-                    {t(
-                      'exercises.sortableExerciseItem.doubleProgression',
-                      'Double Progression'
-                    )}
-                  </option>
-                  <option value="manual">
-                    {t(
-                      'exercises.sortableExerciseItem.manualNoOverload',
-                      'Manual (No Overload)'
-                    )}
-                  </option>
-                </select>
-              </div>
-              {/* Rep Goal Input: Only for rep_goal & step_load */}
-              {progressionMode !== 'manual' && (
-                <div>
-                  <Label className="text-[11px] font-semibold text-muted-foreground uppercase flex items-center gap-1 mb-1">
-                    <Trophy className="h-3 w-3 text-primary" />
-                    {isDoubleProgression
-                      ? t(
-                          'exercises.sortableExerciseItem.repRange',
-                          'Rep Range / Set'
-                        )
-                      : progressionMode === 'fixed'
-                        ? t(
-                            'exercises.sortableExerciseItem.targetRepsSet',
-                            'Target Reps / Set'
-                          )
-                        : t(
-                            'exercises.sortableExerciseItem.repGoalTotal',
-                            'Rep Goal (Total)'
-                          )}
-                  </Label>
-                  {isDoubleProgression ? (
-                    <div className="flex items-center gap-1">
-                      <Input
-                        type="number"
-                        min={1}
-                        max={REP_RANGE_MIN_MAX}
-                        step={1}
-                        className="h-9 text-xs bg-background/90"
-                        aria-label={t(
-                          'exercises.sortableExerciseItem.repRangeMin',
-                          'Bottom of the range'
-                        )}
-                        placeholder={String(
-                          doubleProgressionBottom(parsedRepGoal(), null)
-                        )}
-                        value={repRangeMin}
-                        onChange={(e) => {
-                          setRepRangeMin(e.target.value);
-                          commitRepRangeMin(e.target.value, parsedRepGoal());
-                        }}
-                        onBlur={() =>
-                          setRepRangeMin(
-                            optionalText(
-                              commitRepRangeMin(repRangeMin, parsedRepGoal())
-                            )
-                          )
-                        }
-                      />
-                      <span className="text-xs text-muted-foreground">–</span>
-                      <Input
-                        type="number"
-                        className="h-9 text-xs bg-background/90"
-                        aria-label={t(
-                          'exercises.sortableExerciseItem.repRangeMax',
-                          'Top of the range'
-                        )}
-                        placeholder={String(
-                          DEFAULT_DOUBLE_PROGRESSION_REP_RANGE.max
-                        )}
-                        value={repGoal}
-                        onChange={(e) => handleRepGoalChange(e.target.value)}
-                        onBlur={handleRepRangeTopBlur}
-                      />
-                    </div>
-                  ) : (
-                    <Input
-                      type="number"
-                      className="h-9 text-xs bg-background/90"
-                      placeholder="e.g. 24"
-                      value={repGoal}
-                      onChange={(e) => handleRepGoalChange(e.target.value)}
-                    />
-                  )}
-                </div>
-              )}
-
-              {/* Rep step: double progression only */}
-              {isDoubleProgression && (
-                <div>
-                  <Label
-                    htmlFor={`rep-step-${sortableId}`}
-                    className="text-[11px] font-semibold text-muted-foreground uppercase mb-1 block"
-                  >
-                    {t(
-                      'exercises.sortableExerciseItem.repStep',
-                      'Rep step / session'
-                    )}
-                  </Label>
-                  <Input
-                    id={`rep-step-${sortableId}`}
-                    type="number"
-                    min={1}
-                    max={REP_STEP_MAX}
-                    step={1}
-                    className="h-9 text-xs bg-background/90"
-                    placeholder={String(DEFAULT_DOUBLE_PROGRESSION_REP_STEP)}
-                    {...failureSettingInput('rep_step', repStep, setRepStep)}
-                  />
-                </div>
-              )}
-
-              {/* Increment Type: Only for overload modes */}
-              {progressionMode !== 'manual' &&
-                progressionMode !== 'step_load' &&
-                !isDoubleProgression && (
-                  <div>
-                    <Label className="text-[11px] font-semibold text-muted-foreground uppercase mb-1 block">
-                      {t(
-                        'exercises.sortableExerciseItem.incrementType',
-                        'Increment Type'
-                      )}
-                    </Label>
-                    <select
-                      className="h-9 w-full text-xs rounded-xl border border-input bg-background/90 px-2.5 py-1 text-foreground disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      value={incrementType}
-                      onChange={(e) =>
-                        handleIncrementTypeChange(
-                          e.target.value as 'weight' | 'reps'
-                        )
-                      }
-                    >
-                      <option value="weight">
-                        {t(
-                          'exercises.sortableExerciseItem.weight',
-                          'Weight ({{weightUnit}})',
-                          { weightUnit }
-                        )}
-                      </option>
-                      <option value="reps">
-                        {t(
-                          'exercises.sortableExerciseItem.repsRepCount',
-                          'Reps (Rep Count)'
-                        )}
-                      </option>
-                    </select>
-                  </div>
-                )}
-
-              {/* Increment Amount */}
-              {progressionMode !== 'manual' && (
-                <div>
-                  <Label className="text-[11px] font-semibold text-muted-foreground uppercase mb-1 block">
-                    {progressionMode === 'step_load' ||
-                    (incrementType === 'reps' && !isDoubleProgression)
-                      ? t(
-                          'exercises.sortableExerciseItem.incrementReps',
-                          'Increment (Reps)'
-                        )
-                      : t(
-                          'exercises.sortableExerciseItem.increment',
-                          'Increment ({{weightUnit}})',
-                          { weightUnit }
-                        )}
-                  </Label>
-                  <Input
-                    type="number"
-                    step="any"
-                    className="h-9 text-xs bg-background/90"
-                    placeholder="+5"
-                    value={incrementValue}
-                    onChange={(e) => handleIncrementValueChange(e.target.value)}
-                  />
-                </div>
-              )}
-
-              {/* Deload after repeated misses (weight progression only) */}
-              {isWeightProgression && (
-                <div>
-                  <Label
-                    htmlFor={`failures-allowed-${sortableId}`}
-                    className="text-[11px] font-semibold text-muted-foreground uppercase mb-1 block"
-                    title={
-                      isDoubleProgression
-                        ? t(
-                            'exercises.sortableExerciseItem.deloadHintDouble',
-                            'Misses in a row before a deload (0 = after the first miss, empty = just hold the weight). Missed: a set below the bottom, or no more reps than last time at this weight. A deload takes 5% off if left empty, and the reps keep climbing.'
-                          )
-                        : t(
-                            'exercises.sortableExerciseItem.deloadHint',
-                            'How many sessions in a row may miss the goal (holding the weight) before the next one drops by the deload percentage. 0 deloads after the first miss. Leave empty to just hold the weight.'
-                          )
-                    }
-                  >
-                    {t(
-                      'exercises.sortableExerciseItem.deloadAfterMisses',
-                      'Misses before deload'
-                    )}
-                  </Label>
-                  <div className="flex items-center gap-1">
-                    <Input
-                      id={`failures-allowed-${sortableId}`}
-                      type="number"
-                      min={0}
-                      max={FAILURES_ALLOWED_MAX}
-                      step={1}
-                      className="h-9 text-xs bg-background/90"
-                      placeholder={t(
-                        'workoutPresetForm.rampPlaceholder',
-                        'Off'
-                      )}
-                      {...failureSettingInput(
-                        'failures_allowed',
-                        failuresAllowed,
-                        setFailuresAllowed
-                      )}
-                    />
-                    <span className="text-xs text-muted-foreground">−</span>
-                    <Input
-                      type="number"
-                      min={DELOAD_PERCENT_MIN}
-                      max={DELOAD_PERCENT_MAX}
-                      step="any"
-                      className="h-9 w-16 shrink-0 text-xs bg-background/90"
-                      aria-label={t(
-                        'exercises.sortableExerciseItem.deloadPercent',
-                        'Deload %'
-                      )}
-                      placeholder={String(
-                        defaultDeloadPercentFor(progressionMode)
-                      )}
-                      disabled={failuresAllowed.trim() === ''}
-                      {...failureSettingInput(
-                        'deload_percent',
-                        deloadPercent,
-                        setDeloadPercent
-                      )}
-                    />
-                    <span className="text-xs text-muted-foreground">%</span>
-                  </div>
-                </div>
-              )}
-
-              {/* Bigger jump after a strong AMRAP last set */}
-              {isWeightProgression && (
-                <div>
-                  <Label
-                    htmlFor={`amrap-bonus-${sortableId}`}
-                    className="text-[11px] font-semibold text-muted-foreground uppercase mb-1 block"
-                    title={t(
-                      'exercises.sortableExerciseItem.amrapBonusHint',
-                      'When the last working set is an AMRAP set and reaches this many reps, the next increase is the increment times this multiple.'
-                    )}
-                  >
-                    {t(
-                      'exercises.sortableExerciseItem.amrapBonus',
-                      'AMRAP bonus at reps'
-                    )}
-                  </Label>
-                  <div className="flex items-center gap-1">
-                    <Input
-                      id={`amrap-bonus-${sortableId}`}
-                      type="number"
-                      min={1}
-                      max={AMRAP_BONUS_REPS_MAX}
-                      step={1}
-                      className="h-9 text-xs bg-background/90"
-                      placeholder={t(
-                        'workoutPresetForm.rampPlaceholder',
-                        'Off'
-                      )}
-                      {...failureSettingInput(
-                        'amrap_bonus_reps',
-                        amrapBonusReps,
-                        setAmrapBonusReps
-                      )}
-                    />
-                    <span className="text-xs text-muted-foreground">×</span>
-                    <Input
-                      type="number"
-                      min={FAILURE_SETTING_BOUNDS.amrap_bonus_multiplier.min}
-                      max={AMRAP_BONUS_MULTIPLIER_MAX}
-                      step={0.1}
-                      className="h-9 w-16 shrink-0 text-xs bg-background/90"
-                      aria-label={t(
-                        'exercises.sortableExerciseItem.amrapBonusMultiplier',
-                        'Increment multiple'
-                      )}
-                      placeholder={String(DEFAULT_AMRAP_BONUS_MULTIPLIER)}
-                      disabled={amrapBonusReps.trim() === ''}
-                      {...failureSettingInput(
-                        'amrap_bonus_multiplier',
-                        amrapBonusMultiplier,
-                        setAmrapBonusMultiplier
-                      )}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Superset Grouping */}
-              <div>
-                <Label className="text-[11px] font-semibold text-muted-foreground uppercase flex items-center gap-1 mb-1">
-                  <Layers className="h-3 w-3 text-primary" />
-                  {t(
-                    'exercises.sortableExerciseItem.supersetGroup',
-                    'Superset Group'
-                  )}
-                </Label>
-                <select
-                  className="h-9 w-full text-xs rounded-xl border border-input bg-background/90 px-2.5 py-1 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  value={supersetGroup ? String(supersetGroup) : 'none'}
-                  onChange={(e) => handleSupersetChange(e.target.value)}
-                >
-                  <option value="none">
-                    {t(
-                      'exercises.sortableExerciseItem.soloNoSuperset',
-                      'Solo (No Superset)'
-                    )}
-                  </option>
-                  <option value="1">
-                    {t(
-                      'exercises.sortableExerciseItem.supersetABlue',
-                      'Superset A (Blue)'
-                    )}
-                  </option>
-                  <option value="2">
-                    {t(
-                      'exercises.sortableExerciseItem.supersetBPurple',
-                      'Superset B (Purple)'
-                    )}
-                  </option>
-                  <option value="3">
-                    {t(
-                      'exercises.sortableExerciseItem.supersetCGreen',
-                      'Superset C (Green)'
-                    )}
-                  </option>
-                  <option value="4">
-                    {t(
-                      'exercises.sortableExerciseItem.supersetDAmber',
-                      'Superset D (Amber)'
-                    )}
-                  </option>
-                </select>
-              </div>
-
-              {/* Equipment / Brand */}
-              <div>
-                <Label className="text-[11px] font-semibold text-muted-foreground uppercase mb-1 block">
-                  {t(
-                    'exercises.sortableExerciseItem.equipmentBrand',
-                    'Equipment / Brand'
-                  )}
-                </Label>
-                <Input
-                  type="text"
-                  className="h-9 text-xs bg-background/90"
-                  placeholder={t(
-                    'exercises.sortableExerciseItem.eGHammerStrength',
-                    'e.g. Hammer Strength'
-                  )}
-                  value={equipmentBrand}
-                  onChange={(e) => handleEquipmentChange(e.target.value)}
-                />
-              </div>
-
-              {/* Gym machine (#3990) */}
-              {machinePicker}
-
-              {/* Per-set ramp within one workout (not between sessions) */}
-              {modality !== 'reps_only' && (
-                <div>
-                  <Label
-                    htmlFor={`ramp-increment-${sortableId}`}
-                    className="text-[11px] font-semibold text-muted-foreground uppercase mb-1 block"
-                    title={t(
-                      'workoutPresetForm.rampHint',
-                      'Each working set after the first pre-fills this much heavier in the same workout; use a negative number to ramp down. Warm-up and drop sets are skipped.'
-                    )}
-                  >
-                    {t('workoutPresetForm.rampLabel', {
-                      defaultValue: 'Add per set (this workout, {{unit}})',
-                      // Stone users enter pounds, like the rounding.
-                      unit: weightUnit === 'kg' ? 'kg' : 'lbs',
-                    })}
-                  </Label>
-                  <Input
-                    id={`ramp-increment-${sortableId}`}
-                    type="number"
-                    step="any"
-                    className="h-9 text-xs bg-background/90"
-                    placeholder={t('workoutPresetForm.rampPlaceholder', 'Off')}
-                    value={rampIncrement}
-                    onChange={(e) => handleRampIncrementChange(e.target.value)}
-                  />
-                </div>
-              )}
-            </div>
-            {/* Below the row, so the hint doesn't lift the rep step field */}
-            {isDoubleProgression && (
-              <p className="text-[10px] text-muted-foreground">
-                {t(
-                  'exercises.sortableExerciseItem.repStepHint',
-                  'Reps go up at most to the top of the range. RPE and RIR are saved for your reports but do not change these suggestions.'
-                )}
-              </p>
-            )}
-          </div>
-        )}
-
       {isExpanded && isCardio && (
         <CardioLog
           simplified={simplified}
@@ -1328,7 +841,7 @@ export const SortableExerciseItem = ({
       )}
 
       {isExpanded && !isCardio && hasSets && (
-        <div className="space-y-3">
+        <div className="rounded-xl border border-border/55 bg-muted/15 p-3 space-y-2.5">
           <SetColumnHeaders modality={setTableModality} />
           <DndContext
             sensors={sensors}
@@ -1348,7 +861,7 @@ export const SortableExerciseItem = ({
                 );
               })}
             >
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {(ex.sets || []).map((s, setIndex) => {
                   const setWithId = s as typeof s & {
                     _dndId?: string;
@@ -1377,13 +890,13 @@ export const SortableExerciseItem = ({
             </SortableContext>
           </DndContext>
 
-          <div className="flex justify-between items-center mt-2 border-t border-border/60 pt-3">
+          <div className="flex justify-between items-center pt-2 border-t border-border/45">
             {onAddSet && !isWorkoutPreset ? (
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-8 rounded-full px-3.5 text-xs font-semibold"
+                className="h-8 rounded-full bg-card px-3.5 text-xs font-semibold"
                 onClick={() => onAddSet(exerciseIndex)}
               >
                 <Plus className="h-3.5 w-3.5 mr-1.5" />{' '}
@@ -1398,6 +911,488 @@ export const SortableExerciseItem = ({
           </div>
         </div>
       )}
+
+      {/* Per-Exercise Progression, Superset & Machine Settings */}
+      {machinePicker && isExpanded && (isCardio || modality === 'duration') && (
+        <div className="rounded-xl border border-border/50 bg-muted/15 px-3.5 py-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+            {machinePicker}
+          </div>
+        </div>
+      )}
+
+      {onExerciseFieldChange &&
+        !isWorkoutPreset &&
+        !isCardio &&
+        modality !== 'duration' &&
+        isExpanded && (
+          <div className="rounded-xl border border-border/50 bg-muted/15 px-3.5 py-3 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                {t(
+                  'exercises.sortableExerciseItem.progressionAndEquipment',
+                  'Progression & Equipment'
+                )}
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsGuideOpen(true)}
+                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:bg-muted/60 hover:text-primary transition-colors"
+                title={t(
+                  'exercises.sortableExerciseItem.progressionOverloadGuide',
+                  'Progression & Overload Guide'
+                )}
+              >
+                <Info className="h-3.5 w-3.5" />
+                <span>
+                  {t('exercises.sortableExerciseItem.guideShort', 'Guide')}
+                </span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+              <div className="space-y-1">
+                <Label className="text-[11px] font-medium text-muted-foreground block">
+                  {t(
+                    'exercises.sortableExerciseItem.progressionMode',
+                    'Progression Mode'
+                  )}
+                </Label>
+                <select
+                  className="h-9 w-full text-xs rounded-xl border border-border/70 bg-background/80 px-2.5 py-1 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  value={progressionMode}
+                  onChange={(e) =>
+                    handleModeChange(
+                      e.target.value as
+                        | 'rep_goal'
+                        | 'fixed'
+                        | 'step_load'
+                        | 'manual'
+                        | 'double_progression'
+                    )
+                  }
+                >
+                  <option value="rep_goal">
+                    {t(
+                      'exercises.sortableExerciseItem.totalRepGoal',
+                      'Total Rep Goal'
+                    )}
+                  </option>
+                  <option value="fixed">
+                    {t(
+                      'exercises.sortableExerciseItem.fixedTarget',
+                      'Fixed Target'
+                    )}
+                  </option>
+                  <option value="step_load">
+                    {t(
+                      'exercises.sortableExerciseItem.stepLoadRepsOnly',
+                      'Step-Load (Reps Only)'
+                    )}
+                  </option>
+                  <option value="double_progression">
+                    {t(
+                      'exercises.sortableExerciseItem.doubleProgression',
+                      'Double Progression'
+                    )}
+                  </option>
+                  <option value="manual">
+                    {t(
+                      'exercises.sortableExerciseItem.manualNoOverload',
+                      'Manual (No Overload)'
+                    )}
+                  </option>
+                </select>
+              </div>
+
+              {progressionMode !== 'manual' && (
+                <div className="space-y-1">
+                  <Label className="text-[11px] font-medium text-muted-foreground block">
+                    {isDoubleProgression
+                      ? t(
+                          'exercises.sortableExerciseItem.repRange',
+                          'Rep Range / Set'
+                        )
+                      : progressionMode === 'fixed'
+                        ? t(
+                            'exercises.sortableExerciseItem.targetRepsSet',
+                            'Target Reps / Set'
+                          )
+                        : t(
+                            'exercises.sortableExerciseItem.repGoalTotal',
+                            'Rep Goal (Total)'
+                          )}
+                  </Label>
+                  {isDoubleProgression ? (
+                    <div className="flex items-center gap-1">
+                      <Input
+                        type="number"
+                        min={1}
+                        max={REP_RANGE_MIN_MAX}
+                        step={1}
+                        className="h-9 text-xs bg-background/80"
+                        aria-label={t(
+                          'exercises.sortableExerciseItem.repRangeMin',
+                          'Bottom of the range'
+                        )}
+                        placeholder={String(
+                          doubleProgressionBottom(parsedRepGoal(), null)
+                        )}
+                        value={repRangeMin}
+                        onChange={(e) => {
+                          setRepRangeMin(e.target.value);
+                          commitRepRangeMin(e.target.value, parsedRepGoal());
+                        }}
+                        onBlur={() =>
+                          setRepRangeMin(
+                            optionalText(
+                              commitRepRangeMin(repRangeMin, parsedRepGoal())
+                            )
+                          )
+                        }
+                      />
+                      <span className="text-xs text-muted-foreground">–</span>
+                      <Input
+                        type="number"
+                        className="h-9 text-xs bg-background/80"
+                        aria-label={t(
+                          'exercises.sortableExerciseItem.repRangeMax',
+                          'Top of the range'
+                        )}
+                        placeholder={String(
+                          DEFAULT_DOUBLE_PROGRESSION_REP_RANGE.max
+                        )}
+                        value={repGoal}
+                        onChange={(e) => handleRepGoalChange(e.target.value)}
+                        onBlur={handleRepRangeTopBlur}
+                      />
+                    </div>
+                  ) : (
+                    <Input
+                      type="number"
+                      className="h-9 text-xs bg-background/80"
+                      placeholder="e.g. 24"
+                      value={repGoal}
+                      onChange={(e) => handleRepGoalChange(e.target.value)}
+                    />
+                  )}
+                </div>
+              )}
+
+              {isDoubleProgression && (
+                <div className="space-y-1">
+                  <Label
+                    htmlFor={`rep-step-${sortableId}`}
+                    className="text-[11px] font-medium text-muted-foreground block"
+                  >
+                    {t(
+                      'exercises.sortableExerciseItem.repStep',
+                      'Rep step / session'
+                    )}
+                  </Label>
+                  <Input
+                    id={`rep-step-${sortableId}`}
+                    type="number"
+                    min={1}
+                    max={REP_STEP_MAX}
+                    step={1}
+                    className="h-9 text-xs bg-background/80"
+                    placeholder={String(DEFAULT_DOUBLE_PROGRESSION_REP_STEP)}
+                    {...failureSettingInput('rep_step', repStep, setRepStep)}
+                  />
+                </div>
+              )}
+
+              {progressionMode !== 'manual' &&
+                progressionMode !== 'step_load' &&
+                !isDoubleProgression && (
+                  <div className="space-y-1">
+                    <Label className="text-[11px] font-medium text-muted-foreground block">
+                      {t(
+                        'exercises.sortableExerciseItem.incrementType',
+                        'Increment Type'
+                      )}
+                    </Label>
+                    <select
+                      className="h-9 w-full text-xs rounded-xl border border-border/70 bg-background/80 px-2.5 py-1 text-foreground disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      value={incrementType}
+                      onChange={(e) =>
+                        handleIncrementTypeChange(
+                          e.target.value as 'weight' | 'reps'
+                        )
+                      }
+                    >
+                      <option value="weight">
+                        {t(
+                          'exercises.sortableExerciseItem.weight',
+                          'Weight ({{weightUnit}})',
+                          { weightUnit }
+                        )}
+                      </option>
+                      <option value="reps">
+                        {t(
+                          'exercises.sortableExerciseItem.repsRepCount',
+                          'Reps (Rep Count)'
+                        )}
+                      </option>
+                    </select>
+                  </div>
+                )}
+
+              {progressionMode !== 'manual' && (
+                <div className="space-y-1">
+                  <Label className="text-[11px] font-medium text-muted-foreground block">
+                    {progressionMode === 'step_load' ||
+                    (incrementType === 'reps' && !isDoubleProgression)
+                      ? t(
+                          'exercises.sortableExerciseItem.incrementReps',
+                          'Increment (Reps)'
+                        )
+                      : t(
+                          'exercises.sortableExerciseItem.increment',
+                          'Increment ({{weightUnit}})',
+                          { weightUnit }
+                        )}
+                  </Label>
+                  <Input
+                    type="number"
+                    step="any"
+                    className="h-9 text-xs bg-background/80"
+                    placeholder="+5"
+                    value={incrementValue}
+                    onChange={(e) => handleIncrementValueChange(e.target.value)}
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end border-t border-border/40 pt-3">
+              {isWeightProgression && (
+                <div className="space-y-1">
+                  <Label
+                    htmlFor={`failures-allowed-${sortableId}`}
+                    className="text-[11px] font-medium text-muted-foreground block"
+                    title={
+                      isDoubleProgression
+                        ? t(
+                            'exercises.sortableExerciseItem.deloadHintDouble',
+                            'Misses in a row before a deload (0 = after the first miss, empty = just hold the weight). Missed: a set below the bottom, or no more reps than last time at this weight. A deload takes 5% off if left empty, and the reps keep climbing.'
+                          )
+                        : t(
+                            'exercises.sortableExerciseItem.deloadHint',
+                            'How many sessions in a row may miss the goal (holding the weight) before the next one drops by the deload percentage. 0 deloads after the first miss. Leave empty to just hold the weight.'
+                          )
+                    }
+                  >
+                    {t(
+                      'exercises.sortableExerciseItem.deloadAfterMisses',
+                      'Misses before deload'
+                    )}
+                  </Label>
+                  <div className="flex items-center gap-1">
+                    <Input
+                      id={`failures-allowed-${sortableId}`}
+                      type="number"
+                      min={0}
+                      max={FAILURES_ALLOWED_MAX}
+                      step={1}
+                      className="h-9 text-xs bg-background/80"
+                      placeholder={t(
+                        'workoutPresetForm.rampPlaceholder',
+                        'Off'
+                      )}
+                      {...failureSettingInput(
+                        'failures_allowed',
+                        failuresAllowed,
+                        setFailuresAllowed
+                      )}
+                    />
+                    <span className="text-xs text-muted-foreground">−</span>
+                    <Input
+                      type="number"
+                      min={DELOAD_PERCENT_MIN}
+                      max={DELOAD_PERCENT_MAX}
+                      step="any"
+                      className="h-9 w-16 shrink-0 text-xs bg-background/80"
+                      aria-label={t(
+                        'exercises.sortableExerciseItem.deloadPercent',
+                        'Deload %'
+                      )}
+                      placeholder={String(
+                        defaultDeloadPercentFor(progressionMode)
+                      )}
+                      disabled={failuresAllowed.trim() === ''}
+                      {...failureSettingInput(
+                        'deload_percent',
+                        deloadPercent,
+                        setDeloadPercent
+                      )}
+                    />
+                    <span className="text-xs text-muted-foreground">%</span>
+                  </div>
+                </div>
+              )}
+
+              {isWeightProgression && (
+                <div className="space-y-1">
+                  <Label
+                    htmlFor={`amrap-bonus-${sortableId}`}
+                    className="text-[11px] font-medium text-muted-foreground block"
+                    title={t(
+                      'exercises.sortableExerciseItem.amrapBonusHint',
+                      'When the last working set is an AMRAP set and reaches this many reps, the next increase is the increment times this multiple.'
+                    )}
+                  >
+                    {t(
+                      'exercises.sortableExerciseItem.amrapBonus',
+                      'AMRAP bonus at reps'
+                    )}
+                  </Label>
+                  <div className="flex items-center gap-1">
+                    <Input
+                      id={`amrap-bonus-${sortableId}`}
+                      type="number"
+                      min={1}
+                      max={AMRAP_BONUS_REPS_MAX}
+                      step={1}
+                      className="h-9 text-xs bg-background/80"
+                      placeholder={t(
+                        'workoutPresetForm.rampPlaceholder',
+                        'Off'
+                      )}
+                      {...failureSettingInput(
+                        'amrap_bonus_reps',
+                        amrapBonusReps,
+                        setAmrapBonusReps
+                      )}
+                    />
+                    <span className="text-xs text-muted-foreground">×</span>
+                    <Input
+                      type="number"
+                      min={FAILURE_SETTING_BOUNDS.amrap_bonus_multiplier.min}
+                      max={AMRAP_BONUS_MULTIPLIER_MAX}
+                      step={0.1}
+                      className="h-9 w-16 shrink-0 text-xs bg-background/80"
+                      aria-label={t(
+                        'exercises.sortableExerciseItem.amrapBonusMultiplier',
+                        'Increment multiple'
+                      )}
+                      placeholder={String(DEFAULT_AMRAP_BONUS_MULTIPLIER)}
+                      disabled={amrapBonusReps.trim() === ''}
+                      {...failureSettingInput(
+                        'amrap_bonus_multiplier',
+                        amrapBonusMultiplier,
+                        setAmrapBonusMultiplier
+                      )}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-1">
+                <Label className="text-[11px] font-medium text-muted-foreground block">
+                  {t(
+                    'exercises.sortableExerciseItem.supersetGroup',
+                    'Superset Group'
+                  )}
+                </Label>
+                <select
+                  className="h-9 w-full text-xs rounded-xl border border-border/70 bg-background/80 px-2.5 py-1 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  value={supersetGroup ? String(supersetGroup) : 'none'}
+                  onChange={(e) => handleSupersetChange(e.target.value)}
+                >
+                  <option value="none">
+                    {t(
+                      'exercises.sortableExerciseItem.soloNoSuperset',
+                      'Solo (No Superset)'
+                    )}
+                  </option>
+                  <option value="1">
+                    {t(
+                      'exercises.sortableExerciseItem.supersetABlue',
+                      'Superset A (Blue)'
+                    )}
+                  </option>
+                  <option value="2">
+                    {t(
+                      'exercises.sortableExerciseItem.supersetBPurple',
+                      'Superset B (Purple)'
+                    )}
+                  </option>
+                  <option value="3">
+                    {t(
+                      'exercises.sortableExerciseItem.supersetCGreen',
+                      'Superset C (Green)'
+                    )}
+                  </option>
+                  <option value="4">
+                    {t(
+                      'exercises.sortableExerciseItem.supersetDAmber',
+                      'Superset D (Amber)'
+                    )}
+                  </option>
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-[11px] font-medium text-muted-foreground block">
+                  {t(
+                    'exercises.sortableExerciseItem.equipmentBrand',
+                    'Equipment / Brand'
+                  )}
+                </Label>
+                <Input
+                  type="text"
+                  className="h-9 text-xs bg-background/80"
+                  placeholder={t(
+                    'exercises.sortableExerciseItem.eGHammerStrength',
+                    'e.g. Hammer Strength'
+                  )}
+                  value={equipmentBrand}
+                  onChange={(e) => handleEquipmentChange(e.target.value)}
+                />
+              </div>
+
+              {machinePicker}
+
+              {modality !== 'reps_only' && (
+                <div className="space-y-1">
+                  <Label
+                    htmlFor={`ramp-increment-${sortableId}`}
+                    className="text-[11px] font-medium text-muted-foreground block"
+                    title={t(
+                      'workoutPresetForm.rampHint',
+                      'Each working set after the first pre-fills this much heavier in the same workout; use a negative number to ramp down. Warm-up and drop sets are skipped.'
+                    )}
+                  >
+                    {t('workoutPresetForm.rampLabel', {
+                      defaultValue: 'Add per set (this workout, {{unit}})',
+                      unit: weightUnit === 'kg' ? 'kg' : 'lbs',
+                    })}
+                  </Label>
+                  <Input
+                    id={`ramp-increment-${sortableId}`}
+                    type="number"
+                    step="any"
+                    className="h-9 text-xs bg-background/80"
+                    placeholder={t('workoutPresetForm.rampPlaceholder', 'Off')}
+                    value={rampIncrement}
+                    onChange={(e) => handleRampIncrementChange(e.target.value)}
+                  />
+                </div>
+              )}
+            </div>
+
+            {isDoubleProgression && (
+              <p className="text-[11px] text-muted-foreground">
+                {t(
+                  'exercises.sortableExerciseItem.repStepHint',
+                  'Reps go up at most to the top of the range. RPE and RIR are saved for your reports but do not change these suggestions.'
+                )}
+              </p>
+            )}
+          </div>
+        )}
 
       {isWorkoutPreset && (
         <p className="text-[11px] text-muted-foreground italic px-7">

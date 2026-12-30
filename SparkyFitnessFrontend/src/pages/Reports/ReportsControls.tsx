@@ -14,6 +14,7 @@ import {
   Heart,
   GitCompareArrows,
   SlidersHorizontal,
+  Sparkles,
   type LucideIcon,
 } from 'lucide-react';
 import { filterByFeature, type FeatureKey } from '@workspace/shared';
@@ -61,6 +62,11 @@ const ReportsControls = ({
     icon: LucideIcon;
     feature?: FeatureKey;
   }[] = [
+    {
+      id: 'overview',
+      label: t('reports.weeklyReportTab', 'Weekly report'),
+      icon: Sparkles,
+    },
     {
       id: 'charts',
       label: t('reports.nutrientsTab', 'Nutrients'),

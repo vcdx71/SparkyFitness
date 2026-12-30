@@ -45,36 +45,37 @@ export default function ExerciseDistanceUnitField({
     m: t('exercise.distanceUnit.m', 'Meters (m)'),
   };
   return (
-    <div className="grid grid-cols-4 items-center gap-4">
-      <Label htmlFor={id} className="text-right">
+    <div className="space-y-1.5">
+      <Label
+        htmlFor={id}
+        className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+      >
         {t('exercise.distanceUnit.label', 'Distance unit')}
       </Label>
-      <div className="col-span-3 space-y-1">
-        <Select
-          value={value ?? ACCOUNT_UNIT}
-          onValueChange={(v) => onChange(isExerciseDistanceUnit(v) ? v : null)}
-        >
-          <SelectTrigger id={id}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ACCOUNT_UNIT}>
-              {t('exercise.distanceUnit.account', 'Same as my settings')}
+      <Select
+        value={value ?? ACCOUNT_UNIT}
+        onValueChange={(v) => onChange(isExerciseDistanceUnit(v) ? v : null)}
+      >
+        <SelectTrigger id={id}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ACCOUNT_UNIT}>
+            {t('exercise.distanceUnit.account', 'Same as my settings')}
+          </SelectItem>
+          {EXERCISE_DISTANCE_UNITS.map((unit) => (
+            <SelectItem key={unit} value={unit}>
+              {labels[unit]}
             </SelectItem>
-            {EXERCISE_DISTANCE_UNITS.map((unit) => (
-              <SelectItem key={unit} value={unit}>
-                {labels[unit]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <p className="text-xs text-muted-foreground">
-          {t(
-            'exercise.distanceUnit.hint',
-            "This exercise's distance is typed and shown in this unit. Logged distances do not change."
-          )}
-        </p>
-      </div>
+          ))}
+        </SelectContent>
+      </Select>
+      <p className="text-xs text-muted-foreground">
+        {t(
+          'exercise.distanceUnit.hint',
+          "This exercise's distance is typed and shown in this unit. Logged distances do not change."
+        )}
+      </p>
     </div>
   );
 }

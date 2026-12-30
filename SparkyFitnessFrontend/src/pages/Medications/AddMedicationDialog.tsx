@@ -711,8 +711,13 @@ export default function AddMedicationDialog({
         )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>
+        <DialogHeader className="pb-2 border-b border-border/60">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+            {isSupplement
+              ? t('medications.cabinet.supplementEyebrow', 'Supplement')
+              : t('medications.cabinet.prescriptionEyebrow', 'Medication')}
+          </p>
+          <DialogTitle className="text-xl font-bold tracking-tight">
             {isSupplement
               ? isEdit
                 ? t('medications.cabinet.editSupplement', 'Edit supplement')
@@ -722,7 +727,7 @@ export default function AddMedicationDialog({
                 : t('medications.cabinet.addMed', 'Add medication')}
           </DialogTitle>
         </DialogHeader>
-        <div className="space-y-4">
+        <div className="space-y-4 rounded-2xl border border-border/70 bg-muted/15 p-4 sm:p-5">
           <div className="space-y-2">
             <Label htmlFor="med-name">
               {t('medications.cabinet.name', 'Name')}
@@ -1538,8 +1543,9 @@ export default function AddMedicationDialog({
             )}
           </div>
         </div>
-        <DialogFooter>
+        <DialogFooter className="border-t border-border/60 pt-4">
           <Button
+            className="rounded-full px-5"
             onClick={() => void handleSave()}
             disabled={
               !name.trim() ||

@@ -25,7 +25,8 @@ import {
 } from '@workspace/shared';
 import type { MedicationDetail } from '@/types/medications';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import { Input } from '@/components/ui/input';
 import { DateTimeInput } from '@/components/ui/TimeInput';
 import { Label } from '@/components/ui/label';
@@ -523,7 +524,7 @@ export default function SymptomLogForm({
         </div>
         {choice.sections.timing && (
           <div
-            className="inline-flex rounded-lg bg-muted p-0.5"
+            className="inline-flex rounded-full border border-border/70 bg-muted/50 p-1"
             role="group"
             aria-label={t('symptoms.form.kind', 'Kind of entry')}
           >
@@ -534,9 +535,9 @@ export default function SymptomLogForm({
                 aria-pressed={mode === m}
                 onClick={() => setMode(m)}
                 className={cn(
-                  'rounded-md px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   mode === m
-                    ? 'bg-background font-semibold shadow-sm'
+                    ? 'bg-card text-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'
                 )}
               >
@@ -1050,13 +1051,23 @@ export default function SymptomLogForm({
         )}
       </div>
 
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-2 border-t border-border/50 pt-4">
         {onDone && (
-          <Button type="button" variant="outline" onClick={onDone}>
+          <Button
+            type="button"
+            variant="outline"
+            className="rounded-full"
+            onClick={onDone}
+          >
             {t('symptoms.form.cancel', 'Cancel')}
           </Button>
         )}
-        <Button type="button" onClick={handleSave} disabled={saving}>
+        <Button
+          type="button"
+          className="rounded-full px-5"
+          onClick={handleSave}
+          disabled={saving}
+        >
           {saving
             ? t('symptoms.form.saving', 'Saving…')
             : isEdit
@@ -1072,12 +1083,15 @@ export default function SymptomLogForm({
   if (variant === 'plain') return form;
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="text-lg">
-          {t('symptoms.form.title', 'Log a symptom')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>{form}</CardContent>
+      <CardContent className="p-5 sm:p-6 space-y-5">
+        <SectionHeader
+          icon={Plus}
+          tone="primary"
+          eyebrow={t('symptoms.form.eyebrow', 'New Entry')}
+          title={t('symptoms.form.title', 'Log a symptom')}
+        />
+        {form}
+      </CardContent>
     </Card>
   );
 }

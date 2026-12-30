@@ -6,15 +6,12 @@ import {
   Info,
   ArrowUp,
   ArrowDown,
+  Activity,
+  CalendarDays,
 } from 'lucide-react';
 import { getSymptomPatternHints, addDays } from '@workspace/shared';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import type { MedicationEntry } from '@/types/medications';
 import type { SharedSymptomEntry } from '@workspace/shared';
 import {
@@ -198,18 +195,17 @@ export default function SymptomHistoryCalendar({
     <div className="space-y-6">
       {/* GI sub-tracker */}
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base font-semibold">
-            {t('medications.gi.title', 'GI sub-tracker')}
-          </CardTitle>
-          <CardDescription>
-            {t(
+        <CardContent className="p-5 space-y-4">
+          <SectionHeader
+            icon={Activity}
+            tone="emerald"
+            eyebrow={t('medications.gi.eyebrow', '30-Day Digest')}
+            title={t('medications.gi.title', 'GI sub-tracker')}
+            description={t(
               'medications.gi.subtitle',
               'Per-week rates over the last 30 days'
             )}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+          />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               {
@@ -217,8 +213,7 @@ export default function SymptomHistoryCalendar({
                 value: giStats.nausea,
                 Icon: GI_TILE_ICONS.nausea,
                 series: giSeries.nausea,
-                grad: 'from-emerald-50 to-white dark:from-emerald-950/40 dark:to-transparent',
-                chip: 'bg-emerald-100 dark:bg-emerald-900/50',
+                chip: 'bg-emerald-500/12',
                 num: 'text-emerald-600 dark:text-emerald-400',
               },
               {
@@ -226,8 +221,7 @@ export default function SymptomHistoryCalendar({
                 value: giStats.vomiting,
                 Icon: GI_TILE_ICONS.vomiting,
                 series: giSeries.vomiting,
-                grad: 'from-violet-50 to-white dark:from-violet-950/40 dark:to-transparent',
-                chip: 'bg-violet-100 dark:bg-violet-900/50',
+                chip: 'bg-violet-500/12',
                 num: 'text-violet-600 dark:text-violet-400',
               },
               {
@@ -235,9 +229,8 @@ export default function SymptomHistoryCalendar({
                 value: giStats.reflux,
                 Icon: GI_TILE_ICONS.reflux,
                 series: giSeries.reflux,
-                grad: 'from-orange-50 to-white dark:from-orange-950/40 dark:to-transparent',
-                chip: 'bg-orange-100 dark:bg-orange-900/50',
-                num: 'text-orange-600 dark:text-orange-400',
+                chip: 'bg-amber-500/12',
+                num: 'text-amber-600 dark:text-amber-400',
               },
               {
                 label: t('medications.gi.avgBristol', 'Avg Bristol'),
@@ -245,8 +238,7 @@ export default function SymptomHistoryCalendar({
                 Icon: GI_TILE_ICONS.bristol,
                 series: giSeries.bristol,
                 neutral: true,
-                grad: 'from-sky-50 to-white dark:from-sky-950/40 dark:to-transparent',
-                chip: 'bg-sky-100 dark:bg-sky-900/50',
+                chip: 'bg-sky-500/12',
                 num: 'text-sky-600 dark:text-sky-400',
               },
             ].map((tile) => {
@@ -257,11 +249,11 @@ export default function SymptomHistoryCalendar({
               return (
                 <div
                   key={tile.label}
-                  className={`relative overflow-hidden rounded-xl border bg-gradient-to-br ${tile.grad} p-3`}
+                  className="relative overflow-hidden rounded-xl border border-border/60 bg-muted/20 p-3.5"
                 >
                   {!tile.neutral && trend !== 'flat' && (
                     <span
-                      className={`absolute right-2 top-2 ${trend === 'up' ? 'text-red-500' : 'text-emerald-500'}`}
+                      className={`absolute right-2.5 top-2.5 ${trend === 'up' ? 'text-rose-500' : 'text-emerald-500'}`}
                       title={
                         trend === 'up'
                           ? t(
@@ -282,7 +274,7 @@ export default function SymptomHistoryCalendar({
                     </span>
                   )}
                   <div
-                    className={`mb-1.5 inline-flex h-8 w-8 items-center justify-center rounded-full ${tile.chip}`}
+                    className={`mb-2 inline-flex h-8 w-8 items-center justify-center rounded-xl ${tile.chip}`}
                   >
                     <tile.Icon className={`h-4 w-4 ${tile.num}`} />
                   </div>
@@ -308,74 +300,78 @@ export default function SymptomHistoryCalendar({
 
       {/* Pattern Hints Card */}
       {patternHints.length > 0 && (
-        <Card className="border-amber-200 bg-amber-50/15">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base font-semibold flex items-center gap-2">
-              <ShieldAlert className="h-4.5 w-4.5 text-amber-500 animate-pulse" />{' '}
-              {t('medications.insights.title', 'Side-Effect Insights & Hints')}
-            </CardTitle>
-            <CardDescription>
-              {t(
+        <Card className="border-amber-500/25">
+          <CardContent className="p-5 space-y-4">
+            <SectionHeader
+              icon={ShieldAlert}
+              tone="amber"
+              eyebrow={t('medications.insights.eyebrow', 'Correlations')}
+              title={t(
+                'medications.insights.title',
+                'Side-Effect Insights & Hints'
+              )}
+              description={t(
                 'medications.insights.subtitle',
                 'Pharmacokinetic correlations overlaying recent dose timings'
               )}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2.5">
-            {patternHints.map((hint, idx) => (
-              <div
-                key={idx}
-                className={`p-3 rounded-lg border text-sm flex gap-3 ${
-                  hint.severityLevel === 'high'
-                    ? 'bg-red-50/30 border-red-200 text-red-800'
-                    : 'bg-amber-50/40 border-amber-200 text-amber-900'
-                }`}
-              >
-                <AlertCircle
-                  className={`h-5 w-5 shrink-0 ${hint.severityLevel === 'high' ? 'text-red-500' : 'text-amber-500'}`}
-                />
-                <div>
-                  <p className="font-semibold text-xs leading-none capitalize mb-1">
-                    {t('medications.insights.symptomCorrelation', {
-                      defaultValue: '{{symptom}} Correlation',
-                      symptom: t(
-                        `medications.symptomNames.${hint.symptomName}`,
-                        hint.symptomName.replace(/_/g, ' ')
-                      ),
-                    })}
-                  </p>
-                  <p className="text-xs leading-relaxed">{hint.message}</p>
+            />
+            <div className="space-y-2.5">
+              {patternHints.map((hint, idx) => (
+                <div
+                  key={idx}
+                  className={`p-3.5 rounded-xl border text-sm flex gap-3 ${
+                    hint.severityLevel === 'high'
+                      ? 'bg-rose-500/10 border-rose-500/25 text-rose-700 dark:text-rose-300'
+                      : 'bg-amber-500/10 border-amber-500/25 text-amber-800 dark:text-amber-300'
+                  }`}
+                >
+                  <AlertCircle
+                    className={`h-4 w-4 mt-0.5 shrink-0 ${hint.severityLevel === 'high' ? 'text-rose-500' : 'text-amber-500'}`}
+                  />
+                  <div>
+                    <p className="font-semibold text-xs leading-none capitalize mb-1">
+                      {t('medications.insights.symptomCorrelation', {
+                        defaultValue: '{{symptom}} Correlation',
+                        symptom: t(
+                          `medications.symptomNames.${hint.symptomName}`,
+                          hint.symptomName.replace(/_/g, ' ')
+                        ),
+                      })}
+                    </p>
+                    <p className="text-xs leading-relaxed opacity-90">
+                      {hint.message}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
-            <p className="text-[10px] text-muted-foreground italic flex items-center gap-1 mt-1">
-              <Info className="h-3 w-3" />{' '}
-              {t(
-                'medications.insights.disclaimer',
-                'Insights are calculated over a rolling 30-day window. These are educational estimations, not clinical advice.'
-              )}
-            </p>
+              ))}
+              <p className="text-[11px] text-muted-foreground flex items-center gap-1.5 pt-1">
+                <Info className="h-3.5 w-3.5 shrink-0" />
+                {t(
+                  'medications.insights.disclaimer',
+                  'Insights are calculated over a rolling 30-day window. These are educational estimations, not clinical advice.'
+                )}
+              </p>
+            </div>
           </CardContent>
         </Card>
       )}
 
       {/* Symptom History Calendar */}
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base font-semibold">
-            {t(
+        <CardContent className="p-5 space-y-4">
+          <SectionHeader
+            icon={CalendarDays}
+            tone="rose"
+            eyebrow={t('medications.symptoms.calendarEyebrow', 'Last 30 Days')}
+            title={t(
               'medications.symptoms.calendarTitle',
               'Symptom Activity Calendar'
             )}
-          </CardTitle>
-          <CardDescription>
-            {t(
+            description={t(
               'medications.symptoms.calendarDescription',
               'Symptom logging frequency and severity over the past 30 days'
             )}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+          />
           <div className="grid grid-cols-10 gap-2">
             {calendarDays.map((day) => {
               const sev = day.maxSeverity;

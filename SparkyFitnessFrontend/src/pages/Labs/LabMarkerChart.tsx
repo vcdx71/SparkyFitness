@@ -66,13 +66,25 @@ const LabMarkerChart = ({ points, unit, low, high }: LabMarkerChartProps) => {
     <div className="w-full" data-testid="lab-marker-chart">
       <div className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={points} margin={{ top: 8, right: 16, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="day" tick={{ fontSize: 12 }} />
+          <LineChart data={points} margin={{ top: 12, right: 16, bottom: 0 }}>
+            <CartesianGrid
+              strokeDasharray="3 3"
+              vertical={false}
+              stroke="hsl(var(--border))"
+              strokeOpacity={0.55}
+            />
+            <XAxis
+              dataKey="day"
+              tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
+              axisLine={false}
+              tickLine={false}
+            />
             <YAxis
-              tick={{ fontSize: 12 }}
+              tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
               domain={['auto', 'auto']}
               tickFormatter={labNumber}
+              axisLine={false}
+              tickLine={false}
             />
             {(low !== null || high !== null) && (
               // A missing y1 is drawn from the top of the plot and a missing y2
@@ -81,19 +93,20 @@ const LabMarkerChart = ({ points, unit, low, high }: LabMarkerChartProps) => {
               <ReferenceArea
                 y1={high ?? undefined}
                 y2={low ?? undefined}
-                fill="currentColor"
-                fillOpacity={0.08}
+                fill="#10b981"
+                fillOpacity={0.12}
                 ifOverflow="extendDomain"
               />
             )}
             <Tooltip
               contentStyle={{
-                backgroundColor: 'hsl(var(--background))',
+                backgroundColor: 'hsl(var(--popover))',
                 borderColor: 'hsl(var(--border))',
-                color: 'hsl(var(--foreground))',
+                borderRadius: '0.75rem',
+                color: 'hsl(var(--popover-foreground))',
               }}
-              labelStyle={{ color: 'hsl(var(--foreground))' }}
-              itemStyle={{ color: 'hsl(var(--foreground))' }}
+              labelStyle={{ color: 'hsl(var(--popover-foreground))' }}
+              itemStyle={{ color: 'hsl(var(--popover-foreground))' }}
               formatter={(value, _name, item) => {
                 const fasting = (item?.payload as LabHistoryPoint | undefined)
                   ?.fasting;
@@ -116,7 +129,7 @@ const LabMarkerChart = ({ points, unit, low, high }: LabMarkerChartProps) => {
               type="monotone"
               dataKey="value"
               stroke="hsl(var(--primary))"
-              strokeWidth={2}
+              strokeWidth={2.5}
               dot={<FastingDot />}
               activeDot={{ r: 5 }}
               isAnimationActive={false}

@@ -92,292 +92,338 @@ export default function AddCustomExerciseForm({
   } = form;
 
   return (
-    <div className="grid gap-4 rounded-2xl border border-border/70 bg-muted/15 p-4 sm:p-5 mt-3">
-      {/* Name */}
-      <div className="grid grid-cols-4 items-center gap-4">
-        <Label htmlFor="name" className="text-right">
-          {t('exercise.addExerciseDialog.nameLabel', 'Name')}
-        </Label>
-        <Input
-          id="name"
-          value={newExerciseName}
-          onChange={(e) => setNewExerciseName(e.target.value)}
-          className="col-span-3"
-        />
-      </div>
+    <div className="space-y-5 mt-3">
+      {/* Section 1: Basics */}
+      <div className="rounded-2xl border border-border/65 bg-muted/20 p-4 sm:p-5 space-y-4">
+        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+          {t('exercise.addExerciseDialog.basicsSection', 'Basics')}
+        </p>
 
-      {/* Category */}
-      <div className="grid grid-cols-4 items-center gap-4">
-        <Label htmlFor="category" className="text-right">
-          {t('exercise.addExerciseDialog.categoryLabel', 'Category')}
-        </Label>
-        <Select
-          onValueChange={setNewExerciseCategory}
-          defaultValue={newExerciseCategory}
-        >
-          <SelectTrigger className="col-span-3">
-            <SelectValue
+        <div className="space-y-1.5">
+          <Label
+            htmlFor="name"
+            className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+          >
+            {t('exercise.addExerciseDialog.nameLabel', 'Name')}
+          </Label>
+          <Input
+            id="name"
+            value={newExerciseName}
+            onChange={(e) => setNewExerciseName(e.target.value)}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="category"
+              className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+            >
+              {t('exercise.addExerciseDialog.categoryLabel', 'Category')}
+            </Label>
+            <Select
+              onValueChange={setNewExerciseCategory}
+              defaultValue={newExerciseCategory}
+            >
+              <SelectTrigger id="category">
+                <SelectValue
+                  placeholder={t(
+                    'exercise.addExerciseDialog.selectCategoryPlaceholder',
+                    'Select a category'
+                  )}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {EXERCISE_CATEGORIES.map(
+                  ({ value, labelKey, defaultLabel }) => (
+                    <SelectItem key={value} value={value}>
+                      {t(labelKey, defaultLabel)}
+                    </SelectItem>
+                  )
+                )}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="modality"
+              className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+            >
+              {t('exercise.addExerciseDialog.modalityLabel', 'Tracking type')}
+            </Label>
+            <Select
+              value={newExerciseModality}
+              onValueChange={(v) => {
+                if (isExerciseModality(v)) setNewExerciseModality(v);
+              }}
+            >
+              <SelectTrigger id="modality">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {EXERCISE_MODALITY_OPTIONS.map(
+                  ({ value, labelKey, defaultLabel }) => (
+                    <SelectItem key={value} value={value}>
+                      {t(labelKey, defaultLabel)}
+                    </SelectItem>
+                  )
+                )}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="calories"
+              className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+            >
+              {t(
+                'exercise.addExerciseDialog.caloriesPerHourWithUnit',
+                'Calories/Hour ({{unit}})',
+                { unit: getEnergyUnitString(energyUnit) }
+              )}
+            </Label>
+            <Input
+              id="calories"
+              type="number"
+              value={shownEnergyInput(
+                manualCaloriesPerHour !== undefined
+                  ? manualCaloriesPerHour
+                  : newExerciseCalories,
+                energyUnit
+              ).toString()}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setManualCaloriesPerHour(
+                  raw === ''
+                    ? undefined
+                    : Number(kcalFromEnergyInput(Number(raw), energyUnit))
+                );
+              }}
               placeholder={t(
-                'exercise.addExerciseDialog.selectCategoryPlaceholder',
-                'Select a category'
+                'exercises.addCustomExerciseForm.calculated300',
+                'Calculated: 300'
               )}
             />
-          </SelectTrigger>
-          <SelectContent>
-            {EXERCISE_CATEGORIES.map(({ value, labelKey, defaultLabel }) => (
-              <SelectItem key={value} value={value}>
-                {t(labelKey, defaultLabel)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+            <p className="text-xs text-muted-foreground">
+              {t(
+                'exercise.addExerciseDialog.caloriesPerHourHintWithUnit',
+                'Leave blank to use system calculated calories per hour ({{newExerciseCalories}} {{unit}}/hour).',
+                {
+                  newExerciseCalories: shownEnergyInput(
+                    newExerciseCalories,
+                    energyUnit
+                  ),
+                  unit: getEnergyUnitString(energyUnit),
+                }
+              )}
+            </p>
+          </div>
 
-      {/* Tracking type */}
-      <div className="grid grid-cols-4 items-center gap-4">
-        <Label htmlFor="modality" className="text-right">
-          {t('exercise.addExerciseDialog.modalityLabel', 'Tracking type')}
-        </Label>
-        <Select
-          value={newExerciseModality}
-          onValueChange={(v) => {
-            if (isExerciseModality(v)) setNewExerciseModality(v);
-          }}
-        >
-          <SelectTrigger id="modality" className="col-span-3">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {EXERCISE_MODALITY_OPTIONS.map(
-              ({ value, labelKey, defaultLabel }) => (
-                <SelectItem key={value} value={value}>
-                  {t(labelKey, defaultLabel)}
-                </SelectItem>
-              )
-            )}
-          </SelectContent>
-        </Select>
-      </div>
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="health-activity-type"
+              className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+            >
+              {t(
+                'exercise.addExerciseDialog.healthActivityTypeLabel',
+                'Health activity type'
+              )}
+            </Label>
+            <HealthActivityTypeSelect
+              id="health-activity-type"
+              value={newExerciseHealthActivityType}
+              onChange={setNewExerciseHealthActivityType}
+              exercise={{
+                name: newExerciseName,
+                category: newExerciseCategory,
+                modality: newExerciseModality,
+              }}
+            />
+            <p className="text-xs text-muted-foreground">
+              {t(
+                'exercise.addExerciseDialog.healthActivityTypeHint',
+                'Used when the mobile app writes your workouts to Apple Health or Health Connect.'
+              )}
+            </p>
+          </div>
+        </div>
 
-      {/* Health activity type (#1750) */}
-      <div className="grid grid-cols-4 items-start gap-4">
-        <Label htmlFor="health-activity-type" className="text-right pt-2">
-          {t(
-            'exercise.addExerciseDialog.healthActivityTypeLabel',
-            'Health activity type'
-          )}
-        </Label>
-        <div className="col-span-3 space-y-1">
-          <HealthActivityTypeSelect
-            id="health-activity-type"
-            value={newExerciseHealthActivityType}
-            onChange={setNewExerciseHealthActivityType}
-            exercise={{
-              name: newExerciseName,
-              category: newExerciseCategory,
-              modality: newExerciseModality,
-            }}
-          />
-          <p className="text-xs text-muted-foreground">
-            {t(
-              'exercise.addExerciseDialog.healthActivityTypeHint',
-              'Used when the mobile app writes your workouts to Apple Health or Health Connect.'
-            )}
-          </p>
+        <ExerciseLoadConventionField
+          id="load-convention"
+          modality={newExerciseModality}
+          value={newExerciseLoadConvention}
+          onChange={setNewExerciseLoadConvention}
+        />
+        <ExerciseDistanceUnitField
+          id="distance-unit"
+          modality={newExerciseModality}
+          value={newExerciseDistanceUnit}
+          onChange={setNewExerciseDistanceUnit}
+        />
+        <BodyweightPercentageField
+          id="bodyweight-percentage"
+          modality={newExerciseModality}
+          value={newExerciseBodyweightPercentage}
+          onChange={setNewExerciseBodyweightPercentage}
+          layout="stacked"
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="description"
+              className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+            >
+              {t('exercise.addExerciseDialog.descriptionLabel', 'Description')}
+            </Label>
+            <Textarea
+              id="description"
+              className="min-h-[72px] resize-none"
+              value={newExerciseDescription}
+              onChange={(e) => setNewExerciseDescription(e.target.value)}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="source"
+              className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+            >
+              {t('exercise.addExerciseDialog.sourceLabel', 'Source')}
+            </Label>
+            <Input
+              id="source"
+              value={newExerciseSource}
+              onChange={(e) => setNewExerciseSource(e.target.value)}
+            />
+          </div>
         </div>
       </div>
-      <ExerciseLoadConventionField
-        id="load-convention"
-        modality={newExerciseModality}
-        value={newExerciseLoadConvention}
-        onChange={setNewExerciseLoadConvention}
-      />
-      <ExerciseDistanceUnitField
-        id="distance-unit"
-        modality={newExerciseModality}
-        value={newExerciseDistanceUnit}
-        onChange={setNewExerciseDistanceUnit}
-      />
-      <BodyweightPercentageField
-        id="bodyweight-percentage"
-        modality={newExerciseModality}
-        value={newExerciseBodyweightPercentage}
-        onChange={setNewExerciseBodyweightPercentage}
-        layout="row"
-      />
 
-      {/* Calories */}
-      <div className="grid grid-cols-4 items-center gap-4">
-        <Label htmlFor="calories" className="text-right">
+      {/* Section 2: Mechanics & Muscles */}
+      <div className="rounded-2xl border border-border/65 bg-muted/20 p-4 sm:p-5 space-y-4">
+        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
           {t(
-            'exercise.addExerciseDialog.caloriesPerHourWithUnit',
-            'Calories/Hour ({{unit}})',
-            { unit: getEnergyUnitString(energyUnit) }
-          )}
-        </Label>
-        <Input
-          id="calories"
-          type="number"
-          value={shownEnergyInput(
-            manualCaloriesPerHour !== undefined
-              ? manualCaloriesPerHour
-              : newExerciseCalories,
-            energyUnit
-          ).toString()}
-          onChange={(e) => {
-            const raw = e.target.value;
-            setManualCaloriesPerHour(
-              raw === ''
-                ? undefined
-                : Number(kcalFromEnergyInput(Number(raw), energyUnit))
-            );
-          }}
-          placeholder={t(
-            'exercises.addCustomExerciseForm.calculated300',
-            'Calculated: 300'
-          )}
-          className="col-span-3"
-        />
-        <p className="col-span-4 text-xs text-muted-foreground">
-          {t(
-            'exercise.addExerciseDialog.caloriesPerHourHintWithUnit',
-            'Leave blank to use system calculated calories per hour ({{newExerciseCalories}} {{unit}}/hour).',
-            {
-              newExerciseCalories: shownEnergyInput(
-                newExerciseCalories,
-                energyUnit
-              ),
-              unit: getEnergyUnitString(energyUnit),
-            }
+            'exercise.addExerciseDialog.mechanicsSection',
+            'Mechanics & Muscles'
           )}
         </p>
-      </div>
 
-      {/* Description */}
-      <div className="grid grid-cols-4 items-start gap-4">
-        <Label htmlFor="description" className="text-right mt-1">
-          {t('exercise.addExerciseDialog.descriptionLabel', 'Description')}
-        </Label>
-        <Textarea
-          id="description"
-          value={newExerciseDescription}
-          onChange={(e) => setNewExerciseDescription(e.target.value)}
-          className="col-span-3"
-        />
-      </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="force"
+              className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+            >
+              {t('exercise.addExerciseDialog.forceLabel', 'Force')}
+            </Label>
+            <Select
+              onValueChange={setNewExerciseForce}
+              defaultValue={newExerciseForce}
+            >
+              <SelectTrigger id="force">
+                <SelectValue
+                  placeholder={t(
+                    'exercise.addExerciseDialog.selectForcePlaceholder',
+                    'Select force'
+                  )}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="pull">
+                  {t('exercise.addExerciseDialog.forcePull', 'Pull')}
+                </SelectItem>
+                <SelectItem value="push">
+                  {t('exercise.addExerciseDialog.forcePush', 'Push')}
+                </SelectItem>
+                <SelectItem value="static">
+                  {t('exercise.addExerciseDialog.forceStatic', 'Static')}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-      {/* Source */}
-      <div className="grid grid-cols-4 items-center gap-4">
-        <Label htmlFor="source" className="text-right">
-          {t('exercise.addExerciseDialog.sourceLabel', 'Source')}
-        </Label>
-        <Input
-          id="source"
-          value={newExerciseSource}
-          onChange={(e) => setNewExerciseSource(e.target.value)}
-          className="col-span-3"
-        />
-      </div>
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="level"
+              className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+            >
+              {t('exercise.addExerciseDialog.levelLabel', 'Level')}
+            </Label>
+            <Select
+              onValueChange={setNewExerciseLevel}
+              defaultValue={newExerciseLevel}
+            >
+              <SelectTrigger id="level">
+                <SelectValue
+                  placeholder={t(
+                    'exercise.addExerciseDialog.selectLevelPlaceholder',
+                    'Select level'
+                  )}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="beginner">
+                  {t('exercise.addExerciseDialog.levelBeginner', 'Beginner')}
+                </SelectItem>
+                <SelectItem value="intermediate">
+                  {t(
+                    'exercise.addExerciseDialog.levelIntermediate',
+                    'Intermediate'
+                  )}
+                </SelectItem>
+                <SelectItem value="expert">
+                  {t('exercise.addExerciseDialog.levelExpert', 'Expert')}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-      {/* Force */}
-      <div className="grid grid-cols-4 items-center gap-4">
-        <Label htmlFor="force" className="text-right">
-          {t('exercise.addExerciseDialog.forceLabel', 'Force')}
-        </Label>
-        <Select
-          onValueChange={setNewExerciseForce}
-          defaultValue={newExerciseForce}
-        >
-          <SelectTrigger className="col-span-3">
-            <SelectValue
-              placeholder={t(
-                'exercise.addExerciseDialog.selectForcePlaceholder',
-                'Select force'
-              )}
-            />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="pull">
-              {t('exercise.addExerciseDialog.forcePull', 'Pull')}
-            </SelectItem>
-            <SelectItem value="push">
-              {t('exercise.addExerciseDialog.forcePush', 'Push')}
-            </SelectItem>
-            <SelectItem value="static">
-              {t('exercise.addExerciseDialog.forceStatic', 'Static')}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="mechanic"
+              className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+            >
+              {t('exercise.addExerciseDialog.mechanicLabel', 'Mechanic')}
+            </Label>
+            <Select
+              onValueChange={setNewExerciseMechanic}
+              defaultValue={newExerciseMechanic}
+            >
+              <SelectTrigger id="mechanic">
+                <SelectValue
+                  placeholder={t(
+                    'exercise.addExerciseDialog.selectMechanicPlaceholder',
+                    'Select mechanic'
+                  )}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="isolation">
+                  {t(
+                    'exercise.addExerciseDialog.mechanicIsolation',
+                    'Isolation'
+                  )}
+                </SelectItem>
+                <SelectItem value="compound">
+                  {t('exercise.addExerciseDialog.mechanicCompound', 'Compound')}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
 
-      {/* Level */}
-      <div className="grid grid-cols-4 items-center gap-4">
-        <Label htmlFor="level" className="text-right">
-          {t('exercise.addExerciseDialog.levelLabel', 'Level')}
-        </Label>
-        <Select
-          onValueChange={setNewExerciseLevel}
-          defaultValue={newExerciseLevel}
-        >
-          <SelectTrigger className="col-span-3">
-            <SelectValue
-              placeholder={t(
-                'exercise.addExerciseDialog.selectLevelPlaceholder',
-                'Select level'
-              )}
-            />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="beginner">
-              {t('exercise.addExerciseDialog.levelBeginner', 'Beginner')}
-            </SelectItem>
-            <SelectItem value="intermediate">
-              {t(
-                'exercise.addExerciseDialog.levelIntermediate',
-                'Intermediate'
-              )}
-            </SelectItem>
-            <SelectItem value="expert">
-              {t('exercise.addExerciseDialog.levelExpert', 'Expert')}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      {/* Mechanic */}
-      <div className="grid grid-cols-4 items-center gap-4">
-        <Label htmlFor="mechanic" className="text-right">
-          {t('exercise.addExerciseDialog.mechanicLabel', 'Mechanic')}
-        </Label>
-        <Select
-          onValueChange={setNewExerciseMechanic}
-          defaultValue={newExerciseMechanic}
-        >
-          <SelectTrigger className="col-span-3">
-            <SelectValue
-              placeholder={t(
-                'exercise.addExerciseDialog.selectMechanicPlaceholder',
-                'Select mechanic'
-              )}
-            />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="isolation">
-              {t('exercise.addExerciseDialog.mechanicIsolation', 'Isolation')}
-            </SelectItem>
-            <SelectItem value="compound">
-              {t('exercise.addExerciseDialog.mechanicCompound', 'Compound')}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      {/* Equipment */}
-      <div className="grid grid-cols-4 items-start gap-4">
-        <Label htmlFor="equipment" className="text-right mt-1">
-          {t('exercise.addExerciseDialog.equipmentLabel', 'Equipment')}
-        </Label>
-        <div className="col-span-3">
+        <div className="space-y-1.5">
+          <Label
+            htmlFor="equipment"
+            className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+          >
+            {t('exercise.addExerciseDialog.equipmentLabel', 'Equipment')}
+          </Label>
           <TagInput
             id="equipment"
             value={newExerciseEquipment}
@@ -388,80 +434,91 @@ export default function AddCustomExerciseForm({
             isCanonical={isCanonicalEquipment}
           />
         </div>
-      </div>
 
-      <ExerciseEquipmentLinkField
-        id="equipment-link"
-        value={form.equipmentLink.choice}
-        onChange={form.equipmentLink.setChoice}
-      />
-
-      {/* Primary Muscles */}
-      <div className="grid grid-cols-4 items-start gap-4">
-        <Label htmlFor="primaryMuscles" className="text-right mt-1">
-          {t(
-            'exercise.addExerciseDialog.primaryMusclesLabel',
-            'Primary Muscles'
-          )}
-        </Label>
-        <div className="col-span-3">
-          <TagInput
-            id="primaryMuscles"
-            value={newExercisePrimaryMuscles}
-            onChange={setNewExercisePrimaryMuscles}
-            suggestions={CANONICAL_MUSCLES}
-            resolveValue={resolveCanonicalOrCustomMuscle}
-            getLabel={(m) => localizeMuscle(t, m)}
-            isCanonical={isCanonicalMuscle}
-            showBodyMapHint
-          />
-        </div>
-      </div>
-
-      {/* Secondary Muscles */}
-      <div className="grid grid-cols-4 items-start gap-4">
-        <Label htmlFor="secondaryMuscles" className="text-right mt-1">
-          {t(
-            'exercise.addExerciseDialog.secondaryMusclesLabel',
-            'Secondary Muscles'
-          )}
-        </Label>
-        <div className="col-span-3">
-          <TagInput
-            id="secondaryMuscles"
-            value={newExerciseSecondaryMuscles}
-            onChange={setNewExerciseSecondaryMuscles}
-            suggestions={CANONICAL_MUSCLES}
-            resolveValue={resolveCanonicalOrCustomMuscle}
-            getLabel={(m) => localizeMuscle(t, m)}
-            isCanonical={isCanonicalMuscle}
-            showBodyMapHint
-          />
-        </div>
-      </div>
-
-      {/* Instructions */}
-      <div className="grid grid-cols-4 items-start gap-4">
-        <Label htmlFor="instructions" className="text-right mt-1">
-          {t(
-            'exercise.addExerciseDialog.instructionsLabel',
-            'Instructions (one per line)'
-          )}
-        </Label>
-        <Textarea
-          id="instructions"
-          value={newExerciseInstructions}
-          onChange={(e) => setNewExerciseInstructions(e.target.value)}
-          className="col-span-3"
+        <ExerciseEquipmentLinkField
+          id="equipment-link"
+          value={form.equipmentLink.choice}
+          onChange={form.equipmentLink.setChoice}
         />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="primaryMuscles"
+              className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+            >
+              {t(
+                'exercise.addExerciseDialog.primaryMusclesLabel',
+                'Primary Muscles'
+              )}
+            </Label>
+            <TagInput
+              id="primaryMuscles"
+              value={newExercisePrimaryMuscles}
+              onChange={setNewExercisePrimaryMuscles}
+              suggestions={CANONICAL_MUSCLES}
+              resolveValue={resolveCanonicalOrCustomMuscle}
+              getLabel={(m) => localizeMuscle(t, m)}
+              isCanonical={isCanonicalMuscle}
+              showBodyMapHint
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="secondaryMuscles"
+              className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+            >
+              {t(
+                'exercise.addExerciseDialog.secondaryMusclesLabel',
+                'Secondary Muscles'
+              )}
+            </Label>
+            <TagInput
+              id="secondaryMuscles"
+              value={newExerciseSecondaryMuscles}
+              onChange={setNewExerciseSecondaryMuscles}
+              suggestions={CANONICAL_MUSCLES}
+              resolveValue={resolveCanonicalOrCustomMuscle}
+              getLabel={(m) => localizeMuscle(t, m)}
+              isCanonical={isCanonicalMuscle}
+              showBodyMapHint
+            />
+          </div>
+        </div>
       </div>
 
-      {/* Images */}
-      <div className="grid grid-cols-4 items-start gap-4">
-        <Label htmlFor="images" className="text-right mt-1">
-          {t('exercise.addExerciseDialog.imagesLabel', 'Images')}
-        </Label>
-        <div className="col-span-3">
+      {/* Section 3: Instructions & Media */}
+      <div className="rounded-2xl border border-border/65 bg-muted/20 p-4 sm:p-5 space-y-4">
+        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+          {t('exercise.addExerciseDialog.mediaSection', 'Instructions & Media')}
+        </p>
+
+        <div className="space-y-1.5">
+          <Label
+            htmlFor="instructions"
+            className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+          >
+            {t(
+              'exercise.addExerciseDialog.instructionsLabel',
+              'Instructions (one per line)'
+            )}
+          </Label>
+          <Textarea
+            id="instructions"
+            className="min-h-[92px]"
+            value={newExerciseInstructions}
+            onChange={(e) => setNewExerciseInstructions(e.target.value)}
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label
+            htmlFor="images"
+            className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+          >
+            {t('exercise.addExerciseDialog.imagesLabel', 'Images')}
+          </Label>
           <Input
             id="images"
             type="file"
@@ -469,41 +526,43 @@ export default function AddCustomExerciseForm({
             accept="image/*"
             onChange={handleImageChange}
           />
-          <div className="mt-2 flex flex-wrap gap-2">
-            {newExerciseImageUrls.map((url, index) => (
-              <div
-                key={index}
-                draggable
-                onDragStart={(e) => handleDragStart(e, index)}
-                onDragOver={handleDragOver}
-                onDrop={(e) => handleDrop(e, index)}
-                className="relative w-24 h-24 cursor-grab"
-              >
-                <img
-                  src={url}
-                  alt={t(
-                    'exercises.addCustomExerciseForm.preview',
-                    'preview {{index}}',
-                    { index }
-                  )}
-                  className="w-full h-full object-cover rounded"
-                />
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="icon"
-                  className="absolute -top-2 -right-2 h-6 w-6 rounded-full"
-                  onClick={() => handleRemoveImage(index)}
+          {newExerciseImageUrls.length > 0 && (
+            <div className="pt-1 flex flex-wrap gap-2.5">
+              {newExerciseImageUrls.map((url, index) => (
+                <div
+                  key={index}
+                  draggable
+                  onDragStart={(e) => handleDragStart(e, index)}
+                  onDragOver={handleDragOver}
+                  onDrop={(e) => handleDrop(e, index)}
+                  className="relative w-24 h-24 cursor-grab"
                 >
-                  <XCircle className="h-4 w-4" />
-                </Button>
-              </div>
-            ))}
-          </div>
+                  <img
+                    src={url}
+                    alt={t(
+                      'exercises.addCustomExerciseForm.preview',
+                      'preview {{index}}',
+                      { index }
+                    )}
+                    className="w-full h-full object-cover rounded-xl border border-border/60"
+                  />
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="icon"
+                    className="absolute -top-2 -right-2 h-6 w-6 rounded-full"
+                    onClick={() => handleRemoveImage(index)}
+                  >
+                    <XCircle className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="flex justify-end border-t border-border/60 pt-4 mt-1">
+      <div className="flex justify-end border-t border-border/60 pt-4">
         <Button
           className="rounded-full px-5"
           onClick={handleAddCustomExercise}

@@ -9,7 +9,8 @@ import {
   calculateTotalMedicationDose,
   type MedicationWithMeal,
 } from '@workspace/shared';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import { Input } from '@/components/ui/input';
 import { TimeInput } from '@/components/ui/TimeInput';
 import { Label } from '@/components/ui/label';
@@ -189,11 +190,23 @@ export default function ScheduleManager({ med }: { med: MedicationDetail }) {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between pb-2 border-b">
-        <CardTitle className="text-sm font-semibold flex items-center gap-2">
-          <Settings className="h-4 w-4 text-muted-foreground" />{' '}
-          {t('medications.schedule.title', 'Schedule Rules')}
-        </CardTitle>
+      <CardContent className="p-5 space-y-4">
+        <SectionHeader
+          icon={Settings}
+          tone="sky"
+          eyebrow={t('medications.schedule.eyebrow', 'Cadence')}
+          title={t('medications.schedule.title', 'Schedule Rules')}
+          action={
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full px-3.5"
+              onClick={openAddDialog}
+            >
+              {t('medications.schedule.addRule', 'Add Rule')}
+            </Button>
+          }
+        />
         <Dialog
           open={open}
           onOpenChange={(val) => {
@@ -201,9 +214,6 @@ export default function ScheduleManager({ med }: { med: MedicationDetail }) {
             if (!val) resetForm();
           }}
         >
-          <Button variant="outline" size="sm" onClick={openAddDialog}>
-            {t('medications.schedule.addRule', 'Add Rule')}
-          </Button>
           <DialogContent className="max-w-md">
             <DialogHeader>
               <DialogTitle>
@@ -556,6 +566,7 @@ export default function ScheduleManager({ med }: { med: MedicationDetail }) {
             </div>
             <DialogFooter>
               <Button
+                className="rounded-full px-5"
                 onClick={handleSave}
                 disabled={
                   addMutation.isPending ||
@@ -574,40 +585,41 @@ export default function ScheduleManager({ med }: { med: MedicationDetail }) {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      </CardHeader>
-      <CardContent className="pt-4">
+
         {!med.schedules || med.schedules.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-2 text-center">
+          <p className="rounded-xl border border-dashed border-border/60 bg-muted/15 py-5 text-center text-sm text-muted-foreground">
             {t(
               'medications.scheduleManager.noScheduleRulesConfiguredYet',
               'No schedule rules configured yet.'
             )}
           </p>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {med.schedules.map((sched) => (
               <div
                 key={sched.id}
-                className="flex items-center justify-between border-b pb-2 last:border-0 last:pb-0 text-sm"
+                className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-muted/20 px-3.5 py-2.5 text-sm"
               >
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-muted-foreground" />
-                  <div>
-                    <span className="font-medium text-foreground">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-sky-500/12 text-sky-600 dark:text-sky-400">
+                    <Clock className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <span className="font-semibold text-foreground">
                       {formatScheduleDescription(sched, timeFormat)}
                     </span>
                     {sched.dose_amount != null && (
-                      <span className="text-xs text-muted-foreground ml-2">
-                        (<span>{formatDoseWithTotal(med, sched)}</span>)
+                      <span className="ml-2 inline-flex rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                        {formatDoseWithTotal(med, sched)}
                       </span>
                     )}
                   </div>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex shrink-0 items-center gap-1">
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                    className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
                     onClick={() => openEditDialog(sched)}
                     aria-label={t(
                       'medications.scheduleManager.editScheduleRule',
@@ -619,7 +631,7 @@ export default function ScheduleManager({ med }: { med: MedicationDetail }) {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                    className="h-7 w-7 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                     onClick={() => deleteMutation.mutate(sched.id)}
                     disabled={deleteMutation.isPending}
                     aria-label={t(

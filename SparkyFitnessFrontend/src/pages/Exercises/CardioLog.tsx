@@ -2,7 +2,6 @@ import { Input } from '@/components/ui/input';
 import { DurationInput } from '@/components/DurationInput';
 import { NumericInput } from '@/components/NumericInput';
 import { Label } from '@/components/ui/label';
-import { Timer, Gauge, Flame, Route, Heart, Activity } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { kcalFromEnergyInput, shownEnergyInput } from '@/utils/energyInput';
@@ -71,14 +70,13 @@ export const CardioLog = ({
   });
 
   return (
-    <div className="rounded-xl border border-border/70 bg-muted/20 p-3.5 grid grid-cols-2 md:grid-cols-4 gap-3">
+    <div className="rounded-xl border border-border/55 bg-muted/15 p-3.5 grid grid-cols-2 md:grid-cols-4 gap-3">
       <div className="flex flex-col gap-1.5">
-        <Label className="text-[10px] text-muted-foreground uppercase font-bold flex items-center">
-          <Timer className="h-3 w-3 mr-1 text-purple-500" />
+        <Label className="text-[11px] font-medium text-muted-foreground">
           {t('workout.durationClock', 'Duration (m:ss)')}
         </Label>
         <DurationInput
-          className="h-8 text-sm"
+          className="h-9 text-sm bg-background/80"
           aria-label={t('workout.durationClock', 'Duration (m:ss)')}
           seconds={durationMinutes === '' ? null : durationMinutes * 60}
           onSecondsChange={(v) => onDurationChange(v === null ? '' : v / 60)}
@@ -86,14 +84,13 @@ export const CardioLog = ({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label className="text-[10px] text-muted-foreground uppercase font-bold flex items-center">
-          <Route className="h-3 w-3 mr-1 text-blue-500" />
+        <Label className="text-[11px] font-medium text-muted-foreground">
           {t('workout.distance2', 'Distance ({{distanceUnit}})', {
             distanceUnit: exerciseDistanceUnitLabel(distanceUnit),
           })}
         </Label>
         <NumericInput
-          className="h-8 text-sm"
+          className="h-9 text-sm bg-background/80"
           decimals={exerciseDistanceDecimals(distanceUnit)}
           step={distanceUnit === 'm' ? 1 : 0.01}
           min={0}
@@ -105,13 +102,12 @@ export const CardioLog = ({
       {!simplified && (
         <>
           <div className="flex flex-col gap-1.5">
-            <Label className="text-[10px] text-muted-foreground uppercase font-bold flex items-center">
-              <Flame className="h-3 w-3 mr-1 text-orange-500" />
+            <Label className="text-[11px] font-medium text-muted-foreground">
               {t('workout.calories', 'Calories')} (
               {getEnergyUnitString(energyUnit)})
             </Label>
             <Input
-              className="h-8 text-sm"
+              className="h-9 text-sm bg-background/80"
               type="number"
               value={shownEnergyInput(caloriesBurned, energyUnit)}
               placeholder={t('workout.caloriesAuto', 'Auto')}
@@ -127,12 +123,11 @@ export const CardioLog = ({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label className="text-[10px] text-muted-foreground uppercase font-bold flex items-center">
-              <Heart className="h-3 w-3 mr-1 text-red-500" />
+            <Label className="text-[11px] font-medium text-muted-foreground">
               {t('workout.avgHr', 'Avg HR (bpm)')}
             </Label>
             <Input
-              className="h-8 text-sm"
+              className="h-9 text-sm bg-background/80"
               type="number"
               value={avgHeartRate}
               onChange={(e) =>
@@ -148,12 +143,11 @@ export const CardioLog = ({
       {simplified ? (
         <>
           <div className="flex flex-col gap-1.5">
-            <Label className="text-[10px] text-muted-foreground uppercase font-bold flex items-center">
-              <Gauge className="h-3 w-3 mr-1 text-amber-500" />
+            <Label className="text-[11px] font-medium text-muted-foreground">
               {paceLabel}
             </Label>
             <DurationInput
-              className="h-8 text-sm"
+              className="h-9 text-sm bg-background/80"
               aria-label={paceLabel}
               seconds={
                 targetPace === null
@@ -172,12 +166,11 @@ export const CardioLog = ({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label className="text-[10px] text-muted-foreground uppercase font-bold flex items-center">
-              <Activity className="h-3 w-3 mr-1 text-emerald-500" />
+            <Label className="text-[11px] font-medium text-muted-foreground">
               {t('workout.targetRpe', 'Target RPE')}
             </Label>
             <Input
-              className="h-8 text-sm"
+              className="h-9 text-sm bg-background/80"
               type="number"
               min={TARGET_RPE_MIN}
               max={TARGET_RPE_MAX}
@@ -201,12 +194,11 @@ export const CardioLog = ({
         </>
       ) : (
         <div className="flex flex-col gap-1.5">
-          <Label className="text-[10px] text-muted-foreground uppercase font-bold flex items-center">
-            <Activity className="h-3 w-3 mr-1 text-emerald-500" />
+          <Label className="text-[11px] font-medium text-muted-foreground">
             {t('workout.rpe', 'RPE')}
           </Label>
           <Input
-            className="h-8 text-sm"
+            className="h-9 text-sm bg-background/80"
             type="number"
             min="0"
             max="10"

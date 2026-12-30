@@ -13,7 +13,9 @@ import {
   type StockFields,
 } from '@workspace/shared';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
+import { cn } from '@/lib/utils';
 import {
   Dialog,
   DialogContent,
@@ -59,58 +61,90 @@ export default function StockCard({ med }: { med: MedicationDetail }) {
     </div>
   );
 
+  const stockBarPct =
+    status?.daysLeft != null
+      ? Math.min(100, Math.max(8, Math.round((status.daysLeft / 60) * 100)))
+      : null;
+
   return (
     <Card>
-      <CardHeader className="pb-3">
-        <CardTitle className="text-sm font-semibold flex items-center gap-2">
-          <Package className="h-4 w-4 text-primary" />
-          {t('medications.stock.title', 'Stock')}
-          {status && <StockBadge level={status.level} />}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3 text-sm">
+      <CardContent className="p-5 space-y-4 text-sm">
+        <SectionHeader
+          icon={Package}
+          tone={
+            status?.level === 'low' || status?.level === 'out'
+              ? 'rose'
+              : 'amber'
+          }
+          eyebrow={t('medications.stock.eyebrow', 'Supply')}
+          title={t('medications.stock.title', 'Stock')}
+          action={
+            <div className="flex flex-wrap items-center gap-2">
+              {status && <StockBadge level={status.level} />}
+              {status && (
+                <Button
+                  size="sm"
+                  className="rounded-full px-3.5"
+                  onClick={() => setRefill('')}
+                >
+                  {t('medications.stock.refill', 'Refill')}
+                </Button>
+              )}
+              <Button
+                size="sm"
+                variant={status ? 'outline' : 'default'}
+                className="rounded-full px-3.5"
+                onClick={() => setDraft(stockDraftFrom(med))}
+              >
+                {status
+                  ? t('medications.stock.edit', 'Edit stock')
+                  : t('medications.stock.track', 'Track stock')}
+              </Button>
+            </div>
+          }
+        />
+
         {status ? (
-          <div>
-            <p className="text-2xl font-bold leading-none">
-              {status.remaining}{' '}
-              <span className="text-sm font-normal text-muted-foreground">
-                {unit}
-              </span>
-            </p>
-            {status.daysLeft !== null && (
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('medications.stock.daysLeft', {
-                  defaultValue: 'About {{count}} day left',
-                  defaultValue_other: 'About {{count}} days left',
-                  count: status.daysLeft,
-                })}
+          <div className="rounded-xl border border-border/60 bg-muted/20 p-4 space-y-2.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="text-3xl font-bold leading-none tabular-nums text-foreground">
+                {status.remaining}{' '}
+                <span className="text-sm font-normal text-muted-foreground">
+                  {unit}
+                </span>
               </p>
+              {status.daysLeft !== null && (
+                <p className="text-xs font-medium text-muted-foreground tabular-nums">
+                  {t('medications.stock.daysLeft', {
+                    defaultValue: 'About {{count}} day left',
+                    defaultValue_other: 'About {{count}} days left',
+                    count: status.daysLeft,
+                  })}
+                </p>
+              )}
+            </div>
+            {stockBarPct !== null && (
+              <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                <div
+                  className={cn(
+                    'h-full rounded-full transition-all',
+                    status.level === 'out' || status.level === 'low'
+                      ? 'bg-rose-500'
+                      : 'bg-amber-500'
+                  )}
+                  style={{ width: `${stockBarPct}%` }}
+                />
+              </div>
             )}
           </div>
         ) : (
-          <p className="text-muted-foreground">
+          <p className="rounded-xl border border-dashed border-border/60 bg-muted/15 p-3.5 text-sm text-muted-foreground">
             {t(
               'medications.stock.notTracked',
               'Count what you have and Sparky subtracts each dose you log as taken.'
             )}
           </p>
         )}
-        <div className="flex flex-wrap gap-2">
-          {status && (
-            <Button size="sm" onClick={() => setRefill('')}>
-              {t('medications.stock.refill', 'Refill')}
-            </Button>
-          )}
-          <Button
-            size="sm"
-            variant={status ? 'outline' : 'default'}
-            onClick={() => setDraft(stockDraftFrom(med))}
-          >
-            {status
-              ? t('medications.stock.edit', 'Edit stock')
-              : t('medications.stock.track', 'Track stock')}
-          </Button>
-        </div>
       </CardContent>
 
       <Dialog

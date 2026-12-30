@@ -57,42 +57,43 @@ export const ExerciseEquipmentLinkField = ({
     plateMachines.some((machine) => value === `machine:${machine.id}`);
 
   return (
-    <div className="grid grid-cols-4 items-start gap-4">
-      <Label htmlFor={id} className="text-right mt-2">
+    <div className="space-y-1.5">
+      <Label
+        htmlFor={id}
+        className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+      >
         {t('exercise.equipmentLink.label', 'Bar or machine')}
       </Label>
-      <div className="col-span-3 space-y-1">
-        <Select
-          value={known ? value : 'automatic'}
-          onValueChange={(next) => onChange(next as EquipmentLinkChoice)}
-        >
-          <SelectTrigger id={id}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="automatic">
-              {t('exercise.equipmentLink.automatic', 'Automatic')}
+      <Select
+        value={known ? value : 'automatic'}
+        onValueChange={(next) => onChange(next as EquipmentLinkChoice)}
+      >
+        <SelectTrigger id={id}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="automatic">
+            {t('exercise.equipmentLink.automatic', 'Automatic')}
+          </SelectItem>
+          {inventory.bars.map((bar) => (
+            <SelectItem key={bar.id} value={`bar:${bar.id}`}>
+              {barLabel(t, bar)} · {formatPlateWeight(bar.weight)}{' '}
+              {inventory.unit}
             </SelectItem>
-            {inventory.bars.map((bar) => (
-              <SelectItem key={bar.id} value={`bar:${bar.id}`}>
-                {barLabel(t, bar)} · {formatPlateWeight(bar.weight)}{' '}
-                {inventory.unit}
-              </SelectItem>
-            ))}
-            {plateMachines.map((machine) => (
-              <SelectItem key={machine.id} value={`machine:${machine.id}`}>
-                {gymMachineTitle(machine)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <p className="text-xs text-muted-foreground">
-          {t(
-            'exercise.equipmentLink.hint',
-            'The plate calculator loads this for the exercise. Automatic picks a bar from the equipment.'
-          )}
-        </p>
-      </div>
+          ))}
+          {plateMachines.map((machine) => (
+            <SelectItem key={machine.id} value={`machine:${machine.id}`}>
+              {gymMachineTitle(machine)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <p className="text-xs text-muted-foreground">
+        {t(
+          'exercise.equipmentLink.hint',
+          'The plate calculator loads this for the exercise. Automatic picks a bar from the equipment.'
+        )}
+      </p>
     </div>
   );
 };
