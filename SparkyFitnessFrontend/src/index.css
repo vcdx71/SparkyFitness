@@ -715,6 +715,23 @@
   color: hsl(var(--foreground));
 }
 
+/* Recharts 3 bar tooltip cursors inherit a #ccc rectangle border unless stroke
+   is cleared, and clicking a chart SVG triggers a browser focus ring. Keep bar
+   cursors borderless and reserve outlines for keyboard focus-visible only. */
+.recharts-rectangle.recharts-tooltip-cursor {
+  stroke: none;
+}
+.recharts-wrapper:focus,
+.recharts-wrapper:focus-visible,
+.recharts-surface:focus {
+  outline: none;
+}
+.recharts-surface:focus-visible {
+  outline: 2px solid hsl(var(--ring) / 0.6);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+
 /* Outside @theme: Tailwind drops theme keyframes that only inline styles use. */
 /* Seasonal snow and sparkles (components/seasonal). */
 @keyframes season-burst {

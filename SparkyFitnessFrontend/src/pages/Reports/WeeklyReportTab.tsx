@@ -925,8 +925,9 @@ export default function WeeklyReportTab({
                       />
                       <Tooltip
                         cursor={{
-                          fill: 'hsl(var(--muted))',
-                          fillOpacity: 0.35,
+                          fill: 'hsl(var(--foreground))',
+                          fillOpacity: 0.06,
+                          stroke: 'none',
                         }}
                         wrapperStyle={{ zIndex: 40 }}
                         content={({ active, payload }) => {
