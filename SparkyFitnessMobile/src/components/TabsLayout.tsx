@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { Platform, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -22,7 +22,11 @@ import {
   type ShellTabName,
 } from '../contexts/MobileNavDrawerContext';
 import MobileNavDrawer from './MobileNavDrawer';
+import SparkyStarIcon from './SparkyStarIcon';
 import { useThemeAppearance } from '../services/themeService';
+import { useServerConnection } from '../hooks/useServerConnection';
+import { useCoachUnread } from '../hooks/useCoaches';
+import { withAlpha } from '../utils/colors';
 import {
   useBottomTabBarHeight,
   type AppleIcon,
@@ -453,9 +457,24 @@ export function FallbackTabsLayout({
   getLastActiveTab,
 }: { onAddPress?: () => void } & TabTrackingProps) {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const rootNavigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { navigationStyle } = useThemeAppearance();
+  const { navigationStyle, floatingSparkyButton } = useThemeAppearance();
+  const { isConnected } = useServerConnection();
+  const { data: coachUnread } = useCoachUnread();
+  const coachUnreadTotal = coachUnread?.total ?? 0;
+  const newestCoachId = React.useMemo(
+    () =>
+      [...(coachUnread?.by_coach ?? [])].sort((a, b) =>
+        b.latest_at.localeCompare(a.latest_at)
+      )[0]?.coach_id,
+    [coachUnread?.by_coach]
+  );
+  const [chrome, accentPrimary] = useCSSVariable([
+    '--color-chrome',
+    '--color-accent-primary',
+  ]) as [string, string];
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState<ShellTabName>(() =>
     getLastActiveTab()
@@ -470,6 +489,13 @@ export function FallbackTabsLayout({
   const openQuickLog = React.useCallback(() => {
     onAddPress?.();
   }, [onAddPress]);
+  const openSparkyChat = React.useCallback(() => {
+    rootNavigation.navigate(
+      'Chat',
+      newestCoachId ? { coachId: newestCoachId } : undefined
+    );
+  }, [newestCoachId, rootNavigation]);
+  const showFloatingSparky = floatingSparkyButton && isConnected;
 
   const handleSelectTab = React.useCallback(
     (tab: ShellTabName) => {
@@ -525,6 +551,54 @@ export function FallbackTabsLayout({
           screenLayout={renderFallbackTabScreen}
           tabBar={(props) => (
             <HideableTabBar floating={navigationStyle === 'floating'}>
+              {showFloatingSparky && navigationStyle !== 'floating' ? (
+                <View
+                  pointerEvents="box-none"
+                  className="items-end px-4"
+                  style={{
+                    paddingBottom:
+                      navigationStyle === 'drawer'
+                        ? Math.max(insets.bottom, 12)
+                        : 10,
+                  }}
+                >
+                  <TouchableOpacity
+                    testID="floating-sparky-button"
+                    accessibilityRole="button"
+                    accessibilityLabel={t('navigation.drawer.askSparky', {
+                      defaultValue: 'Ask Sparky',
+                    })}
+                    onPress={openSparkyChat}
+                    activeOpacity={0.85}
+                    className="w-12 h-12 rounded-full items-center justify-center"
+                    style={{
+                      backgroundColor: chrome,
+                      borderWidth: 1.5,
+                      borderColor: withAlpha(accentPrimary, 0.45),
+                      ...Platform.select({
+                        ios: {
+                          shadowColor: '#000',
+                          shadowOffset: { width: 0, height: 6 },
+                          shadowOpacity: 0.18,
+                          shadowRadius: 10,
+                        },
+                        android: {
+                          elevation: 6,
+                        },
+                      }),
+                    }}
+                  >
+                    <SparkyStarIcon size={22} color={accentPrimary} />
+                    {coachUnreadTotal > 0 ? (
+                      <View className="absolute -top-1 -right-1 h-5 min-w-5 rounded-full bg-red-500 items-center justify-center px-1">
+                        <Text className="text-[10px] font-bold text-white">
+                          {coachUnreadTotal > 9 ? '9+' : coachUnreadTotal}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </TouchableOpacity>
+                </View>
+              ) : null}
               <WhatsNewBanner
                 reserveAddButtonClearance={navigationStyle === 'classic'}
               />
@@ -537,6 +611,14 @@ export function FallbackTabsLayout({
                     navigationStyle === 'floating' ? openDrawer : undefined
                   }
                   menuOpen={drawerOpen}
+                  floatingSparky={
+                    showFloatingSparky && navigationStyle === 'floating'
+                      ? {
+                          onPress: openSparkyChat,
+                          unreadCount: coachUnreadTotal,
+                        }
+                      : undefined
+                  }
                   iconOverrides={recipesTabOn ? RECIPES_TAB_ICONS : undefined}
                 />
               ) : null}

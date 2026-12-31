@@ -46,6 +46,56 @@ export interface NutritionTrendPoint {
   [customNutrient: string]: string | number;
 }
 
+export interface CoreReportNutritionRow {
+  date: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+}
+
+export interface CoreReportExerciseEntry {
+  entry_date: string;
+  duration_minutes?: number | null;
+}
+
+export interface CoreReportMeasurementRow {
+  entry_date: string;
+  weight?: number | string | null;
+  steps?: number | string | null;
+  resting_heart_rate?: number | string | null;
+}
+
+export interface CoreReportSleepRow {
+  date: string;
+  total_sleep_hours?: number | string | null;
+  sleep_score?: number | string | null;
+}
+
+export interface CoreReportMedicationEntry {
+  status?: string | null;
+}
+
+export interface CoreReportResponse {
+  nutritionData?: CoreReportNutritionRow[];
+  exerciseEntries?: CoreReportExerciseEntry[];
+  measurementData?: CoreReportMeasurementRow[];
+  sleepAnalyticsData?: CoreReportSleepRow[];
+  medicationEntries?: CoreReportMedicationEntry[];
+}
+
+export const fetchCoreReports = (
+  startDate: string,
+  endDate: string
+): Promise<CoreReportResponse> =>
+  apiFetch<CoreReportResponse>({
+    endpoint: `/api/reports?startDate=${encodeURIComponent(
+      startDate
+    )}&endDate=${encodeURIComponent(endDate)}`,
+    serviceName: 'Reports API',
+    operation: 'fetch core reports',
+  });
+
 export const fetchNutritionTrends = (
   startDate: string,
   endDate: string

@@ -488,6 +488,18 @@ export function buildSettingsSearchIndex(
       settingId: 'drawerStreak',
     },
     {
+      id: 'floatingSparkyButton',
+      title: t('settings.theme.floatingSparkyTitle', {
+        defaultValue: 'Floating Sparky button',
+      }),
+      path: t('settings.rows.app', { defaultValue: 'App Settings' }),
+      keywords: t('settings.search.keywords.floatingSparkyButton', {
+        defaultValue: 'sparky ai chat floating button launcher bottom',
+      }),
+      route: 'AppSettings',
+      settingId: 'floatingSparkyButton',
+    },
+    {
       id: 'language',
       title: t('settings.language.title', { defaultValue: 'Language' }),
       path: t('settings.rows.app', { defaultValue: 'App Settings' }),

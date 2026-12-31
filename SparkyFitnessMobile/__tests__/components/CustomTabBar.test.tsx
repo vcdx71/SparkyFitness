@@ -75,18 +75,27 @@ describe('CustomTabBar', () => {
     expect(props.navigation.navigate).not.toHaveBeenCalled();
   });
 
-  it('renders a floating thumb dock with detached Add FAB and Menu trigger', () => {
+  it('renders a floating thumb dock with detached Add FAB, Sparky button, and Menu trigger', () => {
     const props = createProps();
     const onOpenMenu = jest.fn();
+    const onOpenSparky = jest.fn();
     const screen = render(
       <SafeAreaProvider initialMetrics={{ insets, frame }}>
-        <CustomTabBar {...props} variant="floating" onOpenMenu={onOpenMenu} />
+        <CustomTabBar
+          {...props}
+          variant="floating"
+          onOpenMenu={onOpenMenu}
+          floatingSparky={{ onPress: onOpenSparky, unreadCount: 2 }}
+        />
       </SafeAreaProvider>
     );
 
     fireEvent.press(screen.getByTestId('floating-tab-menu'));
     expect(onOpenMenu).toHaveBeenCalledTimes(1);
     expect(props.navigation.navigate).not.toHaveBeenCalled();
+
+    fireEvent.press(screen.getByTestId('floating-sparky-button'));
+    expect(onOpenSparky).toHaveBeenCalledTimes(1);
 
     fireEvent.press(screen.getByLabelText('Add'));
     expect(props.navigation.emit).toHaveBeenCalledWith({

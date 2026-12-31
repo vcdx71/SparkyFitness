@@ -20,6 +20,7 @@ import {
   DEFAULT_MOBILE_APPEARANCE,
   resetThemeAppearance,
   setCustomAccentColor,
+  setFloatingSparkyButton,
   setNavigationStyle,
   setShowStreakInDrawer,
   setThemeAccent,
@@ -101,7 +102,9 @@ const AppearanceThemeSection: React.FC = () => {
       DEFAULT_MOBILE_APPEARANCE.customAccentColor ||
     appearance.navigationStyle !== DEFAULT_MOBILE_APPEARANCE.navigationStyle ||
     appearance.showStreakInDrawer !==
-      DEFAULT_MOBILE_APPEARANCE.showStreakInDrawer;
+      DEFAULT_MOBILE_APPEARANCE.showStreakInDrawer ||
+    appearance.floatingSparkyButton !==
+      DEFAULT_MOBILE_APPEARANCE.floatingSparkyButton;
 
   const navigationOptions: { id: MobileNavigationStyle; label: string }[] = [
     {
@@ -597,6 +600,69 @@ const AppearanceThemeSection: React.FC = () => {
                   accessibilityState={{ selected: active }}
                   onPress={() => {
                     void setShowStreakInDrawer(option.value);
+                  }}
+                  className="rounded-full px-3.5 py-2"
+                  style={{
+                    backgroundColor: active ? accentFill : raisedColor,
+                    borderWidth: 1,
+                    borderColor: active ? accentFill : borderColor,
+                  }}
+                >
+                  <Text
+                    className="text-sm font-semibold"
+                    style={{ color: active ? onAccent : textPrimary }}
+                  >
+                    {option.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      </SettingsTarget>
+
+      {/* Floating Sparky AI Button */}
+      <SettingsTarget id="floatingSparkyButton">
+        <View className="gap-2.5">
+          <View>
+            <Text className="text-xs font-bold uppercase tracking-wider text-text-secondary">
+              {t('settings.theme.floatingSparkyTitle', {
+                defaultValue: 'Floating Sparky button',
+              })}
+            </Text>
+            <Text className="text-xs text-text-secondary mt-0.5">
+              {t('settings.theme.floatingSparkySubtitle', {
+                defaultValue:
+                  'Float the Sparky AI chat button at the bottom of the screen for one-handed access.',
+              })}
+            </Text>
+          </View>
+          <View className="flex-row flex-wrap gap-2">
+            {[
+              {
+                id: 'shown',
+                value: true,
+                label: t('settings.theme.floatingSparkyShown', {
+                  defaultValue: 'Show',
+                }),
+              },
+              {
+                id: 'hidden',
+                value: false,
+                label: t('settings.theme.floatingSparkyHidden', {
+                  defaultValue: 'Hide',
+                }),
+              },
+            ].map((option) => {
+              const active = appearance.floatingSparkyButton === option.value;
+              return (
+                <Pressable
+                  key={option.id}
+                  testID={`floating-sparky-${option.id}`}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => {
+                    void setFloatingSparkyButton(option.value);
                   }}
                   className="rounded-full px-3.5 py-2"
                   style={{

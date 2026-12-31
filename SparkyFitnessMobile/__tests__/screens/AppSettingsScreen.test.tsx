@@ -64,6 +64,7 @@ jest.mock('../../src/services/themeService', () => ({
     customAccentColor: null,
     navigationStyle: 'floating',
     showStreakInDrawer: false,
+    floatingSparkyButton: true,
   },
   useThemeAppearance: () => ({
     mode: 'System',
@@ -72,6 +73,7 @@ jest.mock('../../src/services/themeService', () => ({
     customAccentColor: null,
     navigationStyle: 'floating',
     showStreakInDrawer: false,
+    floatingSparkyButton: true,
   }),
   setThemePreference: jest.fn(),
   setThemePreset: jest.fn(),
@@ -79,6 +81,7 @@ jest.mock('../../src/services/themeService', () => ({
   setCustomAccentColor: jest.fn(),
   setNavigationStyle: jest.fn(),
   setShowStreakInDrawer: jest.fn(),
+  setFloatingSparkyButton: jest.fn(),
   resetThemeAppearance: jest.fn(),
 }));
 

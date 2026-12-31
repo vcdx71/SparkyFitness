@@ -10,7 +10,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 import { useTranslation } from 'react-i18next';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { withAlpha } from '../utils/colors';
 import Icon, { type IconName } from './Icon';
+import SparkyStarIcon from './SparkyStarIcon';
 
 export const TAB_BAR_HEIGHT = 56;
 
@@ -31,6 +33,11 @@ type CustomTabBarProps = BottomTabBarProps & {
   onOpenMenu?: () => void;
   /** Highlights the Menu slot while the navigation sheet is open. */
   menuOpen?: boolean;
+  /** Optional floating Sparky AI button stacked cleanly above the + FAB. */
+  floatingSparky?: {
+    onPress: () => void;
+    unreadCount?: number;
+  };
 };
 
 const CustomTabBar: React.FC<CustomTabBarProps> = ({
@@ -41,18 +48,27 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
   variant = 'classic',
   onOpenMenu,
   menuOpen = false,
+  floatingSparky,
 }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const [chrome, chromeBorder, tabActive, tabInactive, accentFill, onAccent] =
-    useCSSVariable([
-      '--color-chrome',
-      '--color-chrome-border',
-      '--color-tab-active',
-      '--color-tab-inactive',
-      '--color-accent-fill',
-      '--color-on-accent',
-    ]) as [string, string, string, string, string, string];
+  const [
+    chrome,
+    chromeBorder,
+    tabActive,
+    tabInactive,
+    accentPrimary,
+    accentFill,
+    onAccent,
+  ] = useCSSVariable([
+    '--color-chrome',
+    '--color-chrome-border',
+    '--color-tab-active',
+    '--color-tab-inactive',
+    '--color-accent-primary',
+    '--color-accent-fill',
+    '--color-on-accent',
+  ]) as [string, string, string, string, string, string, string];
 
   const isFloating = variant === 'floating';
 
@@ -165,7 +181,7 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
     return (
       <View
         pointerEvents="box-none"
-        className="px-3 flex-row items-center gap-2.5"
+        className="px-3 flex-row items-end gap-2.5"
         style={{
           paddingBottom: Math.max(insets.bottom, 12),
           paddingTop: 6,
@@ -193,35 +209,79 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
           {navRoutes.map(renderFloatingTab)}
         </View>
 
-        {addRoute ? (
-          <TouchableOpacity
-            testID="floating-tab-add"
-            accessibilityRole="button"
-            accessibilityLabel={
-              addDescriptor?.options.tabBarAccessibilityLabel ??
-              t('navigation.add', { defaultValue: 'Add' })
-            }
-            onPress={handleAddPress}
-            onLongPress={handleAddLongPress}
-            activeOpacity={0.85}
-            className="w-14 h-14 rounded-full items-center justify-center shrink-0"
-            style={{
-              backgroundColor: accentFill,
-              ...Platform.select({
-                ios: {
-                  shadowColor: '#000',
-                  shadowOffset: { width: 0, height: 8 },
-                  shadowOpacity: 0.24,
-                  shadowRadius: 12,
-                },
-                android: {
-                  elevation: 8,
-                },
-              }),
-            }}
-          >
-            <Icon name="add" size={26} color={onAccent} weight="bold" />
-          </TouchableOpacity>
+        {addRoute || floatingSparky ? (
+          <View pointerEvents="box-none" className="items-center shrink-0">
+            {floatingSparky ? (
+              <TouchableOpacity
+                testID="floating-sparky-button"
+                accessibilityRole="button"
+                accessibilityLabel={t('navigation.drawer.askSparky', {
+                  defaultValue: 'Ask Sparky',
+                })}
+                onPress={floatingSparky.onPress}
+                activeOpacity={0.85}
+                className="w-12 h-12 rounded-full items-center justify-center mb-2.5"
+                style={{
+                  backgroundColor: chrome,
+                  borderWidth: 1.5,
+                  borderColor: withAlpha(accentPrimary, 0.45),
+                  ...Platform.select({
+                    ios: {
+                      shadowColor: '#000',
+                      shadowOffset: { width: 0, height: 6 },
+                      shadowOpacity: 0.18,
+                      shadowRadius: 10,
+                    },
+                    android: {
+                      elevation: 6,
+                    },
+                  }),
+                }}
+              >
+                <SparkyStarIcon size={22} color={accentPrimary} />
+                {(floatingSparky.unreadCount ?? 0) > 0 ? (
+                  <View className="absolute -top-1 -right-1 h-5 min-w-5 rounded-full bg-red-500 items-center justify-center px-1">
+                    <Text className="text-[10px] font-bold text-white">
+                      {(floatingSparky.unreadCount ?? 0) > 9
+                        ? '9+'
+                        : floatingSparky.unreadCount}
+                    </Text>
+                  </View>
+                ) : null}
+              </TouchableOpacity>
+            ) : null}
+
+            {addRoute ? (
+              <TouchableOpacity
+                testID="floating-tab-add"
+                accessibilityRole="button"
+                accessibilityLabel={
+                  addDescriptor?.options.tabBarAccessibilityLabel ??
+                  t('navigation.add', { defaultValue: 'Add' })
+                }
+                onPress={handleAddPress}
+                onLongPress={handleAddLongPress}
+                activeOpacity={0.85}
+                className="w-14 h-14 rounded-full items-center justify-center"
+                style={{
+                  backgroundColor: accentFill,
+                  ...Platform.select({
+                    ios: {
+                      shadowColor: '#000',
+                      shadowOffset: { width: 0, height: 8 },
+                      shadowOpacity: 0.24,
+                      shadowRadius: 12,
+                    },
+                    android: {
+                      elevation: 8,
+                    },
+                  }),
+                }}
+              >
+                <Icon name="add" size={26} color={onAccent} weight="bold" />
+              </TouchableOpacity>
+            ) : null}
+          </View>
         ) : null}
       </View>
     );

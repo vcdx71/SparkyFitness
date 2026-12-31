@@ -17,6 +17,7 @@ import { useScreenHeader } from '../hooks/useScreenHeader';
 import { useMobileFeatures } from '../hooks/useMobileFeatures';
 import { useServerConnection } from '../hooks/useServerConnection';
 import ReportScreenLayout from '../components/reports/ReportScreenLayout';
+import WeeklyReportSection from '../components/reports/WeeklyReportSection';
 import FeaturesOffNotice from '../components/FeaturesOffNotice';
 import Icon, { type IconName } from '../components/Icon';
 import { withAlpha } from '../utils/colors';
@@ -215,6 +216,12 @@ const ReportsScreen: React.FC<ReportsScreenProps> = ({ navigation }) => {
 
   return (
     <ReportScreenLayout header={header}>
+      <WeeklyReportSection navigation={navigation} />
+
+      <Text className="text-xs font-bold uppercase tracking-wider text-text-secondary mb-2.5 ml-1">
+        {t('reports.detailedReports', { defaultValue: 'Detailed reports' })}
+      </Text>
+
       {/* Customize Reports keeps one report shown, so the list is empty only
           when the reports left were of features turned off since. */}
       {visibleLinks.length === 0 && (

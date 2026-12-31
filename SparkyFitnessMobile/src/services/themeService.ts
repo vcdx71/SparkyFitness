@@ -33,6 +33,7 @@ export interface MobileThemeAppearance {
   customAccentColor: string | null;
   navigationStyle: MobileNavigationStyle;
   showStreakInDrawer: boolean;
+  floatingSparkyButton: boolean;
 }
 
 export const DEFAULT_MOBILE_APPEARANCE: MobileThemeAppearance = {
@@ -42,6 +43,7 @@ export const DEFAULT_MOBILE_APPEARANCE: MobileThemeAppearance = {
   customAccentColor: null,
   navigationStyle: 'floating',
   showStreakInDrawer: false,
+  floatingSparkyButton: true,
 };
 
 const VALID_MODES: readonly ThemePreference[] = [
@@ -112,6 +114,10 @@ export function parseMobileAppearance(
     typeof obj.showStreakInDrawer === 'boolean'
       ? obj.showStreakInDrawer
       : fallback.showStreakInDrawer;
+  const floatingSparkyButton =
+    typeof obj.floatingSparkyButton === 'boolean'
+      ? obj.floatingSparkyButton
+      : fallback.floatingSparkyButton;
   return {
     mode,
     preset,
@@ -119,6 +125,7 @@ export function parseMobileAppearance(
     customAccentColor,
     navigationStyle,
     showStreakInDrawer,
+    floatingSparkyButton,
   };
 }
 
@@ -277,6 +284,15 @@ export async function setShowStreakInDrawer(
   await persistAppearance({
     ...currentAppearance,
     showStreakInDrawer,
+  });
+}
+
+export async function setFloatingSparkyButton(
+  floatingSparkyButton: boolean
+): Promise<void> {
+  await persistAppearance({
+    ...currentAppearance,
+    floatingSparkyButton,
   });
 }
 

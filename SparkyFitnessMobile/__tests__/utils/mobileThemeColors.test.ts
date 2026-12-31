@@ -14,6 +14,7 @@ import {
   parseMobileAppearance,
   resetThemeAppearance,
   setCustomAccentColor,
+  setFloatingSparkyButton,
   setNavigationStyle,
   setShowStreakInDrawer,
   setThemeAccent,
@@ -90,6 +91,7 @@ describe('mobile themes and custom accent colors', () => {
       customAccentColor: '#aabbcc',
       navigationStyle: 'floating',
       showStreakInDrawer: true,
+      floatingSparkyButton: true,
     });
     expect(
       parseMobileAppearance({
@@ -100,6 +102,7 @@ describe('mobile themes and custom accent colors', () => {
         customAccentColor: null,
         navigationStyle: 'drawer',
         showStreakInDrawer: false,
+        floatingSparkyButton: false,
       })
     ).toEqual({
       mode: 'Dark',
@@ -108,6 +111,7 @@ describe('mobile themes and custom accent colors', () => {
       customAccentColor: null,
       navigationStyle: 'drawer',
       showStreakInDrawer: false,
+      floatingSparkyButton: false,
     });
     expect(
       parseMobileAppearance({
@@ -155,6 +159,7 @@ describe('mobile themes and custom accent colors', () => {
     jest.clearAllMocks();
     await setNavigationStyle('floating');
     await setShowStreakInDrawer(true);
+    await setFloatingSparkyButton(false);
     jest.clearAllMocks();
     await initializeTheme();
     expect(Uniwind.updateCSSVariables).toHaveBeenCalledTimes(3);
