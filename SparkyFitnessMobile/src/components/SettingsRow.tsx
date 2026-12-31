@@ -9,6 +9,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useCSSVariable } from 'uniwind';
+import { withAlpha } from '../utils/colors';
 import Icon, { type IconName } from './Icon';
 
 const SettingsRowGroupContext = createContext<{ grouped: boolean }>({
@@ -36,7 +37,7 @@ export const SettingsRowGroup: React.FC<SettingsRowGroupProps> = ({
   return (
     <SettingsRowGroupContext.Provider value={{ grouped: true }}>
       <View
-        className={`bg-surface rounded-xl mb-4 shadow-sm ${className}`}
+        className={`bg-surface border border-border-subtle rounded-2xl mb-4 shadow-sm overflow-hidden ${className}`}
         style={style}
       >
         {title && (
@@ -111,19 +112,19 @@ const SettingsRow: React.FC<SettingsRowProps> = ({
 
   const wrapperClass = grouped
     ? `${nested ? 'px-4 pb-4' : 'p-4'} flex-row items-center`
-    : 'bg-surface rounded-xl p-4 mb-4 shadow-sm flex-row items-center';
+    : 'bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm flex-row items-center';
 
   const tintColor = iconColor ?? textSecondary;
-  const tileBg = iconBackgroundColor ?? 'transparent';
+  const tileBg = iconBackgroundColor ?? withAlpha(tintColor, 0.12);
 
   const content = (
     <>
       {icon ? (
         <View
-          className="w-10 h-10 rounded-lg items-center justify-center mr-3"
+          className="w-10 h-10 rounded-xl items-center justify-center mr-3"
           style={{ backgroundColor: tileBg }}
         >
-          <Icon name={icon} size={22} color={tintColor} weight="semibold" />
+          <Icon name={icon} size={20} color={tintColor} weight="semibold" />
         </View>
       ) : nested ? (
         <View className="w-10 mr-3" />

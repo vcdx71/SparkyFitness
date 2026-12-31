@@ -169,7 +169,7 @@ const ExerciseProgressCard: React.FC<ExerciseProgressCardProps> = ({
   const hasEntries = exerciseMinutes > 0 || exerciseCalories > 0;
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
       <Pressable
         onPress={onPressDetails}
         disabled={!onPressDetails}

@@ -20,10 +20,13 @@ import {
   DEFAULT_MOBILE_APPEARANCE,
   resetThemeAppearance,
   setCustomAccentColor,
+  setNavigationStyle,
+  setShowStreakInDrawer,
   setThemeAccent,
   setThemePreference,
   setThemePreset,
   useThemeAppearance,
+  type MobileNavigationStyle,
   type ThemePreference,
 } from '../services/themeService';
 import { withAlpha } from '../utils/colors';
@@ -95,7 +98,31 @@ const AppearanceThemeSection: React.FC = () => {
     appearance.preset !== DEFAULT_MOBILE_APPEARANCE.preset ||
     appearance.accent !== DEFAULT_MOBILE_APPEARANCE.accent ||
     appearance.customAccentColor !==
-      DEFAULT_MOBILE_APPEARANCE.customAccentColor;
+      DEFAULT_MOBILE_APPEARANCE.customAccentColor ||
+    appearance.navigationStyle !== DEFAULT_MOBILE_APPEARANCE.navigationStyle ||
+    appearance.showStreakInDrawer !==
+      DEFAULT_MOBILE_APPEARANCE.showStreakInDrawer;
+
+  const navigationOptions: { id: MobileNavigationStyle; label: string }[] = [
+    {
+      id: 'drawer',
+      label: t('settings.theme.navigationStyles.drawer', {
+        defaultValue: 'Drawer',
+      }),
+    },
+    {
+      id: 'floating',
+      label: t('settings.theme.navigationStyles.floating', {
+        defaultValue: 'Floating bar',
+      }),
+    },
+    {
+      id: 'classic',
+      label: t('settings.theme.navigationStyles.classic', {
+        defaultValue: 'Classic bar',
+      }),
+    },
+  ];
 
   const isCarbonPreset = mobilePresetMeta(appearance.preset).darkOnly === true;
 
@@ -161,7 +188,7 @@ const AppearanceThemeSection: React.FC = () => {
   };
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm gap-5">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm gap-5">
       {/* Color Mode */}
       <SettingsTarget id="theme">
         <View className="gap-2.5">
@@ -474,6 +501,120 @@ const AppearanceThemeSection: React.FC = () => {
               </Text>
             </View>
           )}
+        </View>
+      </SettingsTarget>
+
+      {/* Navigation Style */}
+      <SettingsTarget id="navigationStyle">
+        <View
+          className="gap-2.5 pt-4"
+          style={{ borderTopWidth: 1, borderTopColor: borderColor }}
+        >
+          <View>
+            <Text className="text-xs font-bold uppercase tracking-wider text-text-secondary">
+              {t('settings.theme.navigationStyleTitle', {
+                defaultValue: 'Navigation style',
+              })}
+            </Text>
+            <Text className="text-xs text-text-secondary mt-0.5">
+              {t('settings.theme.navigationStyleSubtitle', {
+                defaultValue:
+                  'Drawer uses a clean top bar and slide-out menu. Floating and Classic keep tabs at the bottom.',
+              })}
+            </Text>
+          </View>
+          <View className="flex-row flex-wrap gap-2">
+            {navigationOptions.map((option) => {
+              const active = appearance.navigationStyle === option.id;
+              return (
+                <Pressable
+                  key={option.id}
+                  testID={`nav-style-${option.id}`}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => {
+                    void setNavigationStyle(option.id);
+                  }}
+                  className="rounded-full px-3.5 py-2"
+                  style={{
+                    backgroundColor: active ? accentFill : raisedColor,
+                    borderWidth: 1,
+                    borderColor: active ? accentFill : borderColor,
+                  }}
+                >
+                  <Text
+                    className="text-sm font-semibold"
+                    style={{ color: active ? onAccent : textPrimary }}
+                  >
+                    {option.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      </SettingsTarget>
+
+      {/* Streak Badge in Drawer */}
+      <SettingsTarget id="drawerStreak">
+        <View className="gap-2.5">
+          <View>
+            <Text className="text-xs font-bold uppercase tracking-wider text-text-secondary">
+              {t('settings.theme.drawerStreakTitle', {
+                defaultValue: 'Streak badge in menu',
+              })}
+            </Text>
+            <Text className="text-xs text-text-secondary mt-0.5">
+              {t('settings.theme.drawerStreakSubtitle', {
+                defaultValue:
+                  'Show your current logging streak in the slide-out navigation drawer.',
+              })}
+            </Text>
+          </View>
+          <View className="flex-row flex-wrap gap-2">
+            {[
+              {
+                id: 'hidden',
+                value: false,
+                label: t('settings.theme.drawerStreakHidden', {
+                  defaultValue: 'Hidden',
+                }),
+              },
+              {
+                id: 'shown',
+                value: true,
+                label: t('settings.theme.drawerStreakShown', {
+                  defaultValue: 'Show in menu',
+                }),
+              },
+            ].map((option) => {
+              const active = appearance.showStreakInDrawer === option.value;
+              return (
+                <Pressable
+                  key={option.id}
+                  testID={`drawer-streak-${option.id}`}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => {
+                    void setShowStreakInDrawer(option.value);
+                  }}
+                  className="rounded-full px-3.5 py-2"
+                  style={{
+                    backgroundColor: active ? accentFill : raisedColor,
+                    borderWidth: 1,
+                    borderColor: active ? accentFill : borderColor,
+                  }}
+                >
+                  <Text
+                    className="text-sm font-semibold"
+                    style={{ color: active ? onAccent : textPrimary }}
+                  >
+                    {option.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
       </SettingsTarget>
 

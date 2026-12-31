@@ -17,6 +17,7 @@ const ICON_MAP = {
   'chevron-forward': { sf: 'chevron.right', ion: 'chevron-forward' },
   'chevron-back': { sf: 'chevron.left', ion: 'chevron-back' },
   'chevron-expand': { sf: 'chevron.up.chevron.down', ion: 'chevron-expand' },
+  menu: { sf: 'line.3.horizontal', ion: 'menu-outline' },
   journal: { sf: 'square.and.pencil', ion: 'journal-outline' },
   notifications: { sf: 'bell', ion: 'notifications-outline' },
 

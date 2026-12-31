@@ -17,12 +17,21 @@ const THEME_KEY = '@HealthConnect:appTheme';
 const APPEARANCE_KEY = '@HealthConnect:appAppearance';
 
 export type ThemePreference = 'System' | 'Light' | 'Dark' | 'Amoled';
+export type MobileNavigationStyle = 'drawer' | 'floating' | 'classic';
+
+export const MOBILE_NAVIGATION_STYLES: readonly MobileNavigationStyle[] = [
+  'drawer',
+  'floating',
+  'classic',
+];
 
 export interface MobileThemeAppearance {
   mode: ThemePreference;
   preset: MobileThemePreset;
   accent: MobileThemeAccent;
   customAccentColor: string | null;
+  navigationStyle: MobileNavigationStyle;
+  showStreakInDrawer: boolean;
 }
 
 export const DEFAULT_MOBILE_APPEARANCE: MobileThemeAppearance = {
@@ -30,6 +39,8 @@ export const DEFAULT_MOBILE_APPEARANCE: MobileThemeAppearance = {
   preset: 'compass',
   accent: 'ember',
   customAccentColor: null,
+  navigationStyle: 'drawer',
+  showStreakInDrawer: false,
 };
 
 const VALID_MODES: readonly ThemePreference[] = [
@@ -87,7 +98,24 @@ export function parseMobileAppearance(
       ? null
       : (normalizeCustomAccentHex(obj.customAccentColor) ??
         fallback.customAccentColor);
-  return { mode, preset, accent, customAccentColor };
+  const navigationStyle = isMember(
+    MOBILE_NAVIGATION_STYLES,
+    obj.navigationStyle
+  )
+    ? obj.navigationStyle
+    : fallback.navigationStyle;
+  const showStreakInDrawer =
+    typeof obj.showStreakInDrawer === 'boolean'
+      ? obj.showStreakInDrawer
+      : fallback.showStreakInDrawer;
+  return {
+    mode,
+    preset,
+    accent,
+    customAccentColor,
+    navigationStyle,
+    showStreakInDrawer,
+  };
 }
 
 /**
@@ -224,6 +252,24 @@ export async function setCustomAccentColor(hex: string | null): Promise<void> {
   await persistAppearance({
     ...currentAppearance,
     customAccentColor: normalized,
+  });
+}
+
+export async function setNavigationStyle(
+  navigationStyle: MobileNavigationStyle
+): Promise<void> {
+  await persistAppearance({
+    ...currentAppearance,
+    navigationStyle,
+  });
+}
+
+export async function setShowStreakInDrawer(
+  showStreakInDrawer: boolean
+): Promise<void> {
+  await persistAppearance({
+    ...currentAppearance,
+    showStreakInDrawer,
   });
 }
 

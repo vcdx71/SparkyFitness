@@ -892,7 +892,7 @@ export function useScreenHeader(config: ScreenHeaderConfig): React.ReactNode {
   const barInset = statusBarInset(topInset, insets.top);
   const bar = (
     <View
-      className={`px-4 pb-3 ${borderless ? '' : 'border-b border-border-subtle'}`}
+      className={`bg-background px-4 pb-3 ${borderless ? '' : 'border-b border-border-subtle'}`}
       style={{
         paddingTop: BAR_VERTICAL_PADDING + barInset,
         position: 'relative',

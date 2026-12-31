@@ -9,7 +9,6 @@ import {
   Platform,
 } from 'react-native';
 import Toast from 'react-native-toast-message';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   useFocusEffect,
   type CompositeScreenProps,
@@ -22,6 +21,7 @@ import {
   queryClient,
 } from '../hooks';
 import DevTools from '../components/DevTools';
+import MobileShellTopBar from '../components/MobileShellTopBar';
 import PrivacyPolicyModal from '../components/PrivacyPolicyModal';
 import SettingsRow, { SettingsRowGroup } from '../components/SettingsRow';
 import SettingsSearchResults from '../components/SettingsSearchResults';
@@ -63,7 +63,6 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
   const dateLocale = translationI18n.language.startsWith('pl')
     ? 'pl-PL'
     : 'en-US';
-  const insets = useSafeAreaInsets();
   const activeWorkoutBarPadding = useActiveWorkoutBarPadding();
   const onTabBarScroll = useHideTabBarOnScroll();
   const usesNativeTabs = useNativeIOSTabsActive();
@@ -225,13 +224,15 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
   };
 
   return (
-    <>
+    <View className="flex-1 bg-background">
+      {!usesNativeTabs ? (
+        <MobileShellTopBar
+          title={t('settings.title', { defaultValue: 'Settings' })}
+        />
+      ) : null}
       <ScrollView
         className="flex-1 bg-background"
-        style={[
-          { flex: 1 },
-          usesNativeTabs ? undefined : { paddingTop: insets.top },
-        ]}
+        style={{ flex: 1 }}
         contentContainerStyle={{
           ...(!usesNativeTabs ? { paddingTop: 0 } : null),
           // Room under the large title beside a vertical bar.
@@ -245,15 +246,9 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
         contentInsetAdjustmentBehavior={usesNativeTabs ? 'automatic' : 'never'}
         automaticallyAdjustsScrollIndicatorInsets={usesNativeTabs}
       >
-        <View className={usesNativeTabs ? 'px-4 pb-4' : 'flex-1 p-4'}>
-          {!usesNativeTabs && (
-            <View className="mb-6">
-              <Text className="text-2xl font-bold text-text-primary">
-                {t('settings.title', { defaultValue: 'Settings' })}
-              </Text>
-            </View>
-          )}
-
+        <View
+          className={usesNativeTabs ? 'px-4 pb-4' : 'flex-1 px-4 pt-2 pb-4'}
+        >
           <View className="-mx-4">
             <LibrarySearchBar
               value={searchQuery}
@@ -578,7 +573,7 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
         visible={showPrivacyModal}
         onClose={() => setShowPrivacyModal(false)}
       />
-    </>
+    </View>
   );
 };
 

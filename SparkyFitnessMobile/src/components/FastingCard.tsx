@@ -98,7 +98,7 @@ const FastingCard: React.FC<FastingCardProps> = ({ navigation }) => {
   // Loading placeholder (current-fast query still resolving).
   if (isLoading && !currentFast) {
     return (
-      <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
         <View className="flex-row items-center justify-between">
           <Text className="text-md font-bold text-text-secondary">
             {t('fastingCard.title', { defaultValue: 'Fasting' })}
@@ -115,7 +115,7 @@ const FastingCard: React.FC<FastingCardProps> = ({ navigation }) => {
     return (
       <>
         <Pressable
-          className="bg-surface rounded-xl p-4 mb-3 shadow-sm"
+          className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
           onPress={() => navigation.navigate('FastingDetail')}
           accessibilityRole="button"
           accessibilityLabel={t('fastingCard.openDetails', {
@@ -296,7 +296,7 @@ const FastingCard: React.FC<FastingCardProps> = ({ navigation }) => {
   return (
     <>
       <Pressable
-        className="bg-surface rounded-xl p-4 mb-3 shadow-sm"
+        className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
         onPress={openProtocolSheet}
         accessibilityRole="button"
         accessibilityLabel={t('fastingCard.startFast', {

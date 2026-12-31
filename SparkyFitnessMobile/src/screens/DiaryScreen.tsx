@@ -38,7 +38,6 @@ import {
   Gesture,
   GestureDetector,
 } from 'react-native-gesture-handler';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 import {
   useHideTabBarOnScroll,
@@ -50,7 +49,7 @@ import CalendarSheet, {
   type CalendarSheetRef,
 } from '../components/CalendarSheet';
 import CheckInPhotosSummary from '../components/CheckInPhotosSummary';
-import DateNavigator from '../components/DateNavigator';
+import MobileShellTopBar from '../components/MobileShellTopBar';
 import HideableHeader, {
   DEFAULT_HIDEABLE_HEADER_HEIGHT,
 } from '../components/HideableHeader';
@@ -154,7 +153,6 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
   const dateLocale = translationI18n.language.startsWith('pl')
     ? 'pl-PL'
     : 'en-US';
-  const insets = useSafeAreaInsets();
   const verticalBar = useVerticalBar();
   // A live activity lengthens the status cluster in a side-bar pose and can
   // push the date buttons onto the Add button; then only the calendar stays.
@@ -1207,24 +1205,24 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
       {isSelecting ? (
         <DiaryEntrySelectionBar {...diarySelection} />
       ) : !showHideableHeader && !isConnectionLoading ? (
-        <View className="px-4 pb-5" style={{ paddingTop: insets.top + 16 }}>
-          <Text className="text-2xl font-bold text-text-primary">
-            {t('diary.title', { defaultValue: 'Diary' })}
-          </Text>
-        </View>
+        <MobileShellTopBar
+          title={t('diary.title', { defaultValue: 'Diary' })}
+          hideQuickLog
+        />
       ) : null}
       <HideableHeader
         header={
           showHideableHeader ? (
-            <DateNavigator
+            <MobileShellTopBar
               skipTopInset
-              title={t('diary.title', { defaultValue: 'Diary' })}
-              selectedDate={selectedDate}
-              onPreviousDay={goToPreviousDay}
-              onNextDay={goToNextDay}
-              onToday={goToToday}
-              onDatePress={openCalendar}
-              action={
+              dateNav={{
+                selectedDate,
+                onPreviousDay: goToPreviousDay,
+                onNextDay: goToNextDay,
+                onToday: goToToday,
+                onDatePress: openCalendar,
+              }}
+              secondaryAction={
                 hasFamilyDiaries
                   ? {
                       icon: 'people',

@@ -159,7 +159,7 @@ const RoutinesCard: React.FC<RoutinesCardProps> = ({
     return (
       <View
         testID="routines-setup-card"
-        className="bg-surface rounded-xl p-4 mb-3 shadow-sm"
+        className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
       >
         <Text className="text-md font-bold text-text-secondary">
           {t('routines.title', { defaultValue: 'Routines' })}
@@ -243,7 +243,7 @@ const RoutinesCard: React.FC<RoutinesCardProps> = ({
   return (
     <View
       testID={variant === 'card' ? 'routines-card' : 'routines-section'}
-      className="bg-surface rounded-xl p-4 mb-3 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
     >
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center gap-2">

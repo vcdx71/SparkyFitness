@@ -14,6 +14,8 @@ import {
   parseMobileAppearance,
   resetThemeAppearance,
   setCustomAccentColor,
+  setNavigationStyle,
+  setShowStreakInDrawer,
   setThemeAccent,
   setThemePreference,
   setThemePreset,
@@ -78,12 +80,16 @@ describe('mobile themes and custom accent colors', () => {
         preset: 'whoop',
         accent: 'teal',
         customAccentColor: '#AABBCC',
+        navigationStyle: 'floating',
+        showStreakInDrawer: true,
       })
     ).toEqual({
       mode: 'Dark',
       preset: 'carbon',
       accent: 'teal',
       customAccentColor: '#aabbcc',
+      navigationStyle: 'floating',
+      showStreakInDrawer: true,
     });
     expect(
       parseMobileAppearance({
@@ -91,6 +97,8 @@ describe('mobile themes and custom accent colors', () => {
         preset: 'neon',
         accent: 'rainbow',
         customAccentColor: 'red',
+        navigationStyle: 'unknown',
+        showStreakInDrawer: 'yes',
       })
     ).toEqual(DEFAULT_MOBILE_APPEARANCE);
   });
@@ -126,6 +134,9 @@ describe('mobile themes and custom accent colors', () => {
     expect(Uniwind.updateCSSVariables).toHaveBeenCalledTimes(3);
 
     // Persisted appearance reloads on initializeTheme
+    jest.clearAllMocks();
+    await setNavigationStyle('floating');
+    await setShowStreakInDrawer(true);
     jest.clearAllMocks();
     await initializeTheme();
     expect(Uniwind.updateCSSVariables).toHaveBeenCalledTimes(3);

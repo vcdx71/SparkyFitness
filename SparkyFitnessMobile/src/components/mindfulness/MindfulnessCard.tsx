@@ -126,7 +126,7 @@ export const MindfulnessCard: React.FC<MindfulnessCardProps> = ({
   if (onPressDetails) {
     return (
       <Pressable
-        className="bg-surface rounded-xl p-4 mb-3 shadow-sm"
+        className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
         onPress={onPressDetails}
         accessibilityRole="button"
         accessibilityLabel={t('mindfulness.card.openDetails', {
@@ -294,7 +294,7 @@ export const MindfulnessCard: React.FC<MindfulnessCardProps> = ({
   }
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
       {/* Header */}
       <View className="flex-row justify-between items-center mb-2">
         <View className="flex-row items-center gap-2">

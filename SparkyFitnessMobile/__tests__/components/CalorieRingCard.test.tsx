@@ -64,7 +64,7 @@ it.each([
     expect(screen.getByText('Burned')).toBeOnTheScreen();
 
     const card = screen.toJSON();
-    const layout = Array.isArray(card) ? undefined : card?.children?.[0];
+    const layout = Array.isArray(card) ? undefined : card?.children?.[1];
     const stacked = size === 60;
     const sections = typeof layout === 'object' ? layout.children : undefined;
     expect(layout).toMatchObject({

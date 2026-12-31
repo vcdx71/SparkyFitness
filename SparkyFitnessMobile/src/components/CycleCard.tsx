@@ -212,7 +212,7 @@ const CycleCard: React.FC<CycleCardProps> = ({ navigation }) => {
   if (!isSetup) {
     return (
       <Pressable
-        className="bg-surface rounded-xl p-4 mb-3 shadow-sm"
+        className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
         onPress={() => navigation.navigate('CycleOnboarding')}
         accessibilityRole="button"
         accessibilityLabel={t('cycleCard.setupA11y', {
@@ -366,7 +366,7 @@ const CycleCard: React.FC<CycleCardProps> = ({ navigation }) => {
 
   return (
     <Pressable
-      className="bg-surface rounded-xl p-4 mb-3 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
       onPress={() => navigation.navigate('CycleHub')}
       accessibilityRole="button"
       accessibilityLabel={t('cycleCard.hubA11y', {

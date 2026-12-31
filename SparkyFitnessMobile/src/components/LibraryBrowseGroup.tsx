@@ -32,12 +32,12 @@ const LibraryBrowseGroup: React.FC<LibraryBrowseGroupProps> = ({
   return (
     <View className="mb-6">
       <Text
-        className="text-lg font-semibold text-text-primary mb-3"
+        className="text-xs font-bold uppercase tracking-wider text-text-secondary mb-2.5 ml-1"
         accessibilityRole="header"
       >
         {title}
       </Text>
-      <View className="bg-surface rounded-xl shadow-sm overflow-hidden">
+      <View className="bg-surface border border-border-subtle rounded-2xl shadow-sm overflow-hidden">
         {shown.map((row, index) => (
           <Pressable
             key={row.key}
@@ -61,11 +61,13 @@ const LibraryBrowseGroup: React.FC<LibraryBrowseGroupProps> = ({
             </View>
             <View className="flex-row items-center">
               {row.count !== undefined && (
-                <Text className="text-text-secondary text-base mr-2">
-                  {row.count}
-                </Text>
+                <View className="bg-raised rounded-full px-2.5 py-0.5 mr-2">
+                  <Text className="text-text-secondary text-xs font-semibold">
+                    {row.count}
+                  </Text>
+                </View>
               )}
-              <Icon name="chevron-forward" size={20} color={mutedColor} />
+              <Icon name="chevron-forward" size={18} color={mutedColor} />
             </View>
           </Pressable>
         ))}

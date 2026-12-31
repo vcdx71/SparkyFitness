@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text, useWindowDimensions } from 'react-native';
 import { useCSSVariable } from 'uniwind';
+import Icon from './Icon';
 import ProgressRing from './ProgressRing';
+import { withAlpha } from '../utils/colors';
 import { formatLocalizedNumber } from '../localization';
 import { energyFromKcal } from '@workspace/shared';
 import { useEnergyUnit } from '../hooks/useEnergyUnit';
@@ -85,9 +87,25 @@ const CalorieRingCard: React.FC<CalorieRingCardProps> = ({
   return (
     <View
       testID="calorie-ring-card"
-      className="bg-surface rounded-xl p-4 mb-3 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
       onLayout={({ nativeEvent }) => setCardWidth(nativeEvent.layout.width)}
     >
+      <View className="flex-row items-center gap-2.5 mb-3">
+        <View
+          className="h-8 w-8 rounded-xl items-center justify-center"
+          style={{ backgroundColor: withAlpha(progressFillColor, 0.14) }}
+        >
+          <Icon name="food" size={16} color={progressFillColor} />
+        </View>
+        <View>
+          <Text className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+            {t('dashboard.energyEyebrow', { defaultValue: 'Energy' })}
+          </Text>
+          <Text className="text-base font-bold text-text-primary leading-tight">
+            {t('dashboard.calories', { defaultValue: 'Calories' })}
+          </Text>
+        </View>
+      </View>
       <View
         className={stacked ? 'gap-2' : 'flex-row items-center justify-center'}
       >

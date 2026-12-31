@@ -40,7 +40,7 @@ const WeightPlateauCard: React.FC<{ enabled?: boolean }> = ({
 
   return (
     <View
-      className="bg-surface rounded-xl p-4 mb-3 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
       testID="weight-plateau-card"
     >
       <View className="flex-row items-start justify-between mb-2">

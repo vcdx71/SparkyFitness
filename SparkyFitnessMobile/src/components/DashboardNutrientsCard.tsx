@@ -83,7 +83,7 @@ const DashboardNutrientsCard: React.FC<DashboardNutrientsCardProps> = ({
   if (items.length === 0) return null;
 
   return (
-    <View className="bg-surface rounded-xl p-3 mb-3 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-3.5 mb-3 shadow-sm">
       <Pressable
         onPress={onOpenDetails}
         className="flex-row flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2 px-1"

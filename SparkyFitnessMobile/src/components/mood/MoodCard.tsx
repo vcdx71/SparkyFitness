@@ -93,7 +93,7 @@ export default function MoodCard({ navigation, date }: MoodCardProps) {
 
   return (
     <Pressable
-      className="bg-surface rounded-xl p-4 mb-3 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
       onPress={openDay}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}

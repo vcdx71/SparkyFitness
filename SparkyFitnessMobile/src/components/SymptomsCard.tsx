@@ -133,7 +133,7 @@ export default function SymptomsCard({ navigation, date }: SymptomsCardProps) {
 
   return (
     <Pressable
-      className="bg-surface rounded-xl p-4 mb-3 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
       onPress={() => navigation.navigate('SymptomHistory')}
       accessibilityRole="button"
       accessibilityLabel={t('symptoms.title', { defaultValue: 'Symptoms' })}

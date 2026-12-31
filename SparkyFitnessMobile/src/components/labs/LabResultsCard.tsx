@@ -57,7 +57,7 @@ const LabResultsCard: React.FC<{ navigation: LabResultsCardNavigation }> = ({
 
   return (
     <Pressable
-      className="bg-surface rounded-xl p-4 mb-3 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
       onPress={() => navigation.navigate('LabResults')}
       accessibilityRole="button"
       accessibilityLabel={t('labs.card.a11y', {

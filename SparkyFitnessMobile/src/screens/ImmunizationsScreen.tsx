@@ -8,12 +8,14 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
 import {
   immunizationDueStatus,
   immunizationsWithOpenDueDates,
 } from '@workspace/shared';
 import Button from '../components/ui/Button';
 import Icon from '../components/Icon';
+import { withAlpha } from '../utils/colors';
 import { useRefetchOnFocus } from '../hooks/useRefetchOnFocus';
 import { useScreenHeader } from '../hooks/useScreenHeader';
 import { useImmunizations } from '../hooks/useImmunizations';
@@ -27,6 +29,10 @@ type Props = RootStackScreenProps<'Immunizations'>;
 const ImmunizationsScreen: React.FC<Props> = ({ navigation }) => {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
+  const [textMuted, catBlue] = useCSSVariable([
+    '--color-text-muted',
+    '--color-cat-blue',
+  ]) as [string, string];
   const dateLocale = i18n.language.startsWith('pl') ? 'pl-PL' : 'en-US';
   const { data, isLoading, isError, refetch } = useImmunizations();
   const today = useToday();
@@ -120,7 +126,7 @@ const ImmunizationsScreen: React.FC<Props> = ({ navigation }) => {
             </Button>
           </View>
         ) : (
-          <View className="bg-surface rounded-xl overflow-hidden">
+          <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden shadow-sm">
             {records.map((record, index) => {
               const showDue =
                 record.next_due_on !== null && openDueIds.has(record.id);
@@ -141,6 +147,12 @@ const ImmunizationsScreen: React.FC<Props> = ({ navigation }) => {
                   style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
                   accessibilityRole="button"
                 >
+                  <View
+                    className="h-9 w-9 rounded-xl items-center justify-center mr-3 shrink-0"
+                    style={{ backgroundColor: withAlpha(catBlue, 0.14) }}
+                  >
+                    <Icon name="immunizations" size={18} color={catBlue} />
+                  </View>
                   <View className="flex-1 mr-3">
                     <Text className="text-base font-semibold text-text-primary">
                       {record.vaccine_name}
@@ -183,7 +195,7 @@ const ImmunizationsScreen: React.FC<Props> = ({ navigation }) => {
                       </Text>
                     )}
                   </View>
-                  <Icon name="chevron-forward" size={20} color="#999" />
+                  <Icon name="chevron-forward" size={18} color={textMuted} />
                 </Pressable>
               );
             })}

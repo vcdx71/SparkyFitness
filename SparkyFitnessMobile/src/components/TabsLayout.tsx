@@ -4,7 +4,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeBottomTabNavigator } from '@bottom-tabs/react-navigation';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import {
+  createNativeStackNavigator,
+  type NativeStackNavigationProp,
+} from '@react-navigation/native-stack';
 import { useCSSVariable } from 'uniwind';
 import { createIOSNativeHeaderOptions } from '../utils/nativeHeaderItems';
 import DashboardScreen from '../screens/DashboardScreen';
@@ -13,7 +16,13 @@ import LibraryScreen from '../screens/LibraryScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import RecipesTabScreen from '../screens/RecipesTabScreen';
 import { useRecipesTabOn } from '../hooks/useMobileFeatures';
-import type { TabParamList } from '../types/navigation';
+import type { RootStackParamList, TabParamList } from '../types/navigation';
+import {
+  MobileNavDrawerContext,
+  type ShellTabName,
+} from '../contexts/MobileNavDrawerContext';
+import MobileNavDrawer from './MobileNavDrawer';
+import { useThemeAppearance } from '../services/themeService';
 import {
   useBottomTabBarHeight,
   type AppleIcon,
@@ -444,97 +453,155 @@ export function FallbackTabsLayout({
   getLastActiveTab,
 }: { onAddPress?: () => void } & TabTrackingProps) {
   const { t } = useTranslation();
+  const rootNavigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { navigationStyle } = useThemeAppearance();
+  const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const [activeTab, setActiveTab] = React.useState<ShellTabName>(() =>
+    getLastActiveTab()
+  );
   const recipesTabOn = useRecipesTabOn();
   const libraryTabLabel = recipesTabOn
     ? t('recipes.tab.title', { defaultValue: 'Recipes' })
     : t('navigation.library', { defaultValue: 'Library' });
+
+  const openDrawer = React.useCallback(() => setDrawerOpen(true), []);
+  const closeDrawer = React.useCallback(() => setDrawerOpen(false), []);
+  const openQuickLog = React.useCallback(() => {
+    onAddPress?.();
+  }, [onAddPress]);
+
+  const handleSelectTab = React.useCallback(
+    (tab: ShellTabName) => {
+      setActiveTab(tab);
+      rememberActiveTab(tab);
+      rootNavigation.navigate('Tabs', { screen: tab });
+    },
+    [rememberActiveTab, rootNavigation]
+  );
+
+  const drawerContextValue = React.useMemo(
+    () => ({
+      isOpen: drawerOpen,
+      activeTab,
+      openDrawer,
+      closeDrawer,
+      openQuickLog,
+    }),
+    [activeTab, closeDrawer, drawerOpen, openDrawer, openQuickLog]
+  );
+
   // The AddSheet is rendered in App.tsx with proper props
   return (
-    <FallbackTab.Navigator
-      // Start on the last active tab so toggling the Liquid Glass tab bar —
-      // which swaps and remounts this navigator — keeps the user on the tab
-      // they came from. Defaults to Dashboard on a cold start.
-      initialRouteName={getLastActiveTab()}
-      screenListeners={{
-        state: (event) => {
-          useTabBarVisibilityStore.getState().setHidden(false);
-          const state = event.data?.state;
-          if (!state?.routes) return;
-          const route = state.routes[state.index ?? 0];
-          if (route) rememberActiveTab(route.name);
-        },
-      }}
-      screenOptions={{
-        headerShown: false,
-      }}
-      screenLayout={renderFallbackTabScreen}
-      tabBar={(props) => (
-        <HideableTabBar>
-          <WhatsNewBanner reserveAddButtonClearance />
-          <ActiveWorkoutBar variant="embedded" />
-          <CustomTabBar
-            {...props}
-            iconOverrides={recipesTabOn ? RECIPES_TAB_ICONS : undefined}
+    <MobileNavDrawerContext.Provider value={drawerContextValue}>
+      <View className="flex-1 bg-background">
+        <FallbackTab.Navigator
+          // Start on the last active tab so toggling the Liquid Glass tab bar —
+          // which swaps and remounts this navigator — keeps the user on the tab
+          // they came from. Defaults to Dashboard on a cold start.
+          initialRouteName={getLastActiveTab()}
+          screenListeners={{
+            state: (event) => {
+              useTabBarVisibilityStore.getState().setHidden(false);
+              const state = event.data?.state;
+              if (!state?.routes) return;
+              const route = state.routes[state.index ?? 0];
+              if (route) {
+                rememberActiveTab(route.name);
+                if (
+                  route.name === 'Dashboard' ||
+                  route.name === 'Diary' ||
+                  route.name === 'Library' ||
+                  route.name === 'Settings'
+                ) {
+                  setActiveTab(route.name);
+                }
+              }
+            },
+          }}
+          screenOptions={{
+            headerShown: false,
+          }}
+          screenLayout={renderFallbackTabScreen}
+          tabBar={(props) => (
+            <HideableTabBar>
+              <WhatsNewBanner
+                reserveAddButtonClearance={navigationStyle === 'classic'}
+              />
+              <ActiveWorkoutBar variant="embedded" />
+              {navigationStyle !== 'drawer' ? (
+                <CustomTabBar
+                  {...props}
+                  variant={navigationStyle}
+                  iconOverrides={recipesTabOn ? RECIPES_TAB_ICONS : undefined}
+                />
+              ) : null}
+            </HideableTabBar>
+          )}
+        >
+          <FallbackTab.Screen
+            name="Dashboard"
+            component={SafeDashboard}
+            options={{
+              tabBarLabel: t('navigation.overview', {
+                defaultValue: 'Overview',
+              }),
+              tabBarAccessibilityLabel: t('navigation.overview', {
+                defaultValue: 'Overview',
+              }),
+            }}
           />
-        </HideableTabBar>
-      )}
-    >
-      <FallbackTab.Screen
-        name="Dashboard"
-        component={SafeDashboard}
-        options={{
-          tabBarLabel: t('navigation.dashboard', { defaultValue: 'Dashboard' }),
-          tabBarAccessibilityLabel: t('navigation.dashboard', {
-            defaultValue: 'Dashboard',
-          }),
-        }}
-      />
-      <FallbackTab.Screen
-        name="Diary"
-        component={SafeDiary}
-        options={{
-          tabBarLabel: t('navigation.diary', { defaultValue: 'Diary' }),
-          tabBarAccessibilityLabel: t('navigation.diary', {
-            defaultValue: 'Diary',
-          }),
-        }}
-      />
-      <FallbackTab.Screen
-        name="Add"
-        options={{
-          tabBarLabel: t('navigation.add', { defaultValue: 'Add' }),
-          tabBarAccessibilityLabel: t('navigation.add', {
-            defaultValue: 'Add',
-          }),
-        }}
-        listeners={{
-          tabPress: (e) => {
-            e.preventDefault();
-            onAddPress?.();
-          },
-        }}
-      >
-        {() => <AddRedirectScreen getLastActiveTab={getLastActiveTab} />}
-      </FallbackTab.Screen>
-      <FallbackTab.Screen
-        name="Library"
-        component={LibraryTabRoot}
-        options={{
-          tabBarLabel: libraryTabLabel,
-          tabBarAccessibilityLabel: libraryTabLabel,
-        }}
-      />
-      <FallbackTab.Screen
-        name="Settings"
-        component={SafeSettings}
-        options={{
-          tabBarLabel: t('navigation.settings', { defaultValue: 'Settings' }),
-          tabBarAccessibilityLabel: t('navigation.settings', {
-            defaultValue: 'Settings',
-          }),
-        }}
-      />
-    </FallbackTab.Navigator>
+          <FallbackTab.Screen
+            name="Diary"
+            component={SafeDiary}
+            options={{
+              tabBarLabel: t('navigation.diary', { defaultValue: 'Diary' }),
+              tabBarAccessibilityLabel: t('navigation.diary', {
+                defaultValue: 'Diary',
+              }),
+            }}
+          />
+          <FallbackTab.Screen
+            name="Add"
+            options={{
+              tabBarLabel: t('navigation.add', { defaultValue: 'Add' }),
+              tabBarAccessibilityLabel: t('navigation.add', {
+                defaultValue: 'Add',
+              }),
+            }}
+            listeners={{
+              tabPress: (e) => {
+                e.preventDefault();
+                onAddPress?.();
+              },
+            }}
+          >
+            {() => <AddRedirectScreen getLastActiveTab={getLastActiveTab} />}
+          </FallbackTab.Screen>
+          <FallbackTab.Screen
+            name="Library"
+            component={LibraryTabRoot}
+            options={{
+              tabBarLabel: libraryTabLabel,
+              tabBarAccessibilityLabel: libraryTabLabel,
+            }}
+          />
+          <FallbackTab.Screen
+            name="Settings"
+            component={SafeSettings}
+            options={{
+              tabBarLabel: t('navigation.settings', {
+                defaultValue: 'Settings',
+              }),
+              tabBarAccessibilityLabel: t('navigation.settings', {
+                defaultValue: 'Settings',
+              }),
+            }}
+          />
+        </FallbackTab.Navigator>
+        <MobileNavDrawer onSelectTab={handleSelectTab} />
+      </View>
+    </MobileNavDrawerContext.Provider>
   );
 }
 

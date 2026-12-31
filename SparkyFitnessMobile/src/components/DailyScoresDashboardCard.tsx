@@ -131,15 +131,22 @@ export const DailyScoresView: React.FC<DailyScoresViewProps> = ({
       onLayout={(event) =>
         setContentWidth(Math.max(0, event.nativeEvent.layout.width - 26))
       }
-      className="mb-3 rounded-2xl border border-border-subtle bg-surface px-3 py-2"
+      className="mb-3 rounded-2xl border border-border-subtle bg-surface px-3.5 py-3 shadow-sm"
     >
-      <View className="flex-row items-center justify-between gap-2">
-        <Text
-          className="min-w-0 flex-1 text-base font-semibold text-text-primary"
-          accessibilityRole="header"
-        >
-          {t('dailyScores.title', { defaultValue: 'Daily Scores' })}
-        </Text>
+      <View className="flex-row items-center justify-between gap-2 mb-1">
+        <View className="min-w-0 flex-1">
+          <Text className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+            {t('dashboard.scoresEyebrow', {
+              defaultValue: 'Recovery · Activity · Sleep',
+            })}
+          </Text>
+          <Text
+            className="text-base font-bold text-text-primary"
+            accessibilityRole="header"
+          >
+            {t('dailyScores.title', { defaultValue: 'Daily Scores' })}
+          </Text>
+        </View>
         <TouchableOpacity
           testID="daily-scores-open-details"
           activeOpacity={0.7}

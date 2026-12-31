@@ -181,7 +181,7 @@ const HydrationGauge: React.FC<HydrationGaugeProps> = ({
       : (linkedPressLabel ?? null);
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
       <View className="flex-row items-center justify-between mb-3">
         <Text className="text-md font-bold text-text-secondary">
           {t('dashboard.hydration', { defaultValue: 'Hydration' })}

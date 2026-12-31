@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
+import { withAlpha } from '../utils/colors';
 import { useActiveWorkoutBarPadding } from '../components/ActiveWorkoutBar';
 import { useMedications } from '../hooks/useMedications';
 import { useNativeIOSHeadersActive } from '../services/nativeTabBarPreference';
@@ -256,7 +257,7 @@ const MedicationsListScreen: React.FC<MedicationsListScreenProps> = ({
           ListHeaderComponent={
             <View>
               <TouchableOpacity
-                className="mx-4 mb-3 flex-row items-center rounded-xl bg-surface px-4 py-3 shadow-sm"
+                className="mx-4 mb-3 flex-row items-center rounded-2xl border border-border-subtle bg-surface px-4 py-3.5 shadow-sm"
                 onPress={() => navigation.navigate('MedicationAdherence')}
                 activeOpacity={0.7}
                 accessibilityRole="button"
@@ -264,7 +265,12 @@ const MedicationsListScreen: React.FC<MedicationsListScreenProps> = ({
                   defaultValue: 'Open adherence overview and dose log',
                 })}
               >
-                <Icon name="checkmark-circle" size={20} color={accentColor} />
+                <View
+                  className="h-10 w-10 rounded-xl items-center justify-center shrink-0"
+                  style={{ backgroundColor: withAlpha(accentColor, 0.14) }}
+                >
+                  <Icon name="checkmark-circle" size={20} color={accentColor} />
+                </View>
                 <View className="ml-3 flex-1">
                   <Text className="text-base font-semibold text-text-primary">
                     {t('medications.adherence.openTitle', {
@@ -278,7 +284,7 @@ const MedicationsListScreen: React.FC<MedicationsListScreenProps> = ({
                     })}
                   </Text>
                 </View>
-                <Icon name="chevron-forward" size={14} color={iconDecorative} />
+                <Icon name="chevron-forward" size={16} color={iconDecorative} />
               </TouchableOpacity>
               {hasSupplements && (
                 <View className="px-4 pb-2">

@@ -32,6 +32,7 @@ import Button from '../components/ui/Button';
 import CreateTile from '../components/CreateTile';
 import FoodLibraryRow from '../components/FoodLibraryRow';
 import LibraryBrowseGroup from '../components/LibraryBrowseGroup';
+import MobileShellTopBar from '../components/MobileShellTopBar';
 import { programTitle } from '../components/recording/RunProgramCard';
 import { useRunProgram } from '../services/runProgramService';
 import MealLibraryRow from '../components/MealLibraryRow';
@@ -255,12 +256,14 @@ const LibraryScreen: React.FC<LibraryScreenProps> = ({
   // A server that is set up but not answering: offer what the phone has saved.
   if (connectionStatus === 'unreachable') {
     return (
-      <View
-        className="flex-1 bg-background"
-        style={ownsTopInset ? { paddingTop: insets.top } : undefined}
-      >
+      <View className="flex-1 bg-background">
+        {ownsTopInset ? (
+          <MobileShellTopBar
+            title={t('screens.library.title', { defaultValue: 'Library' })}
+          />
+        ) : null}
         <OfflineLibrary
-          pushed={pushed}
+          pushed={pushed || ownsTopInset}
           onOpenWorkoutPresets={() =>
             runNavigationAction(() =>
               navigation.navigate('WorkoutPresetsLibrary')
@@ -291,10 +294,13 @@ const LibraryScreen: React.FC<LibraryScreenProps> = ({
 
   if (!isConnectionLoading && !isConnected) {
     return (
-      <View
-        className="flex-1 bg-background"
-        style={ownsTopInset ? { paddingTop: insets.top } : undefined}
-      >
+      <View className="flex-1 bg-background">
+        {ownsTopInset ? (
+          <MobileShellTopBar
+            title={t('screens.library.title', { defaultValue: 'Library' })}
+            hideQuickLog
+          />
+        ) : null}
         <ServerStatusView />
       </View>
     );
@@ -302,10 +308,13 @@ const LibraryScreen: React.FC<LibraryScreenProps> = ({
 
   if (isConnectionLoading) {
     return (
-      <View
-        className="flex-1 bg-background"
-        style={ownsTopInset ? { paddingTop: insets.top } : undefined}
-      >
+      <View className="flex-1 bg-background">
+        {ownsTopInset ? (
+          <MobileShellTopBar
+            title={t('screens.library.title', { defaultValue: 'Library' })}
+            hideQuickLog
+          />
+        ) : null}
         <StatusView
           loading
           title={t('screens.library.loading', {
@@ -317,486 +326,484 @@ const LibraryScreen: React.FC<LibraryScreenProps> = ({
   }
 
   return (
-    <ScrollView
-      className="flex-1 bg-background"
-      style={[
-        { flex: 1 },
-        ownsTopInset ? { paddingTop: insets.top } : undefined,
-      ]}
-      contentContainerStyle={{
-        paddingHorizontal: 16,
-        ...(!usesNativeTabs ? { paddingTop: 16 } : null),
-        // Room under the large title beside a vertical bar.
-        ...(usesNativeTabs && !pushed && verticalBar
-          ? { paddingTop: 12 }
-          : null),
-        paddingBottom: insets.bottom + activeWorkoutBarPadding + 16,
-      }}
-      onScroll={pushed ? undefined : onTabBarScroll}
-      scrollEventThrottle={16}
-      contentInsetAdjustmentBehavior={nativeChrome ? 'automatic' : 'never'}
-      automaticallyAdjustsScrollIndicatorInsets={nativeChrome}
-      refreshControl={
-        <RefreshControl
-          refreshing={isRefreshing}
-          onRefresh={onRefresh}
-          tintColor={accentColor}
+    <View className="flex-1 bg-background">
+      {ownsTopInset ? (
+        <MobileShellTopBar
+          title={t('screens.library.title', { defaultValue: 'Library' })}
         />
-      }
-    >
-      {!usesNativeTabs && !pushed && (
-        <View className="mb-6">
-          <Text className="text-2xl font-bold text-text-primary">
-            {t('screens.library.title', { defaultValue: 'Library' })}
+      ) : null}
+      <ScrollView
+        className="flex-1 bg-background"
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          paddingHorizontal: 16,
+          ...(!usesNativeTabs ? { paddingTop: 12 } : null),
+          // Room under the large title beside a vertical bar.
+          ...(usesNativeTabs && !pushed && verticalBar
+            ? { paddingTop: 12 }
+            : null),
+          paddingBottom: insets.bottom + activeWorkoutBarPadding + 16,
+        }}
+        onScroll={pushed ? undefined : onTabBarScroll}
+        scrollEventThrottle={16}
+        contentInsetAdjustmentBehavior={nativeChrome ? 'automatic' : 'never'}
+        automaticallyAdjustsScrollIndicatorInsets={nativeChrome}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
+            tintColor={accentColor}
+          />
+        }
+      >
+        <View className="mb-2.5 ml-1">
+          <Text className="text-xs font-bold uppercase tracking-wider text-text-secondary">
+            {t('screens.library.create', { defaultValue: 'Create' })}
           </Text>
         </View>
-      )}
 
-      <View className="mb-3">
-        <Text className="text-lg font-semibold text-text-primary">
-          {t('screens.library.create', { defaultValue: 'Create' })}
-        </Text>
-      </View>
-
-      <View
-        testID="library-create-grid"
-        className="flex-row flex-wrap justify-between mb-6"
-        onLayout={({ nativeEvent }) => setGridWidth(nativeEvent.layout.width)}
-      >
-        <CreateTile
-          icon="food"
-          title={t('screens.library.food', { defaultValue: 'Food' })}
-          subtitle={t('screens.library.manualEntry', {
-            defaultValue: 'Manual entry',
-          })}
-          disabled={isNavigationLocked}
-          onPress={() =>
-            runNavigationAction(() =>
-              navigation.navigate('FoodForm', {
-                mode: 'create-food',
-                pickerMode: 'library',
-              })
-            )
-          }
-          className={tileClass}
-        />
-        <CreateTile
-          icon="meal"
-          title={t('screens.library.meal', { defaultValue: 'Meal' })}
-          subtitle={t('screens.library.groupFoods', {
-            defaultValue: 'Group foods',
-          })}
-          disabled={isNavigationLocked}
-          onPress={() =>
-            runNavigationAction(() => navigation.navigate('MealAdd'))
-          }
-          className={tileClass}
-        />
-        <CreateTile
-          icon="exercise-weights"
-          title={t('screens.library.exercise', { defaultValue: 'Exercise' })}
-          subtitle={t('screens.library.manualEntry', {
-            defaultValue: 'Manual entry',
-          })}
-          disabled={isNavigationLocked}
-          onPress={() =>
-            runNavigationAction(() =>
-              navigation.navigate('ExerciseForm', { mode: 'create-exercise' })
-            )
-          }
-          className={tileClass}
-        />
-        <CreateTile
-          icon="bookmark-filled"
-          title={t('screens.library.workoutPreset', {
-            defaultValue: 'Workout preset',
-          })}
-          subtitle={t('screens.library.exerciseRoutine', {
-            defaultValue: 'Exercise routine',
-          })}
-          disabled={isNavigationLocked}
-          onPress={() =>
-            runNavigationAction(() =>
-              navigation.navigate('WorkoutPresetForm', {
-                mode: 'create-preset',
-              })
-            )
-          }
-          className={tileClass}
-        />
-      </View>
-
-      <LibraryBrowseGroup
-        title={t('screens.library.groups.food', {
-          defaultValue: 'Food & drink',
-        })}
-        rows={[
-          {
-            key: 'foods',
-            title: t('screens.library.foods', { defaultValue: 'Foods' }),
-            count: foodsCount ?? '-',
-            onPress: () => navigation.navigate('FoodsLibrary'),
-          },
-          {
-            key: 'meals',
-            title: t('screens.library.meals', { defaultValue: 'Meals' }),
-            count: meals.length,
-            onPress: () => navigation.navigate('MealsLibrary'),
-          },
-          {
-            key: 'mealPlans',
-            title: t('screens.library.mealPlans', {
-              defaultValue: 'Meal plans',
-            }),
-            subtitle: t('screens.library.mealPlansSubtitle', {
-              defaultValue: 'Repeat meals on selected days',
-            }),
-            onPress: () => navigation.navigate('MealPlans'),
-          },
-          {
-            key: 'shoppingList',
-            title: t('screens.library.shoppingList', {
-              defaultValue: 'Shopping list',
-            }),
-            subtitle: t('screens.library.shoppingListSubtitle', {
-              defaultValue: 'What to buy for your recipes',
-            }),
-            onPress: () => navigation.navigate('ShoppingList'),
-          },
-          {
-            key: 'waterContainers',
-            title: t('screens.library.waterContainers', {
-              defaultValue: 'Water containers',
-            }),
-            subtitle: t('screens.library.waterContainersSubtitle', {
-              defaultValue: 'Bottles, glasses, and drinks linked to foods',
-            }),
-            count: waterContainers.length,
-            onPress: () => navigation.navigate('WaterContainers'),
-          },
-        ]}
-      />
-      <LibraryBrowseGroup
-        title={t('screens.library.groups.training', {
-          defaultValue: 'Training',
-        })}
-        rows={[
-          {
-            key: 'exercises',
-            title: t('screens.library.exercises', {
-              defaultValue: 'Exercises',
-            }),
-            count: exercisesCount ?? '-',
-            onPress: () => navigation.navigate('ExercisesLibrary'),
-          },
-          {
-            key: 'workoutPresets',
-            title: t('screens.library.workoutPresets', {
-              defaultValue: 'Workout presets',
-            }),
-            count: presetsCount ?? '-',
-            onPress: () => navigation.navigate('WorkoutPresetsLibrary'),
-          },
-          {
-            key: 'workoutPlans',
-            title: t('screens.library.workoutPlans', {
-              defaultValue: 'Workout plans',
-            }),
-            subtitle: t('screens.library.workoutPlansSubtitle', {
-              defaultValue: 'Schedule workouts across the week',
-            }),
-            onPress: () => navigation.navigate('WorkoutPlans'),
-          },
-          {
-            key: 'workoutSplits',
-            title: t('screens.library.workoutSplits', {
-              defaultValue: 'Workout programs',
-            }),
-            subtitle: t('screens.library.workoutSplitsSubtitle', {
-              defaultValue:
-                'Ready-made splits like full body, upper/lower and push/pull/legs',
-            }),
-            onPress: () => navigation.navigate('WorkoutSplits'),
-          },
-          {
-            key: 'runPrograms',
-            title: t('screens.library.runPrograms', {
-              defaultValue: 'Training programs',
-            }),
-            subtitle: activeProgram
-              ? t('screens.library.runProgramsActive', {
-                  name: programTitle(t, activeProgram.program),
-                  progress: t('recordActivity.program.workoutsDone', {
-                    done: activeProgram.done,
-                    total: activeProgram.total,
-                    defaultValue: '{{done}} of {{total}} workouts',
-                  }),
-                  defaultValue: '{{name}} · {{progress}}',
+        <View
+          testID="library-create-grid"
+          className="flex-row flex-wrap justify-between mb-6"
+          onLayout={({ nativeEvent }) => setGridWidth(nativeEvent.layout.width)}
+        >
+          <CreateTile
+            icon="food"
+            title={t('screens.library.food', { defaultValue: 'Food' })}
+            subtitle={t('screens.library.manualEntry', {
+              defaultValue: 'Manual entry',
+            })}
+            disabled={isNavigationLocked}
+            onPress={() =>
+              runNavigationAction(() =>
+                navigation.navigate('FoodForm', {
+                  mode: 'create-food',
+                  pickerMode: 'library',
                 })
-              : t('screens.library.runProgramsSubtitle', {
-                  defaultValue:
-                    'Run and walk plans from Beginner 5K to marathon',
-                }),
-            onPress: () => navigation.navigate('RunPrograms'),
-          },
-          {
-            key: 'trainingCalendar',
-            title: t('screens.library.trainingCalendar', {
-              defaultValue: 'Training calendar',
-            }),
-            subtitle: t('screens.library.trainingCalendarSubtitle', {
-              defaultValue: 'Planned and completed workouts, and load by sport',
-            }),
-            onPress: () => navigation.navigate('TrainingCalendar'),
-          },
-          {
-            key: 'routes',
-            title: t('screens.library.routes', { defaultValue: 'Routes' }),
-            subtitle: t('screens.library.routesSubtitle', {
-              defaultValue: 'Draw, import and save routes to follow',
-            }),
-            onPress: () => navigation.navigate('Routes'),
-          },
-          {
-            key: 'fuelingPlan',
-            title: t('screens.library.fuelingPlan', {
-              defaultValue: 'Fueling plan',
-            }),
-            subtitle: t('screens.library.fuelingPlanSubtitle', {
-              defaultValue: 'Carbs and reminders for long runs and races',
-            }),
-            onPress: () => navigation.navigate('FuelingPlan'),
-          },
-          {
-            key: 'equipment',
-            title: t('screens.library.equipment', {
-              defaultValue: 'Equipment',
-            }),
-            subtitle: t('screens.library.equipmentSubtitle', {
-              defaultValue: 'Shoes and other gear',
-            }),
-            onPress: () => navigation.navigate('Equipment'),
-          },
-        ]}
-      />
-      <LibraryBrowseGroup
-        title={t('screens.library.groups.health', { defaultValue: 'Health' })}
-        rows={[
-          medicationsOn && {
-            key: 'medications',
-            title: t('screens.library.medications', {
-              defaultValue: 'Medications',
-            }),
-            count: medications?.length ?? '-',
-            onPress: () => navigation.navigate('MedicationsList'),
-          },
-          isFeatureOn('bloodPressure') && {
-            key: 'bloodPressure',
-            title: t('screens.library.bloodPressure', {
-              defaultValue: 'Blood pressure',
-            }),
-            subtitle: t('screens.library.bloodPressureSubtitle', {
-              defaultValue: 'Readings, averages and trend',
-            }),
-            onPress: () => navigation.navigate('BloodPressure'),
-          },
-          isFeatureOn('labResults') && {
-            key: 'labResults',
-            title: t('screens.library.labResults', {
-              defaultValue: 'Lab results',
-            }),
-            subtitle: t('screens.library.labResultsSubtitle', {
-              defaultValue: 'Blood tests and other markers over time',
-            }),
-            onPress: () => navigation.navigate('LabResults'),
-          },
-          isFeatureOn('injuries') && {
-            key: 'injuries',
-            title: t('injuries.title', { defaultValue: 'Injuries' }),
-            subtitle: t('screens.library.injuriesSubtitle', {
-              defaultValue: 'Pain ratings beside your running and lifting',
-            }),
-            onPress: () => navigation.navigate('Injuries'),
-          },
-          isFeatureOn('immunizations') && {
-            key: 'immunizations',
-            title: t('screens.library.immunizations', {
-              defaultValue: 'Immunizations',
-            }),
-            subtitle: t('screens.library.immunizationsSubtitle', {
-              defaultValue: 'Vaccines you have had and when the next is due',
-            }),
-            onPress: () => navigation.navigate('Immunizations'),
-          },
-        ]}
-      />
-      <LibraryBrowseGroup
-        title={t('screens.library.groups.progress', {
-          defaultValue: 'Progress',
-        })}
-        rows={[
-          {
-            key: 'reports',
-            title: t('screens.library.reports', { defaultValue: 'Reports' }),
-            subtitle: t('screens.library.reportsSubtitle', {
-              defaultValue: 'Nutrition, sleep, mood and exercise trends',
-            }),
-            onPress: () => navigation.navigate('Reports'),
-          },
-          {
-            key: 'personalRecords',
-            title: t('screens.library.personalRecords', {
-              defaultValue: 'Personal records',
-            }),
-            subtitle: t('screens.library.personalRecordsSubtitle', {
-              defaultValue: 'Your best 1 km, 5 km, 10 km and more',
-            }),
-            onPress: () => navigation.navigate('PersonalRecords'),
-          },
-          ...(achievements.isAvailable
-            ? [
-                {
-                  key: 'achievements',
-                  title: t('achievements.title', {
-                    defaultValue: 'Achievements',
-                  }),
-                  subtitle: t('screens.library.achievementsSubtitle', {
-                    defaultValue: 'Your level, badges, quests and events',
-                  }),
-                  onPress: () => navigation.navigate('Achievements'),
-                },
-              ]
-            : []),
-          ...(social.isAvailable
-            ? [
-                {
-                  key: 'social',
-                  title: t('social.title', { defaultValue: 'Social' }),
-                  subtitle: t('screens.library.socialSubtitle', {
-                    defaultValue: 'Share workouts and meals, and follow others',
-                  }),
-                  onPress: () => navigation.navigate('Social'),
-                },
-              ]
-            : []),
-          {
-            key: 'challenges',
-            title: t('screens.library.challenges', {
-              defaultValue: 'Challenges',
-            }),
-            subtitle: t('screens.library.challengesSubtitle', {
-              defaultValue: 'Group leaderboards with friends and family',
-            }),
-            onPress: () => navigation.navigate('Challenges'),
-          },
-        ]}
-      />
+              )
+            }
+            className={tileClass}
+          />
+          <CreateTile
+            icon="meal"
+            title={t('screens.library.meal', { defaultValue: 'Meal' })}
+            subtitle={t('screens.library.groupFoods', {
+              defaultValue: 'Group foods',
+            })}
+            disabled={isNavigationLocked}
+            onPress={() =>
+              runNavigationAction(() => navigation.navigate('MealAdd'))
+            }
+            className={tileClass}
+          />
+          <CreateTile
+            icon="exercise-weights"
+            title={t('screens.library.exercise', { defaultValue: 'Exercise' })}
+            subtitle={t('screens.library.manualEntry', {
+              defaultValue: 'Manual entry',
+            })}
+            disabled={isNavigationLocked}
+            onPress={() =>
+              runNavigationAction(() =>
+                navigation.navigate('ExerciseForm', { mode: 'create-exercise' })
+              )
+            }
+            className={tileClass}
+          />
+          <CreateTile
+            icon="bookmark-filled"
+            title={t('screens.library.workoutPreset', {
+              defaultValue: 'Workout preset',
+            })}
+            subtitle={t('screens.library.exerciseRoutine', {
+              defaultValue: 'Exercise routine',
+            })}
+            disabled={isNavigationLocked}
+            onPress={() =>
+              runNavigationAction(() =>
+                navigation.navigate('WorkoutPresetForm', {
+                  mode: 'create-preset',
+                })
+              )
+            }
+            className={tileClass}
+          />
+        </View>
 
-      <View className="mb-3">
-        <Text className="text-lg font-semibold text-text-primary">
-          {t('screens.library.recentlyLogged', {
-            defaultValue: 'Recently Logged',
+        <LibraryBrowseGroup
+          title={t('screens.library.groups.food', {
+            defaultValue: 'Food & drink',
           })}
-        </Text>
-      </View>
-
-      <View className="bg-surface rounded-xl overflow-hidden shadow-sm">
-        {isRecentLoading ? (
-          <View className="px-4 py-8 items-center">
-            <ActivityIndicator size="small" color="#6B7280" />
-            <Text className="text-text-secondary text-sm mt-3">
-              {t('screens.library.loadingRecentItems', {
-                defaultValue: 'Loading recent items...',
-              })}
-            </Text>
-          </View>
-        ) : showRecentError ? (
-          <View className="px-4 py-6 items-start">
-            <Text className="text-text-secondary text-sm">
-              {t('screens.library.failedRecentItems', {
-                defaultValue: 'Failed to load recent items.',
-              })}
-            </Text>
-            <Button
-              variant="link"
-              className="px-0 py-0 mt-3"
-              textClassName="text-sm"
-              onPress={retryRecent}
-            >
-              {t('common.retry', { defaultValue: 'Retry' })}
-            </Button>
-          </View>
-        ) : recentItems.length > 0 ? (
-          recentItems.map((item, index) => {
-            const showDivider = index < recentItems.length - 1;
-            if (item.type === 'meal') {
-              return (
-                <MealLibraryRow
-                  key={`meal-${item.data.id}`}
-                  meal={item.data}
-                  isFavorite={favoriteMealIds.has(item.data.id)}
-                  showDivider={showDivider}
-                  onPress={() =>
-                    navigation.navigate('MealDetail', {
-                      mealId: item.data.id,
-                      initialMeal: item.data,
-                    })
-                  }
-                />
-              );
-            }
-            if (item.type === 'food') {
-              return (
-                <FoodLibraryRow
-                  key={`food-${item.data.id}`}
-                  food={item.data}
-                  isFavorite={favoriteFoodIds.has(item.data.id)}
-                  showDivider={showDivider}
-                  onPress={() =>
-                    navigation.navigate('FoodDetail', {
-                      item: foodItemToFoodInfo(item.data),
-                    })
-                  }
-                />
-              );
-            }
-            return (
-              <Pressable
-                key={`exercise-${item.data.id}`}
-                className={`px-4 py-3 ${showDivider ? 'border-b border-border-subtle' : ''}`}
-                onPress={() =>
-                  navigation.navigate('ExerciseDetail', { item: item.data })
-                }
-                style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
-              >
-                <Text className="text-text-primary text-base font-medium">
-                  {item.data.name}
-                </Text>
-                {item.data.category ? (
-                  <Text className="text-text-secondary text-sm mt-0.5">
-                    {item.data.category}
-                  </Text>
-                ) : null}
-              </Pressable>
-            );
-          })
-        ) : (
-          <View className="px-4 py-6">
-            <Text className="text-text-primary text-base font-medium">
-              {t('screens.library.noRecentItems', {
-                defaultValue: 'No recent items yet',
-              })}
-            </Text>
-            <Text className="text-text-secondary text-sm mt-1">
-              {t('screens.library.recentItemsHint', {
+          rows={[
+            {
+              key: 'foods',
+              title: t('screens.library.foods', { defaultValue: 'Foods' }),
+              count: foodsCount ?? '-',
+              onPress: () => navigation.navigate('FoodsLibrary'),
+            },
+            {
+              key: 'meals',
+              title: t('screens.library.meals', { defaultValue: 'Meals' }),
+              count: meals.length,
+              onPress: () => navigation.navigate('MealsLibrary'),
+            },
+            {
+              key: 'mealPlans',
+              title: t('screens.library.mealPlans', {
+                defaultValue: 'Meal plans',
+              }),
+              subtitle: t('screens.library.mealPlansSubtitle', {
+                defaultValue: 'Repeat meals on selected days',
+              }),
+              onPress: () => navigation.navigate('MealPlans'),
+            },
+            {
+              key: 'shoppingList',
+              title: t('screens.library.shoppingList', {
+                defaultValue: 'Shopping list',
+              }),
+              subtitle: t('screens.library.shoppingListSubtitle', {
+                defaultValue: 'What to buy for your recipes',
+              }),
+              onPress: () => navigation.navigate('ShoppingList'),
+            },
+            {
+              key: 'waterContainers',
+              title: t('screens.library.waterContainers', {
+                defaultValue: 'Water containers',
+              }),
+              subtitle: t('screens.library.waterContainersSubtitle', {
+                defaultValue: 'Bottles, glasses, and drinks linked to foods',
+              }),
+              count: waterContainers.length,
+              onPress: () => navigation.navigate('WaterContainers'),
+            },
+          ]}
+        />
+        <LibraryBrowseGroup
+          title={t('screens.library.groups.training', {
+            defaultValue: 'Training',
+          })}
+          rows={[
+            {
+              key: 'exercises',
+              title: t('screens.library.exercises', {
+                defaultValue: 'Exercises',
+              }),
+              count: exercisesCount ?? '-',
+              onPress: () => navigation.navigate('ExercisesLibrary'),
+            },
+            {
+              key: 'workoutPresets',
+              title: t('screens.library.workoutPresets', {
+                defaultValue: 'Workout presets',
+              }),
+              count: presetsCount ?? '-',
+              onPress: () => navigation.navigate('WorkoutPresetsLibrary'),
+            },
+            {
+              key: 'workoutPlans',
+              title: t('screens.library.workoutPlans', {
+                defaultValue: 'Workout plans',
+              }),
+              subtitle: t('screens.library.workoutPlansSubtitle', {
+                defaultValue: 'Schedule workouts across the week',
+              }),
+              onPress: () => navigation.navigate('WorkoutPlans'),
+            },
+            {
+              key: 'workoutSplits',
+              title: t('screens.library.workoutSplits', {
+                defaultValue: 'Workout programs',
+              }),
+              subtitle: t('screens.library.workoutSplitsSubtitle', {
                 defaultValue:
-                  'Foods, meals, and exercises you log will appear here for quick access.',
-              })}
-            </Text>
-          </View>
-        )}
-      </View>
-    </ScrollView>
+                  'Ready-made splits like full body, upper/lower and push/pull/legs',
+              }),
+              onPress: () => navigation.navigate('WorkoutSplits'),
+            },
+            {
+              key: 'runPrograms',
+              title: t('screens.library.runPrograms', {
+                defaultValue: 'Training programs',
+              }),
+              subtitle: activeProgram
+                ? t('screens.library.runProgramsActive', {
+                    name: programTitle(t, activeProgram.program),
+                    progress: t('recordActivity.program.workoutsDone', {
+                      done: activeProgram.done,
+                      total: activeProgram.total,
+                      defaultValue: '{{done}} of {{total}} workouts',
+                    }),
+                    defaultValue: '{{name}} · {{progress}}',
+                  })
+                : t('screens.library.runProgramsSubtitle', {
+                    defaultValue:
+                      'Run and walk plans from Beginner 5K to marathon',
+                  }),
+              onPress: () => navigation.navigate('RunPrograms'),
+            },
+            {
+              key: 'trainingCalendar',
+              title: t('screens.library.trainingCalendar', {
+                defaultValue: 'Training calendar',
+              }),
+              subtitle: t('screens.library.trainingCalendarSubtitle', {
+                defaultValue:
+                  'Planned and completed workouts, and load by sport',
+              }),
+              onPress: () => navigation.navigate('TrainingCalendar'),
+            },
+            {
+              key: 'routes',
+              title: t('screens.library.routes', { defaultValue: 'Routes' }),
+              subtitle: t('screens.library.routesSubtitle', {
+                defaultValue: 'Draw, import and save routes to follow',
+              }),
+              onPress: () => navigation.navigate('Routes'),
+            },
+            {
+              key: 'fuelingPlan',
+              title: t('screens.library.fuelingPlan', {
+                defaultValue: 'Fueling plan',
+              }),
+              subtitle: t('screens.library.fuelingPlanSubtitle', {
+                defaultValue: 'Carbs and reminders for long runs and races',
+              }),
+              onPress: () => navigation.navigate('FuelingPlan'),
+            },
+            {
+              key: 'equipment',
+              title: t('screens.library.equipment', {
+                defaultValue: 'Equipment',
+              }),
+              subtitle: t('screens.library.equipmentSubtitle', {
+                defaultValue: 'Shoes and other gear',
+              }),
+              onPress: () => navigation.navigate('Equipment'),
+            },
+          ]}
+        />
+        <LibraryBrowseGroup
+          title={t('screens.library.groups.health', { defaultValue: 'Health' })}
+          rows={[
+            medicationsOn && {
+              key: 'medications',
+              title: t('screens.library.medications', {
+                defaultValue: 'Medications',
+              }),
+              count: medications?.length ?? '-',
+              onPress: () => navigation.navigate('MedicationsList'),
+            },
+            isFeatureOn('bloodPressure') && {
+              key: 'bloodPressure',
+              title: t('screens.library.bloodPressure', {
+                defaultValue: 'Blood pressure',
+              }),
+              subtitle: t('screens.library.bloodPressureSubtitle', {
+                defaultValue: 'Readings, averages and trend',
+              }),
+              onPress: () => navigation.navigate('BloodPressure'),
+            },
+            isFeatureOn('labResults') && {
+              key: 'labResults',
+              title: t('screens.library.labResults', {
+                defaultValue: 'Lab results',
+              }),
+              subtitle: t('screens.library.labResultsSubtitle', {
+                defaultValue: 'Blood tests and other markers over time',
+              }),
+              onPress: () => navigation.navigate('LabResults'),
+            },
+            isFeatureOn('injuries') && {
+              key: 'injuries',
+              title: t('injuries.title', { defaultValue: 'Injuries' }),
+              subtitle: t('screens.library.injuriesSubtitle', {
+                defaultValue: 'Pain ratings beside your running and lifting',
+              }),
+              onPress: () => navigation.navigate('Injuries'),
+            },
+            isFeatureOn('immunizations') && {
+              key: 'immunizations',
+              title: t('screens.library.immunizations', {
+                defaultValue: 'Immunizations',
+              }),
+              subtitle: t('screens.library.immunizationsSubtitle', {
+                defaultValue: 'Vaccines you have had and when the next is due',
+              }),
+              onPress: () => navigation.navigate('Immunizations'),
+            },
+          ]}
+        />
+        <LibraryBrowseGroup
+          title={t('screens.library.groups.progress', {
+            defaultValue: 'Progress',
+          })}
+          rows={[
+            {
+              key: 'reports',
+              title: t('screens.library.reports', { defaultValue: 'Reports' }),
+              subtitle: t('screens.library.reportsSubtitle', {
+                defaultValue: 'Nutrition, sleep, mood and exercise trends',
+              }),
+              onPress: () => navigation.navigate('Reports'),
+            },
+            {
+              key: 'personalRecords',
+              title: t('screens.library.personalRecords', {
+                defaultValue: 'Personal records',
+              }),
+              subtitle: t('screens.library.personalRecordsSubtitle', {
+                defaultValue: 'Your best 1 km, 5 km, 10 km and more',
+              }),
+              onPress: () => navigation.navigate('PersonalRecords'),
+            },
+            ...(achievements.isAvailable
+              ? [
+                  {
+                    key: 'achievements',
+                    title: t('achievements.title', {
+                      defaultValue: 'Achievements',
+                    }),
+                    subtitle: t('screens.library.achievementsSubtitle', {
+                      defaultValue: 'Your level, badges, quests and events',
+                    }),
+                    onPress: () => navigation.navigate('Achievements'),
+                  },
+                ]
+              : []),
+            ...(social.isAvailable
+              ? [
+                  {
+                    key: 'social',
+                    title: t('social.title', { defaultValue: 'Social' }),
+                    subtitle: t('screens.library.socialSubtitle', {
+                      defaultValue:
+                        'Share workouts and meals, and follow others',
+                    }),
+                    onPress: () => navigation.navigate('Social'),
+                  },
+                ]
+              : []),
+            {
+              key: 'challenges',
+              title: t('screens.library.challenges', {
+                defaultValue: 'Challenges',
+              }),
+              subtitle: t('screens.library.challengesSubtitle', {
+                defaultValue: 'Group leaderboards with friends and family',
+              }),
+              onPress: () => navigation.navigate('Challenges'),
+            },
+          ]}
+        />
+
+        <View className="mb-2.5 ml-1">
+          <Text className="text-xs font-bold uppercase tracking-wider text-text-secondary">
+            {t('screens.library.recentlyLogged', {
+              defaultValue: 'Recently Logged',
+            })}
+          </Text>
+        </View>
+
+        <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden shadow-sm">
+          {isRecentLoading ? (
+            <View className="px-4 py-8 items-center">
+              <ActivityIndicator size="small" color="#6B7280" />
+              <Text className="text-text-secondary text-sm mt-3">
+                {t('screens.library.loadingRecentItems', {
+                  defaultValue: 'Loading recent items...',
+                })}
+              </Text>
+            </View>
+          ) : showRecentError ? (
+            <View className="px-4 py-6 items-start">
+              <Text className="text-text-secondary text-sm">
+                {t('screens.library.failedRecentItems', {
+                  defaultValue: 'Failed to load recent items.',
+                })}
+              </Text>
+              <Button
+                variant="link"
+                className="px-0 py-0 mt-3"
+                textClassName="text-sm"
+                onPress={retryRecent}
+              >
+                {t('common.retry', { defaultValue: 'Retry' })}
+              </Button>
+            </View>
+          ) : recentItems.length > 0 ? (
+            recentItems.map((item, index) => {
+              const showDivider = index < recentItems.length - 1;
+              if (item.type === 'meal') {
+                return (
+                  <MealLibraryRow
+                    key={`meal-${item.data.id}`}
+                    meal={item.data}
+                    isFavorite={favoriteMealIds.has(item.data.id)}
+                    showDivider={showDivider}
+                    onPress={() =>
+                      navigation.navigate('MealDetail', {
+                        mealId: item.data.id,
+                        initialMeal: item.data,
+                      })
+                    }
+                  />
+                );
+              }
+              if (item.type === 'food') {
+                return (
+                  <FoodLibraryRow
+                    key={`food-${item.data.id}`}
+                    food={item.data}
+                    isFavorite={favoriteFoodIds.has(item.data.id)}
+                    showDivider={showDivider}
+                    onPress={() =>
+                      navigation.navigate('FoodDetail', {
+                        item: foodItemToFoodInfo(item.data),
+                      })
+                    }
+                  />
+                );
+              }
+              return (
+                <Pressable
+                  key={`exercise-${item.data.id}`}
+                  className={`px-4 py-3 ${showDivider ? 'border-b border-border-subtle' : ''}`}
+                  onPress={() =>
+                    navigation.navigate('ExerciseDetail', { item: item.data })
+                  }
+                  style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
+                >
+                  <Text className="text-text-primary text-base font-medium">
+                    {item.data.name}
+                  </Text>
+                  {item.data.category ? (
+                    <Text className="text-text-secondary text-sm mt-0.5">
+                      {item.data.category}
+                    </Text>
+                  ) : null}
+                </Pressable>
+              );
+            })
+          ) : (
+            <View className="px-4 py-6">
+              <Text className="text-text-primary text-base font-medium">
+                {t('screens.library.noRecentItems', {
+                  defaultValue: 'No recent items yet',
+                })}
+              </Text>
+              <Text className="text-text-secondary text-sm mt-1">
+                {t('screens.library.recentItemsHint', {
+                  defaultValue:
+                    'Foods, meals, and exercises you log will appear here for quick access.',
+                })}
+              </Text>
+            </View>
+          )}
+        </View>
+      </ScrollView>
+    </View>
   );
 };
 

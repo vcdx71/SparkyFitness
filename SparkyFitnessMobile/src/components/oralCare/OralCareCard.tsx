@@ -35,7 +35,7 @@ const OralCareCard: React.FC<OralCareCardProps> = ({
   const target = day.settings.daily_target;
   return (
     <Pressable
-      className="bg-surface rounded-xl p-4 mb-3 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
       onPress={() => navigation.navigate('OralCare', { date: selectedDate })}
       accessibilityRole="button"
       accessibilityLabel={t('oralCare.card.a11y', {

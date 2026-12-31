@@ -9,6 +9,7 @@ import { formatLocalizedDoseWithTotal } from '../../utils/medicationLocalization
 import { useAppLocale } from '../../localization';
 import Icon from '../Icon';
 import StockBadge from './StockBadge';
+import { withAlpha } from '../../utils/colors';
 import { useDeviceTimezone, useToday } from '../../hooks/useDeviceClock';
 
 interface MedicationRowProps {
@@ -32,9 +33,12 @@ const MedicationRow: React.FC<MedicationRowProps> = ({
       : stockLevel === 'low'
         ? t('medications.stock.low', { defaultValue: 'Low stock' })
         : null;
-  const [iconDecorative] = useCSSVariable(['--color-icon-decorative']) as [
-    string,
-  ];
+  const [iconDecorative, catPink, catTeal] = useCSSVariable([
+    '--color-icon-decorative',
+    '--color-cat-pink',
+    '--color-cat-teal',
+  ]) as [string, string, string];
+  const badgeColor = medication.is_supplement ? catTeal : catPink;
   const nutrientCount = medication.is_supplement
     ? countNutrients(medication.nutrients)
     : 0;
@@ -62,7 +66,7 @@ const MedicationRow: React.FC<MedicationRowProps> = ({
 
   return (
     <TouchableOpacity
-      className="py-3 px-4 bg-surface flex-row items-center"
+      className="mx-4 mb-2 py-3.5 px-4 bg-surface border border-border-subtle rounded-2xl flex-row items-center shadow-sm"
       onPress={onPress}
       activeOpacity={0.7}
       accessibilityRole="button"
@@ -72,10 +76,20 @@ const MedicationRow: React.FC<MedicationRowProps> = ({
         summary: accessibleSummary ? `, ${accessibleSummary}` : '',
       })}
     >
+      <View
+        className="h-10 w-10 rounded-xl items-center justify-center mr-3 shrink-0"
+        style={{ backgroundColor: withAlpha(badgeColor, 0.14) }}
+      >
+        <Icon
+          name={medication.is_supplement ? 'sparkles' : 'medication'}
+          size={19}
+          color={medication.is_active ? badgeColor : iconDecorative}
+        />
+      </View>
       <View className="flex-1">
         <View className="flex-row items-center gap-2">
           <Text
-            className={`text-base flex-shrink ${medication.is_active ? 'text-text-primary' : 'text-text-muted'}`}
+            className={`text-base font-semibold flex-shrink ${medication.is_active ? 'text-text-primary' : 'text-text-muted'}`}
             numberOfLines={1}
           >
             {medication.name}

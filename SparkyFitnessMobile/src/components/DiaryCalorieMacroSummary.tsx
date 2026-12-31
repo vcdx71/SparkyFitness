@@ -362,7 +362,7 @@ const DiaryCalorieMacroSummary: React.FC<DiaryCalorieMacroSummaryProps> = ({
   };
 
   return (
-    <View className="mb-4">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
       <TouchableOpacity
         onPress={handleToggleExpanded}
         activeOpacity={0.7}

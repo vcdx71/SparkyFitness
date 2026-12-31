@@ -74,7 +74,7 @@ const ChallengesCard: React.FC<ChallengesCardProps> = ({ navigation }) => {
 
   return (
     <Pressable
-      className="bg-surface rounded-xl p-4 mb-3 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
       onPress={() => navigation.navigate('Challenges')}
       accessibilityRole="button"
       accessibilityLabel={t('challenges.card.a11y', {

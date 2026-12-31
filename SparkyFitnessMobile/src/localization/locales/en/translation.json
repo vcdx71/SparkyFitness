@@ -267,6 +267,8 @@
         "theme": "dark mode light amoled appearance colour color",
         "themePreset": "compass classic carbon ocean forest botanical palette appearance",
         "themeAccent": "custom color colour hex swatch ember emerald blue teal",
+        "navigationStyle": "drawer menu sidebar bottom tab bar floating dock classic",
+        "drawerStreak": "logging streak badge menu drawer flame",
         "language": "translation locale",
         "orientation": "rotate landscape portrait",
         "liquidGlass": "tab bar ios 26",
@@ -483,7 +485,18 @@
         "crimson": "Crimson",
         "slate": "Slate"
       },
-      "reset": "Reset defaults"
+      "reset": "Reset defaults",
+      "navigationStyleTitle": "Navigation style",
+      "navigationStyleSubtitle": "Drawer uses a clean top bar and slide-out menu. Floating and Classic keep tabs at the bottom.",
+      "navigationStyles": {
+        "drawer": "Drawer",
+        "floating": "Floating bar",
+        "classic": "Classic bar"
+      },
+      "drawerStreakTitle": "Streak badge in menu",
+      "drawerStreakSubtitle": "Show your current logging streak in the slide-out navigation drawer.",
+      "drawerStreakHidden": "Hidden",
+      "drawerStreakShown": "Show in menu"
     },
     "liquidGlass": {
       "title": "Liquid Glass navigation",
@@ -533,9 +546,30 @@
     "diary": "Diary",
     "details": "Details",
     "dashboard": "Dashboard",
+    "overview": "Overview",
     "add": "Add",
+    "log": "Log",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
     "mealTypes": "Meal Types",
-    "journal": "Journal"
+    "journal": "Journal",
+    "drawer": {
+      "subtitle": "Health & Diary",
+      "sections": {
+        "daily": "Daily",
+        "library": "Library",
+        "health": "Health",
+        "insights": "Insights"
+      },
+      "askSparky": "Ask Sparky",
+      "fasting": "Fasting",
+      "mindfulness": "Mindfulness",
+      "mealsAndRecipes": "Meals & Recipes",
+      "streakLabel": "Logging streak",
+      "streakDays_one": "{{count}} day streak",
+      "streakDays_other": "{{count}} day streak",
+      "version": "v{{version}}"
+    }
   },
   "familyDiary": {
     "title": "Family Diaries",
@@ -1703,6 +1737,13 @@
     }
   },
   "dashboard": {
+    "overviewEyebrow": "Daily overview",
+    "greetingMorning": "Good morning",
+    "greetingAfternoon": "Good afternoon",
+    "greetingEvening": "Good evening",
+    "greetingNamed": "{{greeting}}, {{name}}",
+    "energyEyebrow": "Energy",
+    "scoresEyebrow": "Recovery · Activity · Sleep",
     "chooseDate": "Choose dashboard date",
     "chooseProfile": "Choose dashboard",
     "myDashboard": "My dashboard",

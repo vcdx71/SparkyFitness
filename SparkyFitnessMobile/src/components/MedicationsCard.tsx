@@ -90,7 +90,7 @@ const MedicationsCard: React.FC<MedicationsCardProps> = ({ navigation }) => {
 
   if (isLoadingMeds || isLoadingEntries) {
     return (
-      <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
         <View className="flex-row items-center justify-between">
           <Text className="font-bold text-text-secondary">
             {t('medications.card.title', { defaultValue: 'Medications' })}
@@ -104,7 +104,7 @@ const MedicationsCard: React.FC<MedicationsCardProps> = ({ navigation }) => {
   if (groups.length === 0 && prnMeds.length === 0) return null;
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
       <TouchableOpacity
         onPress={() => navigation.navigate('MedicationsList')}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}

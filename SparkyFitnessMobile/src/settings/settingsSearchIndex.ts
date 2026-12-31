@@ -463,6 +463,31 @@ export function buildSettingsSearchIndex(
       settingId: 'themeAccent',
     },
     {
+      id: 'navigationStyle',
+      title: t('settings.theme.navigationStyleTitle', {
+        defaultValue: 'Navigation style',
+      }),
+      path: t('settings.rows.app', { defaultValue: 'App Settings' }),
+      keywords: t('settings.search.keywords.navigationStyle', {
+        defaultValue:
+          'drawer menu sidebar bottom tab bar floating dock classic',
+      }),
+      route: 'AppSettings',
+      settingId: 'navigationStyle',
+    },
+    {
+      id: 'drawerStreak',
+      title: t('settings.theme.drawerStreakTitle', {
+        defaultValue: 'Streak badge in menu',
+      }),
+      path: t('settings.rows.app', { defaultValue: 'App Settings' }),
+      keywords: t('settings.search.keywords.drawerStreak', {
+        defaultValue: 'logging streak badge menu drawer flame',
+      }),
+      route: 'AppSettings',
+      settingId: 'drawerStreak',
+    },
+    {
       id: 'language',
       title: t('settings.language.title', { defaultValue: 'Language' }),
       path: t('settings.rows.app', { defaultValue: 'App Settings' }),

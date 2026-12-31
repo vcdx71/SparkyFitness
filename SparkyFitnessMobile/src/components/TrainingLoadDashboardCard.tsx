@@ -59,7 +59,7 @@ const TrainingLoadDashboardCard: React.FC<TrainingLoadDashboardCardProps> = ({
     return (
       <View
         testID="training-load-dashboard-card-error"
-        className="bg-surface rounded-xl p-4 mb-3 shadow-sm"
+        className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
       >
         <Text className="font-bold text-text-secondary">
           {t('trainingLoadCard.title', { defaultValue: 'Training Load' })}
@@ -109,7 +109,7 @@ const TrainingLoadDashboardCard: React.FC<TrainingLoadDashboardCardProps> = ({
       accessibilityLabel={t('trainingLoadCard.openA11y', {
         defaultValue: 'Open training load',
       })}
-      className="bg-surface rounded-xl p-4 mb-3 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
     >
       <View className="flex-row items-center justify-between mb-2">
         <Text className="font-bold text-text-secondary">

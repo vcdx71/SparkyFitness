@@ -167,7 +167,7 @@ const MealSection: React.FC<MealSectionProps> = ({
   );
 
   return (
-    <View className="bg-surface rounded-xl px-4 py-2 shadow-sm relative">
+    <View className="bg-surface border border-border-subtle rounded-2xl px-4 py-2.5 shadow-sm relative">
       {/* Timeline vertical rail: runs through the header and entries, bridging across the gap to the next meal card */}
       <View
         className="absolute bg-border"

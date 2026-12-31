@@ -10,8 +10,10 @@ import {
 import { useTranslation } from 'react-i18next';
 import Toast from 'react-native-toast-message';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
 import Button from '../components/ui/Button';
 import Icon from '../components/Icon';
+import { withAlpha } from '../utils/colors';
 import LabStatusBadge from '../components/labs/LabStatusBadge';
 import LabResultsByDate from '../components/labs/LabResultsByDate';
 import SegmentedControl from '../components/SegmentedControl';
@@ -33,6 +35,10 @@ type Props = RootStackScreenProps<'LabResults'>;
 const LabResultsScreen: React.FC<Props> = ({ navigation }) => {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
+  const [textMuted, catTeal] = useCSSVariable([
+    '--color-text-muted',
+    '--color-cat-teal',
+  ]) as [string, string];
   const dateLocale = i18n.language.startsWith('pl') ? 'pl-PL' : 'en-US';
   const { markers, labels, isLoading, isError, refetch } = useLabMarkers();
   const deleteImports = useDeleteLabImports();
@@ -186,7 +192,7 @@ const LabResultsScreen: React.FC<Props> = ({ navigation }) => {
                 }
               />
             ) : (
-              <View className="bg-surface rounded-xl overflow-hidden">
+              <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden shadow-sm">
                 {markers.map((marker, index) => {
                   const row = marker.latest;
                   const unit = row?.unit || marker.unit;
@@ -210,6 +216,12 @@ const LabResultsScreen: React.FC<Props> = ({ navigation }) => {
                       }
                       accessibilityRole="button"
                     >
+                      <View
+                        className="h-9 w-9 rounded-xl items-center justify-center mr-3 shrink-0"
+                        style={{ backgroundColor: withAlpha(catTeal, 0.14) }}
+                      >
+                        <Icon name="lab-results" size={18} color={catTeal} />
+                      </View>
                       <View className="flex-1 mr-3">
                         <Text className="text-base font-semibold text-text-primary">
                           {marker.name}
@@ -237,7 +249,11 @@ const LabResultsScreen: React.FC<Props> = ({ navigation }) => {
                         </Text>
                         {row && <LabStatusBadge status={status} />}
                       </View>
-                      <Icon name="chevron-forward" size={20} color="#999" />
+                      <Icon
+                        name="chevron-forward"
+                        size={18}
+                        color={textMuted}
+                      />
                     </Pressable>
                   );
                 })}

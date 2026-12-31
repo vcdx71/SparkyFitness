@@ -62,17 +62,23 @@ jest.mock('../../src/services/themeService', () => ({
     preset: 'compass',
     accent: 'ember',
     customAccentColor: null,
+    navigationStyle: 'drawer',
+    showStreakInDrawer: false,
   },
   useThemeAppearance: () => ({
     mode: 'System',
     preset: 'compass',
     accent: 'ember',
     customAccentColor: null,
+    navigationStyle: 'drawer',
+    showStreakInDrawer: false,
   }),
   setThemePreference: jest.fn(),
   setThemePreset: jest.fn(),
   setThemeAccent: jest.fn(),
   setCustomAccentColor: jest.fn(),
+  setNavigationStyle: jest.fn(),
+  setShowStreakInDrawer: jest.fn(),
   resetThemeAppearance: jest.fn(),
 }));
 

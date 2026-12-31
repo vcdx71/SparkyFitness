@@ -39,7 +39,7 @@ function Offer({ year }: { year: number }) {
 
   return (
     <Pressable
-      className="bg-surface rounded-xl p-4 mb-3 shadow-sm flex-row items-center"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm flex-row items-center"
       accessibilityRole="button"
       onPress={() => navigation.navigate('YearInReview')}
       testID="year-in-review-card"

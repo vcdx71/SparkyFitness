@@ -456,7 +456,7 @@ export const BodyBatteryStressView: React.FC<BodyBatteryStressViewProps> = ({
   return (
     <View
       testID="body-battery-stress-card"
-      className="bg-surface rounded-xl p-4 mb-3 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
     >
       <View className="flex-row items-center justify-between mb-3">
         <Text className="font-bold text-text-secondary">

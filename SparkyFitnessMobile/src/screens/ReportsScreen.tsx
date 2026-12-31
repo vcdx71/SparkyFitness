@@ -2,6 +2,7 @@ import React from 'react';
 import ShareRow from '../components/share/ShareRow';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useCSSVariable } from 'uniwind';
 
 import { isShownByFeature } from '@workspace/shared';
 
@@ -18,6 +19,7 @@ import { useServerConnection } from '../hooks/useServerConnection';
 import ReportScreenLayout from '../components/reports/ReportScreenLayout';
 import FeaturesOffNotice from '../components/FeaturesOffNotice';
 import Icon, { type IconName } from '../components/Icon';
+import { withAlpha } from '../utils/colors';
 import type { RootStackScreenProps } from '../types/navigation';
 
 type ReportsScreenProps = RootStackScreenProps<'Reports'>;
@@ -25,6 +27,7 @@ type ReportsScreenProps = RootStackScreenProps<'Reports'>;
 type ReportLink = {
   key: ReportKey;
   icon: IconName;
+  color: string;
   title: string;
   subtitle: string;
   onPress: () => void;
@@ -32,6 +35,40 @@ type ReportLink = {
 
 const ReportsScreen: React.FC<ReportsScreenProps> = ({ navigation }) => {
   const { t } = useTranslation();
+  const [
+    accentPrimary,
+    textMuted,
+    caloriesColor,
+    hydrationColor,
+    catOrange,
+    catViolet,
+    catBlue,
+    catPink,
+    catTeal,
+    catSlate,
+  ] = useCSSVariable([
+    '--color-accent-primary',
+    '--color-text-muted',
+    '--color-calories',
+    '--color-hydration',
+    '--color-cat-orange',
+    '--color-cat-violet',
+    '--color-cat-blue',
+    '--color-cat-pink',
+    '--color-cat-teal',
+    '--color-cat-slate',
+  ]) as [
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+  ];
 
   const header = useScreenHeader({
     title: t('reports.title', { defaultValue: 'Reports' }),
@@ -56,6 +93,7 @@ const ReportsScreen: React.FC<ReportsScreenProps> = ({ navigation }) => {
     {
       key: 'nutrition',
       icon: 'food',
+      color: caloriesColor,
       title: t('reports.nutrition', { defaultValue: 'Nutrition' }),
       subtitle: t('reports.nutritionSubtitle', {
         defaultValue: 'Calories, macros and daily averages',
@@ -65,6 +103,7 @@ const ReportsScreen: React.FC<ReportsScreenProps> = ({ navigation }) => {
     {
       key: 'hydration',
       icon: 'water',
+      color: hydrationColor,
       title: t('reports.hydration', { defaultValue: 'Hydration' }),
       subtitle: t('reports.hydrationSubtitle', {
         defaultValue: 'Daily water, goal streaks and best days',
@@ -74,6 +113,7 @@ const ReportsScreen: React.FC<ReportsScreenProps> = ({ navigation }) => {
     {
       key: 'substances',
       icon: 'chart-bar',
+      color: catOrange,
       title: t('reports.substances', { defaultValue: 'Caffeine and alcohol' }),
       subtitle: t('reports.substancesSubtitle', {
         defaultValue: 'Daily caffeine, alcohol totals and week by week',
@@ -83,6 +123,7 @@ const ReportsScreen: React.FC<ReportsScreenProps> = ({ navigation }) => {
     {
       key: 'sleep',
       icon: 'sleep-bedtime',
+      color: catViolet,
       title: t('reports.sleepAnalytics', { defaultValue: 'Sleep analytics' }),
       subtitle: t('reports.sleepAnalyticsSubtitle', {
         defaultValue: 'Stages, HRV, SpO2, respiration, stress and body battery',
@@ -92,6 +133,7 @@ const ReportsScreen: React.FC<ReportsScreenProps> = ({ navigation }) => {
     {
       key: 'measurements',
       icon: 'measurements',
+      color: catBlue,
       title: t('reports.measurements', { defaultValue: 'Measurements' }),
       subtitle: t('reports.measurementsSubtitle', {
         defaultValue: 'Weight, body composition, tape measurements and steps',
@@ -101,6 +143,7 @@ const ReportsScreen: React.FC<ReportsScreenProps> = ({ navigation }) => {
     {
       key: 'mood',
       icon: 'heart-rate',
+      color: catPink,
       title: t('reports.mood', { defaultValue: 'Mood' }),
       subtitle: t('reports.moodSubtitle', {
         defaultValue: 'Mood history and most logged moods',
@@ -110,6 +153,7 @@ const ReportsScreen: React.FC<ReportsScreenProps> = ({ navigation }) => {
     {
       key: 'exercise',
       icon: 'workout-settings',
+      color: accentPrimary,
       title: t('reports.exercise', { defaultValue: 'Exercise' }),
       subtitle: t('reports.exerciseSubtitle', {
         defaultValue: 'Sets per muscle, body heat map and cardio sessions',
@@ -119,6 +163,7 @@ const ReportsScreen: React.FC<ReportsScreenProps> = ({ navigation }) => {
     {
       key: 'heartRate',
       icon: 'heart-rate',
+      color: catPink,
       title: t('reports.heartRate', { defaultValue: 'Heart Rate' }),
       subtitle: t('reports.heartRateSubtitle', {
         defaultValue: 'Resting HR trends and zone distribution',
@@ -128,6 +173,7 @@ const ReportsScreen: React.FC<ReportsScreenProps> = ({ navigation }) => {
     {
       key: 'oralCare',
       icon: 'oral-care',
+      color: catTeal,
       title: t('reports.oralCare', { defaultValue: 'Oral care' }),
       subtitle: t('reports.oralCareSubtitle', {
         defaultValue: 'Brushing against your goal, streaks and time',
@@ -137,6 +183,7 @@ const ReportsScreen: React.FC<ReportsScreenProps> = ({ navigation }) => {
     {
       key: 'compare',
       icon: 'swap-vertical',
+      color: catBlue,
       title: t('reports.compare', { defaultValue: 'Compare' }),
       subtitle: t('reports.compareSubtitle', {
         defaultValue: 'How two things move together',
@@ -146,6 +193,7 @@ const ReportsScreen: React.FC<ReportsScreenProps> = ({ navigation }) => {
     {
       key: 'custom',
       icon: 'chart-bar',
+      color: catSlate,
       title: t('reports.custom', { defaultValue: 'Custom charts' }),
       subtitle: t('reports.customSubtitle', {
         defaultValue: 'Charts you built on the web',
@@ -181,31 +229,37 @@ const ReportsScreen: React.FC<ReportsScreenProps> = ({ navigation }) => {
       {/* Not one of the reorderable reports: it is there all year. */}
       <Pressable
         testID="year-in-review-link"
-        className="bg-surface rounded-xl px-4 py-4 mb-3 flex-row items-center shadow-sm"
+        className="bg-surface border border-border-subtle rounded-2xl px-4 py-3.5 mb-4 flex-row items-center shadow-sm"
         onPress={() => navigation.navigate('YearInReview')}
         style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
       >
-        <View className="mr-3">
-          <Icon name="sparkles" size={22} color="#999" />
+        <View
+          className="h-10 w-10 rounded-xl items-center justify-center mr-3"
+          style={{ backgroundColor: withAlpha(accentPrimary, 0.14) }}
+        >
+          <Icon name="sparkles" size={20} color={accentPrimary} />
         </View>
         <Text className="flex-1 mr-3 text-base font-semibold text-text-primary">
           {t('yearInReview.open', { defaultValue: 'Year in Review' })}
         </Text>
-        <Icon name="chevron-forward" size={20} color="#999" />
+        <Icon name="chevron-forward" size={18} color={textMuted} />
       </Pressable>
-      <View className="bg-surface rounded-xl overflow-hidden shadow-sm">
+      <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden shadow-sm">
         {visibleLinks.map((link, index) => (
           <Pressable
             key={link.key}
             testID={`reports-link-${link.key}`}
-            className={`px-4 py-4 flex-row items-center ${
+            className={`px-4 py-3.5 flex-row items-center ${
               index > 0 ? 'border-t border-border-subtle' : ''
             }`}
             onPress={link.onPress}
             style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
           >
-            <View className="mr-3">
-              <Icon name={link.icon} size={22} color="#999" />
+            <View
+              className="h-10 w-10 rounded-xl items-center justify-center mr-3 shrink-0"
+              style={{ backgroundColor: withAlpha(link.color, 0.14) }}
+            >
+              <Icon name={link.icon} size={20} color={link.color} />
             </View>
             <View className="flex-1 mr-3">
               <Text className="text-base font-semibold text-text-primary">
@@ -215,7 +269,7 @@ const ReportsScreen: React.FC<ReportsScreenProps> = ({ navigation }) => {
                 {link.subtitle}
               </Text>
             </View>
-            <Icon name="chevron-forward" size={20} color="#999" />
+            <Icon name="chevron-forward" size={18} color={textMuted} />
           </Pressable>
         ))}
       </View>

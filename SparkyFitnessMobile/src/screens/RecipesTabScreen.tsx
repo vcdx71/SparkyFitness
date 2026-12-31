@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 import Button from '../components/ui/Button';
 import Icon from '../components/Icon';
+import MobileShellTopBar from '../components/MobileShellTopBar';
 import RecipeLibraryBody from '../components/recipes/RecipeLibraryBody';
 import { useNavigationActionGuard } from '../hooks/useNavigationActionGuard';
 import { useHideNativeHeaderOnScroll } from '../hooks/useHideNativeHeaderOnScroll';
@@ -24,7 +24,6 @@ export default function RecipesTabScreen() {
   const { t } = useTranslation();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const insets = useSafeAreaInsets();
   const usesNativeTabs = useNativeIOSTabsActive();
   const verticalBar = useVerticalBar();
   const [accentColor] = useCSSVariable(['--color-accent-primary']) as [string];
@@ -54,15 +53,7 @@ export default function RecipesTabScreen() {
   );
 
   const titleRow = (
-    <View
-      className="px-4 pb-3"
-      style={usesNativeTabs ? undefined : { paddingTop: insets.top + 16 }}
-    >
-      {!usesNativeTabs ? (
-        <Text className="mb-3 text-2xl font-bold text-text-primary">
-          {t('recipes.tab.title', { defaultValue: 'Recipes' })}
-        </Text>
-      ) : null}
+    <View className="px-4 pb-3 pt-2">
       <View className="flex-row gap-2">
         <Button
           variant="primary"
@@ -99,6 +90,11 @@ export default function RecipesTabScreen() {
 
   return (
     <View className="flex-1 bg-background">
+      {!usesNativeTabs ? (
+        <MobileShellTopBar
+          title={t('recipes.tab.title', { defaultValue: 'Recipes' })}
+        />
+      ) : null}
       <RecipeLibraryBody
         ownershipFilter={ownershipFilter}
         onResetOwnershipFilter={() => setOwnershipFilter('all')}

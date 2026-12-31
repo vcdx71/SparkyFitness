@@ -26,7 +26,6 @@ import {
   useWindowDimensions,
   type ScrollViewInstance,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 import {
   useHideTabBarOnScroll,
@@ -43,7 +42,7 @@ import ActionSheet, {
 import CalorieRingCard from '../components/CalorieRingCard';
 import WeeklyCalorieBudgetCard from '../components/WeeklyCalorieBudgetCard';
 import CycleCard from '../components/CycleCard';
-import DateNavigator from '../components/DateNavigator';
+import MobileShellTopBar from '../components/MobileShellTopBar';
 import HideableHeader, {
   DEFAULT_HIDEABLE_HEADER_HEIGHT,
 } from '../components/HideableHeader';
@@ -156,6 +155,7 @@ import {
 import { resolveDashboardCardOrder } from '../utils/dashboardCardPreferences';
 import { DASHBOARD_CARD_FEATURES } from '../constants/dashboardCards';
 import { useMobileFeatures } from '../hooks/useMobileFeatures';
+import { useNowMs } from '../hooks/useDeviceClock';
 import type { RootStackParamList, TabParamList } from '../types/navigation';
 import { formatDateLabel, getDateRelationToToday } from '../utils/dateUtils';
 import { setNativeHeaderDatePickerOptions } from '../utils/nativeHeaderDatePicker';
@@ -260,7 +260,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
   const usesNativeTabs = useNativeIOSTabsActive();
   const { width: windowWidth } = useWindowDimensions();
   const twoColumnCards = windowWidth >= DASHBOARD_TWO_COLUMN_MIN_WIDTH;
-  const insets = useSafeAreaInsets();
+  const nowMs = useNowMs();
   // The system's own vertical bar, not just side insets: a notched iPhone in
   // landscape has insets and keeps horizontal bars.
   const verticalBar = useVerticalBar();
@@ -932,11 +932,10 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
       return (
         <View className="flex-1">
           {!usesNativeTabs && (
-            <View className="px-4 pb-5" style={{ paddingTop: insets.top + 16 }}>
-              <Text className="text-2xl font-bold text-text-primary">
-                {t('navigation.dashboard', { defaultValue: 'Dashboard' })}
-              </Text>
-            </View>
+            <MobileShellTopBar
+              title={t('navigation.overview', { defaultValue: 'Overview' })}
+              hideQuickLog
+            />
           )}
           <ServerStatusView />
         </View>
@@ -1027,6 +1026,23 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
     const showNetCarbs =
       preferences.show_net_carbs === true ||
       preferences.carb_display_basis === 'excluding_fiber';
+    const hour = new Date(nowMs).getHours();
+    const baseGreeting =
+      hour < 12
+        ? t('dashboard.greetingMorning', { defaultValue: 'Good morning' })
+        : hour < 18
+          ? t('dashboard.greetingAfternoon', {
+              defaultValue: 'Good afternoon',
+            })
+          : t('dashboard.greetingEvening', { defaultValue: 'Good evening' });
+    const firstName = profile?.full_name?.trim().split(/\s+/)[0] ?? '';
+    const overviewHeading = firstName
+      ? t('dashboard.greetingNamed', {
+          greeting: baseGreeting,
+          name: firstName,
+          defaultValue: '{{greeting}}, {{name}}',
+        })
+      : baseGreeting;
 
     return (
       <ScrollView
@@ -1055,6 +1071,21 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
           />
         }
       >
+        {!usesNativeTabs && (
+          <View className="mb-4 mt-1">
+            <Text className="text-[11px] font-bold uppercase tracking-widest text-text-muted">
+              {t('dashboard.overviewEyebrow', {
+                defaultValue: 'Daily overview',
+              })}
+            </Text>
+            <Text
+              className="text-2xl font-bold text-text-primary mt-0.5"
+              numberOfLines={1}
+            >
+              {overviewHeading}
+            </Text>
+          </View>
+        )}
         <AccountNoticeCard />
         {versionNotice && <VersionWarningBanner warning={versionNotice} />}
         <YearInReviewCard />
@@ -1094,10 +1125,12 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
                         newestCoachId ? { coachId: newestCoachId } : undefined
                       )
                     }
-                    className="flex-row items-center bg-surface rounded-lg px-4 py-3 mb-3 shadow-sm"
+                    className="flex-row items-center bg-surface border border-border-subtle rounded-2xl px-4 py-3.5 mb-3 shadow-sm"
                   >
-                    <Icon name="sparkles" size={18} color={accentColor} />
-                    <Text className="text-text-muted text-base ml-3">
+                    <View className="h-8 w-8 rounded-full bg-accent-primary/15 items-center justify-center">
+                      <Icon name="sparkles" size={16} color={accentColor} />
+                    </View>
+                    <Text className="text-text-secondary text-base font-medium ml-3">
                       {t('dashboard.askSparky', {
                         defaultValue: 'Ask Sparky…',
                       })}
@@ -1456,20 +1489,22 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
       <HideableHeader
         header={
           showHideableHeader ? (
-            <DateNavigator
+            <MobileShellTopBar
               skipTopInset
-              title={t('navigation.dashboard', { defaultValue: 'Dashboard' })}
-              selectedDate={selectedDate}
-              onPreviousDay={goToPreviousDay}
-              onNextDay={goToNextDay}
-              onToday={goToToday}
-              onDatePress={openCalendar}
-              action={
+              dateNav={{
+                selectedDate,
+                onPreviousDay: goToPreviousDay,
+                onNextDay: goToNextDay,
+                onToday: goToToday,
+                onDatePress: openCalendar,
+              }}
+              secondaryAction={
                 hasFamilyUsers
                   ? {
                       icon: 'people',
                       accessibilityLabel: familyToggleLabel,
                       onPress: toggleFamilyDashboard,
+                      active: Boolean(viewingFamilyUser),
                     }
                   : undefined
               }
