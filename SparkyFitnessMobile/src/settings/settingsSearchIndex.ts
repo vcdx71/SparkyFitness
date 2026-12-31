@@ -442,6 +442,27 @@ export function buildSettingsSearchIndex(
       settingId: 'theme',
     },
     {
+      id: 'themePreset',
+      title: t('settings.theme.presetTitle', { defaultValue: 'Theme preset' }),
+      path: t('settings.rows.app', { defaultValue: 'App Settings' }),
+      keywords: t('settings.search.keywords.themePreset', {
+        defaultValue:
+          'compass classic carbon ocean forest botanical palette appearance',
+      }),
+      route: 'AppSettings',
+      settingId: 'themePreset',
+    },
+    {
+      id: 'themeAccent',
+      title: t('settings.theme.accentTitle', { defaultValue: 'Accent color' }),
+      path: t('settings.rows.app', { defaultValue: 'App Settings' }),
+      keywords: t('settings.search.keywords.themeAccent', {
+        defaultValue: 'custom color colour hex swatch ember emerald blue teal',
+      }),
+      route: 'AppSettings',
+      settingId: 'themeAccent',
+    },
+    {
       id: 'language',
       title: t('settings.language.title', { defaultValue: 'Language' }),
       path: t('settings.rows.app', { defaultValue: 'App Settings' }),

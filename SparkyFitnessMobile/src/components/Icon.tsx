@@ -204,6 +204,12 @@ const ICON_MAP = {
   // AI features
   sparkles: { sf: 'sparkles', ion: 'sparkles' },
 
+  // Appearance / Theme
+  'theme-light': { sf: 'sun.max', ion: 'sunny-outline' },
+  'theme-dark': { sf: 'moon', ion: 'moon-outline' },
+  'theme-system': { sf: 'iphone', ion: 'phone-portrait-outline' },
+  palette: { sf: 'paintpalette', ion: 'color-palette-outline' },
+
   // Achievement badges
   medal: { mci: 'medal' },
   mountain: { mci: 'image-filter-hdr' },

@@ -7,6 +7,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { preview } from 'radon-ide';
+import { useCSSVariable } from 'uniwind';
 
 type ButtonVariant =
   | 'primary'
@@ -52,7 +53,7 @@ const variantClasses: Record<
 > = {
   primary: {
     container: 'bg-accent-fill rounded-xl',
-    text: 'text-white font-semibold',
+    text: 'text-on-accent font-semibold',
     pressed: 'opacity-80',
   },
   secondary: {
@@ -101,6 +102,10 @@ const Button: React.FC<ButtonProps> = ({
   disabled,
   ...rest
 }) => {
+  const [onAccent, accentPrimary] = useCSSVariable([
+    '--color-on-accent',
+    '--color-accent-primary',
+  ]) as [string, string];
   const styles = variantClasses[variant];
   const textClass =
     tone === 'neutral' && neutralToneText[variant]
@@ -109,6 +114,7 @@ const Button: React.FC<ButtonProps> = ({
 
   const basePadding = variant === 'header' ? '' : 'py-3.5 px-4';
   const isDisabled = Boolean(disabled) || loading;
+  const spinnerColor = variant === 'primary' ? onAccent : accentPrimary;
 
   return (
     <Pressable
@@ -126,7 +132,7 @@ const Button: React.FC<ButtonProps> = ({
       ]}
     >
       {loading ? (
-        <ActivityIndicator size="small" color="#fff" />
+        <ActivityIndicator size="small" color={spinnerColor} />
       ) : typeof children === 'string' ? (
         <Text className={`text-base ${textClass} ${textClassName}`}>
           {children}

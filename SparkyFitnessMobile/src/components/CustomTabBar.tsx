@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 import { useTranslation } from 'react-i18next';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { withAlpha } from '../utils/colors';
 import Icon, { type IconName } from './Icon';
 
 export const TAB_BAR_HEIGHT = 56;
@@ -35,14 +36,15 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
 }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const [chrome, chromeBorder, tabActive, tabInactive, accentFill] =
+  const [chrome, chromeBorder, tabActive, tabInactive, accentFill, onAccent] =
     useCSSVariable([
       '--color-chrome',
       '--color-chrome-border',
       '--color-tab-active',
       '--color-tab-inactive',
       '--color-accent-fill',
-    ]) as [string, string, string, string, string];
+      '--color-on-accent',
+    ]) as [string, string, string, string, string, string];
 
   return (
     <View
@@ -113,7 +115,7 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
                   }),
                 }}
               >
-                <Icon name="add" size={28} color="#FFFFFF" weight="bold" />
+                <Icon name="add" size={28} color={onAccent} weight="bold" />
               </TouchableOpacity>
             </View>
           );
@@ -134,15 +136,24 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
             accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
             onPress={onPress}
             onLongPress={onLongPress}
-            className="flex-1 items-center justify-center pt-2 pb-1 gap-0.5"
+            className="flex-1 items-center justify-center pt-1.5 pb-1 gap-0.5"
           >
             {iconName && (
-              <Icon
-                name={iconName}
-                size={24}
-                color={tintColor}
-                weight={isFocused ? 'bold' : 'regular'}
-              />
+              <View
+                className="px-3.5 py-1 rounded-full items-center justify-center"
+                style={
+                  isFocused
+                    ? { backgroundColor: withAlpha(tabActive, 0.14) }
+                    : undefined
+                }
+              >
+                <Icon
+                  name={iconName}
+                  size={22}
+                  color={tintColor}
+                  weight={isFocused ? 'bold' : 'regular'}
+                />
+              </View>
             )}
             <Text
               className={`text-xs ${isFocused ? 'font-semibold' : 'font-medium'}`}

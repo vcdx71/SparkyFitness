@@ -264,6 +264,8 @@
         "offlinePictures": "cellular data images",
         "offlineClear": "cache delete storage",
         "theme": "dark mode light amoled appearance colour color",
+        "themePreset": "compass classic carbon ocean forest botanical palette appearance",
+        "themeAccent": "custom color colour hex swatch ember emerald blue teal",
         "language": "translation locale",
         "orientation": "rotate landscape portrait",
         "liquidGlass": "tab bar ios 26",
@@ -424,10 +426,63 @@
     },
     "theme": {
       "title": "Theme",
+      "colorMode": "Color mode",
       "light": "Light",
       "dark": "Dark",
       "amoled": "AMOLED",
-      "system": "System"
+      "system": "System",
+      "presetTitle": "Theme preset",
+      "presets": {
+        "compass": {
+          "title": "Warm Compass",
+          "description": "Warm linen light & espresso dark"
+        },
+        "classic": {
+          "title": "Sparky Classic",
+          "description": "Crisp slate white & midnight"
+        },
+        "carbon": {
+          "title": "Carbon Dark",
+          "description": "Performance charcoal & teal"
+        },
+        "ocean": {
+          "title": "Calm Ocean",
+          "description": "Cool mist & deep navy"
+        },
+        "forest": {
+          "title": "Sage Botanical",
+          "description": "Soft eucalyptus & pine"
+        }
+      },
+      "accentTitle": "Accent color",
+      "accentSubtitle": "Applies to buttons, active tabs, and highlights. Daily score and health chart colors stay semantic.",
+      "accents": {
+        "ember": "Ember",
+        "emerald": "Emerald",
+        "blue": "Ocean Blue",
+        "violet": "Violet",
+        "rose": "Rose",
+        "teal": "Mint Teal"
+      },
+      "customAccent": "Custom",
+      "customAccentHex": "Hex color",
+      "customPreview": "Preview",
+      "customAccentHint": "Button text contrast adapts automatically across light, dark, and AMOLED modes.",
+      "customSwatches": {
+        "sunset": "Sunset",
+        "gold": "Gold",
+        "lime": "Lime",
+        "jade": "Jade",
+        "cyan": "Cyan",
+        "sky": "Sky",
+        "indigo": "Indigo",
+        "purple": "Purple",
+        "fuchsia": "Fuchsia",
+        "pink": "Pink",
+        "crimson": "Crimson",
+        "slate": "Slate"
+      },
+      "reset": "Reset defaults"
     },
     "liquidGlass": {
       "title": "Liquid Glass navigation",

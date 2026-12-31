@@ -1,71 +1,132 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Uniwind, useUniwind } from 'uniwind';
+import { Uniwind } from 'uniwind';
+import { normalizeCustomAccentHex } from '@workspace/shared';
+import {
+  MOBILE_THEME_ACCENTS,
+  MOBILE_THEME_PRESETS,
+  buildMobileThemeVariables,
+  mobilePresetMeta,
+  type MobileThemeAccent,
+  type MobileThemePreset,
+} from '../constants/mobileThemes';
 import { getErrorMessage } from '../utils/errors';
 import { addLog } from './LogService';
 
 const THEME_KEY = '@HealthConnect:appTheme';
+const APPEARANCE_KEY = '@HealthConnect:appAppearance';
 
 export type ThemePreference = 'System' | 'Light' | 'Dark' | 'Amoled';
 
+export interface MobileThemeAppearance {
+  mode: ThemePreference;
+  preset: MobileThemePreset;
+  accent: MobileThemeAccent;
+  customAccentColor: string | null;
+}
+
+export const DEFAULT_MOBILE_APPEARANCE: MobileThemeAppearance = {
+  mode: 'System',
+  preset: 'compass',
+  accent: 'ember',
+  customAccentColor: null,
+};
+
+const VALID_MODES: readonly ThemePreference[] = [
+  'System',
+  'Light',
+  'Dark',
+  'Amoled',
+];
+
+let currentAppearance: MobileThemeAppearance = { ...DEFAULT_MOBILE_APPEARANCE };
+const listeners = new Set<() => void>();
+
+function emitAppearanceChange(): void {
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function getSnapshot(): MobileThemeAppearance {
+  return currentAppearance;
+}
+
+function isMember<T extends string>(
+  list: readonly T[],
+  value: unknown
+): value is T {
+  return (
+    typeof value === 'string' && (list as readonly string[]).includes(value)
+  );
+}
+
+export function parseMobileAppearance(
+  raw: unknown,
+  fallback: MobileThemeAppearance = DEFAULT_MOBILE_APPEARANCE
+): MobileThemeAppearance {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return { ...fallback };
+  }
+  const obj = raw as Record<string, unknown>;
+  const mode = isMember(VALID_MODES, obj.mode) ? obj.mode : fallback.mode;
+  const rawPreset = obj.preset === 'whoop' ? 'carbon' : obj.preset;
+  const preset = isMember(MOBILE_THEME_PRESETS, rawPreset)
+    ? rawPreset
+    : fallback.preset;
+  const accent = isMember(MOBILE_THEME_ACCENTS, obj.accent)
+    ? obj.accent
+    : fallback.accent;
+  const customAccentColor =
+    obj.customAccentColor === null
+      ? null
+      : (normalizeCustomAccentHex(obj.customAccentColor) ??
+        fallback.customAccentColor);
+  return { mode, preset, accent, customAccentColor };
+}
+
 /**
- * Convert user-facing theme preference to Uniwind theme string
+ * Convert user-facing theme preference + preset to Uniwind theme string.
+ * Dark-only presets (Carbon Dark) stay in dark mode unless AMOLED is active.
  */
 function toUniwindTheme(
-  pref: ThemePreference
+  appearance: MobileThemeAppearance
 ): 'system' | 'light' | 'dark' | 'amoled' {
-  return pref === 'System'
+  if (appearance.mode === 'Amoled') return 'amoled';
+  if (mobilePresetMeta(appearance.preset).darkOnly) return 'dark';
+  return appearance.mode === 'System'
     ? 'system'
-    : (pref.toLowerCase() as 'light' | 'dark' | 'amoled');
+    : (appearance.mode.toLowerCase() as 'light' | 'dark');
 }
 
-/**
- * Convert Uniwind theme string to user-facing theme preference
- */
-function fromUniwindTheme(
-  theme: string,
-  hasAdaptiveThemes: boolean
-): ThemePreference {
-  if (hasAdaptiveThemes) return 'System';
-  switch (theme) {
-    case 'light':
-      return 'Light';
-    case 'dark':
-      return 'Dark';
-    case 'amoled':
-      return 'Amoled';
-    default:
-      return 'System';
+function applyAppearanceToUniwind(appearance: MobileThemeAppearance): void {
+  const varsByMode = buildMobileThemeVariables({
+    preset: appearance.preset,
+    accent: appearance.accent,
+    customAccentColor: appearance.customAccentColor,
+  });
+  if (typeof Uniwind.updateCSSVariables === 'function') {
+    Uniwind.updateCSSVariables('light', varsByMode.light);
+    Uniwind.updateCSSVariables('dark', varsByMode.dark);
+    Uniwind.updateCSSVariables('amoled', varsByMode.amoled);
   }
+  Uniwind.setTheme(toUniwindTheme(appearance));
 }
 
-/**
- * Load saved theme preference and apply it via Uniwind.
- * Call this once on app startup.
- */
-export async function initializeTheme(): Promise<void> {
+async function persistAppearance(next: MobileThemeAppearance): Promise<void> {
+  currentAppearance = next;
+  applyAppearanceToUniwind(next);
+  emitAppearanceChange();
   try {
-    const savedTheme = await AsyncStorage.getItem(THEME_KEY);
-    const preference = savedTheme ? (savedTheme as ThemePreference) : 'System';
-    Uniwind.setTheme(toUniwindTheme(preference));
-  } catch (error) {
-    addLog(
-      `Failed to load theme preference: ${getErrorMessage(error)}`,
-      'ERROR'
-    );
-    Uniwind.setTheme('system');
-  }
-}
-
-/**
- * Set theme preference - saves to storage and updates Uniwind
- */
-export async function setThemePreference(
-  preference: ThemePreference
-): Promise<void> {
-  try {
-    await AsyncStorage.setItem(THEME_KEY, preference);
-    Uniwind.setTheme(toUniwindTheme(preference));
+    await Promise.all([
+      AsyncStorage.setItem(APPEARANCE_KEY, JSON.stringify(next)),
+      AsyncStorage.setItem(THEME_KEY, next.mode),
+    ]);
   } catch (error) {
     addLog(
       `Failed to save theme preference: ${getErrorMessage(error)}`,
@@ -75,23 +136,101 @@ export async function setThemePreference(
 }
 
 /**
- * Hook to get the current theme preference for UI display.
- * Returns the user-facing preference (System/Light/Dark/Amoled).
+ * Load saved appearance preference and apply it via Uniwind.
+ * Call this once on app startup.
  */
-export function useThemePreference(): ThemePreference {
-  const { theme, hasAdaptiveThemes } = useUniwind();
-  const [preference, setPreference] = useState<ThemePreference>('System');
+export async function initializeTheme(): Promise<void> {
+  try {
+    const [savedAppearance, savedLegacyTheme] = await Promise.all([
+      AsyncStorage.getItem(APPEARANCE_KEY),
+      AsyncStorage.getItem(THEME_KEY),
+    ]);
+    let next: MobileThemeAppearance;
+    if (savedAppearance) {
+      next = parseMobileAppearance(JSON.parse(savedAppearance));
+    } else if (isMember(VALID_MODES, savedLegacyTheme)) {
+      next = { ...DEFAULT_MOBILE_APPEARANCE, mode: savedLegacyTheme };
+    } else {
+      next = { ...DEFAULT_MOBILE_APPEARANCE };
+    }
+    currentAppearance = next;
+    applyAppearanceToUniwind(next);
+    emitAppearanceChange();
+  } catch (error) {
+    addLog(
+      `Failed to load theme preference: ${getErrorMessage(error)}`,
+      'ERROR'
+    );
+    currentAppearance = { ...DEFAULT_MOBILE_APPEARANCE };
+    applyAppearanceToUniwind(currentAppearance);
+    emitAppearanceChange();
+  }
+}
 
-  useEffect(() => {
-    // Load saved preference to get accurate user selection
-    AsyncStorage.getItem(THEME_KEY).then((saved) => {
-      if (saved) {
-        setPreference(saved as ThemePreference);
-      } else {
-        setPreference(fromUniwindTheme(theme, hasAdaptiveThemes));
-      }
+/**
+ * Set color mode (System/Light/Dark/Amoled). Switching to Light or System while
+ * on dark-only Carbon Dark moves back to Warm Compass.
+ */
+export async function setThemePreference(
+  preference: ThemePreference
+): Promise<void> {
+  const meta = mobilePresetMeta(currentAppearance.preset);
+  const nextPreset =
+    meta.darkOnly && (preference === 'Light' || preference === 'System')
+      ? 'compass'
+      : currentAppearance.preset;
+  await persistAppearance({
+    ...currentAppearance,
+    mode: preference,
+    preset: nextPreset,
+  });
+}
+
+export async function setThemePreset(preset: MobileThemePreset): Promise<void> {
+  const meta = mobilePresetMeta(preset);
+  const nextMode: ThemePreference =
+    meta.darkOnly &&
+    currentAppearance.mode !== 'Dark' &&
+    currentAppearance.mode !== 'Amoled'
+      ? 'Dark'
+      : currentAppearance.mode;
+  await persistAppearance({
+    ...currentAppearance,
+    mode: nextMode,
+    preset,
+    accent: meta.defaultAccent,
+    customAccentColor: null,
+  });
+}
+
+export async function setThemeAccent(accent: MobileThemeAccent): Promise<void> {
+  await persistAppearance({
+    ...currentAppearance,
+    accent,
+    customAccentColor: null,
+  });
+}
+
+export async function setCustomAccentColor(hex: string | null): Promise<void> {
+  if (hex === null) {
+    await persistAppearance({
+      ...currentAppearance,
+      customAccentColor: null,
     });
-  }, [theme, hasAdaptiveThemes]);
+    return;
+  }
+  const normalized = normalizeCustomAccentHex(hex);
+  if (!normalized) return;
+  await persistAppearance({
+    ...currentAppearance,
+    customAccentColor: normalized,
+  });
+}
 
-  return preference;
+export async function resetThemeAppearance(): Promise<void> {
+  await persistAppearance({ ...DEFAULT_MOBILE_APPEARANCE });
+}
+
+export function useThemeAppearance(): MobileThemeAppearance {
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }

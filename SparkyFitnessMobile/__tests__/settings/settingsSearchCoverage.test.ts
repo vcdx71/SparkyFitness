@@ -27,6 +27,7 @@ const WRAPPERS = new Set(['SettingsTarget', 'NotSearchable']);
 /** Sections a settings screen draws from `components/`. */
 const SHARED_SECTIONS = [
   'AiServicesSection',
+  'AppearanceThemeSection',
   'ChatWriteModeSettings',
   'GlucoseUnitSetting',
   'GuidedWorkoutSettingsSection',

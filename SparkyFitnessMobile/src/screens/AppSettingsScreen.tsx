@@ -12,6 +12,7 @@ import Toast from 'react-native-toast-message';
 
 import { addLog } from '../services/LogService';
 
+import AppearanceThemeSection from '../components/AppearanceThemeSection';
 import BottomSheetPicker from '../components/BottomSheetPicker';
 import GlucoseUnitSetting from '../components/GlucoseUnitSetting';
 import NutriScoreSetting from '../components/NutriScoreSetting';
@@ -21,11 +22,6 @@ import SettingsSectionTitle from '../components/SettingsSectionTitle';
 import { useServerConnection } from '../hooks/useServerConnection';
 import { useActiveWorkoutBarPadding } from '../components/ActiveWorkoutBar';
 import Switch from '../components/ui/Switch';
-import {
-  useThemePreference,
-  setThemePreference,
-  type ThemePreference,
-} from '../services/themeService';
 import { useAppPreferencesStore } from '../stores/appPreferencesStore';
 import { useNativeIOSHeadersActive } from '../services/nativeTabBarPreference';
 import { useScreenHeader } from '../hooks/useScreenHeader';
@@ -51,7 +47,6 @@ const AppSettingsScreen: React.FC<AppSettingsScreenProps> = ({
   const { isConnected } = useServerConnection();
   const insets = useSafeAreaInsets();
   const activeWorkoutBarPadding = useActiveWorkoutBarPadding('stack');
-  const appTheme = useThemePreference();
   const hapticsEnabled = useAppPreferencesStore((s) => s.hapticsEnabled);
   const setHapticsEnabled = useAppPreferencesStore((s) => s.setHapticsEnabled);
   const soundsEnabled = useAppPreferencesStore((s) => s.soundsEnabled);
@@ -99,25 +94,6 @@ const AppSettingsScreen: React.FC<AppSettingsScreenProps> = ({
     },
     [t]
   );
-
-  const themeOptions: { label: string; value: ThemePreference }[] = [
-    {
-      label: t('settings.theme.light', { defaultValue: 'Light' }),
-      value: 'Light',
-    },
-    {
-      label: t('settings.theme.dark', { defaultValue: 'Dark' }),
-      value: 'Dark',
-    },
-    {
-      label: t('settings.theme.amoled', { defaultValue: 'AMOLED' }),
-      value: 'Amoled',
-    },
-    {
-      label: t('settings.theme.system', { defaultValue: 'System' }),
-      value: 'System',
-    },
-  ];
 
   const orientationTitle = t('settings.screenOrientation.title', {
     defaultValue: 'Screen orientation',
@@ -203,20 +179,7 @@ const AppSettingsScreen: React.FC<AppSettingsScreenProps> = ({
             defaultValue: 'Appearance',
           })}
         />
-        <SettingsTarget id="theme" spaced>
-          <SettingsRow
-            title={t('settings.theme.title', { defaultValue: 'Theme' })}
-            rightAccessory={
-              <BottomSheetPicker
-                value={appTheme}
-                options={themeOptions}
-                onSelect={setThemePreference}
-                title={t('settings.theme.title', { defaultValue: 'Theme' })}
-                containerStyle={{ flex: 1, maxWidth: 200 }}
-              />
-            }
-          />
-        </SettingsTarget>
+        <AppearanceThemeSection />
 
         {isIOS ? (
           <SettingsTarget id="language" spaced>

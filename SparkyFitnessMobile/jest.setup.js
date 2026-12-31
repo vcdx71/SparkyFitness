@@ -746,6 +746,7 @@ jest.mock('uniwind', () => ({
   useUniwind: jest.fn(() => ({ theme: 'light', hasAdaptiveThemes: false })),
   Uniwind: {
     setTheme: jest.fn(),
+    updateCSSVariables: jest.fn(),
   },
 }));
 

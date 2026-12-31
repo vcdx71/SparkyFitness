@@ -57,8 +57,23 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 
 jest.mock('../../src/services/themeService', () => ({
-  useThemePreference: () => 'System',
+  DEFAULT_MOBILE_APPEARANCE: {
+    mode: 'System',
+    preset: 'compass',
+    accent: 'ember',
+    customAccentColor: null,
+  },
+  useThemeAppearance: () => ({
+    mode: 'System',
+    preset: 'compass',
+    accent: 'ember',
+    customAccentColor: null,
+  }),
   setThemePreference: jest.fn(),
+  setThemePreset: jest.fn(),
+  setThemeAccent: jest.fn(),
+  setCustomAccentColor: jest.fn(),
+  resetThemeAppearance: jest.fn(),
 }));
 
 jest.mock('../../src/utils/liquidGlass', () => ({
