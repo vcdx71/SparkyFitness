@@ -33,12 +33,16 @@ export const WEB_THEME_ACCENTS = [
 ] as const;
 export type WebThemeAccent = (typeof WEB_THEME_ACCENTS)[number];
 
+export const WEB_STREAK_BADGE_MODES = ['desktop', 'all', 'off'] as const;
+export type WebStreakBadgeMode = (typeof WEB_STREAK_BADGE_MODES)[number];
+
 export const webAppearanceSchema = z.object({
   navLayout: z.enum(WEB_NAV_LAYOUTS),
   themeMode: z.enum(WEB_THEME_MODES),
   themePreset: z.enum(WEB_THEME_PRESETS),
   themeAccent: z.enum(WEB_THEME_ACCENTS),
   reducedEffects: z.boolean(),
+  streakBadge: z.enum(WEB_STREAK_BADGE_MODES).default('desktop'),
 });
 
 export type WebAppearance = z.infer<typeof webAppearanceSchema>;
@@ -49,6 +53,7 @@ export const DEFAULT_WEB_APPEARANCE: WebAppearance = {
   themePreset: 'compass',
   themeAccent: 'ember',
   reducedEffects: false,
+  streakBadge: 'desktop',
 };
 
 const isMember = <T extends string>(
@@ -74,6 +79,7 @@ export function parseWebAppearance(
   const themePreset = raw['themePreset'];
   const themeAccent = raw['themeAccent'];
   const reducedEffects = raw['reducedEffects'];
+  const streakBadge = raw['streakBadge'];
   return {
     navLayout: isMember(WEB_NAV_LAYOUTS, navLayout)
       ? navLayout
@@ -91,5 +97,8 @@ export function parseWebAppearance(
       typeof reducedEffects === 'boolean'
         ? reducedEffects
         : fallback.reducedEffects,
+    streakBadge: isMember(WEB_STREAK_BADGE_MODES, streakBadge)
+      ? streakBadge
+      : fallback.streakBadge,
   };
 }

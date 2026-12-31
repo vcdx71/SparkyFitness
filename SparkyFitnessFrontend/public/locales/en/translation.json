@@ -4647,6 +4647,13 @@
         "topbar": "Classic Top Bar",
         "topbarDesc": "Original horizontal tab bar"
       },
+      "streakBadge": "Logging streak badge",
+      "streakBadgeHint": "Show your current logging streak card in the navigation sidebar or mobile menu.",
+      "streakModes": {
+        "desktop": "Desktop only",
+        "all": "Desktop & mobile",
+        "off": "Hidden"
+      },
       "hoverEffects": "Subtle card hover glow & micro-animations",
       "hoverEffectsHint": "Automatically turns off when your system prefers reduced motion.",
       "footnote": "Saved to your account for this website. The mobile app keeps its own device theme.",

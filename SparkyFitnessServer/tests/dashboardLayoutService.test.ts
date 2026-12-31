@@ -282,6 +282,7 @@ describe('dashboardLayoutService', () => {
       themePreset: 'compass',
       themeAccent: 'ember',
       reducedEffects: false,
+      streakBadge: 'desktop',
     };
 
     it('accepts the web-appearance page key', async () => {
@@ -323,11 +324,46 @@ describe('dashboardLayoutService', () => {
       expect(result.hidden).toEqual([]);
     });
 
+    it('defaults streakBadge to desktop when omitted by an older client', async () => {
+      const legacyPayload = {
+        navLayout: 'sidebar',
+        themeMode: 'dark',
+        themePreset: 'compass',
+        themeAccent: 'ember',
+        reducedEffects: false,
+      };
+      vi.mocked(
+        dashboardLayoutRepository.upsertDashboardLayout
+      ).mockResolvedValue({
+        id: 'row-1',
+        user_id: 'user-1',
+        page_key: 'web-appearance',
+        layout: validAppearance,
+        hidden: [],
+        created_at: '2026-01-01T00:00:00.000Z',
+        updated_at: '2026-01-02T00:00:00.000Z',
+      });
+
+      await dashboardLayoutService.saveDashboardLayout(
+        'user-1',
+        'web-appearance',
+        { layout: legacyPayload, hidden: [] }
+      );
+
+      expect(
+        dashboardLayoutRepository.upsertDashboardLayout
+      ).toHaveBeenCalledWith('user-1', 'web-appearance', {
+        layout: validAppearance,
+        hidden: [],
+      });
+    });
+
     it.each([
       ['missing fields', { navLayout: 'sidebar' }],
       ['unknown navLayout', { ...validAppearance, navLayout: 'bottom' }],
       ['unknown themePreset', { ...validAppearance, themePreset: 'neon' }],
       ['unknown themeAccent', { ...validAppearance, themeAccent: 'rainbow' }],
+      ['unknown streakBadge', { ...validAppearance, streakBadge: 'mobile' }],
       ['non-object layout', null],
     ])('rejects %s', async (_label, layout) => {
       await expect(

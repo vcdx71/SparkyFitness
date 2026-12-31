@@ -300,6 +300,10 @@ export function buildSettingsSearchIndex(
         t('settings.appearance.navLayout', 'Desktop navigation layout'),
       ],
       [
+        'appearance-streak-badge-label',
+        t('settings.appearance.streakBadge', 'Logging streak badge'),
+      ],
+      [
         'appearance-hover-effects',
         t(
           'settings.appearance.hoverEffects',
@@ -309,7 +313,7 @@ export function buildSettingsSearchIndex(
     ],
     t(
       'settings.search.keywords.appearance',
-      'theme, dark mode, light mode, colors, accent, sidebar, top bar, navigation, preset, whoop'
+      'theme, dark mode, light mode, colors, accent, sidebar, top bar, navigation, preset, whoop, streak, badge'
     )
   );
   add(

@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import {
   Check,
+  EyeOff,
+  Flame,
   Monitor,
   Moon,
   Palette,
@@ -10,7 +12,11 @@ import {
   RotateCcw,
   Sun,
 } from 'lucide-react';
-import type { WebNavLayout, WebThemeMode } from '@workspace/shared';
+import type {
+  WebNavLayout,
+  WebStreakBadgeMode,
+  WebThemeMode,
+} from '@workspace/shared';
 import { AccordionContent, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -34,6 +40,7 @@ export const AppearanceSettings = () => {
     setThemeAccent,
     setNavLayout,
     setReducedEffects,
+    setStreakBadge,
     resetAppearance,
   } = useTheme();
 
@@ -52,6 +59,28 @@ export const AppearanceSettings = () => {
       id: 'system',
       label: t('settings.appearance.modes.system', 'System'),
       icon: Monitor,
+    },
+  ];
+
+  const streakModes: {
+    id: WebStreakBadgeMode;
+    label: string;
+    icon: typeof Flame;
+  }[] = [
+    {
+      id: 'desktop',
+      label: t('settings.appearance.streakModes.desktop', 'Desktop only'),
+      icon: Monitor,
+    },
+    {
+      id: 'all',
+      label: t('settings.appearance.streakModes.all', 'Desktop & mobile'),
+      icon: Flame,
+    },
+    {
+      id: 'off',
+      label: t('settings.appearance.streakModes.off', 'Hidden'),
+      icon: EyeOff,
     },
   ];
 
@@ -310,6 +339,48 @@ export const AppearanceSettings = () => {
                     </span>
                   </span>
                 </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Logging Streak Badge Visibility */}
+        <div className="space-y-2 border-t pt-4">
+          <div className="space-y-0.5">
+            <Label
+              id="appearance-streak-badge-label"
+              className="text-xs uppercase tracking-wider text-muted-foreground"
+            >
+              {t('settings.appearance.streakBadge', 'Logging streak badge')}
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              {t(
+                'settings.appearance.streakBadgeHint',
+                'Show your current logging streak card in the navigation sidebar or mobile menu.'
+              )}
+            </p>
+          </div>
+          <div
+            role="group"
+            aria-labelledby="appearance-streak-badge-label"
+            className="flex flex-wrap gap-2"
+          >
+            {streakModes.map((option) => {
+              const Icon = option.icon;
+              const active = appearance.streakBadge === option.id;
+              return (
+                <Button
+                  key={option.id}
+                  type="button"
+                  size="sm"
+                  variant={active ? 'default' : 'outline'}
+                  disabled={isActingOnBehalf}
+                  onClick={() => setStreakBadge(option.id)}
+                  className="gap-2 rounded-full px-4"
+                >
+                  <Icon className="h-4 w-4" />
+                  {option.label}
+                </Button>
               );
             })}
           </div>

@@ -114,7 +114,9 @@ const MainLayout: React.FC<MainLayoutProps> = ({
   debug(loggingLevel, 'MainLayout: Component rendered.');
 
   const { data: appVersion } = useCurrentVersionQuery();
-  const { data: loggingStreak } = useLoggingStreak(!isActingOnBehalf);
+  const { data: loggingStreak } = useLoggingStreak(
+    !isActingOnBehalf && appearance.streakBadge !== 'off'
+  );
   const [isMealTypeSelectOpen, setIsMealTypeSelectOpen] = useState(false);
   const [drawerOpenedAtPath, setDrawerOpenedAtPath] = useState<string | null>(
     null
@@ -495,7 +497,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
         onClose={() => setDrawerOpenedAtPath(null)}
         sections={sidebarSections}
         footerItems={sidebarFooterItems}
-        streak={streakCard}
+        streak={appearance.streakBadge === 'all' ? streakCard : null}
         isActive={checkPathActive}
         onNavigate={handleNavigatePath}
         appVersion={appVersion?.version}
@@ -520,7 +522,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
         <SidebarNav
           sections={sidebarSections}
           footerItems={sidebarFooterItems}
-          streak={streakCard}
+          streak={appearance.streakBadge !== 'off' ? streakCard : null}
           collapsed={isSidebarCollapsed}
           onToggleCollapse={handleToggleSidebarCollapse}
           isActive={checkPathActive}

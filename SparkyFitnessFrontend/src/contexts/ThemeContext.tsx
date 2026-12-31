@@ -10,6 +10,7 @@ import {
 import type {
   WebAppearance,
   WebNavLayout,
+  WebStreakBadgeMode,
   WebThemeAccent,
   WebThemeMode,
   WebThemePreset,
@@ -39,6 +40,7 @@ interface ThemeContextType {
   setThemePreset: (preset: WebThemePreset) => void;
   setThemeAccent: (accent: WebThemeAccent) => void;
   setReducedEffects: (reduced: boolean) => void;
+  setStreakBadge: (mode: WebStreakBadgeMode) => void;
   isSavingAppearance: boolean;
 }
 
@@ -217,6 +219,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     [updateAppearance]
   );
 
+  const setStreakBadge = useCallback(
+    (streakBadge: WebStreakBadgeMode) => updateAppearance({ streakBadge }),
+    [updateAppearance]
+  );
+
   const setTheme = useCallback(
     (newTheme: ThemeSetting) => {
       if (newTheme === 'whoop') {
@@ -247,6 +254,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
       setThemePreset,
       setThemeAccent,
       setReducedEffects,
+      setStreakBadge,
       isSavingAppearance,
     }),
     [
@@ -262,6 +270,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
       setThemePreset,
       setThemeAccent,
       setReducedEffects,
+      setStreakBadge,
       isSavingAppearance,
     ]
   );

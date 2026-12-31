@@ -41,6 +41,7 @@ describe('web appearance and themes', () => {
         themePreset: 'unknown-future-preset',
         themeAccent: 'violet',
         reducedEffects: true,
+        streakBadge: 'all',
       })
     ).toEqual({
       navLayout: 'topbar',
@@ -48,7 +49,18 @@ describe('web appearance and themes', () => {
       themePreset: DEFAULT_WEB_APPEARANCE.themePreset,
       themeAccent: 'violet',
       reducedEffects: true,
+      streakBadge: 'all',
     });
+    expect(
+      parseWebAppearance({
+        navLayout: 'sidebar',
+        themeMode: 'light',
+        themePreset: 'compass',
+        themeAccent: 'ember',
+        reducedEffects: false,
+        streakBadge: 'invalid',
+      }).streakBadge
+    ).toBe('desktop');
   });
 
   it('returns metadata with both light and dark preview palettes for each preset', () => {
