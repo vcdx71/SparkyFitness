@@ -23,8 +23,8 @@ describe('web appearance and themes', () => {
     ]);
   });
 
-  it('resolves dark mode automatically for WHOOP and system preferences', () => {
-    expect(resolveEffectiveThemeMode('light', 'whoop', false)).toBe('dark');
+  it('resolves dark mode automatically for Carbon Dark and system preferences', () => {
+    expect(resolveEffectiveThemeMode('light', 'carbon', false)).toBe('dark');
     expect(resolveEffectiveThemeMode('system', 'compass', true)).toBe('dark');
     expect(resolveEffectiveThemeMode('system', 'compass', false)).toBe('light');
     expect(resolveEffectiveThemeMode('dark', 'classic', false)).toBe('dark');
@@ -70,6 +70,10 @@ describe('web appearance and themes', () => {
     expect(sanitized.customAccentColor).toBeNull();
     expect(sanitized.backgroundStyle).toBe('ambient');
     expect(sanitized.streakBadge).toBe('desktop');
+    // Legacy saved preset migrates seamlessly to carbon
+    expect(parseWebAppearance({ themePreset: 'whoop' }).themePreset).toBe(
+      'carbon'
+    );
   });
 
   it('normalizes valid hex strings and rejects invalid custom accent values', () => {
@@ -109,7 +113,7 @@ describe('web appearance and themes', () => {
   });
 
   it('returns metadata with both light and dark preview palettes for each preset', () => {
-    expect(presetMeta('whoop').darkOnly).toBe(true);
+    expect(presetMeta('carbon').darkOnly).toBe(true);
     expect(presetMeta('compass').defaultAccent).toBe('ember');
     expect(presetMeta('forest').defaultAccent).toBe('emerald');
     for (const preset of WEB_THEME_PRESET_LIST) {

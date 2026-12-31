@@ -17,7 +17,7 @@ export type WebThemeMode = (typeof WEB_THEME_MODES)[number];
 export const WEB_THEME_PRESETS = [
   'compass',
   'classic',
-  'whoop',
+  'carbon',
   'ocean',
   'forest',
 ] as const;
@@ -108,6 +108,7 @@ export function parseWebAppearance(
   const backgroundStyle = raw['backgroundStyle'];
   const reducedEffects = raw['reducedEffects'];
   const streakBadge = raw['streakBadge'];
+  const rawPreset = themePreset === 'whoop' ? 'carbon' : themePreset;
   const parsedCustomHex =
     customAccentColor === null
       ? null
@@ -120,8 +121,8 @@ export function parseWebAppearance(
     themeMode: isMember(WEB_THEME_MODES, themeMode)
       ? themeMode
       : fallback.themeMode,
-    themePreset: isMember(WEB_THEME_PRESETS, themePreset)
-      ? themePreset
+    themePreset: isMember(WEB_THEME_PRESETS, rawPreset)
+      ? rawPreset
       : fallback.themePreset,
     themeAccent: isMember(WEB_THEME_ACCENTS, themeAccent)
       ? themeAccent

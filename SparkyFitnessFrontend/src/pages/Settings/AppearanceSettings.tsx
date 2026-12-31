@@ -248,7 +248,7 @@ export const AppearanceSettings = () => {
             {modes.map((m) => {
               const Icon = m.icon;
               const active =
-                appearance.themePreset === 'whoop'
+                appearance.themePreset === 'carbon'
                   ? m.id === 'dark'
                   : appearance.themeMode === m.id;
               return (

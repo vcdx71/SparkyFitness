@@ -317,7 +317,7 @@ export function buildSettingsSearchIndex(
     ],
     t(
       'settings.search.keywords.appearance',
-      'theme, dark mode, light mode, colors, custom color, hex, accent, background, solid, gradient, sidebar, top bar, navigation, preset, whoop, streak, badge'
+      'theme, dark mode, light mode, colors, custom color, hex, accent, background, solid, gradient, sidebar, top bar, navigation, preset, carbon, charcoal, streak, badge'
     )
   );
   add(

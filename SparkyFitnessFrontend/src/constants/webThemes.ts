@@ -80,11 +80,11 @@ export const WEB_THEME_PRESET_LIST: readonly WebThemePresetMeta[] = [
     },
   },
   {
-    id: 'whoop',
-    labelKey: 'settings.appearance.presets.whoop.title',
-    defaultLabel: 'WHOOP Dark',
-    descriptionKey: 'settings.appearance.presets.whoop.description',
-    defaultDescription: 'Performance dark slate & teal',
+    id: 'carbon',
+    labelKey: 'settings.appearance.presets.carbon.title',
+    defaultLabel: 'Carbon Dark',
+    descriptionKey: 'settings.appearance.presets.carbon.description',
+    defaultDescription: 'Performance charcoal & teal',
     defaultAccent: 'teal',
     darkOnly: true,
     preview: {
@@ -182,7 +182,7 @@ export const WEB_THEME_ACCENT_LIST: readonly WebThemeAccentMeta[] = [
   {
     id: 'teal',
     labelKey: 'settings.appearance.accents.teal',
-    defaultLabel: 'WHOOP Teal',
+    defaultLabel: 'Mint Teal',
     swatch: '#00c482',
   },
 ];
@@ -198,7 +198,7 @@ export function resolveEffectiveThemeMode(
   preset: WebThemePreset,
   systemPrefersDark: boolean
 ): 'light' | 'dark' {
-  if (preset === 'whoop') return 'dark';
+  if (preset === 'carbon') return 'dark';
   if (mode === 'system') return systemPrefersDark ? 'dark' : 'light';
   return mode;
 }

@@ -4473,7 +4473,7 @@
         "tokenStats": "cost",
         "messageTimestamps": "date, time, clock, coach",
         "sourceRanking": "measurement priority, duplicate, preferred source",
-        "appearance": "theme, dark mode, light mode, colors, accent, sidebar, top bar, navigation, preset, whoop"
+        "appearance": "theme, dark mode, light mode, colors, custom color, hex, accent, background, solid, gradient, sidebar, top bar, navigation, preset, carbon, charcoal, streak, badge"
       },
       "placeholder": "Search settings",
       "clear": "Clear search",
@@ -4616,9 +4616,9 @@
           "title": "Sparky Classic",
           "description": "Crisp slate white & midnight"
         },
-        "whoop": {
-          "title": "WHOOP Dark",
-          "description": "Performance dark slate & teal"
+        "carbon": {
+          "title": "Carbon Dark",
+          "description": "Performance charcoal & teal"
         },
         "ocean": {
           "title": "Calm Ocean",
@@ -4642,7 +4642,7 @@
         "blue": "Ocean Blue",
         "violet": "Violet",
         "rose": "Rose",
-        "teal": "WHOOP Teal"
+        "teal": "Mint Teal"
       },
       "bgStyle": "Background style",
       "bgStyles": {

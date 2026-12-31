@@ -16,9 +16,9 @@ const LEGACY_THEME_STORAGE_KEY = 'theme';
 const readLegacyTheme = (): Partial<WebAppearance> => {
   try {
     const saved = localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
-    if (saved === 'whoop') {
+    if (saved === 'whoop' || saved === 'carbon') {
       return {
-        themePreset: 'whoop',
+        themePreset: 'carbon',
         themeMode: 'dark',
         themeAccent: 'teal',
       };
@@ -61,7 +61,7 @@ export const writeCachedAppearance = (
     localStorage.setItem(storageKeyFor('guest'), serialized);
     localStorage.setItem(
       LEGACY_THEME_STORAGE_KEY,
-      appearance.themePreset === 'whoop' ? 'whoop' : appearance.themeMode
+      appearance.themePreset === 'carbon' ? 'dark' : appearance.themeMode
     );
   } catch {
     // Ignore storage write errors

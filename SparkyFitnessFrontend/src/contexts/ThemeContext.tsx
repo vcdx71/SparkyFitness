@@ -27,7 +27,7 @@ import { computeCustomAccentTokens } from '@/utils/customThemeColor';
 import { info } from '@/utils/logging';
 import { usePreferences } from './PreferencesContext';
 
-type ThemeSetting = 'light' | 'dark' | 'whoop' | 'system';
+type ThemeSetting = 'light' | 'dark' | 'carbon' | 'system';
 type ResolvedTheme = 'light' | 'dark';
 
 interface ThemeContextType {
@@ -112,7 +112,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
 
   // Legacy theme string for existing callers/tests compatibility
   const theme: ThemeSetting =
-    appearance.themePreset === 'whoop' ? 'whoop' : appearance.themeMode;
+    appearance.themePreset === 'carbon' ? 'carbon' : appearance.themeMode;
 
   // Apply semantic DOM attributes & dark class
   useEffect(() => {
@@ -217,8 +217,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   const setThemeMode = useCallback(
     (themeMode: WebThemeMode) => {
       const current = appearanceRef.current;
-      // Switching to light or system mode while on dark-only WHOOP moves to Warm Compass
-      if (themeMode !== 'dark' && current.themePreset === 'whoop') {
+      // Switching to light or system mode while on dark-only Carbon moves to Warm Compass
+      if (themeMode !== 'dark' && current.themePreset === 'carbon') {
         updateAppearance({ themeMode, themePreset: 'compass' });
         return;
       }
@@ -280,8 +280,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const setTheme = useCallback(
     (newTheme: ThemeSetting) => {
-      if (newTheme === 'whoop') {
-        setThemePreset('whoop');
+      if (newTheme === 'carbon') {
+        setThemePreset('carbon');
       } else {
         setThemeMode(newTheme);
       }

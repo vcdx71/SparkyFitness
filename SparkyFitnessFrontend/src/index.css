@@ -279,9 +279,9 @@
     );
   }
 
-  /* WHOOP Dark (performance slate & teal) */
-  :root[data-theme-preset='whoop'],
-  .dark[data-theme-preset='whoop'] {
+  /* Carbon Dark (performance charcoal & teal) */
+  :root[data-theme-preset='carbon'],
+  .dark[data-theme-preset='carbon'] {
     --background: 195 26% 8%;
     --foreground: 0 0% 100%;
     --card: 195 19% 14%;
