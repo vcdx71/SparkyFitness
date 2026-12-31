@@ -46,7 +46,7 @@ const AddComp: React.FC<AddCompProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-lg bg-background rounded-t-3xl max-h-[70vh] sm:max-h-[500px] overflow-y-auto shadow-2xl border-t-4 border-primary/50 dark:border-primary/70 backdrop-filter backdrop-blur-lg bg-opacity-70 dark:bg-opacity-70 pointer-events-auto p-6 pb-20 sm:pb-6"
+        className="relative w-full max-w-lg bg-background rounded-t-3xl max-h-[70vh] sm:max-h-[500px] overflow-y-auto shadow-2xl border-t-4 border-primary/50 dark:border-primary/70 backdrop-filter backdrop-blur-lg bg-opacity-70 dark:bg-opacity-70 pointer-events-auto p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <button

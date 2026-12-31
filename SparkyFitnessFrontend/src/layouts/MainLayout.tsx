@@ -12,7 +12,6 @@ import {
   Pill, // Used for Medications
   Shield,
   Plus,
-  X,
   Menu,
   Droplet,
   Dumbbell,
@@ -69,7 +68,6 @@ import { useSocialStatus } from '@/hooks/Social/useSocial';
 import { useLoggingStreak } from '@/hooks/useLoggingStreak';
 import { cn } from '@/lib/utils';
 import { AccountNoticeBanner } from '@/components/Account/AccountNoticeBanner';
-import { getGridClassNormal } from '@/utils/layout';
 
 const SHOW_SPONSOR_BUTTON = true;
 
@@ -117,7 +115,6 @@ const MainLayout: React.FC<MainLayoutProps> = ({
 
   const { data: appVersion } = useCurrentVersionQuery();
   const { data: loggingStreak } = useLoggingStreak(!isActingOnBehalf);
-  const [isAddCompOpen, setIsAddCompOpen] = useState(false);
   const [isMealTypeSelectOpen, setIsMealTypeSelectOpen] = useState(false);
   const [drawerOpenedAtPath, setDrawerOpenedAtPath] = useState<string | null>(
     null
@@ -227,42 +224,6 @@ const MainLayout: React.FC<MainLayoutProps> = ({
       });
     }
   };
-
-  const addCompItems: AddCompItem[] = useMemo(() => {
-    const items: AddCompItem[] = [];
-    if (!isActingOnBehalf) {
-      // Same order as the desktop tabs (MODULE_TABS in constants/webTabs.ts);
-      // tabs the owner hid are left out, and Reports lives in the bottom bar.
-      items.push(
-        ...moduleTabs
-          .filter((tab) => tab.inPlusMenu)
-          .map((tab) => ({ value: tab.id, label: tab.label, icon: tab.icon })),
-        {
-          value: 'foodlog',
-          label: t('nav.foodLog', 'Food Log'),
-          icon: Salad,
-          fullWidth: true,
-        }
-      );
-    } else {
-      if (hasWritePermission('checkin')) {
-        items.push({
-          value: 'checkin',
-          label: t('nav.checkin', 'Check-In'),
-          icon: Activity,
-        });
-      }
-      if (hasWritePermission('diary')) {
-        items.push({
-          value: 'foodlog',
-          label: t('nav.foodLog', 'Food Log'),
-          icon: Salad,
-          fullWidth: true,
-        });
-      }
-    }
-    return items;
-  }, [isActingOnBehalf, hasWritePermission, moduleTabs, t]);
 
   // Map meal type names to icons
   const getMealTypeIcon = useCallback((name: string): LucideIcon => {
@@ -443,107 +404,6 @@ const MainLayout: React.FC<MainLayoutProps> = ({
     return items;
   }, [isActingOnBehalf, user?.role, t]);
 
-  const availableMobileTabs = useMemo(() => {
-    debug(loggingLevel, 'MainLayout: Calculating available tabs (mobile).', {
-      isActingOnBehalf,
-      hasPermission,
-      hasWritePermission,
-      isAddCompOpen,
-    });
-    const mobileTabs = [];
-    // Cycle/Pregnancy and Medications live in the "+" Add menu on mobile
-    // (see addCompItems), not the bottom bar, to keep the bar uncluttered.
-    if (!isActingOnBehalf) {
-      mobileTabs.push({
-        value: '/',
-        label: t('nav.overview', 'Overview'),
-        icon: LayoutGrid,
-      });
-      if (!hiddenWebTabs.has('reports')) {
-        mobileTabs.push({
-          value: '/reports',
-          label: t('nav.reports'),
-          icon: BarChart3,
-        });
-      }
-      mobileTabs.push(
-        {
-          value: 'Add',
-          label: t('common.add', 'Add'),
-          icon: isAddCompOpen ? X : Plus,
-        },
-        { value: '/settings', label: t('nav.settings'), icon: SettingsIcon }
-      );
-    } else {
-      if (hasWritePermission('diary')) {
-        mobileTabs.push({
-          value: '/',
-          label: t('nav.overview', 'Overview'),
-          icon: LayoutGrid,
-        });
-      }
-      if (hasWritePermission('checkin')) {
-        mobileTabs.push({
-          value: '/checkin',
-          label: t('nav.checkin'),
-          icon: Activity,
-        });
-      }
-      if (hasPermission('reports')) {
-        mobileTabs.push({
-          value: '/reports',
-          label: t('nav.reports'),
-          icon: BarChart3,
-        });
-      }
-      // Delegates have no "+" Add menu on mobile, so medications stays in the bar.
-      if (hasWritePermission('can_manage_medications')) {
-        mobileTabs.push({
-          value: '/medications',
-          label: t('nav.medications', 'Medications'),
-          icon: Pill,
-        });
-      }
-      if (
-        hasWritePermission('can_manage_symptoms') &&
-        !hasWritePermission('checkin')
-      ) {
-        mobileTabs.push({
-          value: '/symptoms',
-          label: t('nav.symptoms', 'Symptoms'),
-          icon: HeartPulse,
-        });
-      }
-    }
-    if (user?.role === 'admin' && !isActingOnBehalf) {
-      mobileTabs.push({ value: '/admin', label: t('nav.admin'), icon: Shield });
-    }
-    return mobileTabs;
-  }, [
-    isActingOnBehalf,
-    hasPermission,
-    hasWritePermission,
-    loggingLevel,
-    user?.role,
-    isAddCompOpen,
-    hiddenWebTabs,
-    t,
-  ]);
-
-  const handleNavigateFromAddComp = useCallback(
-    (value: string) => {
-      info(loggingLevel, `MainLayout: Navigating to ${value} from AddComp.`);
-      if (value === 'foodlog') {
-        setIsAddCompOpen(false);
-        setIsMealTypeSelectOpen(true);
-      } else {
-        navigate(value);
-        setIsAddCompOpen(false);
-      }
-    },
-    [loggingLevel, navigate]
-  );
-
   const handleMealTypeSelect = useCallback(
     (mealType: string) => {
       info(
@@ -559,8 +419,6 @@ const MainLayout: React.FC<MainLayoutProps> = ({
     },
     [loggingLevel, navigate]
   );
-
-  const mobileGridClass = getGridClassNormal(availableMobileTabs.length);
 
   const location = useLocation();
   const isMobileDrawerOpen = drawerOpenedAtPath === location.pathname;
@@ -639,56 +497,9 @@ const MainLayout: React.FC<MainLayoutProps> = ({
 
   const handleNavigatePath = useCallback(
     (path: string) => {
-      setIsAddCompOpen(false);
       navigate(path);
     },
     [navigate]
-  );
-
-  const mobileBottomNav = (
-    <nav
-      className={cn(
-        'apple-safe-area md:hidden fixed bottom-0 left-0 right-0 z-40 w-full bg-background/95 backdrop-blur-md border-t transition-colors overflow-hidden',
-        selectedDateRelation === 'past' && 'border-date-past/80',
-        selectedDateRelation === 'future' && 'border-date-future/50'
-      )}
-    >
-      {selectedDateRelation !== 'today' && (
-        <div
-          className={cn(
-            'absolute inset-0 pointer-events-none z-10',
-            selectedDateRelation === 'past' && 'bg-date-past/10',
-            selectedDateRelation === 'future' && 'bg-date-future/10'
-          )}
-        />
-      )}
-      <div
-        className={`relative h-14 grid ${mobileGridClass} items-center justify-items-center`}
-      >
-        {availableMobileTabs.map(({ value, label, icon: Icon }) => (
-          <Button
-            key={value}
-            variant="ghost"
-            aria-label={label}
-            className={`flex flex-col items-center gap-1 py-2 ${
-              value === 'Add' || isTabActive(location.pathname, value)
-                ? 'text-primary'
-                : ''
-            }`}
-            onClick={() => {
-              if (value === 'Add') {
-                setIsAddCompOpen((prev) => !prev);
-              } else {
-                setIsAddCompOpen(false);
-                navigate(value);
-              }
-            }}
-          >
-            <Icon className="h-7 w-7" />
-          </Button>
-        ))}
-      </div>
-    </nav>
   );
 
   const sharedOverlays = (
@@ -705,13 +516,6 @@ const MainLayout: React.FC<MainLayoutProps> = ({
         onShowAboutDialog={onShowAboutDialog}
         onShowNewReleaseDialog={onShowNewReleaseDialog}
         showSponsorButton={SHOW_SPONSOR_BUTTON}
-      />
-
-      <AddComp
-        isVisible={isAddCompOpen}
-        onClose={() => setIsAddCompOpen(false)}
-        items={addCompItems}
-        onNavigate={handleNavigateFromAddComp}
       />
 
       <AddComp
@@ -803,10 +607,13 @@ const MainLayout: React.FC<MainLayoutProps> = ({
                   <DropdownMenuTrigger asChild>
                     <Button
                       size="sm"
-                      className="hidden h-9 gap-1.5 rounded-full px-3.5 text-xs font-semibold shadow-xs sm:inline-flex"
+                      aria-label={t('nav.quickLog', 'Quick Log')}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full p-0 text-xs font-semibold shadow-xs sm:w-auto sm:gap-1.5 sm:px-3.5"
                     >
-                      <Plus className="h-3.5 w-3.5" />
-                      {t('nav.quickLog', 'Quick Log')}
+                      <Plus className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+                      <span className="hidden sm:inline">
+                        {t('nav.quickLog', 'Quick Log')}
+                      </span>
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48">
@@ -889,7 +696,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-[1440px] flex-1 px-2.5 py-4 pb-20 sm:px-6 sm:py-6 md:pb-8">
+          <main className="mx-auto w-full max-w-[1440px] flex-1 px-2.5 py-4 pb-8 sm:px-6 sm:py-6">
             <AccountNoticeBanner showRequests={!isActingOnBehalf} />
             {/* Don't mount a disallowed page while the redirect effect runs, or it
                 fires requests the active profile isn't permitted to make. */}
@@ -900,7 +707,6 @@ const MainLayout: React.FC<MainLayoutProps> = ({
           <SparkyChat />
         </div>
 
-        {mobileBottomNav}
         {sharedOverlays}
       </div>
     );
@@ -1023,11 +829,9 @@ const MainLayout: React.FC<MainLayoutProps> = ({
           ))}
         </nav>
 
-        {mobileBottomNav}
-
         <AccountNoticeBanner showRequests={!isActingOnBehalf} />
 
-        <div className="pb-16 md:pb-0">
+        <div className="pb-4 md:pb-0">
           {/* Don't mount a disallowed page while the redirect effect runs, or it
               fires requests the active profile isn't permitted to make. */}
           {isCurrentPathAllowed ? <Outlet /> : null}
@@ -1041,7 +845,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
 
       <footer className="text-center text-muted-foreground text-sm py-4">
         {isMobile ? (
-          <div className="flex flex-col items-center gap-2 mb-14">
+          <div className="flex flex-col items-center gap-2 mb-2">
             <div className="flex flex-wrap justify-center gap-2">
               <GitHubStarCounter owner="CodeWithCJ" repo="SparkyFitness" />
               {SHOW_SPONSOR_BUTTON && (

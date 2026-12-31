@@ -14,7 +14,6 @@ import { useTranslation } from 'react-i18next';
 const BUTTON_SIZE = 56; // 14 * 4 = 56px (w-14)
 const MINIMIZED_SIZE = 24;
 const EDGE_MARGIN = 16;
-const BOTTOM_NAV_HEIGHT = 80; // Height of bottom navigation bar on mobile
 const STORAGE_KEY = 'chatbot_button_state';
 const MINIMIZE_THRESHOLD = 20; // How close to edge before auto-minimizing on drag
 
@@ -31,9 +30,7 @@ const DraggableChatbotButton: React.FC = () => {
   const { toggleChat, isChatOpen, openCoachChat } = useChatbotVisibility();
   const { user } = useAuth();
   const [buttonState, setButtonState] = useState<ButtonState>(() => {
-    const bottomOffset = window.innerWidth < 768 ? BOTTOM_NAV_HEIGHT : 0; // Quick check based on typical mobile breakpoint
-    const defaultY =
-      window.innerHeight - BUTTON_SIZE - EDGE_MARGIN - bottomOffset;
+    const defaultY = window.innerHeight - BUTTON_SIZE - EDGE_MARGIN;
 
     const defaultState: ButtonState = {
       y: defaultY,
@@ -98,15 +95,11 @@ const DraggableChatbotButton: React.FC = () => {
     };
   }, [buttonState, isDragging, dragPosition]);
 
-  // Calculate max Y position (respects bottom nav on mobile)
-  const getMaxY = useCallback(
-    (minimized: boolean) => {
-      const size = minimized ? MINIMIZED_SIZE : BUTTON_SIZE;
-      const bottomOffset = isMobile ? BOTTOM_NAV_HEIGHT : 0;
-      return window.innerHeight - size - EDGE_MARGIN - bottomOffset;
-    },
-    [isMobile]
-  );
+  // Calculate max Y position within viewport
+  const getMaxY = useCallback((minimized: boolean) => {
+    const size = minimized ? MINIMIZED_SIZE : BUTTON_SIZE;
+    return window.innerHeight - size - EDGE_MARGIN;
+  }, []);
 
   // Handle window resize
   useEffect(() => {

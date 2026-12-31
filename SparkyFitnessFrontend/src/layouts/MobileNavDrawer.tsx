@@ -178,8 +178,8 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             );
           })}
 
-          <div className="flex items-center justify-between gap-2 px-2 pt-2 text-xs text-muted-foreground">
-            <div className="flex items-center gap-1.5">
+          <div className="space-y-1.5 px-2 pt-2 text-xs text-muted-foreground">
+            <div className="flex items-center gap-1.5 whitespace-nowrap">
               <button
                 type="button"
                 className="hover:text-foreground hover:underline"
