@@ -25,19 +25,21 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        'flex flex-wrap items-end justify-between gap-x-4 gap-y-3',
+        'flex flex-wrap items-end justify-between gap-x-3 gap-y-2.5 sm:gap-x-4 sm:gap-y-3',
         className
       )}
     >
       <div className="min-w-0">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+        <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
           {eyebrow}
         </p>
-        <h1 className="mt-0.5 text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-[28px]">
+        <h1 className="mt-0.5 text-xl font-bold leading-tight tracking-tight text-foreground sm:text-[28px]">
           {title}
         </h1>
         {description && (
-          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+          <p className="mt-0.5 sm:mt-1 text-xs sm:text-sm text-muted-foreground">
+            {description}
+          </p>
         )}
       </div>
       {actions && (

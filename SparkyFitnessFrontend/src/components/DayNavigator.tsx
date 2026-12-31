@@ -111,10 +111,9 @@ const DayNavigator = ({
       </div>
       <div
         className={cn(
-          'relative flex items-center gap-0 rounded-full border border-border/75 bg-card shadow-xs overflow-hidden transition-colors',
+          'relative flex items-center gap-0 rounded-full border border-border/75 bg-card shadow-xs overflow-hidden transition-colors h-9',
           selectedDateRelation === 'past' && 'border-date-past/45',
-          selectedDateRelation === 'future' && 'border-date-future/45',
-          'h-12 sm:h-9'
+          selectedDateRelation === 'future' && 'border-date-future/45'
         )}
       >
         {selectedDateRelation !== 'today' && (
@@ -130,25 +129,27 @@ const DayNavigator = ({
           variant="ghost"
           size="icon"
           onClick={handlePreviousDay}
-          className="relative h-12 w-12 sm:h-9 sm:w-9 rounded-none border-r border-border/60"
+          className="relative h-9 w-9 rounded-none border-r border-border/60"
         >
-          <ChevronLeft className="h-5 w-5 sm:h-4 sm:w-4" />
+          <ChevronLeft className="h-4 w-4" />
         </Button>
         <Popover>
           <PopoverTrigger asChild>
             <Button
               variant="ghost"
-              className="relative h-12 px-4 sm:h-9 rounded-none font-normal text-sm gap-2"
+              className="relative h-9 px-3 rounded-none font-medium text-xs sm:text-sm gap-1.5"
             >
               <CalendarIcon
                 className={cn(
-                  'h-4 w-4 sm:h-3.5 sm:w-3.5',
+                  'h-3.5 w-3.5',
                   selectedDateRelation === 'past' && 'text-date-past',
                   selectedDateRelation === 'future' && 'text-date-future'
                 )}
               />
               {selectedPickerDate ? (
-                <span>{formatDate(selectedPickerDate)}</span>
+                <span className="tabular-nums">
+                  {formatDate(selectedPickerDate)}
+                </span>
               ) : (
                 <span className="text-muted-foreground">
                   {t('foodDiary.pickADate', 'Pick a Date')}
@@ -183,9 +184,9 @@ const DayNavigator = ({
           variant="ghost"
           size="icon"
           onClick={handleNextDay}
-          className="relative h-12 w-12 sm:h-9 sm:w-9 rounded-none border-l border-border/60"
+          className="relative h-9 w-9 rounded-none border-l border-border/60"
         >
-          <ChevronRight className="h-5 w-5 sm:h-4 sm:w-4" />
+          <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
       <div />

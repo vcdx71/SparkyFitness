@@ -259,11 +259,14 @@ export default function Medications() {
                 )
         }
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
             <AddMedicationDialog
               trigger={
-                <Button size="sm" className="rounded-full h-9 gap-1.5 px-4">
-                  <Plus className="h-4 w-4" />
+                <Button
+                  size="sm"
+                  className="rounded-full h-8 sm:h-9 gap-1.5 px-3 sm:px-4"
+                >
+                  <Plus className="h-3.5 w-3.5" />
                   <span className="text-xs font-semibold">
                     {t('medications.cabinet.addMed', 'Add medication')}
                   </span>
@@ -276,26 +279,21 @@ export default function Medications() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="rounded-full h-9 gap-1.5 px-3.5 bg-card"
+                  className="rounded-full h-8 sm:h-9 gap-1.5 px-3 sm:px-3.5 bg-card"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-3.5 w-3.5" />
                   <span className="text-xs font-semibold">
                     {t('medications.cabinet.addSupplement', 'Add supplement')}
                   </span>
                 </Button>
               }
             />
-            <DayNavigator
-              selectedDate={selectedDate}
-              onDateChange={(d) => setSearchParams({ date: d })}
-              className="grid-cols-none flex items-center justify-end gap-2 mb-0"
-            />
           </div>
         }
       />
 
-      {/* Navigation & Subtype Filter Row */}
-      <div className="w-full flex flex-wrap items-center justify-between gap-3">
+      {/* Compact Navigation, Subtype Filter & Date Row */}
+      <div className="w-full flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
         <div className={PILL_TAB_RAIL_CLASS}>
           <Button
             variant="ghost"
@@ -347,31 +345,44 @@ export default function Medications() {
           )}
         </div>
 
-        {/* Subtype filter — Symptoms has no meds list, so the filter is hidden there. */}
-        {activeTab !== 'symptoms' && (
-          <div className="flex flex-wrap items-center gap-1">
-            {(
-              [
-                ['all', t('medications.subtype.all', 'All')],
-                ['meds', t('medications.subtype.meds', 'Meds')],
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Subtype filter — Symptoms has no meds list, so the filter is hidden there. */}
+          {activeTab !== 'symptoms' && (
+            <div className="flex items-center gap-1">
+              {(
                 [
-                  'supplements',
-                  t('medications.subtype.supplements', 'Supplements'),
-                ],
-              ] as [MedSubtype, string][]
-            ).map(([value, label]) => (
-              <Button
-                key={value}
-                variant="ghost"
-                size="sm"
-                onClick={() => setSubtypeFilter(value)}
-                className={secondaryChipClass(subtype === value)}
-              >
-                <span>{label}</span>
-              </Button>
-            ))}
-          </div>
-        )}
+                  ['all', t('medications.subtype.all', 'All')],
+                  ['meds', t('medications.subtype.meds', 'Meds')],
+                  [
+                    'supplements',
+                    t('medications.subtype.supplements', 'Supplements'),
+                  ],
+                ] as [MedSubtype, string][]
+              ).map(([value, label]) => (
+                <Button
+                  key={value}
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSubtypeFilter(value)}
+                  className={cn(
+                    secondaryChipClass(subtype === value),
+                    'h-7 px-2.5 text-[11px] sm:h-8 sm:px-3.5 sm:text-xs'
+                  )}
+                >
+                  <span>{label}</span>
+                </Button>
+              ))}
+            </div>
+          )}
+
+          {activeTab !== 'cabinet' && (
+            <DayNavigator
+              selectedDate={selectedDate}
+              onDateChange={(d) => setSearchParams({ date: d })}
+              className="grid-cols-none flex items-center justify-end gap-1.5 mb-0"
+            />
+          )}
+        </div>
       </div>
 
       {activeTab === 'today' && (

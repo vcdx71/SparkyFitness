@@ -19,10 +19,10 @@ export function YearInReviewButton() {
       <Button
         variant="outline"
         size="sm"
-        className="gap-2 rounded-full"
+        className="h-8 sm:h-9 gap-1.5 rounded-full bg-card px-3 text-xs font-semibold"
         onClick={() => setOpen(true)}
       >
-        <Sparkles className="h-4 w-4" />
+        <Sparkles className="h-3.5 w-3.5" />
         {t('yearInReview.open', 'Year in Review')}
       </Button>
       {open && (

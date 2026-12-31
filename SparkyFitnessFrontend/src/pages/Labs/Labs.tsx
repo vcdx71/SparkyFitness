@@ -381,9 +381,10 @@ const Labs = () => {
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="outline"
-                  className="flex items-center gap-1.5 rounded-full bg-card"
+                  size="sm"
+                  className="flex h-8 sm:h-9 items-center gap-1.5 rounded-full bg-card px-3 sm:px-3.5 text-xs font-semibold"
                 >
-                  <FileUp className="h-4 w-4" />
+                  <FileUp className="h-3.5 w-3.5" />
                   <span>{t('labs.import.dataCta', 'Import data')}</span>
                   <ChevronDown className="h-3.5 w-3.5 opacity-60" />
                 </Button>
@@ -410,8 +411,12 @@ const Labs = () => {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Button className="rounded-full" onClick={() => setAddOpen(true)}>
-              <Plus className="mr-2 h-4 w-4" />
+            <Button
+              size="sm"
+              className="h-8 sm:h-9 rounded-full px-3.5 sm:px-4 text-xs font-semibold"
+              onClick={() => setAddOpen(true)}
+            >
+              <Plus className="mr-1.5 h-3.5 w-3.5" />
               {t('labs.add', 'Add lab result')}
             </Button>
             <DropdownMenu>
@@ -419,7 +424,7 @@ const Labs = () => {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="rounded-full"
+                  className="h-8 w-8 sm:h-9 sm:w-9 rounded-full"
                   aria-label={t('labs.moreActions', 'More actions')}
                 >
                   <MoreVertical className="h-4 w-4" />

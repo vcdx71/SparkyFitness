@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  ChevronDown,
   FileSpreadsheet,
   FileUp,
   Pencil,
@@ -18,6 +19,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import ConfirmationDialog from '@/components/ui/ConfirmationDialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
 import { usePreferences } from '@/contexts/PreferencesContext';
@@ -92,31 +99,49 @@ const ImmunizationsPage = () => {
           'Keep vaccine records and upcoming due dates in one place.'
         )}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 sm:h-9 rounded-full bg-card px-3 sm:px-3.5 text-xs font-semibold gap-1.5"
+                >
+                  <FileUp className="h-3.5 w-3.5" />
+                  <span>{t('immunizations.import.menuCta', 'Import')}</span>
+                  <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuItem
+                  onSelect={() => setImportOpen(true)}
+                  className="cursor-pointer"
+                >
+                  <FileUp className="mr-2 h-4 w-4" />
+                  <span>
+                    {t('immunizations.import.cta', 'Import from a record')}
+                  </span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={() => setClinicalImportOpen(true)}
+                  className="cursor-pointer"
+                >
+                  <FileSpreadsheet className="mr-2 h-4 w-4" />
+                  <span>
+                    {t(
+                      'immunizations.import.clinicalCta',
+                      'From C-CDA (XML / zip)'
+                    )}
+                  </span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Button
-              variant="outline"
               size="sm"
-              className="rounded-full bg-card h-9 px-3.5"
-              onClick={() => setImportOpen(true)}
-            >
-              <FileUp className="mr-1.5 h-4 w-4" />
-              {t('immunizations.import.cta', 'Import from a record')}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="rounded-full bg-card h-9 px-3.5"
-              onClick={() => setClinicalImportOpen(true)}
-            >
-              <FileSpreadsheet className="mr-1.5 h-4 w-4" />
-              {t('immunizations.import.clinicalCta', 'From C-CDA (XML / zip)')}
-            </Button>
-            <Button
-              size="sm"
-              className="rounded-full h-9 px-4"
+              className="h-8 sm:h-9 rounded-full px-3.5 sm:px-4 text-xs font-semibold"
               onClick={() => setAddOpen(true)}
             >
-              <Plus className="mr-1.5 h-4 w-4" />
+              <Plus className="mr-1.5 h-3.5 w-3.5" />
               {t('immunizations.add', 'Add immunization')}
             </Button>
           </div>

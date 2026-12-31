@@ -476,20 +476,6 @@ const MainLayout: React.FC<MainLayoutProps> = ({
     ? getDateRelationToToday(selectedDate)
     : 'today';
 
-  const activePageTitle = useMemo(() => {
-    const match = availableTabs.find((tab) =>
-      isTabActive(location.pathname, tab.value)
-    );
-    if (match) return match.label;
-    if (location.pathname.startsWith('/settings')) {
-      return t('nav.settings', 'Settings');
-    }
-    if (location.pathname.startsWith('/admin')) {
-      return t('nav.admin', 'Admin');
-    }
-    return t('nav.overview', 'Overview');
-  }, [availableTabs, location.pathname, t]);
-
   const checkPathActive = useCallback(
     (path: string) => isTabActive(location.pathname, path),
     [location.pathname]
@@ -549,7 +535,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
         <div className="flex min-w-0 flex-1 flex-col">
           <header
             className={cn(
-              'sticky top-0 z-20 flex h-[58px] shrink-0 items-center justify-between gap-2 border-b bg-background/85 px-2.5 backdrop-blur-md transition-colors sm:px-5',
+              'sticky top-0 z-20 flex h-12 sm:h-14 shrink-0 items-center justify-between gap-2 border-b bg-background/85 px-2.5 backdrop-blur-md transition-colors sm:px-5',
               selectedDateRelation === 'today' && 'border-border',
               selectedDateRelation === 'past' &&
                 'border-date-past/50 bg-date-past/[0.06]',
@@ -567,16 +553,23 @@ const MainLayout: React.FC<MainLayoutProps> = ({
               >
                 <Menu className="h-5 w-5" />
               </Button>
-              <img
-                src="/images/SparkyFitness.webp"
-                alt={t('mainLayout.sparkyFitnessLogo', 'SparkyFitness Logo')}
-                width={26}
-                height={32}
-                className="h-8 w-[26px] shrink-0 object-contain md:hidden"
-              />
-              <h1 className="truncate text-base font-bold tracking-tight text-foreground sm:text-lg">
-                {activePageTitle}
-              </h1>
+              <button
+                type="button"
+                onClick={() => navigate('/')}
+                className="flex items-center gap-2 md:hidden"
+                aria-label={t('nav.overview', 'Overview')}
+              >
+                <img
+                  src="/images/SparkyFitness.webp"
+                  alt={t('mainLayout.sparkyFitnessLogo', 'SparkyFitness Logo')}
+                  width={24}
+                  height={30}
+                  className="h-7 w-6 shrink-0 object-contain"
+                />
+                <span className="text-sm font-bold tracking-tight text-foreground">
+                  SparkyFitness
+                </span>
+              </button>
               {isActingOnBehalf && (
                 <span className="hidden lg:inline-flex max-w-[200px] items-center truncate rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
                   {t('layout.actingOnBehalf', 'Viewing {{name}}', {
