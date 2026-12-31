@@ -72,18 +72,18 @@ export const WebTabsSettings = ({ onManageFeatures }: WebTabsSettingsProps) => {
         className="flex items-center gap-2 p-4 hover:no-underline"
         description={t(
           'settings.webTabs.description',
-          'Choose which main tabs show on the website'
+          'Choose which pages show in your sidebar and navigation menu'
         )}
       >
         <PanelsTopLeft className="h-5 w-5" />
-        {t('settings.webTabs.title', 'Tabs')}
+        {t('settings.webTabs.title', 'Navigation menu')}
       </AccordionTrigger>
       <AccordionContent className="p-4 pt-0 space-y-4">
         {editState === 'actingOnBehalf' && (
           <p className="text-sm text-muted-foreground">
             {t(
               'settings.webTabs.actingOnBehalf',
-              'You can only change the tabs on your own account.'
+              'You can only change the navigation menu on your own account.'
             )}
           </p>
         )}
@@ -92,7 +92,7 @@ export const WebTabsSettings = ({ onManageFeatures }: WebTabsSettingsProps) => {
             <p className="text-sm text-destructive">
               {t(
                 'settings.webTabs.loadError',
-                'Could not load your tab choices.'
+                'Could not load your navigation menu choices.'
               )}
             </p>
             <Button variant="outline" size="sm" onClick={reload}>
@@ -163,7 +163,7 @@ export const WebTabsSettings = ({ onManageFeatures }: WebTabsSettingsProps) => {
         <p className="text-sm text-muted-foreground">
           {t(
             'settings.webTabs.footnote',
-            'Diary and Settings always show. Hiding a tab only changes this website: nothing is deleted, and the mobile app keeps its own settings.'
+            'Overview and Settings always show. Hiding a page only changes this website: nothing is deleted, and the mobile app keeps its own settings.'
           )}
         </p>
       </AccordionContent>

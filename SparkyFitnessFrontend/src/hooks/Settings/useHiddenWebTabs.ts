@@ -97,7 +97,7 @@ export function useSetWebTabHidden() {
     meta: {
       errorMessage: t(
         'settings.webTabs.saveError',
-        'Could not save your tab choice. Please try again.'
+        'Could not save your navigation menu choice. Please try again.'
       ),
     },
   });

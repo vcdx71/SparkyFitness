@@ -225,7 +225,9 @@ describe('WebTabsSettings', () => {
     mockEditState = 'actingOnBehalf';
     renderSettings();
     expect(
-      screen.getByText('You can only change the tabs on your own account.')
+      screen.getByText(
+        'You can only change the navigation menu on your own account.'
+      )
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Retry' })
@@ -236,7 +238,7 @@ describe('WebTabsSettings', () => {
     mockEditState = 'loadFailed';
     renderSettings();
     expect(
-      screen.getByText('Could not load your tab choices.')
+      screen.getByText('Could not load your navigation menu choices.')
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(mockReload).toHaveBeenCalledTimes(1);

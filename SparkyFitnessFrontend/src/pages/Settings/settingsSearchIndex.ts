@@ -342,9 +342,12 @@ export function buildSettingsSearchIndex(
   add(
     profileTab,
     'web-tabs',
-    t('settings.webTabs.title', 'Tabs'),
+    t('settings.webTabs.title', 'Navigation menu'),
     [],
-    t('settings.search.keywords.tabs', 'navigation, menu')
+    t(
+      'settings.search.keywords.tabs',
+      'navigation, menu, tabs, sidebar, pages, top bar'
+    )
   );
   add(
     profileTab,
