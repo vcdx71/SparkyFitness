@@ -1350,7 +1350,8 @@
     "streakDays": "{{count}} days",
     "streakSince": "Logged something every day since {{date}}.",
     "streakEmptyHint": "Log a meal, drink, or workout to start.",
-    "quickLog": "Quick Log"
+    "quickLog": "Quick Log",
+    "logShort": "Log"
   },
   "nutrition": {
     "calories": "Calories",

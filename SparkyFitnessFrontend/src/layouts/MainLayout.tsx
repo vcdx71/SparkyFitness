@@ -566,7 +566,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
                   height={30}
                   className="h-7 w-6 shrink-0 object-contain"
                 />
-                <span className="text-sm font-bold tracking-tight text-foreground">
+                <span className="hidden min-[390px]:inline text-sm font-bold tracking-tight text-foreground">
                   SparkyFitness
                 </span>
               </button>
@@ -601,12 +601,10 @@ const MainLayout: React.FC<MainLayoutProps> = ({
                     <Button
                       size="sm"
                       aria-label={t('nav.quickLog', 'Quick Log')}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full p-0 text-xs font-semibold shadow-xs sm:w-auto sm:gap-1.5 sm:px-3.5"
+                      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-primary via-primary to-primary/80 px-4 text-xs sm:text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-95 hover:shadow"
                     >
-                      <Plus className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
-                      <span className="hidden sm:inline">
-                        {t('nav.quickLog', 'Quick Log')}
-                      </span>
+                      <Plus className="h-4 w-4 stroke-[2.25]" />
+                      <span>{t('nav.logShort', 'Log')}</span>
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48">
