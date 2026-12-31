@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useOnChange } from '@/hooks/useOnChange';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -28,6 +28,7 @@ import {
   Watch,
   Share2,
   Upload,
+  Timer,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -42,6 +43,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useExportWorkoutProgramMutation } from '@/hooks/Exercises/useWorkoutPrograms';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
 import ImportWorkoutProgramDialog from './ImportWorkoutProgramDialog';
+import HybridRaceDialog from './HybridRaceDialog';
 import type { WorkoutPreset } from '@/types/workout';
 import WorkoutPresetForm from './WorkoutPresetForm';
 import {
@@ -141,6 +143,8 @@ const WorkoutPresetsManager = () => {
   } = useBulkSelection(selectedIdsFromTable);
 
   const [showBulkDeleteDialog, setShowBulkDeleteDialog] = useState(false);
+  const [isRaceDialogOpen, setIsRaceDialogOpen] = useState(false);
+  const raceOpenerRef = useRef<HTMLButtonElement>(null);
 
   const editablePresetIds = presets
     .filter((p) => p.user_id === user?.id)
@@ -561,6 +565,23 @@ const WorkoutPresetsManager = () => {
                 </Button>
                 {!isActingOnBehalf && (
                   <Button
+                    ref={raceOpenerRef}
+                    variant="outline"
+                    size={isMobile ? 'icon' : 'sm'}
+                    onClick={() => setIsRaceDialogOpen(true)}
+                    className="shrink-0 rounded-full bg-card"
+                    title={t('splitClock.hybridRace', 'Hybrid race')}
+                  >
+                    <Timer
+                      className={isMobile ? 'w-4 h-4' : 'h-4 w-4 mr-1.5'}
+                    />
+                    {!isMobile && (
+                      <span>{t('splitClock.hybridRace', 'Hybrid race')}</span>
+                    )}
+                  </Button>
+                )}
+                {!isActingOnBehalf && (
+                  <Button
                     variant="outline"
                     size={isMobile ? 'icon' : 'sm'}
                     onClick={() => setIsImportDialogOpen(true)}
@@ -648,6 +669,13 @@ const WorkoutPresetsManager = () => {
             />
           )}
         </CardContent>
+        {isRaceDialogOpen && (
+          <HybridRaceDialog
+            open
+            onClose={() => setIsRaceDialogOpen(false)}
+            returnFocusTo={raceOpenerRef}
+          />
+        )}
         <ImportWorkoutProgramDialog
           open={isImportDialogOpen}
           onClose={() => setIsImportDialogOpen(false)}
