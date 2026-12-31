@@ -10,7 +10,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 import { useTranslation } from 'react-i18next';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { withAlpha } from '../utils/colors';
 import Icon, { type IconName } from './Icon';
 
 export const TAB_BAR_HEIGHT = 56;
@@ -125,24 +124,15 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
           onPress={onPress}
           onLongPress={onLongPress}
           activeOpacity={0.75}
-          className="flex-1 items-center justify-center py-2 gap-0.5"
+          className="flex-1 items-center justify-center py-2.5 gap-1"
         >
           {iconName && (
-            <View
-              className="px-3 py-1 rounded-full items-center justify-center"
-              style={
-                isFocused
-                  ? { backgroundColor: withAlpha(tabActive, 0.14) }
-                  : undefined
-              }
-            >
-              <Icon
-                name={iconName}
-                size={20}
-                color={tintColor}
-                weight={isFocused ? 'bold' : 'regular'}
-              />
-            </View>
+            <Icon
+              name={iconName}
+              size={22}
+              color={tintColor}
+              weight={isFocused ? 'bold' : 'regular'}
+            />
           )}
           <Text
             className={`text-[11px] ${isFocused ? 'font-semibold' : 'font-medium'}`}
@@ -314,24 +304,15 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
         accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
         onPress={onPress}
         onLongPress={onLongPress}
-        className="flex-1 items-center justify-center pt-1.5 pb-1 gap-0.5"
+        className="flex-1 items-center justify-center pt-2 pb-1 gap-1"
       >
         {iconName && (
-          <View
-            className="px-3.5 py-1 rounded-full items-center justify-center"
-            style={
-              isFocused
-                ? { backgroundColor: withAlpha(tabActive, 0.14) }
-                : undefined
-            }
-          >
-            <Icon
-              name={iconName}
-              size={22}
-              color={tintColor}
-              weight={isFocused ? 'bold' : 'regular'}
-            />
-          </View>
+          <Icon
+            name={iconName}
+            size={23}
+            color={tintColor}
+            weight={isFocused ? 'bold' : 'regular'}
+          />
         )}
         <Text
           className={`text-[11px] ${isFocused ? 'font-semibold' : 'font-medium'}`}
