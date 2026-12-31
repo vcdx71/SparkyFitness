@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Moon, Heart, Activity, Battery, Wind, Waves } from 'lucide-react';
+import { SectionHeader } from '@/components/PageHeader';
+import { cn } from '@/lib/utils';
 import type { SleepEntry } from '@/types';
 import {
   sleepScoreOf,
@@ -133,26 +135,38 @@ const SleepSummaryCard = ({ latestSleepEntry }: SleepSummaryCardProps) => {
   // Filter out stats with '--' value if you want to hide empty ones
   const visibleStats = stats.filter((stat) => stat.value !== '--');
 
+  const hasOddCount = visibleStats.length % 2 === 1;
+
   return (
     <Card className="w-full col-span-full">
-      <CardHeader className="pb-2">
-        <CardTitle className="flex items-center justify-between text-lg">
-          <div className="flex items-center">
-            <Moon className="w-5 h-5 mr-2" />
-            {t('sleepSummary.lastNight', 'Last Night')}
-          </div>
-          <span className="text-sm font-normal text-muted-foreground">
-            {formatDateInUserTimezone(latestSleepEntry.entry_date, 'PPPP')}
-          </span>
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-4 md:grid-cols-8 gap-4">
+      <CardContent className="p-4 sm:p-5 space-y-4">
+        <SectionHeader
+          icon={Moon}
+          tone="violet"
+          eyebrow={formatDateInUserTimezone(
+            latestSleepEntry.entry_date,
+            'PPPP'
+          )}
+          title={t('sleepSummary.lastNight', 'Last Night')}
+        />
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-2.5 sm:gap-3">
           {visibleStats.map((stat, index) => (
-            <div key={index} className="text-center">
-              <stat.icon className={`w-5 h-5 mx-auto mb-1 ${stat.color}`} />
-              <p className={`text-xl font-bold ${stat.color}`}>{stat.value}</p>
-              <p className="text-xs text-muted-foreground">{stat.label}</p>
+            <div
+              key={index}
+              className={cn(
+                'rounded-xl border border-border/60 bg-muted/20 px-3.5 py-3 flex flex-col justify-between gap-1.5',
+                hasOddCount && index === 0 && 'col-span-2 sm:col-span-1'
+              )}
+            >
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-0">
+                <stat.icon className={`h-3.5 w-3.5 shrink-0 ${stat.color}`} />
+                <span className="truncate font-medium">{stat.label}</span>
+              </div>
+              <p
+                className={`text-xl font-bold leading-tight whitespace-nowrap tabular-nums ${stat.color}`}
+              >
+                {stat.value}
+              </p>
             </div>
           ))}
         </div>
