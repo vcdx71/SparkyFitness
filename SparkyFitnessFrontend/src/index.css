@@ -260,7 +260,11 @@
     --sidebar-background: 0 0% 100%;
     --sidebar-primary: 222.2 47.4% 11.2%;
     --sidebar-primary-foreground: 210 40% 98%;
-    --app-ambient: none;
+    --app-ambient: radial-gradient(
+      52rem 32rem at 90% -10%,
+      hsl(var(--primary) / 0.065),
+      transparent 68%
+    );
   }
   .dark[data-theme-preset='classic'] {
     --background: 222.2 84% 4.9%;
@@ -268,7 +272,11 @@
     --sidebar-background: 222.2 52% 7%;
     --sidebar-primary: var(--primary);
     --sidebar-primary-foreground: var(--primary-foreground);
-    --app-ambient: none;
+    --app-ambient: radial-gradient(
+      52rem 32rem at 90% -10%,
+      hsl(var(--primary) / 0.095),
+      transparent 66%
+    );
   }
 
   /* WHOOP Dark (performance slate & teal) */
@@ -516,6 +524,58 @@
     --primary-foreground: 195 26% 8%;
     --ring: 159 100% 47%;
     --sidebar-ring: 159 100% 47%;
+  }
+
+  /* =========================================================================
+     Background Style Overrides (Solid, Ambient Glow, Multi-tone Gradient)
+     ========================================================================= */
+  :root[data-theme-bg='solid'],
+  :root[data-theme-preset][data-theme-bg='solid'],
+  .dark[data-theme-bg='solid'],
+  .dark[data-theme-preset][data-theme-bg='solid'] {
+    --app-ambient: none;
+  }
+
+  :root[data-theme-bg='gradient'],
+  :root[data-theme-preset][data-theme-bg='gradient'] {
+    --app-ambient:
+      radial-gradient(
+        62rem 38rem at 94% -8%,
+        hsl(var(--primary) / 0.16),
+        transparent 64%
+      ),
+      radial-gradient(
+        52rem 34rem at -6% 106%,
+        hsl(var(--primary) / 0.11),
+        transparent 64%
+      ),
+      linear-gradient(
+        145deg,
+        hsl(var(--primary) / 0.055) 0%,
+        transparent 48%,
+        hsl(var(--primary) / 0.04) 100%
+      );
+  }
+
+  .dark[data-theme-bg='gradient'],
+  .dark[data-theme-preset][data-theme-bg='gradient'] {
+    --app-ambient:
+      radial-gradient(
+        62rem 38rem at 94% -8%,
+        hsl(var(--primary) / 0.22),
+        transparent 64%
+      ),
+      radial-gradient(
+        52rem 34rem at -6% 106%,
+        hsl(var(--primary) / 0.14),
+        transparent 64%
+      ),
+      linear-gradient(
+        145deg,
+        hsl(var(--primary) / 0.09) 0%,
+        transparent 50%,
+        hsl(var(--primary) / 0.06) 100%
+      );
   }
 
   * {

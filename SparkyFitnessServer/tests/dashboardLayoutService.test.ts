@@ -281,6 +281,8 @@ describe('dashboardLayoutService', () => {
       themeMode: 'dark',
       themePreset: 'compass',
       themeAccent: 'ember',
+      customAccentColor: null,
+      backgroundStyle: 'ambient',
       reducedEffects: false,
       streakBadge: 'desktop',
     };
@@ -324,7 +326,39 @@ describe('dashboardLayoutService', () => {
       expect(result.hidden).toEqual([]);
     });
 
-    it('defaults streakBadge to desktop when omitted by an older client', async () => {
+    it('saves a custom hex accent color and background style', async () => {
+      const customAppearance = {
+        ...validAppearance,
+        customAccentColor: '#c026d3',
+        backgroundStyle: 'gradient',
+      };
+      vi.mocked(
+        dashboardLayoutRepository.upsertDashboardLayout
+      ).mockResolvedValue({
+        id: 'row-1',
+        user_id: 'user-1',
+        page_key: 'web-appearance',
+        layout: customAppearance,
+        hidden: [],
+        created_at: '2026-01-01T00:00:00.000Z',
+        updated_at: '2026-01-02T00:00:00.000Z',
+      });
+
+      await dashboardLayoutService.saveDashboardLayout(
+        'user-1',
+        'web-appearance',
+        { layout: customAppearance, hidden: [] }
+      );
+
+      expect(
+        dashboardLayoutRepository.upsertDashboardLayout
+      ).toHaveBeenCalledWith('user-1', 'web-appearance', {
+        layout: customAppearance,
+        hidden: [],
+      });
+    });
+
+    it('defaults newer optional fields when omitted by an older client', async () => {
       const legacyPayload = {
         navLayout: 'sidebar',
         themeMode: 'dark',
@@ -363,6 +397,18 @@ describe('dashboardLayoutService', () => {
       ['unknown navLayout', { ...validAppearance, navLayout: 'bottom' }],
       ['unknown themePreset', { ...validAppearance, themePreset: 'neon' }],
       ['unknown themeAccent', { ...validAppearance, themeAccent: 'rainbow' }],
+      [
+        'invalid customAccentColor',
+        { ...validAppearance, customAccentColor: 'red' },
+      ],
+      [
+        'uppercase customAccentColor',
+        { ...validAppearance, customAccentColor: '#FF00AA' },
+      ],
+      [
+        'unknown backgroundStyle',
+        { ...validAppearance, backgroundStyle: 'photo' },
+      ],
       ['unknown streakBadge', { ...validAppearance, streakBadge: 'mobile' }],
       ['non-object layout', null],
     ])('rejects %s', async (_label, layout) => {

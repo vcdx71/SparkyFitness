@@ -89,12 +89,23 @@ export function useWebAppearanceSync(userId: string | null) {
   // account or earlier clicks never overwrite newer choices.
   const activeUserRef = useRef<string | null>(userId);
   const saveSeqRef = useRef(0);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingPersistRef = useRef<WebAppearance | null>(null);
   const appearanceRef = useRef<WebAppearance>(appearance);
   useEffect(() => {
     appearanceRef.current = appearance;
   }, [appearance]);
 
+  const cancelPendingDebounce = useCallback(() => {
+    if (debounceTimerRef.current !== null) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+    pendingPersistRef.current = null;
+  }, []);
+
   useEffect(() => {
+    cancelPendingDebounce();
     activeUserRef.current = userId;
     saveSeqRef.current += 1;
 
@@ -124,7 +135,7 @@ export function useWebAppearanceSync(userId: string | null) {
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, cancelPendingDebounce]);
 
   const persistAppearance = useCallback((next: WebAppearance) => {
     const targetUser = activeUserRef.current;
@@ -153,18 +164,48 @@ export function useWebAppearanceSync(userId: string | null) {
       });
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current !== null) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+      if (pendingPersistRef.current) {
+        const pending = pendingPersistRef.current;
+        pendingPersistRef.current = null;
+        persistAppearance(pending);
+      }
+    };
+  }, [persistAppearance]);
+
   const updateAppearance = useCallback(
-    (patch: Partial<WebAppearance>) => {
+    (patch: Partial<WebAppearance>, options?: { debounceMs?: number }) => {
       const targetKey = activeUserRef.current ?? 'guest';
       const next: WebAppearance = { ...appearanceRef.current, ...patch };
       appearanceRef.current = next;
       setStoredByUser((prev) => ({ ...prev, [targetKey]: next }));
-      persistAppearance(next);
+      if (debounceTimerRef.current !== null) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+      const debounceMs = options?.debounceMs ?? 0;
+      if (debounceMs > 0) {
+        pendingPersistRef.current = next;
+        debounceTimerRef.current = setTimeout(() => {
+          debounceTimerRef.current = null;
+          pendingPersistRef.current = null;
+          persistAppearance(next);
+        }, debounceMs);
+      } else {
+        pendingPersistRef.current = null;
+        persistAppearance(next);
+      }
     },
     [persistAppearance]
   );
 
   const resetAppearance = useCallback(() => {
+    cancelPendingDebounce();
     const targetUser = activeUserRef.current;
     const targetKey = targetUser ?? 'guest';
     const next = { ...DEFAULT_WEB_APPEARANCE };
@@ -184,7 +225,7 @@ export function useWebAppearanceSync(userId: string | null) {
           setIsSavingAppearance(false);
         }
       });
-  }, []);
+  }, [cancelPendingDebounce]);
 
   return {
     appearance,

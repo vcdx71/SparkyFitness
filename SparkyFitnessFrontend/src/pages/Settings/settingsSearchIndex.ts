@@ -296,6 +296,10 @@ export function buildSettingsSearchIndex(
         t('settings.appearance.accentColor', 'Accent color'),
       ],
       [
+        'appearance-bg-style-label',
+        t('settings.appearance.bgStyle', 'Background style'),
+      ],
+      [
         'appearance-nav-layout-label',
         t('settings.appearance.navLayout', 'Desktop navigation layout'),
       ],
@@ -313,7 +317,7 @@ export function buildSettingsSearchIndex(
     ],
     t(
       'settings.search.keywords.appearance',
-      'theme, dark mode, light mode, colors, accent, sidebar, top bar, navigation, preset, whoop, streak, badge'
+      'theme, dark mode, light mode, colors, custom color, hex, accent, background, solid, gradient, sidebar, top bar, navigation, preset, whoop, streak, badge'
     )
   );
   add(

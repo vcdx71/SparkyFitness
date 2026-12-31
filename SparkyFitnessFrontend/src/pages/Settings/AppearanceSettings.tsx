@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  Blend,
   Check,
   EyeOff,
   Flame,
@@ -9,16 +11,22 @@ import {
   PanelLeft,
   PanelLeftClose,
   PanelTop,
+  Pipette,
   RotateCcw,
+  Sparkles,
+  Square,
   Sun,
 } from 'lucide-react';
-import type {
-  WebNavLayout,
-  WebStreakBadgeMode,
-  WebThemeMode,
+import {
+  normalizeCustomAccentHex,
+  type WebBackgroundStyle,
+  type WebNavLayout,
+  type WebStreakBadgeMode,
+  type WebThemeMode,
 } from '@workspace/shared';
 import { AccordionContent, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
@@ -38,11 +46,94 @@ export const AppearanceSettings = () => {
     setThemeMode,
     setThemePreset,
     setThemeAccent,
+    setCustomAccentColor,
+    setBackgroundStyle,
     setNavLayout,
     setReducedEffects,
     setStreakBadge,
     resetAppearance,
   } = useTheme();
+
+  const currentSwatchHex =
+    WEB_THEME_ACCENT_LIST.find((a) => a.id === appearance.themeAccent)
+      ?.swatch ?? '#d95d39';
+  const [lastCustomHex, setLastCustomHex] = useState<string>(
+    () => appearance.customAccentColor ?? currentSwatchHex
+  );
+  const [hexDraft, setHexDraft] = useState<string | null>(null);
+  const activeCustomHex = appearance.customAccentColor;
+  const displayedHex = hexDraft ?? activeCustomHex ?? lastCustomHex;
+
+  const handleSelectCustomAccent = () => {
+    const startHex = activeCustomHex ?? lastCustomHex ?? currentSwatchHex;
+    setLastCustomHex(startHex);
+    setHexDraft(null);
+    setCustomAccentColor(startHex);
+  };
+
+  const handleColorPickerChange = (raw: string) => {
+    const normalized = normalizeCustomAccentHex(raw);
+    if (!normalized) return;
+    setLastCustomHex(normalized);
+    setHexDraft(null);
+    setCustomAccentColor(normalized, { debounceMs: 250 });
+  };
+
+  const handleHexInputChange = (raw: string) => {
+    setHexDraft(raw);
+    const trimmed = raw.trim();
+    const withHash = trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
+    if (/^#[0-9a-fA-F]{6}$/.test(withHash)) {
+      const normalized = withHash.toLowerCase();
+      setLastCustomHex(normalized);
+      setCustomAccentColor(normalized, { debounceMs: 250 });
+    }
+  };
+
+  const handleHexInputCommit = () => {
+    if (hexDraft === null) return;
+    const normalized = normalizeCustomAccentHex(hexDraft);
+    setHexDraft(null);
+    if (normalized) {
+      setLastCustomHex(normalized);
+      setCustomAccentColor(normalized);
+    }
+  };
+
+  const backgroundStyles: {
+    id: WebBackgroundStyle;
+    label: string;
+    description: string;
+    icon: typeof Square;
+  }[] = [
+    {
+      id: 'solid',
+      label: t('settings.appearance.bgStyles.solid', 'Solid'),
+      description: t(
+        'settings.appearance.bgStyles.solidDesc',
+        'Clean flat surface'
+      ),
+      icon: Square,
+    },
+    {
+      id: 'ambient',
+      label: t('settings.appearance.bgStyles.ambient', 'Subtle glow'),
+      description: t(
+        'settings.appearance.bgStyles.ambientDesc',
+        'Soft corner accent light'
+      ),
+      icon: Sparkles,
+    },
+    {
+      id: 'gradient',
+      label: t('settings.appearance.bgStyles.gradient', 'Gradient'),
+      description: t(
+        'settings.appearance.bgStyles.gradientDesc',
+        'Multi-tone accent wash'
+      ),
+      icon: Blend,
+    },
+  ];
 
   const modes: { id: WebThemeMode; label: string; icon: typeof Sun }[] = [
     {
@@ -253,27 +344,39 @@ export const AppearanceSettings = () => {
           </div>
         </div>
 
-        {/* Accent Swatches */}
-        <div className="space-y-2">
-          <Label
-            id="appearance-accent-label"
-            className="text-xs uppercase tracking-wider text-muted-foreground"
-          >
-            {t('settings.appearance.accentColor', 'Accent color')}
-          </Label>
+        {/* Accent Swatches & Custom Picker */}
+        <div className="space-y-3">
+          <div className="space-y-0.5">
+            <Label
+              id="appearance-accent-label"
+              className="text-xs uppercase tracking-wider text-muted-foreground"
+            >
+              {t('settings.appearance.accentColor', 'Accent color')}
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              {t(
+                'settings.appearance.accentColorHint',
+                'Applies to buttons, active navigation, and focus rings. Daily score and health chart colors stay semantic.'
+              )}
+            </p>
+          </div>
           <div
             role="group"
             aria-labelledby="appearance-accent-label"
             className="flex flex-wrap gap-2"
           >
             {WEB_THEME_ACCENT_LIST.map((accent) => {
-              const active = appearance.themeAccent === accent.id;
+              const active =
+                !activeCustomHex && appearance.themeAccent === accent.id;
               return (
                 <button
                   key={accent.id}
                   type="button"
                   disabled={isActingOnBehalf}
-                  onClick={() => setThemeAccent(accent.id)}
+                  onClick={() => {
+                    setHexDraft(null);
+                    setThemeAccent(accent.id);
+                  }}
                   aria-pressed={active}
                   className={cn(
                     'inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all disabled:opacity-50',
@@ -288,6 +391,144 @@ export const AppearanceSettings = () => {
                     aria-hidden="true"
                   />
                   {t(accent.labelKey, accent.defaultLabel)}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              disabled={isActingOnBehalf}
+              onClick={handleSelectCustomAccent}
+              aria-pressed={Boolean(activeCustomHex)}
+              className={cn(
+                'inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all disabled:opacity-50',
+                activeCustomHex
+                  ? 'border-primary bg-primary/10 text-foreground'
+                  : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground'
+              )}
+            >
+              <span
+                className="h-3.5 w-3.5 rounded-full border border-black/15 dark:border-white/20"
+                style={{
+                  background: activeCustomHex
+                    ? activeCustomHex
+                    : 'conic-gradient(from 0deg, #ef4444, #f59e0b, #22c55e, #3b82f6, #a855f7, #ef4444)',
+                }}
+                aria-hidden="true"
+              />
+              {t('settings.appearance.customAccent', 'Custom')}
+            </button>
+          </div>
+
+          {activeCustomHex && (
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border/80 bg-muted/35 p-3">
+              <label
+                htmlFor="appearance-custom-accent-picker"
+                className="relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-border shadow-xs ring-offset-background focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2"
+                style={{ backgroundColor: activeCustomHex }}
+                title={t(
+                  'settings.appearance.pickCustomColor',
+                  'Pick custom accent color'
+                )}
+              >
+                <input
+                  id="appearance-custom-accent-picker"
+                  type="color"
+                  value={activeCustomHex}
+                  disabled={isActingOnBehalf}
+                  onChange={(e) => handleColorPickerChange(e.target.value)}
+                  aria-label={t(
+                    'settings.appearance.pickCustomColor',
+                    'Pick custom accent color'
+                  )}
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                />
+                <Pipette className="pointer-events-none h-3.5 w-3.5 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" />
+              </label>
+
+              <div className="flex items-center gap-2">
+                <Label
+                  htmlFor="appearance-custom-accent-hex"
+                  className="sr-only"
+                >
+                  {t('settings.appearance.customAccentHex', 'Hex color')}
+                </Label>
+                <Input
+                  id="appearance-custom-accent-hex"
+                  value={displayedHex}
+                  disabled={isActingOnBehalf}
+                  onChange={(e) => handleHexInputChange(e.target.value)}
+                  onBlur={handleHexInputCommit}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleHexInputCommit();
+                    }
+                  }}
+                  placeholder="#d95d39"
+                  maxLength={7}
+                  spellCheck={false}
+                  autoComplete="off"
+                  className="h-9 w-28 font-mono text-xs uppercase"
+                />
+                <span className="inline-flex h-8 items-center rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-xs">
+                  {t('settings.appearance.customPreview', 'Preview')}
+                </span>
+              </div>
+
+              <p className="text-xs text-muted-foreground">
+                {t(
+                  'settings.appearance.customAccentHint',
+                  'Text contrast and hover shades adapt automatically in light and dark mode.'
+                )}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Background Style */}
+        <div className="space-y-2">
+          <Label
+            id="appearance-bg-style-label"
+            className="text-xs uppercase tracking-wider text-muted-foreground"
+          >
+            {t('settings.appearance.bgStyle', 'Background style')}
+          </Label>
+          <div
+            role="group"
+            aria-labelledby="appearance-bg-style-label"
+            className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+          >
+            {backgroundStyles.map((style) => {
+              const Icon = style.icon;
+              const active = appearance.backgroundStyle === style.id;
+              return (
+                <button
+                  key={style.id}
+                  type="button"
+                  disabled={isActingOnBehalf}
+                  onClick={() => setBackgroundStyle(style.id)}
+                  aria-pressed={active}
+                  className={cn(
+                    'flex items-start gap-3 rounded-xl border p-3 text-left transition-all disabled:opacity-50',
+                    active
+                      ? 'border-primary bg-primary/10 ring-1 ring-primary/30'
+                      : 'border-border bg-card hover:border-primary/40'
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      'mt-0.5 h-4 w-4 shrink-0',
+                      active ? 'text-primary' : 'text-muted-foreground'
+                    )}
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-foreground">
+                      {style.label}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      {style.description}
+                    </span>
+                  </span>
                 </button>
               );
             })}

@@ -2,6 +2,7 @@ import {
   DEFAULT_WEB_APPEARANCE,
   WEB_THEME_ACCENTS,
   WEB_THEME_PRESETS,
+  normalizeCustomAccentHex,
   parseWebAppearance,
 } from '@workspace/shared';
 import {
@@ -10,6 +11,7 @@ import {
   presetMeta,
   resolveEffectiveThemeMode,
 } from '@/constants/webThemes';
+import { computeCustomAccentTokens } from '@/utils/customThemeColor';
 
 describe('web appearance and themes', () => {
   it('covers every shared theme preset and accent swatch', () => {
@@ -40,6 +42,8 @@ describe('web appearance and themes', () => {
         themeMode: 'dark',
         themePreset: 'unknown-future-preset',
         themeAccent: 'violet',
+        customAccentColor: '#AABBCC',
+        backgroundStyle: 'gradient',
         reducedEffects: true,
         streakBadge: 'all',
       })
@@ -48,19 +52,60 @@ describe('web appearance and themes', () => {
       themeMode: 'dark',
       themePreset: DEFAULT_WEB_APPEARANCE.themePreset,
       themeAccent: 'violet',
+      customAccentColor: '#aabbcc',
+      backgroundStyle: 'gradient',
       reducedEffects: true,
       streakBadge: 'all',
     });
-    expect(
-      parseWebAppearance({
-        navLayout: 'sidebar',
-        themeMode: 'light',
-        themePreset: 'compass',
-        themeAccent: 'ember',
-        reducedEffects: false,
-        streakBadge: 'invalid',
-      }).streakBadge
-    ).toBe('desktop');
+    const sanitized = parseWebAppearance({
+      navLayout: 'sidebar',
+      themeMode: 'light',
+      themePreset: 'compass',
+      themeAccent: 'ember',
+      customAccentColor: 'not-a-color',
+      backgroundStyle: 'wallpaper',
+      reducedEffects: false,
+      streakBadge: 'invalid',
+    });
+    expect(sanitized.customAccentColor).toBeNull();
+    expect(sanitized.backgroundStyle).toBe('ambient');
+    expect(sanitized.streakBadge).toBe('desktop');
+  });
+
+  it('normalizes valid hex strings and rejects invalid custom accent values', () => {
+    expect(normalizeCustomAccentHex('#F0A')).toBe('#ff00aa');
+    expect(normalizeCustomAccentHex('2563EB')).toBe('#2563eb');
+    expect(normalizeCustomAccentHex(' #d95d39 ')).toBe('#d95d39');
+    expect(normalizeCustomAccentHex('red')).toBeNull();
+    expect(normalizeCustomAccentHex('#12345')).toBeNull();
+    expect(normalizeCustomAccentHex('url(javascript:alert(1))')).toBeNull();
+  });
+
+  it('computes WCAG-readable custom accent tokens for light and dark extremes', () => {
+    const brightYellowLight = computeCustomAccentTokens('#facc15', 'light');
+    expect(brightYellowLight).not.toBeNull();
+    expect(brightYellowLight?.primaryForeground).toBe('222 47% 9%');
+    expect(brightYellowLight?.contrastRatio).toBeGreaterThanOrEqual(4.5);
+
+    const deepNavyDark = computeCustomAccentTokens('#0f172a', 'dark');
+    expect(deepNavyDark).not.toBeNull();
+    expect(deepNavyDark?.contrastRatio).toBeGreaterThanOrEqual(4.5);
+    // Lightness should be lifted in dark mode so it remains visible on dark cards
+    const darkLightness = Number.parseInt(
+      deepNavyDark?.primary.split(' ')[2] ?? '0',
+      10
+    );
+    expect(darkLightness).toBeGreaterThanOrEqual(56);
+
+    const pureWhiteLight = computeCustomAccentTokens('#ffffff', 'light');
+    expect(pureWhiteLight).not.toBeNull();
+    const lightLightness = Number.parseInt(
+      pureWhiteLight?.primary.split(' ')[2] ?? '100',
+      10
+    );
+    expect(lightLightness).toBeLessThanOrEqual(58);
+
+    expect(computeCustomAccentTokens('invalid', 'light')).toBeNull();
   });
 
   it('returns metadata with both light and dark preview palettes for each preset', () => {

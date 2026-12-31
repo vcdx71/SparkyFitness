@@ -7,13 +7,15 @@ import {
   useMemo,
   useState,
 } from 'react';
-import type {
-  WebAppearance,
-  WebNavLayout,
-  WebStreakBadgeMode,
-  WebThemeAccent,
-  WebThemeMode,
-  WebThemePreset,
+import {
+  normalizeCustomAccentHex,
+  type WebAppearance,
+  type WebBackgroundStyle,
+  type WebNavLayout,
+  type WebStreakBadgeMode,
+  type WebThemeAccent,
+  type WebThemeMode,
+  type WebThemePreset,
 } from '@workspace/shared';
 import { presetMeta, resolveEffectiveThemeMode } from '@/constants/webThemes';
 import {
@@ -21,6 +23,7 @@ import {
   writeCachedAppearance,
 } from '@/hooks/Settings/useWebAppearance';
 import { useAuth } from '@/hooks/useAuth';
+import { computeCustomAccentTokens } from '@/utils/customThemeColor';
 import { info } from '@/utils/logging';
 import { usePreferences } from './PreferencesContext';
 
@@ -33,12 +36,20 @@ interface ThemeContextType {
   setTheme: (theme: ThemeSetting) => void;
   toggleTheme: () => void;
   appearance: WebAppearance;
-  updateAppearance: (patch: Partial<WebAppearance>) => void;
+  updateAppearance: (
+    patch: Partial<WebAppearance>,
+    options?: { debounceMs?: number }
+  ) => void;
   resetAppearance: () => void;
   setNavLayout: (navLayout: WebNavLayout) => void;
   setThemeMode: (mode: WebThemeMode) => void;
   setThemePreset: (preset: WebThemePreset) => void;
   setThemeAccent: (accent: WebThemeAccent) => void;
+  setCustomAccentColor: (
+    hex: string | null,
+    options?: { debounceMs?: number }
+  ) => void;
+  setBackgroundStyle: (style: WebBackgroundStyle) => void;
   setReducedEffects: (reduced: boolean) => void;
   setStreakBadge: (mode: WebStreakBadgeMode) => void;
   isSavingAppearance: boolean;
@@ -121,11 +132,33 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     }
 
     root.setAttribute('data-theme-preset', appearance.themePreset);
-    root.setAttribute('data-theme-accent', appearance.themeAccent);
+    root.setAttribute('data-theme-bg', appearance.backgroundStyle);
     root.setAttribute(
       'data-theme-motion',
       appearance.reducedEffects ? 'minimal' : 'rich'
     );
+
+    const customTokens = appearance.customAccentColor
+      ? computeCustomAccentTokens(appearance.customAccentColor, resolvedTheme)
+      : null;
+
+    if (customTokens) {
+      root.setAttribute('data-theme-accent', 'custom');
+      root.style.setProperty('--primary', customTokens.primary);
+      root.style.setProperty(
+        '--primary-foreground',
+        customTokens.primaryForeground
+      );
+      root.style.setProperty('--ring', customTokens.ring);
+      root.style.setProperty('--sidebar-ring', customTokens.sidebarRing);
+    } else {
+      root.setAttribute('data-theme-accent', appearance.themeAccent);
+      root.style.removeProperty('--primary');
+      root.style.removeProperty('--primary-foreground');
+      root.style.removeProperty('--ring');
+      root.style.removeProperty('--sidebar-ring');
+    }
+
     root.style.colorScheme = resolvedTheme;
 
     writeCachedAppearance(userId, appearance);
@@ -200,6 +233,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
       const patch: Partial<WebAppearance> = {
         themePreset,
         themeAccent: meta.defaultAccent,
+        customAccentColor: null,
       };
       if (meta.darkOnly) {
         patch.themeMode = 'dark';
@@ -210,7 +244,27 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   const setThemeAccent = useCallback(
-    (themeAccent: WebThemeAccent) => updateAppearance({ themeAccent }),
+    (themeAccent: WebThemeAccent) =>
+      updateAppearance({ themeAccent, customAccentColor: null }),
+    [updateAppearance]
+  );
+
+  const setCustomAccentColor = useCallback(
+    (hex: string | null, options?: { debounceMs?: number }) => {
+      if (hex === null) {
+        updateAppearance({ customAccentColor: null }, options);
+        return;
+      }
+      const normalized = normalizeCustomAccentHex(hex);
+      if (!normalized) return;
+      updateAppearance({ customAccentColor: normalized }, options);
+    },
+    [updateAppearance]
+  );
+
+  const setBackgroundStyle = useCallback(
+    (backgroundStyle: WebBackgroundStyle) =>
+      updateAppearance({ backgroundStyle }),
     [updateAppearance]
   );
 
@@ -253,6 +307,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
       setThemeMode,
       setThemePreset,
       setThemeAccent,
+      setCustomAccentColor,
+      setBackgroundStyle,
       setReducedEffects,
       setStreakBadge,
       isSavingAppearance,
@@ -269,6 +325,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
       setThemeMode,
       setThemePreset,
       setThemeAccent,
+      setCustomAccentColor,
+      setBackgroundStyle,
       setReducedEffects,
       setStreakBadge,
       isSavingAppearance,

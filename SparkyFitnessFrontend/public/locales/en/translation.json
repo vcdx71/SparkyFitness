@@ -4630,6 +4630,12 @@
         }
       },
       "accentColor": "Accent color",
+      "accentColorHint": "Applies to buttons, active navigation, and focus rings. Daily score and health chart colors stay semantic.",
+      "customAccent": "Custom",
+      "pickCustomColor": "Pick custom accent color",
+      "customAccentHex": "Hex color",
+      "customPreview": "Preview",
+      "customAccentHint": "Text contrast and hover shades adapt automatically in light and dark mode.",
       "accents": {
         "ember": "Ember",
         "emerald": "Emerald",
@@ -4637,6 +4643,15 @@
         "violet": "Violet",
         "rose": "Rose",
         "teal": "WHOOP Teal"
+      },
+      "bgStyle": "Background style",
+      "bgStyles": {
+        "solid": "Solid",
+        "solidDesc": "Clean flat surface",
+        "ambient": "Subtle glow",
+        "ambientDesc": "Soft corner accent light",
+        "gradient": "Gradient",
+        "gradientDesc": "Multi-tone accent wash"
       },
       "navLayout": "Desktop navigation layout",
       "layouts": {
