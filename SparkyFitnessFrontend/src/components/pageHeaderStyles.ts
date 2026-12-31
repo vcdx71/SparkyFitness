@@ -5,11 +5,11 @@ import { cn } from '@/lib/utils';
  * (Check-In, Reports, Medications, Settings).
  */
 export const PILL_TAB_RAIL_CLASS =
-  'inline-flex flex-wrap items-center gap-1 rounded-2xl border border-border/70 bg-muted/45 p-1';
+  'inline-flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar rounded-2xl border border-border/70 bg-muted/45 p-1 sm:flex-wrap';
 
 export function pillTabClass(isActive: boolean): string {
   return cn(
-    'rounded-xl px-3.5 h-9 gap-2 transition-all text-xs',
+    'shrink-0 whitespace-nowrap rounded-xl px-3.5 h-9 gap-2 transition-all text-xs',
     isActive
       ? 'bg-card text-foreground shadow-xs ring-1 ring-border/75 font-semibold hover:bg-card'
       : 'text-muted-foreground hover:text-foreground hover:bg-background/60 font-medium'

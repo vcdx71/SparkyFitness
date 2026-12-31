@@ -694,6 +694,15 @@
   }
 }
 
+/* Hide native scrollbars on horizontally swipeable pill rails */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* The doctor report prints on its own: the app behind its dialog stays out. */
 .doctor-report-print {
   display: none;
