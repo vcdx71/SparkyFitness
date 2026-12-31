@@ -342,7 +342,7 @@ const LibraryScreen: React.FC<LibraryScreenProps> = ({
           ...(usesNativeTabs && !pushed && verticalBar
             ? { paddingTop: 12 }
             : null),
-          paddingBottom: insets.bottom + activeWorkoutBarPadding + 16,
+          paddingBottom: insets.bottom + activeWorkoutBarPadding + 96,
         }}
         onScroll={pushed ? undefined : onTabBarScroll}
         scrollEventThrottle={16}

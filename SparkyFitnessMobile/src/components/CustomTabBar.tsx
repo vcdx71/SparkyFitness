@@ -28,6 +28,10 @@ type CustomTabBarProps = BottomTabBarProps & {
   iconOverrides?: Partial<Record<string, IconName>>;
   /** Visual presentation of the bottom bar. */
   variant?: 'floating' | 'classic';
+  /** Opens the bottom-anchored navigation menu sheet in floating mode. */
+  onOpenMenu?: () => void;
+  /** Highlights the Menu slot while the navigation sheet is open. */
+  menuOpen?: boolean;
 };
 
 const CustomTabBar: React.FC<CustomTabBarProps> = ({
@@ -36,6 +40,8 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
   navigation,
   iconOverrides,
   variant = 'classic',
+  onOpenMenu,
+  menuOpen = false,
 }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -50,6 +56,186 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
     ]) as [string, string, string, string, string, string];
 
   const isFloating = variant === 'floating';
+
+  if (isFloating) {
+    const addRoute = state.routes.find((route) => route.name === 'Add');
+    const navRoutes = state.routes.filter((route) => route.name !== 'Add');
+
+    const renderFloatingTab = (route: (typeof state.routes)[number]) => {
+      const routeIndex = state.routes.findIndex((r) => r.key === route.key);
+      const { options } = descriptors[route.key];
+      const isMenuSlot = route.name === 'Settings' && Boolean(onOpenMenu);
+      const isFocused = isMenuSlot
+        ? menuOpen || state.index === routeIndex
+        : !menuOpen && state.index === routeIndex;
+
+      const onPress = () => {
+        if (isMenuSlot && onOpenMenu) {
+          onOpenMenu();
+          return;
+        }
+        const event = navigation.emit({
+          type: 'tabPress',
+          target: route.key,
+          canPreventDefault: true,
+        });
+        if (!event.defaultPrevented && state.index !== routeIndex) {
+          navigation.navigate(route.name, route.params);
+        }
+      };
+
+      const onLongPress = () => {
+        if (isMenuSlot) {
+          navigation.navigate(route.name, route.params);
+          return;
+        }
+        navigation.emit({
+          type: 'tabLongPress',
+          target: route.key,
+        });
+      };
+
+      const label = isMenuSlot
+        ? t('navigation.menu', { defaultValue: 'Menu' })
+        : typeof options.tabBarLabel === 'string'
+          ? options.tabBarLabel
+          : (options.title ?? route.name);
+      const iconName: IconName | undefined = isMenuSlot
+        ? 'menu'
+        : (iconOverrides?.[route.name] ?? TAB_ICONS[route.name]);
+      const tintColor = isFocused ? tabActive : tabInactive;
+
+      return (
+        <TouchableOpacity
+          key={route.key}
+          testID={
+            isMenuSlot
+              ? 'floating-tab-menu'
+              : `floating-tab-${route.name.toLowerCase()}`
+          }
+          accessibilityRole="button"
+          accessibilityState={isFocused ? { selected: true } : undefined}
+          accessibilityLabel={
+            isMenuSlot
+              ? t('navigation.openMenu', {
+                  defaultValue: 'Open navigation menu',
+                })
+              : (options.tabBarAccessibilityLabel ?? label)
+          }
+          onPress={onPress}
+          onLongPress={onLongPress}
+          activeOpacity={0.75}
+          className="flex-1 items-center justify-center py-2 gap-0.5"
+        >
+          {iconName && (
+            <View
+              className="px-3 py-1 rounded-full items-center justify-center"
+              style={
+                isFocused
+                  ? { backgroundColor: withAlpha(tabActive, 0.14) }
+                  : undefined
+              }
+            >
+              <Icon
+                name={iconName}
+                size={20}
+                color={tintColor}
+                weight={isFocused ? 'bold' : 'regular'}
+              />
+            </View>
+          )}
+          <Text
+            className={`text-[11px] ${isFocused ? 'font-semibold' : 'font-medium'}`}
+            style={{ color: tintColor }}
+            numberOfLines={1}
+          >
+            {label}
+          </Text>
+        </TouchableOpacity>
+      );
+    };
+
+    const addDescriptor = addRoute ? descriptors[addRoute.key] : undefined;
+    const handleAddPress = () => {
+      if (!addRoute) return;
+      navigation.emit({
+        type: 'tabPress',
+        target: addRoute.key,
+        canPreventDefault: true,
+      });
+    };
+    const handleAddLongPress = () => {
+      if (!addRoute) return;
+      navigation.emit({
+        type: 'tabLongPress',
+        target: addRoute.key,
+      });
+    };
+
+    return (
+      <View
+        pointerEvents="box-none"
+        className="px-3 flex-row items-center gap-2.5"
+        style={{
+          paddingBottom: Math.max(insets.bottom, 12),
+          paddingTop: 6,
+        }}
+      >
+        <View
+          className="flex-1 flex-row items-center rounded-full px-1.5"
+          style={{
+            backgroundColor: chrome,
+            borderColor: chromeBorder,
+            borderWidth: 1,
+            ...Platform.select({
+              ios: {
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 8 },
+                shadowOpacity: 0.16,
+                shadowRadius: 14,
+              },
+              android: {
+                elevation: 8,
+              },
+            }),
+          }}
+        >
+          {navRoutes.map(renderFloatingTab)}
+        </View>
+
+        {addRoute ? (
+          <TouchableOpacity
+            testID="floating-tab-add"
+            accessibilityRole="button"
+            accessibilityLabel={
+              addDescriptor?.options.tabBarAccessibilityLabel ??
+              t('navigation.add', { defaultValue: 'Add' })
+            }
+            onPress={handleAddPress}
+            onLongPress={handleAddLongPress}
+            activeOpacity={0.85}
+            className="w-14 h-14 rounded-full items-center justify-center shrink-0"
+            style={{
+              backgroundColor: accentFill,
+              ...Platform.select({
+                ios: {
+                  shadowColor: '#000',
+                  shadowOffset: { width: 0, height: 8 },
+                  shadowOpacity: 0.24,
+                  shadowRadius: 12,
+                },
+                android: {
+                  elevation: 8,
+                },
+              }),
+            }}
+          >
+            <Icon name="add" size={26} color={onAccent} weight="bold" />
+          </TouchableOpacity>
+        ) : null}
+      </View>
+    );
+  }
 
   const barContent = state.routes.map((route, index) => {
     const { options } = descriptors[route.key];
@@ -81,10 +267,7 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
 
     if (isAddButton) {
       return (
-        <View
-          key={route.key}
-          className={`flex-1 items-center ${isFloating ? 'justify-center' : 'justify-end pb-1'}`}
-        >
+        <View key={route.key} className="flex-1 items-center justify-end pb-1">
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel={
@@ -94,11 +277,7 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
             onPress={onPress}
             onLongPress={onLongPress}
             activeOpacity={0.8}
-            className={
-              isFloating
-                ? 'w-12 h-12 rounded-full items-center justify-center'
-                : 'w-14 h-14 rounded-full items-center justify-center -mt-5'
-            }
+            className="w-14 h-14 rounded-full items-center justify-center -mt-5"
             style={{
               backgroundColor: accentFill,
               ...Platform.select({
@@ -114,12 +293,7 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
               }),
             }}
           >
-            <Icon
-              name="add"
-              size={isFloating ? 24 : 28}
-              color={onAccent}
-              weight="bold"
-            />
+            <Icon name="add" size={28} color={onAccent} weight="bold" />
           </TouchableOpacity>
         </View>
       );
@@ -140,7 +314,7 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
         accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
         onPress={onPress}
         onLongPress={onLongPress}
-        className={`flex-1 items-center justify-center ${isFloating ? 'py-2' : 'pt-1.5 pb-1'} gap-0.5`}
+        className="flex-1 items-center justify-center pt-1.5 pb-1 gap-0.5"
       >
         {iconName && (
           <View
@@ -153,7 +327,7 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
           >
             <Icon
               name={iconName}
-              size={isFloating ? 20 : 22}
+              size={22}
               color={tintColor}
               weight={isFocused ? 'bold' : 'regular'}
             />
@@ -169,41 +343,6 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
       </TouchableOpacity>
     );
   });
-
-  if (isFloating) {
-    return (
-      <View
-        pointerEvents="box-none"
-        className="px-3 bg-background"
-        style={{
-          paddingBottom: Math.max(insets.bottom, 10),
-          paddingTop: 6,
-        }}
-      >
-        <View
-          className="flex-row items-center rounded-full px-1.5"
-          style={{
-            backgroundColor: chrome,
-            borderColor: chromeBorder,
-            borderWidth: 1,
-            ...Platform.select({
-              ios: {
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 6 },
-                shadowOpacity: 0.14,
-                shadowRadius: 12,
-              },
-              android: {
-                elevation: 8,
-              },
-            }),
-          }}
-        >
-          {barContent}
-        </View>
-      </View>
-    );
-  }
 
   return (
     <View

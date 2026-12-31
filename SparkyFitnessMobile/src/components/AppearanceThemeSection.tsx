@@ -105,21 +105,21 @@ const AppearanceThemeSection: React.FC = () => {
 
   const navigationOptions: { id: MobileNavigationStyle; label: string }[] = [
     {
-      id: 'drawer',
-      label: t('settings.theme.navigationStyles.drawer', {
-        defaultValue: 'Drawer',
-      }),
-    },
-    {
       id: 'floating',
       label: t('settings.theme.navigationStyles.floating', {
-        defaultValue: 'Floating bar',
+        defaultValue: 'Floating dock',
       }),
     },
     {
       id: 'classic',
       label: t('settings.theme.navigationStyles.classic', {
         defaultValue: 'Classic bar',
+      }),
+    },
+    {
+      id: 'drawer',
+      label: t('settings.theme.navigationStyles.drawer', {
+        defaultValue: 'Top drawer',
       }),
     },
   ];
@@ -519,7 +519,7 @@ const AppearanceThemeSection: React.FC = () => {
             <Text className="text-xs text-text-secondary mt-0.5">
               {t('settings.theme.navigationStyleSubtitle', {
                 defaultValue:
-                  'Drawer uses a clean top bar and slide-out menu. Floating and Classic keep tabs at the bottom.',
+                  'Floating dock keeps tabs, menu, and quick log within one-handed thumb reach. Classic bar uses a full-width bottom bar, and Top drawer moves navigation to the top.',
               })}
             </Text>
           </View>
@@ -567,7 +567,7 @@ const AppearanceThemeSection: React.FC = () => {
             <Text className="text-xs text-text-secondary mt-0.5">
               {t('settings.theme.drawerStreakSubtitle', {
                 defaultValue:
-                  'Show your current logging streak in the slide-out navigation drawer.',
+                  'Show your current logging streak in the navigation menu.',
               })}
             </Text>
           </View>

@@ -524,7 +524,7 @@ export function FallbackTabsLayout({
           }}
           screenLayout={renderFallbackTabScreen}
           tabBar={(props) => (
-            <HideableTabBar>
+            <HideableTabBar floating={navigationStyle === 'floating'}>
               <WhatsNewBanner
                 reserveAddButtonClearance={navigationStyle === 'classic'}
               />
@@ -533,6 +533,10 @@ export function FallbackTabsLayout({
                 <CustomTabBar
                   {...props}
                   variant={navigationStyle}
+                  onOpenMenu={
+                    navigationStyle === 'floating' ? openDrawer : undefined
+                  }
+                  menuOpen={drawerOpen}
                   iconOverrides={recipesTabOn ? RECIPES_TAB_ICONS : undefined}
                 />
               ) : null}
@@ -599,7 +603,10 @@ export function FallbackTabsLayout({
             }}
           />
         </FallbackTab.Navigator>
-        <MobileNavDrawer onSelectTab={handleSelectTab} />
+        <MobileNavDrawer
+          onSelectTab={handleSelectTab}
+          presentation={navigationStyle === 'drawer' ? 'drawer' : 'sheet'}
+        />
       </View>
     </MobileNavDrawerContext.Provider>
   );

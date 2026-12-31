@@ -56,15 +56,22 @@ interface DrawerSection {
 
 interface MobileNavDrawerProps {
   onSelectTab: (tab: ShellTabName) => void;
+  /** Bottom sheet keeps every destination in one-handed thumb reach; drawer slides from the left edge. */
+  presentation?: 'sheet' | 'drawer';
 }
 
 const ANIMATION_MS = 220;
 
-const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ onSelectTab }) => {
+const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
+  onSelectTab,
+  presentation = 'sheet',
+}) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const drawerWidth = Math.min(312, Math.round(windowWidth * 0.84));
+  const sheetMaxHeight = Math.round(windowHeight * 0.78);
+  const isSheet = presentation === 'sheet';
   const reducedMotion = useReducedMotion();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -168,9 +175,16 @@ const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ onSelectTab }) => {
     opacity: progress.value * 0.48,
   }));
 
-  const panelStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: (progress.value - 1) * drawerWidth }],
-  }));
+  const panelStyle = useAnimatedStyle(() => {
+    if (isSheet) {
+      return {
+        transform: [{ translateY: (1 - progress.value) * sheetMaxHeight }],
+      };
+    }
+    return {
+      transform: [{ translateX: (progress.value - 1) * drawerWidth }],
+    };
+  });
 
   if (!rendered) return null;
 
@@ -510,6 +524,339 @@ const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ onSelectTab }) => {
   const userSubtitle =
     profile?.full_name?.trim() ||
     t('navigation.drawer.subtitle', { defaultValue: 'Health & Diary' });
+
+  // In bottom-sheet mode, Overview/Diary/Library are already pinned on the dock
+  // below, so only show destinations that aren't already one tap away.
+  const sheetSections: DrawerSection[] = [
+    ...(dailyItems.filter(
+      (item) => item.key !== 'overview' && item.key !== 'diary'
+    ).length > 0
+      ? [
+          {
+            key: 'daily',
+            title: t('navigation.drawer.sections.daily', {
+              defaultValue: 'Daily',
+            }),
+            items: dailyItems.filter(
+              (item) => item.key !== 'overview' && item.key !== 'diary'
+            ),
+          },
+        ]
+      : []),
+    ...(healthItems.length > 0
+      ? [
+          {
+            key: 'health',
+            title: t('navigation.drawer.sections.health', {
+              defaultValue: 'Health',
+            }),
+            items: healthItems,
+          },
+        ]
+      : []),
+    ...(insightItems.length > 0
+      ? [
+          {
+            key: 'insights',
+            title: t('navigation.drawer.sections.insights', {
+              defaultValue: 'Insights',
+            }),
+            items: insightItems,
+          },
+        ]
+      : []),
+    ...(libraryItems.filter((item) => item.key !== 'libraryHub').length > 0
+      ? [
+          {
+            key: 'library',
+            title: t('navigation.drawer.sections.library', {
+              defaultValue: 'Library',
+            }),
+            items: libraryItems.filter((item) => item.key !== 'libraryHub'),
+          },
+        ]
+      : []),
+  ];
+
+  if (isSheet) {
+    return (
+      <View
+        testID="mobile-nav-drawer"
+        pointerEvents={isOpen ? 'auto' : 'none'}
+        style={[StyleSheet.absoluteFill, { zIndex: 90 }]}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('navigation.closeMenu', {
+            defaultValue: 'Close navigation menu',
+          })}
+          onPress={closeDrawer}
+          style={StyleSheet.absoluteFill}
+        >
+          <Animated.View
+            style={[
+              StyleSheet.absoluteFill,
+              { backgroundColor: '#000000' },
+              backdropStyle,
+            ]}
+          />
+        </Pressable>
+
+        <Animated.View
+          style={[
+            {
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: 0,
+              maxHeight: sheetMaxHeight,
+              backgroundColor: surfaceColor,
+              borderTopLeftRadius: 28,
+              borderTopRightRadius: 28,
+              borderTopWidth: 1,
+              borderTopColor: borderSubtle,
+              paddingBottom: Math.max(insets.bottom, 12),
+            },
+            panelStyle,
+          ]}
+        >
+          {/* Grab handle */}
+          <View className="items-center pt-2.5 pb-1">
+            <View
+              className="h-1 w-10 rounded-full"
+              style={{ backgroundColor: borderSubtle }}
+            />
+          </View>
+
+          {/* Compact header */}
+          <View
+            className="flex-row items-center justify-between px-4 pt-1 pb-3"
+            style={{ borderBottomWidth: 1, borderBottomColor: borderSubtle }}
+          >
+            <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
+              <View
+                className="h-9 w-9 rounded-xl items-center justify-center"
+                style={{ backgroundColor: accentFill }}
+              >
+                <Icon
+                  name="exercise"
+                  size={18}
+                  color={onAccent}
+                  weight="bold"
+                />
+              </View>
+              <View className="flex-1 min-w-0">
+                <Text
+                  className="text-base font-bold text-text-primary"
+                  numberOfLines={1}
+                >
+                  {/* i18n-audit-ignore-next-line hardcoded-ui-text -- Brand name */}
+                  SparkyFitness
+                </Text>
+                <Text
+                  className="text-xs font-medium text-text-secondary"
+                  numberOfLines={1}
+                >
+                  {userSubtitle}
+                </Text>
+              </View>
+            </View>
+
+            <View className="flex-row items-center gap-2 shrink-0">
+              {showStreakInDrawer && isConnected && currentStreak > 0 ? (
+                <Pressable
+                  testID="drawer-streak-card"
+                  accessibilityRole="button"
+                  onPress={() => {
+                    closeDrawer();
+                    navigation.navigate('ShareCard', {
+                      request: { kind: 'streak' },
+                    });
+                  }}
+                  className="flex-row items-center gap-1 rounded-full px-2.5 py-1.5"
+                  style={{
+                    backgroundColor: withAlpha(accentPrimary, 0.14),
+                    borderWidth: 1,
+                    borderColor: withAlpha(accentPrimary, 0.25),
+                  }}
+                >
+                  <Icon name="exercise" size={14} color={accentPrimary} />
+                  <Text
+                    className="text-xs font-bold"
+                    style={{ color: accentPrimary }}
+                  >
+                    {t('navigation.drawer.streakDays', {
+                      count: currentStreak,
+                      defaultValue: '{{count}} day streak',
+                      defaultValue_one: '{{count}} day streak',
+                      defaultValue_other: '{{count}} day streak',
+                    })}
+                  </Text>
+                </Pressable>
+              ) : null}
+
+              <Pressable
+                testID="mobile-nav-drawer-close"
+                accessibilityRole="button"
+                accessibilityLabel={t('navigation.closeMenu', {
+                  defaultValue: 'Close navigation menu',
+                })}
+                onPress={closeDrawer}
+                className="h-9 w-9 rounded-full items-center justify-center"
+                style={{ backgroundColor: raisedColor }}
+              >
+                <Icon name="close" size={18} color={textSecondary} />
+              </Pressable>
+            </View>
+          </View>
+
+          {/* Thumb-reachable 2-column destination grid */}
+          <ScrollView
+            contentContainerStyle={{
+              paddingHorizontal: 16,
+              paddingVertical: 14,
+              gap: 16,
+            }}
+            showsVerticalScrollIndicator={false}
+          >
+            {sheetSections.map((section) => (
+              <View key={section.key} className="gap-2">
+                <Text className="px-1 text-[11px] font-bold uppercase tracking-wider text-text-muted">
+                  {section.title}
+                </Text>
+                <View className="flex-row flex-wrap justify-between gap-y-2">
+                  {section.items.map((item) => (
+                    <Pressable
+                      key={item.key}
+                      testID={`drawer-item-${item.key}`}
+                      accessibilityRole="button"
+                      onPress={item.onPress}
+                      className="w-[48.8%] flex-row items-center gap-2.5 rounded-2xl px-3 py-3"
+                      style={({ pressed }) => ({
+                        backgroundColor: pressed
+                          ? withAlpha(accentPrimary, 0.12)
+                          : raisedColor,
+                        borderWidth: 1,
+                        borderColor: borderSubtle,
+                      })}
+                    >
+                      <View
+                        className="h-8 w-8 rounded-xl items-center justify-center shrink-0"
+                        style={{
+                          backgroundColor: withAlpha(accentPrimary, 0.12),
+                        }}
+                      >
+                        <Icon
+                          name={item.icon}
+                          size={17}
+                          color={accentPrimary}
+                        />
+                      </View>
+                      <Text
+                        className="flex-1 text-sm font-semibold text-text-primary"
+                        numberOfLines={1}
+                      >
+                        {item.label}
+                      </Text>
+                      {item.badge ? (
+                        <View
+                          className="h-5 min-w-5 rounded-full items-center justify-center px-1.5"
+                          style={{ backgroundColor: accentFill }}
+                        >
+                          <Text
+                            className="text-[11px] font-bold"
+                            style={{ color: onAccent }}
+                          >
+                            {item.badge}
+                          </Text>
+                        </View>
+                      ) : null}
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            ))}
+          </ScrollView>
+
+          {/* Pinned thumb footer: Settings + What's New */}
+          <View
+            className="px-4 pt-3 gap-2.5"
+            style={{ borderTopWidth: 1, borderTopColor: borderSubtle }}
+          >
+            <Pressable
+              testID="drawer-item-settings"
+              accessibilityRole="button"
+              accessibilityState={
+                activeTab === 'Settings' ? { selected: true } : undefined
+              }
+              onPress={() => goTab('Settings')}
+              className="flex-row items-center justify-between rounded-2xl px-4 py-3"
+              style={({ pressed }) => ({
+                backgroundColor:
+                  activeTab === 'Settings'
+                    ? withAlpha(accentPrimary, 0.14)
+                    : pressed
+                      ? withAlpha(accentPrimary, 0.08)
+                      : raisedColor,
+                borderWidth: 1,
+                borderColor:
+                  activeTab === 'Settings' ? accentPrimary : borderSubtle,
+              })}
+            >
+              <View className="flex-row items-center gap-3">
+                <Icon
+                  name="settings"
+                  size={20}
+                  color={
+                    activeTab === 'Settings' ? accentPrimary : textSecondary
+                  }
+                  weight={activeTab === 'Settings' ? 'semibold' : 'regular'}
+                />
+                <Text
+                  className="text-base font-semibold"
+                  style={{
+                    color:
+                      activeTab === 'Settings' ? accentPrimary : textPrimary,
+                  }}
+                >
+                  {t('navigation.settings', { defaultValue: 'Settings' })}
+                </Text>
+              </View>
+              <Icon
+                name="chevron-forward"
+                size={18}
+                color={activeTab === 'Settings' ? accentPrimary : textMuted}
+              />
+            </Pressable>
+
+            <View className="flex-row items-center justify-between px-1">
+              {appVersion ? (
+                <Text className="text-xs text-text-muted">
+                  {t('navigation.drawer.version', {
+                    version: appVersion,
+                    defaultValue: 'v{{version}}',
+                  })}
+                </Text>
+              ) : (
+                <View />
+              )}
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => goRoute('WhatsNew')}
+                className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
+                style={{ backgroundColor: raisedColor }}
+              >
+                <Icon name="whats-new" size={12} color={textMuted} />
+                <Text className="text-xs font-medium text-text-secondary">
+                  {t('settings.rows.whatsNew', { defaultValue: "What's New" })}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </Animated.View>
+      </View>
+    );
+  }
 
   return (
     <View

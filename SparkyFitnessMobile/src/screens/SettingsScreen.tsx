@@ -237,7 +237,7 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
           ...(!usesNativeTabs ? { paddingTop: 0 } : null),
           // Room under the large title beside a vertical bar.
           ...(usesNativeTabs && verticalBar ? { paddingTop: 12 } : null),
-          paddingBottom: 80 + activeWorkoutBarPadding,
+          paddingBottom: 104 + activeWorkoutBarPadding,
         }}
         onScroll={onTabBarScroll}
         scrollEventThrottle={16}

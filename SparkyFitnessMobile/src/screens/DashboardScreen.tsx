@@ -867,7 +867,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
           paddingHorizontal: 16,
           paddingTop:
             (usesNativeTabs && verticalBar ? 12 : 0) + topHeaderOffset,
-          paddingBottom: 80 + activeWorkoutBarPadding,
+          paddingBottom: 104 + activeWorkoutBarPadding,
         }}
         showsVerticalScrollIndicator={false}
         contentInsetAdjustmentBehavior={usesNativeTabs ? 'automatic' : 'never'}
@@ -984,7 +984,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
           contentContainerStyle={{
             flexGrow: 1,
             paddingTop: topHeaderOffset,
-            paddingBottom: 80 + activeWorkoutBarPadding,
+            paddingBottom: 104 + activeWorkoutBarPadding,
           }}
           contentInsetAdjustmentBehavior={
             usesNativeTabs ? 'automatic' : 'never'
@@ -1055,7 +1055,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
           // overlaid HideableHeader on custom-tab platforms.
           paddingTop:
             (usesNativeTabs && verticalBar ? 12 : 0) + topHeaderOffset,
-          paddingBottom: 80 + activeWorkoutBarPadding,
+          paddingBottom: 104 + activeWorkoutBarPadding,
         }}
         showsVerticalScrollIndicator={false}
         onScroll={onTabBarScroll}
@@ -1491,6 +1491,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
           showHideableHeader ? (
             <MobileShellTopBar
               skipTopInset
+              title={t('navigation.overview', { defaultValue: 'Overview' })}
               dateNav={{
                 selectedDate,
                 onPreviousDay: goToPreviousDay,

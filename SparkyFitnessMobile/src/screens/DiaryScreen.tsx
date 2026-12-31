@@ -869,7 +869,7 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
           paddingHorizontal: 16,
           paddingTop:
             (usesNativeTabs && verticalBar ? 12 : 8) + topHeaderOffset,
-          paddingBottom: 80 + activeWorkoutBarPadding,
+          paddingBottom: 104 + activeWorkoutBarPadding,
         }}
         contentInsetAdjustmentBehavior={usesNativeTabs ? 'automatic' : 'never'}
         automaticallyAdjustsScrollIndicatorInsets={usesNativeTabs}
@@ -1009,7 +1009,7 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
           // same as Dashboard, Library and Settings.
           paddingTop:
             (usesNativeTabs && verticalBar ? 12 : 8) + topHeaderOffset,
-          paddingBottom: 80 + activeWorkoutBarPadding,
+          paddingBottom: 104 + activeWorkoutBarPadding,
         }}
         showsVerticalScrollIndicator={false}
         onScroll={onTabBarScroll}
@@ -1215,6 +1215,7 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
           showHideableHeader ? (
             <MobileShellTopBar
               skipTopInset
+              title={t('diary.title', { defaultValue: 'Diary' })}
               dateNav={{
                 selectedDate,
                 onPreviousDay: goToPreviousDay,

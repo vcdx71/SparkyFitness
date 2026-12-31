@@ -15,6 +15,7 @@ import { addLog } from './LogService';
 
 const THEME_KEY = '@HealthConnect:appTheme';
 const APPEARANCE_KEY = '@HealthConnect:appAppearance';
+const APPEARANCE_SCHEMA_VERSION = 2;
 
 export type ThemePreference = 'System' | 'Light' | 'Dark' | 'Amoled';
 export type MobileNavigationStyle = 'drawer' | 'floating' | 'classic';
@@ -39,7 +40,7 @@ export const DEFAULT_MOBILE_APPEARANCE: MobileThemeAppearance = {
   preset: 'compass',
   accent: 'ember',
   customAccentColor: null,
-  navigationStyle: 'drawer',
+  navigationStyle: 'floating',
   showStreakInDrawer: false,
 };
 
@@ -98,11 +99,14 @@ export function parseMobileAppearance(
       ? null
       : (normalizeCustomAccentHex(obj.customAccentColor) ??
         fallback.customAccentColor);
-  const navigationStyle = isMember(
-    MOBILE_NAVIGATION_STYLES,
-    obj.navigationStyle
-  )
-    ? obj.navigationStyle
+  const rawNavStyle =
+    obj.schemaVersion === APPEARANCE_SCHEMA_VERSION
+      ? obj.navigationStyle
+      : obj.navigationStyle === 'drawer'
+        ? 'floating'
+        : obj.navigationStyle;
+  const navigationStyle = isMember(MOBILE_NAVIGATION_STYLES, rawNavStyle)
+    ? rawNavStyle
     : fallback.navigationStyle;
   const showStreakInDrawer =
     typeof obj.showStreakInDrawer === 'boolean'
@@ -152,7 +156,10 @@ async function persistAppearance(next: MobileThemeAppearance): Promise<void> {
   emitAppearanceChange();
   try {
     await Promise.all([
-      AsyncStorage.setItem(APPEARANCE_KEY, JSON.stringify(next)),
+      AsyncStorage.setItem(
+        APPEARANCE_KEY,
+        JSON.stringify({ ...next, schemaVersion: APPEARANCE_SCHEMA_VERSION })
+      ),
       AsyncStorage.setItem(THEME_KEY, next.mode),
     ]);
   } catch (error) {

@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useCSSVariable } from 'uniwind';
 import { useMobileNavDrawer } from '../contexts/MobileNavDrawerContext';
+import { useThemeAppearance } from '../services/themeService';
 import { formatDateLabel, getDateRelationToToday } from '../utils/dateUtils';
 import { withAlpha } from '../utils/colors';
 import Icon, { type IconName } from './Icon';
@@ -55,6 +56,8 @@ const MobileShellTopBar: React.FC<MobileShellTopBarProps> = ({
   const insets = useSafeAreaInsets();
   const { fontScale } = useWindowDimensions();
   const { openDrawer, openQuickLog } = useMobileNavDrawer();
+  const { navigationStyle } = useThemeAppearance();
+  const isTopDrawerMode = navigationStyle === 'drawer';
   const locale = i18n.language.startsWith('pl') ? 'pl-PL' : 'en-US';
 
   const [
@@ -122,6 +125,128 @@ const MobileShellTopBar: React.FC<MobileShellTopBarProps> = ({
   const compactLabel = fontScale > 1.3;
   const paddingTop = skipTopInset ? 10 : insets.top + 10;
 
+  const dateControl = dateNav ? (
+    <View
+      testID="date-navigator"
+      className={`flex-row items-center ${isTopDrawerMode ? 'flex-1 min-w-0' : 'shrink'}`}
+    >
+      <TouchableOpacity
+        onPress={dateNav.onPreviousDay}
+        accessibilityRole="button"
+        accessibilityLabel={t('familyDiary.previousDay', {
+          defaultValue: 'Previous day',
+        })}
+        accessibilityHint={t('familyDiary.previousDayHint', {
+          defaultValue: 'Shows the previous day',
+        })}
+        className="h-9 w-8 items-center justify-center shrink-0"
+      >
+        <Icon name="chevron-back" size={17} color={textSecondary} />
+      </TouchableOpacity>
+      <TouchableOpacity
+        onPress={dateNav.onDatePress ?? dateNav.onToday}
+        accessibilityRole="button"
+        accessibilityLabel={
+          dateNav.onDatePress
+            ? t('familyDiary.chooseDate', {
+                defaultValue: 'Choose date',
+              })
+            : t('familyDiary.goToToday', {
+                defaultValue: 'Go to today',
+              })
+        }
+        accessibilityHint={
+          dateNav.onDatePress
+            ? t('familyDiary.chooseDateHint', {
+                defaultValue: 'Opens the date picker',
+              })
+            : t('familyDiary.goToTodayHint', {
+                defaultValue: 'Returns to today',
+              })
+        }
+        className="flex-row items-center justify-center rounded-full px-3 h-9 shrink"
+        style={datePillStyle}
+      >
+        <Text
+          numberOfLines={1}
+          className="text-sm font-semibold shrink"
+          style={{ color: dateTextColor }}
+        >
+          {formatDateLabel(dateNav.selectedDate, t, locale)}
+        </Text>
+        {dateNav.onDatePress ? (
+          <Icon
+            name="chevron-down"
+            size={13}
+            color={dateTextColor}
+            style={{ marginLeft: 4 }}
+          />
+        ) : null}
+      </TouchableOpacity>
+      <TouchableOpacity
+        onPress={dateNav.onNextDay}
+        accessibilityRole="button"
+        accessibilityLabel={t('familyDiary.nextDay', {
+          defaultValue: 'Next day',
+        })}
+        accessibilityHint={t('familyDiary.nextDayHint', {
+          defaultValue: 'Shows the next day',
+        })}
+        className="h-9 w-8 items-center justify-center shrink-0"
+      >
+        <Icon name="chevron-forward" size={17} color={textSecondary} />
+      </TouchableOpacity>
+    </View>
+  ) : null;
+
+  if (!isTopDrawerMode) {
+    return (
+      <View
+        className="bg-background px-4 pb-3 flex-row items-center justify-between gap-2"
+        style={{ paddingTop }}
+      >
+        {title ? (
+          <Text
+            numberOfLines={1}
+            className="text-2xl font-bold text-text-primary shrink"
+          >
+            {title}
+          </Text>
+        ) : (
+          <View />
+        )}
+
+        <View className="flex-row items-center gap-1.5 shrink-0">
+          {dateControl}
+          {secondaryAction ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={secondaryAction.accessibilityLabel}
+              onPress={secondaryAction.onPress}
+              className="h-9 w-9 rounded-full items-center justify-center"
+              style={({ pressed }) => ({
+                backgroundColor: secondaryAction.active
+                  ? withAlpha(accentPrimary, 0.14)
+                  : surfaceColor,
+                borderWidth: 1,
+                borderColor: secondaryAction.active
+                  ? accentPrimary
+                  : borderSubtle,
+                opacity: pressed ? 0.72 : 1,
+              })}
+            >
+              <Icon
+                name={secondaryAction.icon}
+                size={18}
+                color={secondaryAction.active ? accentPrimary : textPrimary}
+              />
+            </Pressable>
+          ) : null}
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View
       className="bg-background px-4 pb-3 flex-row items-center justify-between gap-2"
@@ -147,86 +272,15 @@ const MobileShellTopBar: React.FC<MobileShellTopBarProps> = ({
           <Icon name="menu" size={20} color={textPrimary} />
         </Pressable>
 
-        {dateNav ? (
-          <View
-            testID="date-navigator"
-            className="flex-row items-center flex-1 min-w-0"
-          >
-            <TouchableOpacity
-              onPress={dateNav.onPreviousDay}
-              accessibilityRole="button"
-              accessibilityLabel={t('familyDiary.previousDay', {
-                defaultValue: 'Previous day',
-              })}
-              accessibilityHint={t('familyDiary.previousDayHint', {
-                defaultValue: 'Shows the previous day',
-              })}
-              className="h-9 w-8 items-center justify-center shrink-0"
+        {dateControl ??
+          (title ? (
+            <Text
+              numberOfLines={1}
+              className="text-xl font-bold text-text-primary flex-1 ml-1"
             >
-              <Icon name="chevron-back" size={17} color={textSecondary} />
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={dateNav.onDatePress ?? dateNav.onToday}
-              accessibilityRole="button"
-              accessibilityLabel={
-                dateNav.onDatePress
-                  ? t('familyDiary.chooseDate', {
-                      defaultValue: 'Choose date',
-                    })
-                  : t('familyDiary.goToToday', {
-                      defaultValue: 'Go to today',
-                    })
-              }
-              accessibilityHint={
-                dateNav.onDatePress
-                  ? t('familyDiary.chooseDateHint', {
-                      defaultValue: 'Opens the date picker',
-                    })
-                  : t('familyDiary.goToTodayHint', {
-                      defaultValue: 'Returns to today',
-                    })
-              }
-              className="flex-row items-center justify-center rounded-full px-3 h-9 shrink"
-              style={datePillStyle}
-            >
-              <Text
-                numberOfLines={1}
-                className="text-sm font-semibold shrink"
-                style={{ color: dateTextColor }}
-              >
-                {formatDateLabel(dateNav.selectedDate, t, locale)}
-              </Text>
-              {dateNav.onDatePress ? (
-                <Icon
-                  name="chevron-down"
-                  size={13}
-                  color={dateTextColor}
-                  style={{ marginLeft: 4 }}
-                />
-              ) : null}
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={dateNav.onNextDay}
-              accessibilityRole="button"
-              accessibilityLabel={t('familyDiary.nextDay', {
-                defaultValue: 'Next day',
-              })}
-              accessibilityHint={t('familyDiary.nextDayHint', {
-                defaultValue: 'Shows the next day',
-              })}
-              className="h-9 w-8 items-center justify-center shrink-0"
-            >
-              <Icon name="chevron-forward" size={17} color={textSecondary} />
-            </TouchableOpacity>
-          </View>
-        ) : title ? (
-          <Text
-            numberOfLines={1}
-            className="text-xl font-bold text-text-primary flex-1 ml-1"
-          >
-            {title}
-          </Text>
-        ) : null}
+              {title}
+            </Text>
+          ) : null)}
       </View>
 
       {/* Right: Optional secondary action + Quick "+ Log" pill */}

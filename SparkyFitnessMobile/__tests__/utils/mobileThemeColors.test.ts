@@ -80,7 +80,7 @@ describe('mobile themes and custom accent colors', () => {
         preset: 'whoop',
         accent: 'teal',
         customAccentColor: '#AABBCC',
-        navigationStyle: 'floating',
+        navigationStyle: 'drawer',
         showStreakInDrawer: true,
       })
     ).toEqual({
@@ -90,6 +90,24 @@ describe('mobile themes and custom accent colors', () => {
       customAccentColor: '#aabbcc',
       navigationStyle: 'floating',
       showStreakInDrawer: true,
+    });
+    expect(
+      parseMobileAppearance({
+        schemaVersion: 2,
+        mode: 'Dark',
+        preset: 'carbon',
+        accent: 'teal',
+        customAccentColor: null,
+        navigationStyle: 'drawer',
+        showStreakInDrawer: false,
+      })
+    ).toEqual({
+      mode: 'Dark',
+      preset: 'carbon',
+      accent: 'teal',
+      customAccentColor: null,
+      navigationStyle: 'drawer',
+      showStreakInDrawer: false,
     });
     expect(
       parseMobileAppearance({

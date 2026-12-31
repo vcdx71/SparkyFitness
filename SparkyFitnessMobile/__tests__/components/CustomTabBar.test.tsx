@@ -74,4 +74,26 @@ describe('CustomTabBar', () => {
     });
     expect(props.navigation.navigate).not.toHaveBeenCalled();
   });
+
+  it('renders a floating thumb dock with detached Add FAB and Menu trigger', () => {
+    const props = createProps();
+    const onOpenMenu = jest.fn();
+    const screen = render(
+      <SafeAreaProvider initialMetrics={{ insets, frame }}>
+        <CustomTabBar {...props} variant="floating" onOpenMenu={onOpenMenu} />
+      </SafeAreaProvider>
+    );
+
+    fireEvent.press(screen.getByTestId('floating-tab-menu'));
+    expect(onOpenMenu).toHaveBeenCalledTimes(1);
+    expect(props.navigation.navigate).not.toHaveBeenCalled();
+
+    fireEvent.press(screen.getByLabelText('Add'));
+    expect(props.navigation.emit).toHaveBeenCalledWith({
+      type: 'tabPress',
+      target: 'Add-key',
+      canPreventDefault: true,
+    });
+    expect(props.navigation.navigate).not.toHaveBeenCalled();
+  });
 });

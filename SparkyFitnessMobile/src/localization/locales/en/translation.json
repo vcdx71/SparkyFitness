@@ -487,14 +487,14 @@
       },
       "reset": "Reset defaults",
       "navigationStyleTitle": "Navigation style",
-      "navigationStyleSubtitle": "Drawer uses a clean top bar and slide-out menu. Floating and Classic keep tabs at the bottom.",
+      "navigationStyleSubtitle": "Floating dock keeps tabs, menu, and quick log within one-handed thumb reach. Classic bar uses a full-width bottom bar, and Top drawer moves navigation to the top.",
       "navigationStyles": {
-        "drawer": "Drawer",
-        "floating": "Floating bar",
-        "classic": "Classic bar"
+        "floating": "Floating dock",
+        "classic": "Classic bar",
+        "drawer": "Top drawer"
       },
       "drawerStreakTitle": "Streak badge in menu",
-      "drawerStreakSubtitle": "Show your current logging streak in the slide-out navigation drawer.",
+      "drawerStreakSubtitle": "Show your current logging streak in the navigation menu.",
       "drawerStreakHidden": "Hidden",
       "drawerStreakShown": "Show in menu"
     },
@@ -547,6 +547,7 @@
     "details": "Details",
     "dashboard": "Dashboard",
     "overview": "Overview",
+    "menu": "Menu",
     "add": "Add",
     "log": "Log",
     "openMenu": "Open navigation menu",
