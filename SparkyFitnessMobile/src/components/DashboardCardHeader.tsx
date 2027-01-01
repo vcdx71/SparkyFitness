@@ -59,15 +59,24 @@ const DashboardCardHeader: React.FC<DashboardCardHeaderProps> = ({
           >
             {eyebrow}
           </Text>
-          <View className="flex-row items-center flex-wrap gap-1.5">
+          {badge ? (
+            <View className="flex-row items-center gap-1.5">
+              <Text
+                className="text-base font-bold text-text-primary leading-snug shrink"
+                numberOfLines={2}
+              >
+                {title}
+              </Text>
+              {badge}
+            </View>
+          ) : (
             <Text
-              className="text-base font-bold text-text-primary leading-tight shrink"
+              className="text-base font-bold text-text-primary leading-snug"
               numberOfLines={2}
             >
               {title}
             </Text>
-            {badge}
-          </View>
+          )}
         </View>
       </View>
 
