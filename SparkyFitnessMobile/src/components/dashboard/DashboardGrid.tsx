@@ -84,34 +84,20 @@ export default function DashboardGrid({
     (a, b) => a.row - b.row || a.column - b.column
   );
   const blocks: ReactNode[] = [];
-  let cursor = 0;
   let content = false;
   let index = 0;
   while (index < sorted.length) {
     const card = sorted[index];
-    if (card.row > cursor) {
-      blocks.push(
-        <GridBand
-          key={card.id + '-gap'}
-          start={cursor}
-          end={card.row}
-          onBandLayout={onBandLayout}
-          style={{ height: (card.row - cursor) * DASHBOARD_ROW_HEIGHT }}
-        />
-      );
-    }
     if (usesIntrinsicDashboardHeight(card)) {
       const row: { card: DashboardCardInstance; node: ReactNode }[] = [];
-      let nextRow = card.row;
       while (index < sorted.length) {
         const item = sorted[index];
-        if (item.row !== nextRow || !usesIntrinsicDashboardHeight(item)) break;
+        if (!usesIntrinsicDashboardHeight(item)) break;
         const node = renderCard(item);
         if (node != null) {
           content = true;
           row.push({ card: item, node });
         }
-        nextRow++;
         index++;
       }
       const columns = wide ? 2 : 1;
@@ -135,48 +121,56 @@ export default function DashboardGrid({
           </GridBand>
         );
       }
-      cursor = nextRow;
       continue;
     }
     const start = card.row;
     let end = start + card.rowSpan;
-    const items: ReactNode[] = [];
+    const bandEntries: { item: DashboardCardInstance; node: ReactNode }[] = [];
     while (index < sorted.length) {
       const item = sorted[index];
       if (item.row >= end || usesIntrinsicDashboardHeight(item)) break;
       end = Math.max(end, item.row + item.rowSpan);
       const node = renderCard(item);
-      if (node != null) content = true;
-      items.push(
-        <View
-          key={item.id}
-          style={{
-            position: 'absolute',
-            left: `${(100 * item.column) / DASHBOARD_COLUMNS}%`,
-            width: `${(100 * item.columnSpan) / DASHBOARD_COLUMNS}%`,
-            top: (item.row - start) * DASHBOARD_ROW_HEIGHT,
-            height: item.rowSpan * DASHBOARD_ROW_HEIGHT,
-            paddingRight: 8,
-            paddingBottom: 8,
-          }}
-        >
-          {node}
-        </View>
-      );
+      if (node != null) {
+        content = true;
+        bandEntries.push({ item, node });
+      }
       index++;
     }
-    blocks.push(
-      <GridBand
-        key={card.id}
-        start={start}
-        end={end}
-        onBandLayout={onBandLayout}
-        style={{ height: (end - start) * DASHBOARD_ROW_HEIGHT }}
-      >
-        {items}
-      </GridBand>
-    );
-    cursor = end;
+    if (bandEntries.length > 0) {
+      const bandStart = Math.min(...bandEntries.map(({ item }) => item.row));
+      const bandEnd = Math.max(
+        ...bandEntries.map(({ item }) => item.row + item.rowSpan)
+      );
+      blocks.push(
+        <GridBand
+          key={card.id}
+          start={bandStart}
+          end={bandEnd}
+          onBandLayout={onBandLayout}
+          style={{ height: (bandEnd - bandStart) * DASHBOARD_ROW_HEIGHT }}
+        >
+          {bandEntries.map(({ item, node }) => (
+            <View
+              key={item.id}
+              style={{
+                position: 'absolute',
+                left: `${(100 * item.column) / DASHBOARD_COLUMNS}%`,
+                width: `${(100 * item.columnSpan) / DASHBOARD_COLUMNS}%`,
+                top: (item.row - bandStart) * DASHBOARD_ROW_HEIGHT,
+                height: item.rowSpan * DASHBOARD_ROW_HEIGHT,
+                paddingLeft: item.column > 0 ? 4 : 0,
+                paddingRight:
+                  item.column + item.columnSpan < DASHBOARD_COLUMNS ? 4 : 0,
+                paddingBottom: 12,
+              }}
+            >
+              {node}
+            </View>
+          ))}
+        </GridBand>
+      );
+    }
   }
   return <>{content ? blocks : empty}</>;
 }
