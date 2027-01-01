@@ -37,6 +37,7 @@ const backupSchema = z.object({
   format: z.literal(format),
   version: backupVersion,
   openingMode: z.enum(['first', 'lastUsed']),
+  pageBarDisplay: z.enum(['icon', 'text', 'both']).optional(),
   lastUsedPageId: identifier.nullable(),
   pages: z.array(backupPage).min(1),
   images: z.record(identifier, z.string().max(IMAGE_LIMIT)),
@@ -91,6 +92,7 @@ function isDashboardJpeg(value: string) {
 export type DashboardImport = {
   pages: DashboardPage[];
   openingMode: DashboardLayout['openingMode'];
+  pageBarDisplay: DashboardLayout['pageBarDisplay'];
   lastUsedPageId: string | null;
   images: Record<string, string>;
   skippedCards: number;
@@ -113,7 +115,8 @@ export function parseDashboardBackup(json: string): DashboardImport {
     throw new DashboardBackupError('version');
   const result = backupSchema.safeParse(raw);
   if (!result.success) throw new DashboardBackupError('invalid');
-  const { pages, images, lastUsedPageId, openingMode } = result.data;
+  const { pages, images, lastUsedPageId, openingMode, pageBarDisplay } =
+    result.data;
   if (Object.values(images).some((image) => !isDashboardJpeg(image)))
     throw new DashboardBackupError('invalid');
   const pageIds = new Set<string>();
@@ -188,6 +191,7 @@ export function parseDashboardBackup(json: string): DashboardImport {
     images: referencedImages,
     lastUsedPageId,
     openingMode,
+    pageBarDisplay: pageBarDisplay ?? 'icon',
     skippedCards,
     skippedPages,
   };
@@ -261,6 +265,7 @@ export async function serializeDashboardBackup(
     pages,
     images,
     openingMode: layout.openingMode,
+    pageBarDisplay: layout.pageBarDisplay,
     lastUsedPageId: pages.some(({ id }) => id === layout.lastUsedPageId)
       ? layout.lastUsedPageId
       : null,
@@ -315,6 +320,7 @@ export function applyDashboardImport(
     pages,
     isCustomized: true,
     openingMode: parsed.openingMode,
+    pageBarDisplay: parsed.pageBarDisplay,
     lastUsedPageId: parsed.lastUsedPageId
       ? (pageIds.get(parsed.lastUsedPageId) ?? null)
       : null,

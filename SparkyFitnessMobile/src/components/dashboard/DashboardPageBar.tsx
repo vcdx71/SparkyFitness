@@ -13,6 +13,7 @@ import { useCSSVariable } from 'uniwind';
 import Icon, { type IconName } from '../Icon';
 import {
   type DashboardPage,
+  type DashboardPageBarDisplay,
   type DashboardPageIcon,
 } from '../../utils/dashboardLayout';
 import { dashboardImageUri } from '../../services/dashboardImages';
@@ -71,21 +72,29 @@ export function DashboardIcon({
 export default function DashboardPageBar({
   pages,
   selectedId,
+  display = 'icon',
   onSelect,
   onEdit,
 }: {
   pages: DashboardPage[];
   selectedId: string;
+  display?: DashboardPageBarDisplay;
   onSelect: (id: string) => void;
   onEdit: (id: string) => void;
 }) {
   const { t } = useTranslation();
   const home = t('dashboardPages.home', { defaultValue: 'Home' });
-  const selectedColor = useCSSVariable('--color-text-link') as string;
+  const [selectedColor, secondaryColor] = useCSSVariable([
+    '--color-accent-primary',
+    '--color-text-secondary',
+  ]) as [string, string];
   const scroll = useRef<ScrollViewInstance>(null);
   const measurements = useRef(new Map<string, LayoutRectangle>());
   const [width, setWidth] = useState(0);
-  const itemWidth = Math.max(48, width / pages.length);
+  const innerWidth = Math.max(0, width - 8);
+  const minItemWidth = display === 'both' ? 92 : display === 'text' ? 72 : 44;
+  const equalWidth = innerWidth > 0 ? innerWidth / pages.length : minItemWidth;
+  const itemMinWidth = Math.max(minItemWidth, equalWidth);
   const reveal = useCallback(() => {
     const item = measurements.current.get(selectedId);
     if (item && width)
@@ -98,15 +107,23 @@ export default function DashboardPageBar({
     reveal();
   }, [reveal]);
   if (pages.length < 2) return null;
+  const showIcon = display === 'icon' || display === 'both';
+  const showText = display === 'text' || display === 'both';
+  const iconSize = display === 'both' ? 15 : 17;
   return (
     <View
-      className="mx-4 mt-1 mb-2 rounded-full bg-surface border border-border-subtle shadow-sm overflow-hidden"
+      testID="dashboard-page-bar"
+      className="mx-4 mb-1.5 rounded-full bg-surface border border-border-subtle p-1 shadow-sm overflow-hidden"
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
     >
       <ScrollView
         ref={scroll}
         horizontal
         showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{
+          minWidth: innerWidth > 0 ? innerWidth : undefined,
+          alignItems: 'center',
+        }}
       >
         {pages.map((page) => {
           const selected = page.id === selectedId;
@@ -120,8 +137,13 @@ export default function DashboardPageBar({
                 defaultValue: 'Long press to edit this page',
               })}
               accessibilityState={{ selected }}
-              className="items-center justify-center py-1"
-              style={{ width: itemWidth, minHeight: 48 }}
+              hitSlop={{ top: 6, bottom: 6 }}
+              className="items-center justify-center"
+              style={
+                display === 'icon'
+                  ? { width: itemMinWidth, minHeight: 32 }
+                  : { minWidth: itemMinWidth, minHeight: 32 }
+              }
               onLayout={(event) => {
                 measurements.current.set(page.id, event.nativeEvent.layout);
                 if (selected) reveal();
@@ -142,14 +164,30 @@ export default function DashboardPageBar({
               }}
             >
               <View
-                className={
-                  selected ? 'rounded-full bg-accent-primary/15 p-2' : 'p-2'
-                }
+                className={`flex-row items-center justify-center gap-1.5 rounded-full px-3 py-1 ${
+                  selected ? 'bg-accent-primary/15' : ''
+                }`}
               >
-                <DashboardIcon
-                  icon={page.icon}
-                  color={selected ? selectedColor : undefined}
-                />
+                {showIcon ? (
+                  <DashboardIcon
+                    icon={page.icon}
+                    size={iconSize}
+                    color={selected ? selectedColor : secondaryColor}
+                  />
+                ) : null}
+                {showText ? (
+                  <Text
+                    numberOfLines={1}
+                    className={`text-xs ${
+                      selected ? 'font-bold' : 'font-medium'
+                    }`}
+                    style={{
+                      color: selected ? selectedColor : secondaryColor,
+                    }}
+                  >
+                    {name}
+                  </Text>
+                ) : null}
               </View>
             </Pressable>
           );

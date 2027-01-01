@@ -2238,6 +2238,18 @@ export function buildSettingsSearchIndex(
       settingId: 'dashboardOpeningMode',
     },
     {
+      id: 'dashboardPageBarDisplay',
+      title: t('dashboardPages.pageBarDisplay', {
+        defaultValue: 'Page bar style',
+      }),
+      path: t('settings.rows.dashboard', { defaultValue: 'Dashboard' }),
+      keywords: t('settings.search.keywords.dashboardPageBarDisplay', {
+        defaultValue: 'page bar icon text label tabs switcher',
+      }),
+      route: 'DashboardSettings',
+      settingId: 'dashboardPageBarDisplay',
+    },
+    {
       id: 'dashboardExport',
       title: t('dashboardPages.export', { defaultValue: 'Export layout' }),
       path: t('settings.rows.dashboard', { defaultValue: 'Dashboard' }),

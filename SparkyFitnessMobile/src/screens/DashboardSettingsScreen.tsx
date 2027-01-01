@@ -15,7 +15,10 @@ import { useScreenHeader } from '../hooks/useScreenHeader';
 import { useNativeIOSHeadersActive } from '../services/nativeTabBarPreference';
 import { useAppPreferencesStore } from '../stores/appPreferencesStore';
 import type { RootStackScreenProps } from '../types/navigation';
-import { defaultDashboardLayout } from '../utils/dashboardLayout';
+import {
+  defaultDashboardLayout,
+  type DashboardPageBarDisplay,
+} from '../utils/dashboardLayout';
 import { readDashboardImage } from '../services/dashboardImages';
 import {
   pickDashboardLayout,
@@ -98,8 +101,15 @@ const DashboardSettingsScreen: React.FC<DashboardSettingsScreenProps> = ({
     void updateLayout((current) => ({ ...current, openingMode })).catch(
       saveError
     );
+  const setPageBarDisplay = (pageBarDisplay: DashboardPageBarDisplay) =>
+    void updateLayout((current) => ({ ...current, pageBarDisplay })).catch(
+      saveError
+    );
   const openingModeTitle = t('dashboardPages.opening', {
     defaultValue: 'Starting page',
+  });
+  const pageBarDisplayTitle = t('dashboardPages.pageBarDisplay', {
+    defaultValue: 'Page bar style',
   });
   const exportLayout = () =>
     Alert.alert(
@@ -327,6 +337,41 @@ const DashboardSettingsScreen: React.FC<DashboardSettingsScreenProps> = ({
                 <SettingsRow
                   icon="page-home"
                   title={openingModeTitle}
+                  subtitle={selectedOption?.label}
+                  onPress={onPress}
+                />
+              )}
+            />
+          </SettingsTarget>
+          <SettingsTarget id="dashboardPageBarDisplay">
+            <BottomSheetPicker
+              title={pageBarDisplayTitle}
+              value={layout.pageBarDisplay}
+              options={[
+                {
+                  label: t('dashboardPages.displayIcon', {
+                    defaultValue: 'Icon only',
+                  }),
+                  value: 'icon' as DashboardPageBarDisplay,
+                },
+                {
+                  label: t('dashboardPages.displayText', {
+                    defaultValue: 'Text only',
+                  }),
+                  value: 'text' as DashboardPageBarDisplay,
+                },
+                {
+                  label: t('dashboardPages.displayBoth', {
+                    defaultValue: 'Icon & text',
+                  }),
+                  value: 'both' as DashboardPageBarDisplay,
+                },
+              ]}
+              onSelect={setPageBarDisplay}
+              renderTrigger={({ onPress, selectedOption }) => (
+                <SettingsRow
+                  icon="menu"
+                  title={pageBarDisplayTitle}
                   subtitle={selectedOption?.label}
                   onPress={onPress}
                 />

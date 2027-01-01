@@ -97,6 +97,20 @@ describe('Dashboard Settings', () => {
     expect(lookup().isCustomized).toBe(false);
   });
 
+  it('defaults page bar style to icon only and lets users switch to text or both', async () => {
+    renderScreen();
+    expect(lookup().pageBarDisplay).toBe('icon');
+    fireEvent.press(screen.getByRole('button', { name: /Page bar style/ }));
+    await act(async () => {
+      fireEvent.press(screen.getByRole('radio', { name: 'Icon & text' }));
+    });
+    expect(lookup().pageBarDisplay).toBe('both');
+    await act(async () => {
+      fireEvent.press(screen.getByRole('radio', { name: 'Text only' }));
+    });
+    expect(lookup().pageBarDisplay).toBe('text');
+  });
+
   it('confirms reset and restores the current defaults', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await useAppPreferencesStore

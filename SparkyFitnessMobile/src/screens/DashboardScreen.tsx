@@ -383,6 +383,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
         <DashboardPageBar
           pages={layout.pages}
           selectedId={activePage.id}
+          display={layout.pageBarDisplay}
           onSelect={selectPage}
           onEdit={editPage}
         />

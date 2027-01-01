@@ -52,10 +52,12 @@ export type DashboardPage = {
   icon: DashboardPageIcon;
   cards: DashboardCardInstance[];
 };
+export type DashboardPageBarDisplay = 'icon' | 'text' | 'both';
 export type DashboardLayout = {
   version: number;
   pages: DashboardPage[];
   openingMode: 'first' | 'lastUsed';
+  pageBarDisplay: DashboardPageBarDisplay;
   lastUsedPageId: string | null;
   isCustomized: boolean;
 };
@@ -310,6 +312,7 @@ export function defaultDashboardLayout(): DashboardLayout {
       },
     ],
     openingMode: 'first',
+    pageBarDisplay: 'icon',
     lastUsedPageId: null,
     isCustomized: false,
   };
@@ -412,6 +415,7 @@ const storedPage = z.object({
 const storedLayout = z.object({
   pages: z.array(z.unknown()),
   openingMode: z.enum(['first', 'lastUsed']).catch('first'),
+  pageBarDisplay: z.enum(['icon', 'text', 'both']).catch('icon'),
   lastUsedPageId: z.string().nullable().catch(null),
   isCustomized: z.boolean().catch(true),
 });
@@ -434,7 +438,8 @@ export function normalizeDailyScoresCard<
 export function reconcileDashboardLayout(value: unknown): DashboardLayout {
   const result = storedLayout.safeParse(value);
   if (!result.success) return defaultDashboardLayout();
-  const { openingMode, lastUsedPageId, isCustomized } = result.data;
+  const { openingMode, pageBarDisplay, lastUsedPageId, isCustomized } =
+    result.data;
   const ids = new Set<string>();
   const singlePageKeys = new Set<DashboardInstanceKey>();
   const pages = result.data.pages.flatMap((item) => {
@@ -483,7 +488,7 @@ export function reconcileDashboardLayout(value: unknown): DashboardLayout {
     return [{ ...page.data, cards }];
   });
   const defaults = defaultDashboardLayout();
-  if (!pages.length) return { ...defaults, openingMode };
+  if (!pages.length) return { ...defaults, openingMode, pageBarDisplay };
   if (!isCustomized) {
     const home = pages[0];
     for (const card of defaults.pages[0].cards) {
@@ -496,6 +501,7 @@ export function reconcileDashboardLayout(value: unknown): DashboardLayout {
     version: DASHBOARD_LAYOUT_VERSION,
     pages,
     openingMode,
+    pageBarDisplay,
     lastUsedPageId: pages.some((page) => page.id === lastUsedPageId)
       ? lastUsedPageId
       : null,

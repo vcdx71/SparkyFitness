@@ -14,9 +14,11 @@ import { useActiveWorkoutBarPadding } from '../components/ActiveWorkoutBar';
 import { DashboardIcon } from '../components/dashboard/DashboardPageBar';
 import Icon from '../components/Icon';
 import Button from '../components/ui/Button';
+import SegmentedControl from '../components/SegmentedControl';
 import { useScreenHeader } from '../hooks/useScreenHeader';
 import { useAppPreferencesStore } from '../stores/appPreferencesStore';
 import type { RootStackScreenProps } from '../types/navigation';
+import type { DashboardPageBarDisplay } from '../utils/dashboardLayout';
 import { moveItem } from '../utils/reorderUtils';
 import { useNativeIOSHeadersActive } from '../services/nativeTabBarPreference';
 
@@ -160,6 +162,42 @@ export default function DashboardPagesScreen({
         scrollEnabled={!drag}
         contentContainerStyle={{ padding: 16 }}
       >
+        <View className="mb-4 rounded-2xl border border-border-subtle bg-surface p-3.5 shadow-sm">
+          <Text className="text-[11px] font-bold uppercase tracking-wider text-text-muted mb-2">
+            {t('dashboardPages.pageBarDisplay', {
+              defaultValue: 'Page bar style',
+            })}
+          </Text>
+          <SegmentedControl<DashboardPageBarDisplay>
+            segments={[
+              {
+                key: 'icon',
+                label: t('dashboardPages.displayIcon', {
+                  defaultValue: 'Icon only',
+                }),
+              },
+              {
+                key: 'text',
+                label: t('dashboardPages.displayText', {
+                  defaultValue: 'Text only',
+                }),
+              },
+              {
+                key: 'both',
+                label: t('dashboardPages.displayBoth', {
+                  defaultValue: 'Icon & text',
+                }),
+              },
+            ]}
+            activeKey={layout.pageBarDisplay}
+            onSelect={(pageBarDisplay) =>
+              void updateLayout((current) => ({
+                ...current,
+                pageBarDisplay,
+              })).catch(saveError)
+            }
+          />
+        </View>
         <View className="gap-2">
           {layout.pages.map((page, index) => {
             const name =
