@@ -643,6 +643,8 @@ const Diary = () => {
         name,
         type: mealTypeObj.name,
         calories: totals.calories,
+        targetCalories: meal.targetCalories,
+        defaultTime: mealTypeObj.default_time ?? null,
         totals,
         entries: meal.entries,
       };

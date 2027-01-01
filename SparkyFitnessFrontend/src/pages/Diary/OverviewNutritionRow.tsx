@@ -1,6 +1,12 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { History, Plus, Utensils, UtensilsCrossed } from 'lucide-react';
+import {
+  ChevronRight,
+  History,
+  Plus,
+  Utensils,
+  UtensilsCrossed,
+} from 'lucide-react';
 import {
   NUTRIENT_DISPLAY_MODES,
   SALT_NUTRIENT_KEY,
@@ -19,6 +25,7 @@ import {
   getNetCarbsValue,
   getNutrientMetadata,
 } from '@/utils/nutrientUtils';
+import { formatTimeOfDayString } from '@/utils/timeFormatters';
 import { diaryEntryImages, usableFoodImages } from '@/utils/foodImages';
 import type { DayTotals } from './NutritionSummaryCard';
 import type { ExpandedGoals } from '@/types/goals';
@@ -32,6 +39,8 @@ export interface OverviewMealRowItem {
   name: string;
   type: string;
   calories: number;
+  targetCalories?: number;
+  defaultTime?: string | null;
   totals: MealTotals;
   entries: Array<FoodEntry | FoodEntryMeal>;
 }
@@ -87,12 +96,48 @@ const SUMMARY_BAR_CLASSES: Record<string, string> = {
   dietary_fiber: 'bg-emerald-500',
 };
 
-const MEAL_EMOJI: Record<string, string> = {
-  breakfast: '☕',
-  lunch: '🥪',
-  snack: '🍏',
-  snacks: '🍏',
-  dinner: '🍽️',
+const MEAL_BADGE_STYLES: Record<string, { emoji: string; className: string }> =
+  {
+    breakfast: {
+      emoji: '☕',
+      className:
+        'bg-amber-100 ring-amber-200 dark:bg-amber-900/40 dark:ring-amber-800/80',
+    },
+    lunch: {
+      emoji: '🥪',
+      className:
+        'bg-orange-100 ring-orange-200 dark:bg-orange-900/40 dark:ring-orange-800/80',
+    },
+    snack: {
+      emoji: '🍏',
+      className:
+        'bg-emerald-100 ring-emerald-200 dark:bg-emerald-900/40 dark:ring-emerald-800/80',
+    },
+    snacks: {
+      emoji: '🍏',
+      className:
+        'bg-emerald-100 ring-emerald-200 dark:bg-emerald-900/40 dark:ring-emerald-800/80',
+    },
+    dinner: {
+      emoji: '🍽️',
+      className:
+        'bg-indigo-100 ring-indigo-200 dark:bg-indigo-900/40 dark:ring-indigo-800/80',
+    },
+  };
+
+const COMPACT_MEAL_NUTRIENT_LABELS: Record<
+  string,
+  { label: string; defaultLabel: string }
+> = {
+  carbs: { label: 'nutrition.carbs', defaultLabel: 'Carbs' },
+  dietary_fiber: { label: 'nutrition.fiber', defaultLabel: 'Fiber' },
+};
+
+const mealBadgeFor = (key: string) => {
+  const normalized = key.toLowerCase();
+  return Object.hasOwn(MEAL_BADGE_STYLES, normalized)
+    ? MEAL_BADGE_STYLES[normalized]
+    : undefined;
 };
 
 const mealEntryName = (item: FoodEntry | FoodEntryMeal): string =>
@@ -162,6 +207,7 @@ const OverviewNutritionRow = ({
     convertEnergy,
     showNetCarbs,
     nutrientDisplayPreferences,
+    timeFormat,
   } = usePreferences();
   const isMobile = useIsMobile();
   const platform = isMobile ? 'mobile' : 'desktop';
@@ -565,10 +611,14 @@ const OverviewNutritionRow = ({
 
           <div className="mt-4 divide-y divide-border/60">
             {meals.map((meal) => {
-              const images = meal.entries
-                .flatMap(mealEntryImages)
-                .filter(Boolean)
-                .slice(0, 2);
+              const uniqueImages = Array.from(
+                new Set(meal.entries.flatMap(mealEntryImages).filter(Boolean))
+              );
+              const previewImages = uniqueImages.slice(0, 3);
+              const extraImageCount = Math.max(
+                0,
+                uniqueImages.length - previewImages.length
+              );
               const foodSummary = meal.entries
                 .map(mealEntryName)
                 .filter(Boolean)
@@ -580,9 +630,16 @@ const OverviewNutritionRow = ({
                   energyUnit
                 )
               );
-              const emoji =
-                MEAL_EMOJI[meal.type.toLowerCase()] ??
-                MEAL_EMOJI[meal.name.toLowerCase()];
+              const targetDisplay = meal.targetCalories
+                ? Math.round(
+                    convertEnergy(meal.targetCalories, 'kcal', energyUnit)
+                  )
+                : null;
+              const badgeStyle =
+                mealBadgeFor(meal.type) ?? mealBadgeFor(meal.name);
+              const mealStartTime = meal.defaultTime
+                ? formatTimeOfDayString(meal.defaultTime, timeFormat ?? '12h')
+                : null;
 
               const mealNutrientItems =
                 meal.entries.length > 0 && extraMealNutrients.length > 0
@@ -596,10 +653,13 @@ const OverviewNutritionRow = ({
                         meal.totals,
                         effectiveNetCarbs
                       );
+                      const compactLabel = COMPACT_MEAL_NUTRIENT_LABELS[key];
                       const label =
                         key === 'carbs' && effectiveNetCarbs
                           ? t('nutrition.netCarbs', 'Net Carbs')
-                          : t(metadata.label, metadata.defaultLabel);
+                          : compactLabel
+                            ? t(compactLabel.label, compactLabel.defaultLabel)
+                            : t(metadata.label, metadata.defaultLabel);
                       return {
                         key,
                         label,
@@ -609,77 +669,120 @@ const OverviewNutritionRow = ({
                           customNutrients
                         ),
                         unit: metadata.unit,
-                        colorClass: metadata.color,
+                        dotColor: metadata.chartColor,
                       };
                     })
                   : [];
 
               return (
-                <div
-                  key={meal.id}
-                  className="group flex items-center gap-3 py-2.5 first:pt-0 last:pb-0"
-                >
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onOpenMeal(meal.id, meal.entries.length === 0)
-                    }
-                    className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-1.5 py-1 text-left transition-colors hover:bg-muted/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {/* Circular Food Thumbnail Stack */}
-                    <div className="relative flex h-10 w-11 shrink-0 items-center">
-                      {images.length > 0 ? (
-                        images.map((src, idx) => (
-                          <img
-                            key={`${meal.id}-${idx}-${src}`}
-                            src={src}
-                            alt=""
-                            loading="lazy"
-                            className={cn(
-                              'h-9 w-9 rounded-full object-cover ring-2 ring-card shadow-xs',
-                              idx === 1 && '-ml-4'
-                            )}
-                          />
-                        ))
-                      ) : (
-                        <span
-                          aria-hidden="true"
-                          className="grid h-9 w-9 place-items-center rounded-full border border-border/70 bg-muted/60 text-base shadow-xs"
-                        >
-                          {emoji ? (
-                            <span>{emoji}</span>
-                          ) : (
-                            <Utensils className="h-4 w-4 text-muted-foreground" />
-                          )}
-                        </span>
-                      )}
-                    </div>
+                <div key={meal.id} className="py-3 first:pt-0 last:pb-0">
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenMeal(meal.id, meal.entries.length === 0)
+                      }
+                      className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-1.5 py-1 text-left transition-colors hover:bg-muted/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {/* Meal type icon badge — always preserved (never replaced by an entry photo) */}
+                      <span
+                        aria-hidden="true"
+                        data-testid={`overview-meal-icon-${meal.id}`}
+                        className={cn(
+                          'grid h-10 w-10 shrink-0 place-items-center rounded-full ring-2 shadow-xs',
+                          badgeStyle
+                            ? badgeStyle.className
+                            : 'bg-muted/70 text-muted-foreground ring-border/70'
+                        )}
+                      >
+                        {badgeStyle ? (
+                          <span className="text-lg leading-none select-none">
+                            {badgeStyle.emoji}
+                          </span>
+                        ) : (
+                          <Utensils className="h-4 w-4 text-muted-foreground" />
+                        )}
+                      </span>
 
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-foreground">
-                        {meal.name}
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {foodSummary ||
-                          t(
-                            'diary.overview.tapToAddFood',
-                            'Nothing logged yet — tap to add'
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline gap-2 min-w-0">
+                          <p className="truncate text-sm font-semibold text-foreground">
+                            {meal.name}
+                          </p>
+                          {mealStartTime && (
+                            <span className="shrink-0 text-[11px] text-muted-foreground">
+                              {t('mealCard.fromTime', 'from {{time}}', {
+                                time: mealStartTime,
+                              })}
+                            </span>
                           )}
-                      </p>
+                        </div>
+                        <p className="truncate text-xs text-muted-foreground mt-0.5">
+                          {foodSummary ||
+                            t(
+                              'diary.overview.tapToAddFood',
+                              'Nothing logged yet — tap to add'
+                            )}
+                        </p>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {showMealCalories && (
+                          <span
+                            className={cn(
+                              'rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums',
+                              meal.entries.length > 0
+                                ? 'bg-primary/15 text-primary'
+                                : 'text-muted-foreground'
+                            )}
+                          >
+                            {kcalDisplay.toLocaleString()}
+                            {targetDisplay
+                              ? ` / ${targetDisplay.toLocaleString()}`
+                              : ''}{' '}
+                            {unitLabel}
+                          </span>
+                        )}
+                        <ChevronRight
+                          className="h-4 w-4 text-muted-foreground/70"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </button>
+
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => onOpenMeal(meal.id, true)}
+                      aria-label={t('mealCard.addFoodTo', 'Add Food to')}
+                      title={t('mealCard.addFoodTo', 'Add Food to')}
+                      className="h-8 w-8 shrink-0 rounded-full border border-border/70 bg-muted/40 text-muted-foreground hover:border-primary/40 hover:bg-primary/15 hover:text-primary"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
+
+                  {(mealNutrientItems.length > 0 ||
+                    previewImages.length > 0) && (
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 pl-[54px] pr-2">
                       {mealNutrientItems.length > 0 && (
                         <div
                           data-testid={`overview-meal-nutrients-${meal.id}`}
-                          className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] tabular-nums"
+                          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] tabular-nums"
                         >
                           {mealNutrientItems.map((item) => (
                             <span
                               key={item.key}
-                              className="inline-flex items-baseline gap-1 text-muted-foreground"
+                              className="inline-flex items-center gap-1.5 text-muted-foreground"
                             >
-                              <span>{item.label}</span>
                               <span
-                                className={cn('font-semibold', item.colorClass)}
-                              >
+                                className="h-2 w-2 shrink-0 rounded-full"
+                                style={{ backgroundColor: item.dotColor }}
+                                aria-hidden="true"
+                              />
+                              <span>{item.label}</span>
+                              <span className="font-semibold text-foreground">
                                 {item.value}
                                 {item.unit}
                               </span>
@@ -687,31 +790,32 @@ const OverviewNutritionRow = ({
                           ))}
                         </div>
                       )}
+
+                      {previewImages.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenMeal(meal.id, false)}
+                          className="ml-auto flex shrink-0 items-center gap-1 rounded-lg p-0.5 transition-opacity hover:opacity-85"
+                          aria-label={meal.name}
+                        >
+                          {previewImages.map((src, idx) => (
+                            <img
+                              key={`${meal.id}-thumb-${idx}-${src}`}
+                              src={src}
+                              alt=""
+                              loading="lazy"
+                              className="h-6 w-6 rounded-md object-cover ring-1 ring-border/70"
+                            />
+                          ))}
+                          {extraImageCount > 0 && (
+                            <span className="grid h-6 min-w-6 place-items-center rounded-md bg-muted px-1 text-[10px] font-semibold text-muted-foreground">
+                              +{extraImageCount}
+                            </span>
+                          )}
+                        </button>
+                      )}
                     </div>
-
-                    {showMealCalories && (
-                      <div className="shrink-0 text-right tabular-nums">
-                        <span className="text-sm font-bold text-foreground">
-                          {kcalDisplay.toLocaleString()}
-                        </span>{' '}
-                        <span className="text-xs text-muted-foreground">
-                          {unitLabel}
-                        </span>
-                      </div>
-                    )}
-                  </button>
-
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => onOpenMeal(meal.id, true)}
-                    aria-label={t('mealCard.addFoodTo', 'Add Food to')}
-                    title={t('mealCard.addFoodTo', 'Add Food to')}
-                    className="h-7 w-7 shrink-0 rounded-full text-muted-foreground opacity-80 hover:bg-primary/15 hover:text-primary hover:opacity-100"
-                  >
-                    <Plus className="h-4 w-4" />
-                  </Button>
+                  )}
                 </div>
               );
             })}

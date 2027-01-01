@@ -7,6 +7,7 @@ import MealCard from '@/pages/Diary/MealCard';
 import type { FoodEntry } from '@/types/food';
 
 const mockEmpty: never[] = [];
+const mockDevice = { isMobile: false };
 
 jest.mock('react-i18next', () =>
   jest.requireActual('@/tests/mocks/reactI18next')
@@ -19,7 +20,9 @@ jest.mock('@/contexts/PreferencesContext', () => ({
     timeFormat: '24h',
   }),
 }));
-jest.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => false }));
+jest.mock('@/hooks/use-mobile', () => ({
+  useIsMobile: () => mockDevice.isMobile,
+}));
 jest.mock('@/hooks/Diary/useFoodEntries', () => ({
   useCopyFoodEntriesFromYesterdayMutation: () => ({ mutate: jest.fn() }),
   useUpdateFoodEntryMutation: () => ({ mutateAsync: jest.fn() }),
@@ -124,7 +127,10 @@ const renderMeal = (entries: FoodEntry[]) => {
 };
 
 describe('MealCard desktop image alignment', () => {
-  beforeEach(() => mockOpenLightbox.mockClear());
+  beforeEach(() => {
+    mockDevice.isMobile = false;
+    mockOpenLightbox.mockClear();
+  });
 
   it('gives rows without an image a placeholder when another row has one', () => {
     renderMeal([
@@ -282,5 +288,21 @@ describe('MealCard desktop image alignment', () => {
     expect(
       screen.queryByTestId('meal-entry-image-placeholder')
     ).not.toBeInTheDocument();
+  });
+
+  it('shows entry thumbnails and aligned placeholders on mobile too', () => {
+    mockDevice.isMobile = true;
+    renderMeal([
+      entry('a', ['https://example.com/milk.jpg']),
+      entry('b', null),
+    ]);
+
+    expect(screen.getByRole('img', { name: 'Food a' })).toHaveAttribute(
+      'src',
+      'https://example.com/milk.jpg'
+    );
+    const placeholder = screen.getByTestId('meal-entry-image-placeholder');
+    expect(placeholder).toHaveClass('flex', 'h-12', 'w-12', 'rounded-xl');
+    expect(placeholder).not.toHaveClass('hidden');
   });
 });

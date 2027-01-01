@@ -180,12 +180,14 @@ interface EntryThumbnailProps {
   viewLabel: string;
   /** Opens the lightbox on the images that have not failed, shown one first. */
   onOpen: (images: string[]) => void;
+  /** Mobile compact squircle thumbnail (always visible when an entry or sibling has an image). */
+  compact?: boolean;
 }
 
 /**
  * A diary row's image, opening the lightbox. When an image fails to load the
  * next one is tried. A row without images, or whose images all fail, shows a
- * placeholder of the same size from sm up, so a meal's nutrient grids line up.
+ * placeholder of the same size so a meal's rows line up cleanly.
  */
 const EntryThumbnail = ({
   images,
@@ -193,6 +195,7 @@ const EntryThumbnail = ({
   reserveSpace,
   viewLabel,
   onOpen,
+  compact = false,
 }: EntryThumbnailProps) => {
   // How many images failed. The caller keys this component by the list, so
   // another list starts again from its first image.
@@ -204,7 +207,7 @@ const EntryThumbnail = ({
     return (
       <button
         type="button"
-        className="flex-shrink-0 rounded-full focus:outline-none focus:ring-2 focus:ring-ring"
+        className="flex-shrink-0 rounded-xl focus:outline-none focus:ring-2 focus:ring-ring"
         onClick={() => onOpen(remaining)}
         aria-label={viewLabel}
       >
@@ -214,7 +217,10 @@ const EntryThumbnail = ({
           key={`${failedCount}:${src}`}
           src={src}
           alt={alt}
-          className="h-14 w-14 rounded-full object-cover ring-2 ring-border/70 shadow-xs cursor-zoom-in transition-transform hover:scale-105"
+          className={cn(
+            'rounded-xl object-cover ring-1 ring-border/70 shadow-xs cursor-zoom-in transition-transform hover:scale-105',
+            compact ? 'h-12 w-12' : 'h-14 w-14'
+          )}
           loading="lazy"
           // A dead provider link shouldn't leave a broken icon.
           onError={() => setFailedCount(failedCount + 1)}
@@ -223,6 +229,17 @@ const EntryThumbnail = ({
     );
   }
   if (images.length === 0 && !reserveSpace) return null;
+  if (compact) {
+    return (
+      <div
+        aria-hidden="true"
+        data-testid="meal-entry-image-placeholder"
+        className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl border border-border/50 bg-muted/65"
+      >
+        <UtensilsCrossed className="h-5 w-5 text-muted-foreground" />
+      </div>
+    );
+  }
   return (
     <div
       aria-hidden="true"
@@ -505,19 +522,11 @@ const MealCard = ({
                 )}
               </div>
               <div className="min-w-0">
-                <CardTitle className="text-lg sm:text-xl dark:text-slate-300">
-                  {meal.name}
-                </CardTitle>
-                <span className="text-xs sm:text-sm text-gray-500">
-                  {mealStartTime && (
-                    <>
-                      {t('mealCard.fromTime', 'from {{time}}', {
-                        time: mealStartTime,
-                      })}
-                      {' · '}
-                    </>
-                  )}
-                  <span className="font-semibold text-foreground">
+                <div className="flex flex-wrap items-center gap-2">
+                  <CardTitle className="text-lg sm:text-xl dark:text-slate-300">
+                    {meal.name}
+                  </CardTitle>
+                  <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-primary">
                     {Math.round(
                       convertEnergy(totals.calories, 'kcal', energyUnit)
                     )}
@@ -527,7 +536,14 @@ const MealCard = ({
                       )}`}{' '}
                     {getEnergyUnitString(energyUnit)}
                   </span>
-                </span>
+                </div>
+                {mealStartTime && (
+                  <span className="text-xs text-muted-foreground">
+                    {t('mealCard.fromTime', 'from {{time}}', {
+                      time: mealStartTime,
+                    })}
+                  </span>
+                )}
               </div>
             </div>
             <div
@@ -689,10 +705,66 @@ const MealCard = ({
               </Button>
             </div>
           </div>
+          {meal.entries.length > 0 &&
+            visibleNutrientsForGrid.some((n) => n !== 'calories') && (
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums">
+                {visibleNutrientsForGrid
+                  .filter((n) => n !== 'calories')
+                  .slice(0, isMobile ? 4 : 6)
+                  .map((nutrient) => {
+                    const metadata = getNutrientMetadata(
+                      nutrient,
+                      customNutrients
+                    );
+                    const val = totals[nutrient as keyof MealTotals];
+                    const rawValue =
+                      (typeof val === 'number' || typeof val === 'string'
+                        ? val
+                        : totals.custom_nutrients?.[nutrient]) ?? 0;
+                    const value =
+                      nutrient === 'carbs' && showNetCarbs
+                        ? toDisplayCarbs(
+                            Number(rawValue),
+                            Number(totals.dietary_fiber ?? 0),
+                            'excluding_fiber'
+                          )
+                        : rawValue;
+                    const override = MOBILE_NUTRIENT_LABEL_OVERRIDES[nutrient];
+                    const label =
+                      nutrient === 'carbs' && showNetCarbs
+                        ? t('nutrition.netCarbs', 'Net Carbs')
+                        : override
+                          ? t(override.label, override.defaultLabel)
+                          : t(metadata.label, metadata.defaultLabel);
+                    const formatted = formatNutrientValue(
+                      nutrient,
+                      value,
+                      customNutrients
+                    ).replace(/\.0+$/, '');
+                    return (
+                      <span
+                        key={`header-macro-${nutrient}`}
+                        className="inline-flex items-center gap-1.5 text-muted-foreground"
+                      >
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full"
+                          style={{ backgroundColor: metadata.chartColor }}
+                          aria-hidden="true"
+                        />
+                        <span>{label}</span>
+                        <span className="font-semibold text-foreground">
+                          {formatted}
+                          {metadata.unit}
+                        </span>
+                      </span>
+                    );
+                  })}
+              </div>
+            )}
         </CardHeader>
         <CardContent className={cn(embedded && 'px-1 pb-1')}>
           {meal.entries.length === 0 ? (
-            <div className="relative pl-12">
+            <div className="relative pl-9 sm:pl-12">
               <button
                 type="button"
                 className="w-full rounded-xl border border-dashed border-muted-foreground/40 py-6 text-center text-sm text-muted-foreground transition-colors hover:bg-muted/50"
@@ -706,7 +778,7 @@ const MealCard = ({
               </button>
             </div>
           ) : (
-            <div className="relative space-y-3 pl-12">
+            <div className="relative space-y-2.5 pl-8 sm:space-y-3 sm:pl-12 before:absolute before:left-[10px] sm:before:left-[19px] before:top-4 before:bottom-4 before:w-px before:bg-border/75">
               {meal.entries.map((item) => {
                 // Changed entry to item
                 const entryNutrition = getEntryNutrition(item);
@@ -837,210 +909,227 @@ const MealCard = ({
                     <div
                       key={item.id}
                       className={cn(
-                        'group relative rounded-xl border bg-card p-4 shadow-sm transition-all duration-300 hover:shadow-md dark:bg-secondary/50',
-                        entryIsHighlighted && 'border-2 border-blue-500'
+                        'group relative rounded-2xl border border-border/70 bg-card/85 p-3 shadow-xs transition-all duration-200 dark:bg-secondary/40',
+                        entryIsHighlighted && 'border-2 border-primary'
                       )}
                     >
                       {checkbox || (
                         <span
-                          className="absolute -left-[33px] top-5 h-2.5 w-2.5 rounded-full border-2 border-primary bg-background transition-colors group-hover:bg-primary"
+                          className="absolute -left-[27px] top-6 z-10 h-2.5 w-2.5 rounded-full border-2 border-primary bg-background transition-colors group-hover:bg-primary"
                           aria-hidden="true"
                         />
                       )}
                       <span
-                        className="absolute -left-[23px] top-6 h-px w-[23px] bg-border"
+                        className="absolute -left-[17px] top-[28px] h-px w-[17px] bg-border/75"
                         aria-hidden="true"
                       />
-                      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
-                        <div className="min-w-0">
-                          <div className="text-base font-semibold leading-tight text-card-foreground">
-                            {entryName}
-                          </div>
-                          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                            {entryDescription && (
-                              <span className="break-words">
-                                {entryDescription}
-                              </span>
-                            )}
-                            {entryDescription && servingLabel && (
-                              <span aria-hidden="true">&bull;</span>
-                            )}
-                            {servingLabel && <span>{servingLabel}</span>}
-                            {item.entry_time && (
-                              <>
-                                <span aria-hidden="true">&bull;</span>
-                                <span className="font-medium text-blue-600 dark:text-blue-400">
-                                  {formatTimeOfDayString(
-                                    item.entry_time,
-                                    timeFormat
+                      <div className="flex items-start gap-3">
+                        <EntryThumbnail
+                          compact
+                          key={entryImages.join('\n')}
+                          images={entryImages}
+                          alt={entryName ?? ''}
+                          reserveSpace={mealHasImages}
+                          viewLabel={t('food.viewImages', 'View images')}
+                          onOpen={(images) =>
+                            openLightbox(images, 0, entryName ?? undefined)
+                          }
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0 flex-1">
+                              <div className="text-[15px] font-semibold leading-snug text-card-foreground">
+                                {entryName}
+                              </div>
+                              <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+                                {entryDescription && (
+                                  <span className="break-words">
+                                    {entryDescription}
+                                  </span>
+                                )}
+                                {entryDescription && servingLabel && (
+                                  <span aria-hidden="true">&bull;</span>
+                                )}
+                                {servingLabel && <span>{servingLabel}</span>}
+                                {item.entry_time && (
+                                  <>
+                                    <span aria-hidden="true">&bull;</span>
+                                    <span className="font-medium text-primary">
+                                      {formatTimeOfDayString(
+                                        item.entry_time,
+                                        timeFormat
+                                      )}
+                                    </span>
+                                  </>
+                                )}
+                                {isFromMealPlan && (
+                                  <Badge
+                                    variant="outline"
+                                    className="text-[10px]"
+                                  >
+                                    {t('mealCard.fromPlan', 'From Plan')}
+                                  </Badge>
+                                )}
+                                {giValue &&
+                                  validGiValues.includes(
+                                    giValue as GlycemicIndex
+                                  ) &&
+                                  quickInfoNutrients.includes(
+                                    'glycemic_index'
+                                  ) && (
+                                    <Badge
+                                      variant="secondary"
+                                      className="text-[10px] font-medium"
+                                    >
+                                      {t(
+                                        'diary.mealCard.gi',
+                                        'GI: {{giValue}}',
+                                        { giValue }
+                                      )}
+                                    </Badge>
                                   )}
+                              </div>
+                              {isFoodEntry && (
+                                <AllergenBadges
+                                  allergens={(item as FoodEntry).allergens}
+                                  traces={(item as FoodEntry).traces}
+                                />
+                              )}
+                            </div>
+                            {mobileCalories && (
+                              <div className="shrink-0 text-right tabular-nums">
+                                <span className="text-sm font-bold text-foreground">
+                                  {mobileCalories.displayValue}{' '}
+                                  {mobileCalories.unitDisplay}
                                 </span>
-                              </>
+                              </div>
                             )}
-                            {isFromMealPlan && (
-                              <Badge variant="outline" className="text-[10px]">
-                                {t('mealCard.fromPlan', 'From Plan')}
-                              </Badge>
-                            )}
-                            {giValue &&
-                              validGiValues.includes(
-                                giValue as GlycemicIndex
-                              ) &&
-                              quickInfoNutrients.includes('glycemic_index') && (
-                                <Badge
-                                  variant="secondary"
-                                  className="text-[10px] font-medium"
-                                >
-                                  {t('diary.mealCard.gi', 'GI: {{giValue}}', {
-                                    giValue,
-                                  })}
-                                </Badge>
-                              )}
                           </div>
-                          {isFoodEntry && (
-                            <AllergenBadges
-                              allergens={(item as FoodEntry).allergens}
-                              traces={(item as FoodEntry).traces}
-                            />
-                          )}
-                        </div>
-                        {mobileCalories && (
-                          <div className="text-right">
-                            <div
-                              className={cn(
-                                'text-xl font-semibold leading-none',
-                                mobileCalories.metadata.color
-                              )}
-                            >
-                              {mobileCalories.displayValue}
-                            </div>
-                            <div className="mt-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                              {mobileCalories.unitDisplay}
-                            </div>
-                          </div>
-                        )}
-                      </div>
 
-                      {mobileNutrients.length > 0 && (
-                        <div
-                          className="mt-3 grid gap-2 border-t pt-3"
-                          style={{
-                            gridTemplateColumns: `repeat(${mobileNutrients.length}, minmax(0, 1fr))`,
-                          }}
-                        >
-                          {mobileNutrients.map((nutrient) => {
-                            const {
-                              metadata,
-                              displayValue,
-                              unitDisplay,
-                              label,
-                            } = getNutrientDisplay(nutrient);
-                            const labelOverride =
-                              MOBILE_NUTRIENT_LABEL_OVERRIDES[nutrient];
-
-                            return (
-                              <div key={nutrient} className="min-w-0">
-                                <div
-                                  className={cn(
-                                    'text-sm font-medium leading-tight',
-                                    metadata.color
-                                  )}
-                                >
-                                  {displayValue}
-                                  {unitDisplay}
-                                </div>
-                                <div className="mt-1 truncate text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                                  {nutrient === 'carbs' && showNetCarbs
+                          {mobileNutrients.length > 0 && (
+                            <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] tabular-nums">
+                              {mobileNutrients.map((nutrient) => {
+                                const {
+                                  metadata,
+                                  displayValue,
+                                  unitDisplay,
+                                  label,
+                                } = getNutrientDisplay(nutrient);
+                                const labelOverride =
+                                  MOBILE_NUTRIENT_LABEL_OVERRIDES[nutrient];
+                                const shortLabel =
+                                  nutrient === 'carbs' && showNetCarbs
                                     ? label
                                     : labelOverride
                                       ? t(
                                           labelOverride.label,
                                           labelOverride.defaultLabel
                                         )
-                                      : label}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
+                                      : label;
 
-                      <div
-                        hidden={!!selection?.rows}
-                        className="mt-3 flex items-center gap-2 border-t pt-2"
-                      >
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-9 w-9 text-muted-foreground"
-                          onClick={() => {
-                            debug(
-                              loggingLevel,
-                              'MealCard: Edit entry button clicked:',
-                              item.id
-                            );
-                            onEditEntry(item);
-                          }}
-                          title={t('common.edit', 'Edit')}
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        {isFoodEntry && onCopyEntry && (
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="h-9 w-9 text-muted-foreground"
-                            onClick={() => onCopyEntry(item as FoodEntry)}
-                            title={t('mealCard.copyFood', 'Copy food')}
-                            aria-label={t('mealCard.copyFood', 'Copy food')}
-                          >
-                            <Copy className="h-4 w-4" />
-                          </Button>
-                        )}
-                        <ShareButton>
-                          {(close) => (
-                            <MealShare
-                              onClose={close}
-                              social={{
-                                kind: isFoodEntryMeal ? 'meal' : 'food',
-                                id: item.id,
-                                label: entryName ?? '',
-                              }}
-                              name={entryName ?? ''}
-                              subtitle={t(`common.${meal.type}`, meal.name)}
-                              nutrition={entryNutrition}
-                              items={
-                                isFoodEntryMeal
-                                  ? ((item as FoodEntryMeal).foods ?? []).map(
-                                      (food) => ({
-                                        name: food.food_name ?? '',
-                                        amount: `${food.quantity} ${food.unit}`,
-                                      })
-                                    )
-                                  : []
-                              }
-                            />
+                                return (
+                                  <span
+                                    key={nutrient}
+                                    className="inline-flex items-center gap-1 text-muted-foreground"
+                                  >
+                                    <span
+                                      className="h-1.5 w-1.5 shrink-0 rounded-full"
+                                      style={{
+                                        backgroundColor: metadata.chartColor,
+                                      }}
+                                      aria-hidden="true"
+                                    />
+                                    <span className="font-semibold text-foreground">
+                                      {displayValue}
+                                      {unitDisplay}
+                                    </span>
+                                    <span>{shortLabel}</span>
+                                  </span>
+                                );
+                              })}
+                            </div>
                           )}
-                        </ShareButton>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-9 w-9 text-muted-foreground"
-                          onClick={() => {
-                            debug(
-                              loggingLevel,
-                              'MealCard: Remove entry button clicked:',
-                              item.id
-                            );
-                            onRemoveEntry(
-                              item.id,
-                              isFoodEntryMeal ? 'foodEntryMeal' : 'foodEntry'
-                            );
-                          }}
-                          title={t('common.delete', 'Delete')}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+
+                          <div
+                            hidden={!!selection?.rows}
+                            className="mt-2 flex items-center gap-1 border-t border-border/50 pt-1.5"
+                          >
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                              onClick={() => {
+                                debug(
+                                  loggingLevel,
+                                  'MealCard: Edit entry button clicked:',
+                                  item.id
+                                );
+                                onEditEntry(item);
+                              }}
+                              title={t('common.edit', 'Edit')}
+                            >
+                              <Edit className="h-3.5 w-3.5" />
+                            </Button>
+                            {isFoodEntry && onCopyEntry && (
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                                onClick={() => onCopyEntry(item as FoodEntry)}
+                                title={t('mealCard.copyFood', 'Copy food')}
+                                aria-label={t('mealCard.copyFood', 'Copy food')}
+                              >
+                                <Copy className="h-3.5 w-3.5" />
+                              </Button>
+                            )}
+                            <ShareButton>
+                              {(close) => (
+                                <MealShare
+                                  onClose={close}
+                                  social={{
+                                    kind: isFoodEntryMeal ? 'meal' : 'food',
+                                    id: item.id,
+                                    label: entryName ?? '',
+                                  }}
+                                  name={entryName ?? ''}
+                                  subtitle={t(`common.${meal.type}`, meal.name)}
+                                  nutrition={entryNutrition}
+                                  items={
+                                    isFoodEntryMeal
+                                      ? (
+                                          (item as FoodEntryMeal).foods ?? []
+                                        ).map((food) => ({
+                                          name: food.food_name ?? '',
+                                          amount: `${food.quantity} ${food.unit}`,
+                                        }))
+                                      : []
+                                  }
+                                />
+                              )}
+                            </ShareButton>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                              onClick={() => {
+                                debug(
+                                  loggingLevel,
+                                  'MealCard: Remove entry button clicked:',
+                                  item.id
+                                );
+                                onRemoveEntry(
+                                  item.id,
+                                  isFoodEntryMeal
+                                    ? 'foodEntryMeal'
+                                    : 'foodEntry'
+                                );
+                              }}
+                              title={t('common.delete', 'Delete')}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   );

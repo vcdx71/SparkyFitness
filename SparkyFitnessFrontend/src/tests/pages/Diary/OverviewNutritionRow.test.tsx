@@ -250,6 +250,38 @@ describe('OverviewNutritionRow nutrient display preferences', () => {
     );
     expect(breakfastNutrients).toHaveTextContent('24.5g');
     expect(breakfastNutrients).toHaveTextContent('36g');
-    expect(screen.queryByText('540')).not.toBeInTheDocument();
+    expect(screen.queryByText(/540/)).not.toBeInTheDocument();
+  });
+
+  it('preserves the meal icon badge even when entries have food images', () => {
+    const breakfast = sampleMeals[0];
+    if (!breakfast) throw new Error('Expected breakfast fixture');
+    const mealsWithPhotos: OverviewMealRowItem[] = [
+      {
+        ...breakfast,
+        entries: [
+          {
+            ...sampleEntry,
+            images: ['https://example.com/milk.jpg'],
+          } as FoodEntry,
+        ],
+      },
+    ];
+
+    render(
+      <OverviewNutritionRow
+        selectedDate="2026-12-31"
+        dayTotals={baseDayTotals}
+        goals={baseGoals}
+        meals={mealsWithPhotos}
+        customNutrients={sampleCustomNutrients}
+        onOpenNutritionDetails={jest.fn()}
+        onOpenMeal={jest.fn()}
+      />
+    );
+
+    const iconBadge = screen.getByTestId('overview-meal-icon-breakfast');
+    expect(iconBadge).toHaveTextContent('☕');
+    expect(iconBadge.querySelector('img')).toBeNull();
   });
 });
