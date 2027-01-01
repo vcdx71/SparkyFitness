@@ -10098,17 +10098,30 @@
     "title": "Nutrient Display",
     "loading": "Loading nutrient display...",
     "loadFailed": "Failed to load nutrient display",
-    "description": "Choose which nutrients this app shows in each place, and their order. Dashboard and Diary have their own settings.",
+    "description": "Choose which nutrients to display in food, meal, and summary views, and their order.",
     "groupPicker": "Show in",
     "updateFailed": "Failed to update nutrient display.",
     "moveUp": "Move {{name}} up",
     "moveDown": "Move {{name}} down",
     "show": "Show {{name}}",
     "reset": "Reset to default",
+    "platforms": {
+      "desktop": "Desktop",
+      "mobile": "Mobile"
+    },
     "groups": {
+      "summary": "Summary",
       "quickInfo": "Quick Info",
       "foodDatabase": "Food Database",
+      "goal": "Goal",
       "reportTabular": "Report (Tabular)"
+    },
+    "groupDescriptions": {
+      "summary": "Controls nutrients shown in Overview and Dashboard summary cards.",
+      "quickInfo": "Controls nutrients shown for individual food entries and per-meal totals.",
+      "foodDatabase": "Controls nutrients shown in food, meal, and entry nutrition breakdowns.",
+      "goal": "Controls nutrients shown when editing daily nutrition goals.",
+      "reportTabular": "Controls nutrients shown in Nutrition Details and tabular reports."
     }
   },
   "equipmentHub": {

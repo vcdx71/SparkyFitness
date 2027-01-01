@@ -399,6 +399,22 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
                     iconColor={catOrange}
                   />
                 )}
+                {isConnected && (
+                  <SettingsRow
+                    icon="list"
+                    title={t('nutrientDisplay.title', {
+                      defaultValue: 'Nutrient Display',
+                    })}
+                    subtitle={t('foodSettings.nutrients.displaySubtitle', {
+                      defaultValue:
+                        'Choose and order the nutrients shown in each view',
+                    })}
+                    onPress={() =>
+                      navigation.navigate('NutrientDisplaySettings')
+                    }
+                    iconColor={catOrange}
+                  />
+                )}
                 {isConnected && fastingOn && (
                   <SettingsRow
                     icon="timer"

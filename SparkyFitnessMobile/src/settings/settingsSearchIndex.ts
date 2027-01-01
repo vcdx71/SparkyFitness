@@ -27,6 +27,7 @@ export type SettingsSearchRoute =
   | 'FeatureSettings'
   | 'CalorieSettings'
   | 'FoodSettings'
+  | 'NutrientDisplaySettings'
   | 'FastingSettings'
   | 'WorkoutSettings'
   | 'CycleSettings'
@@ -184,6 +185,17 @@ export function buildSettingsSearchIndex(
         defaultValue: 'target weight macros protein carbs fat',
       }),
       route: 'Goals',
+    },
+    a.connected && {
+      id: 'nutrientDisplayPage',
+      title: t('nutrientDisplay.title', {
+        defaultValue: 'Nutrient Display',
+      }),
+      path: t('settings.title', { defaultValue: 'Settings' }),
+      keywords: t('settings.search.keywords.nutrientDisplay', {
+        defaultValue: 'show hide order',
+      }),
+      route: 'NutrientDisplaySettings',
     },
     a.connected && {
       id: 'customMeasurements',

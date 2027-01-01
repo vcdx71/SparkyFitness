@@ -6,10 +6,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import { useCSSVariable } from 'uniwind';
+import { NON_GOAL_NUTRIENT_KEYS, SALT_NUTRIENT_KEY } from '@workspace/shared';
 
 import { useActiveWorkoutBarPadding } from '../components/ActiveWorkoutBar';
-import BottomSheetPicker from '../components/BottomSheetPicker';
 import Icon from '../components/Icon';
+import SegmentedControl from '../components/SegmentedControl';
 import StatusView from '../components/StatusView';
 import Switch from '../components/ui/Switch';
 import { useCustomNutrients } from '../hooks/useCustomNutrients';
@@ -29,22 +30,17 @@ import type { RootStackScreenProps } from '../types/navigation';
 type NutrientDisplaySettingsScreenProps =
   RootStackScreenProps<'NutrientDisplaySettings'>;
 
-const MOBILE_PLATFORM = 'mobile';
+type DisplayPlatform = 'desktop' | 'mobile';
 
-/**
- * View groups shared with web that this app reads: `quick_info` drives the
- * nutrient list on a diary food entry (`FoodEntryViewScreen`), `food_database` drives the
- * nutrient list on food, meal and entry detail screens (`FoodNutrientBreakdown`)
- * and `report_tabular` drives Nutrition Details. `summary` (Dashboard) and
- * `diary` have their own screens. `goal` and `report_chart` have
- * no mobile surface yet, so they are not offered; add one here only together
- * with the screen that reads it.
- */
 const VIEW_GROUP_IDS = [
-  'food_database',
+  'summary',
   'quick_info',
+  'food_database',
+  'goal',
   'report_tabular',
 ] as const;
+
+type ViewGroupId = (typeof VIEW_GROUP_IDS)[number];
 
 /** Built-in nutrients offerable in a view group, in default order. Mirrors web. */
 const BASE_NUTRIENTS = [
@@ -80,6 +76,18 @@ function buildOrderedList(visible: string[], all: string[]): string[] {
   return [...shown, ...all.filter((n) => !shownSet.has(n))];
 }
 
+function nutrientsForGroup(group: ViewGroupId, all: string[]): string[] {
+  if (group === 'goal') {
+    return all.filter(
+      (n) => !(NON_GOAL_NUTRIENT_KEYS as readonly string[]).includes(n)
+    );
+  }
+  if (group === 'summary') {
+    return all.flatMap((n) => (n === 'sodium' ? [n, SALT_NUTRIENT_KEY] : [n]));
+  }
+  return all;
+}
+
 const NutrientDisplaySettingsScreen: React.FC<
   NutrientDisplaySettingsScreenProps
 > = () => {
@@ -93,30 +101,57 @@ const NutrientDisplaySettingsScreen: React.FC<
   const { customNutrients } = useCustomNutrients({ enabled: isConnected });
   const { preferences, isLoading, isError, refetch } =
     useNutrientDisplayPreferences({ enabled: isConnected });
-  const [viewGroup, setViewGroup] = useState<string>(VIEW_GROUP_IDS[0]);
+  const [platform, setPlatform] = useState<DisplayPlatform>('mobile');
+  const [viewGroup, setViewGroup] = useState<ViewGroupId>('summary');
 
-  const groupLabels: Record<(typeof VIEW_GROUP_IDS)[number], string> = {
+  const groupLabels: Record<ViewGroupId, string> = {
+    summary: t('nutrientDisplay.groups.summary', {
+      defaultValue: 'Summary',
+    }),
     quick_info: t('nutrientDisplay.groups.quickInfo', {
       defaultValue: 'Quick Info',
     }),
     food_database: t('nutrientDisplay.groups.foodDatabase', {
       defaultValue: 'Food Database',
     }),
+    goal: t('nutrientDisplay.groups.goal', {
+      defaultValue: 'Goal',
+    }),
     report_tabular: t('nutrientDisplay.groups.reportTabular', {
       defaultValue: 'Report (Tabular)',
     }),
   };
-  const groupOptions = VIEW_GROUP_IDS.map((id) => ({
-    value: id as string,
-    label: groupLabels[id],
-  }));
+
+  const groupDescriptions: Record<ViewGroupId, string> = {
+    summary: t('nutrientDisplay.groupDescriptions.summary', {
+      defaultValue:
+        'Controls nutrients shown in Overview and Dashboard summary cards.',
+    }),
+    quick_info: t('nutrientDisplay.groupDescriptions.quickInfo', {
+      defaultValue:
+        'Controls nutrients shown for individual food entries and per-meal totals.',
+    }),
+    food_database: t('nutrientDisplay.groupDescriptions.foodDatabase', {
+      defaultValue:
+        'Controls nutrients shown in food, meal, and entry nutrition breakdowns.',
+    }),
+    goal: t('nutrientDisplay.groupDescriptions.goal', {
+      defaultValue:
+        'Controls nutrients shown when editing daily nutrition goals.',
+    }),
+    report_tabular: t('nutrientDisplay.groupDescriptions.reportTabular', {
+      defaultValue:
+        'Controls nutrients shown in Nutrition Details and tabular reports.',
+    }),
+  };
 
   const allNutrients = useMemo(() => {
-    return [...BASE_NUTRIENTS, ...customNutrients.map((n) => n.name)];
-  }, [customNutrients]);
+    const base = [...BASE_NUTRIENTS, ...customNutrients.map((n) => n.name)];
+    return nutrientsForGroup(viewGroup, base);
+  }, [customNutrients, viewGroup]);
 
   const savedRow = preferences.find(
-    (p) => p.view_group === viewGroup && p.platform === MOBILE_PLATFORM
+    (p) => p.view_group === viewGroup && p.platform === platform
   );
   const visible = useMemo(() => savedRow?.visible_nutrients ?? [], [savedRow]);
   const ordered = useMemo(
@@ -126,15 +161,15 @@ const NutrientDisplaySettingsScreen: React.FC<
   const visibleSet = new Set(visible);
 
   const setCache = useCallback(
-    (group: string, nutrients: string[]) => {
+    (group: string, targetPlatform: DisplayPlatform, nutrients: string[]) => {
       queryClient.setQueryData<NutrientDisplayPreference[]>(
         nutrientDisplayPreferencesQueryKey,
         (old = []) =>
           old.some(
-            (p) => p.view_group === group && p.platform === MOBILE_PLATFORM
+            (p) => p.view_group === group && p.platform === targetPlatform
           )
             ? old.map((p) =>
-                p.view_group === group && p.platform === MOBILE_PLATFORM
+                p.view_group === group && p.platform === targetPlatform
                   ? { ...p, visible_nutrients: nutrients }
                   : p
               )
@@ -142,7 +177,7 @@ const NutrientDisplaySettingsScreen: React.FC<
                 ...old,
                 {
                   view_group: group,
-                  platform: MOBILE_PLATFORM,
+                  platform: targetPlatform,
                   visible_nutrients: nutrients,
                 },
               ]
@@ -163,19 +198,21 @@ const NutrientDisplaySettingsScreen: React.FC<
   const saveMutation = useMutation({
     mutationFn: ({
       group,
+      targetPlatform,
       nutrients,
     }: {
       group: string;
+      targetPlatform: DisplayPlatform;
       nutrients: string[];
-    }) => updateNutrientDisplayPreference(group, MOBILE_PLATFORM, nutrients),
-    onMutate: async ({ group, nutrients }) => {
+    }) => updateNutrientDisplayPreference(group, targetPlatform, nutrients),
+    onMutate: async ({ group, targetPlatform, nutrients }) => {
       await queryClient.cancelQueries({
         queryKey: nutrientDisplayPreferencesQueryKey,
       });
       const previous = queryClient.getQueryData<NutrientDisplayPreference[]>(
         nutrientDisplayPreferencesQueryKey
       );
-      setCache(group, nutrients);
+      setCache(group, targetPlatform, nutrients);
       return { previous };
     },
     onError: (_err, _vars, context) => {
@@ -194,8 +231,13 @@ const NutrientDisplaySettingsScreen: React.FC<
   });
 
   const resetMutation = useMutation({
-    mutationFn: (group: string) =>
-      resetNutrientDisplayPreference(group, MOBILE_PLATFORM),
+    mutationFn: ({
+      group,
+      targetPlatform,
+    }: {
+      group: string;
+      targetPlatform: DisplayPlatform;
+    }) => resetNutrientDisplayPreference(group, targetPlatform),
     onError: showError,
     onSettled: () =>
       queryClient.invalidateQueries({
@@ -224,7 +266,11 @@ const NutrientDisplaySettingsScreen: React.FC<
       ? [...visible, nutrient]
       : visible.filter((n) => n !== nutrient);
     runExclusive(() =>
-      saveMutation.mutateAsync({ group: viewGroup, nutrients: next })
+      saveMutation.mutateAsync({
+        group: viewGroup,
+        targetPlatform: platform,
+        nutrients: next,
+      })
     );
   };
 
@@ -235,14 +281,22 @@ const NutrientDisplaySettingsScreen: React.FC<
     const next = [...visible];
     [next[index], next[target]] = [next[target]!, next[index]!];
     runExclusive(() =>
-      saveMutation.mutateAsync({ group: viewGroup, nutrients: next })
+      saveMutation.mutateAsync({
+        group: viewGroup,
+        targetPlatform: platform,
+        nutrients: next,
+      })
     );
   };
 
-  const labelFor = (key: string) =>
-    customNutrients.some((n) => n.name === key)
+  const labelFor = (key: string) => {
+    if (key === SALT_NUTRIENT_KEY) {
+      return t('nutrients.salt', { defaultValue: 'Salt' });
+    }
+    return customNutrients.some((n) => n.name === key)
       ? key
       : getNutrientLabel(t, key);
+  };
 
   const header = useScreenHeader({
     title: t('nutrientDisplay.title', { defaultValue: 'Nutrient Display' }),
@@ -287,22 +341,74 @@ const NutrientDisplaySettingsScreen: React.FC<
         <Text className="text-text-secondary text-sm mb-3">
           {t('nutrientDisplay.description', {
             defaultValue:
-              'Choose which nutrients this app shows in each place, and their order. Dashboard and Diary have their own settings.',
+              'Choose which nutrients to display in food, meal, and summary views, and their order.',
           })}
         </Text>
+
         <NotSearchable reason="the page itself is the search entry">
-          <BottomSheetPicker
-            value={viewGroup}
-            options={groupOptions}
-            onSelect={setViewGroup}
-            title={t('nutrientDisplay.groupPicker', {
-              defaultValue: 'Show in',
-            })}
-            containerStyle={{ marginBottom: 12 }}
-          />
+          <View className="mb-3">
+            <SegmentedControl
+              segments={[
+                {
+                  key: 'desktop',
+                  label: t('nutrientDisplay.platforms.desktop', {
+                    defaultValue: 'Desktop',
+                  }),
+                },
+                {
+                  key: 'mobile',
+                  label: t('nutrientDisplay.platforms.mobile', {
+                    defaultValue: 'Mobile',
+                  }),
+                },
+              ]}
+              activeKey={platform}
+              onSelect={(key) => setPlatform(key as DisplayPlatform)}
+            />
+          </View>
         </NotSearchable>
+
         <NotSearchable reason="the page itself is the search entry">
-          <View className="bg-surface rounded-xl shadow-sm mb-4">
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 8, paddingBottom: 4 }}
+            className="mb-2"
+          >
+            {VIEW_GROUP_IDS.map((groupId) => {
+              const active = viewGroup === groupId;
+              return (
+                <Pressable
+                  key={groupId}
+                  testID={`view-group-${groupId}`}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => setViewGroup(groupId)}
+                  className={`px-3.5 py-2 rounded-full border ${
+                    active
+                      ? 'bg-accent-fill border-accent-fill'
+                      : 'bg-surface border-border-subtle'
+                  }`}
+                >
+                  <Text
+                    className={`text-sm font-semibold ${
+                      active ? 'text-on-accent' : 'text-text-secondary'
+                    }`}
+                  >
+                    {groupLabels[groupId]}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </NotSearchable>
+
+        <Text className="text-text-muted text-xs mb-3">
+          {groupDescriptions[viewGroup]}
+        </Text>
+
+        <NotSearchable reason="the page itself is the search entry">
+          <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden shadow-sm mb-4">
             {ordered.map((nutrient, i) => {
               const isVisible = visibleSet.has(nutrient);
               const visibleIndex = visible.indexOf(nutrient);
@@ -310,7 +416,7 @@ const NutrientDisplaySettingsScreen: React.FC<
                 <View
                   key={nutrient}
                   testID={`nutrient-row-${nutrient}`}
-                  className={`flex-row items-center px-3 py-2 ${
+                  className={`flex-row items-center px-3.5 py-2.5 ${
                     i < ordered.length - 1
                       ? 'border-b border-border-subtle'
                       : ''
@@ -372,11 +478,17 @@ const NutrientDisplaySettingsScreen: React.FC<
             })}
           </View>
         </NotSearchable>
+
         <Pressable
           testID="reset-nutrient-display"
           accessibilityRole="button"
           onPress={() =>
-            runExclusive(() => resetMutation.mutateAsync(viewGroup))
+            runExclusive(() =>
+              resetMutation.mutateAsync({
+                group: viewGroup,
+                targetPlatform: platform,
+              })
+            )
           }
           disabled={resetMutation.isPending || saveMutation.isPending}
           className="items-center py-3"

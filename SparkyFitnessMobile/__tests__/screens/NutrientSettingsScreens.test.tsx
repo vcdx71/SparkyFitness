@@ -139,9 +139,14 @@ describe('NutrientDisplaySettingsScreen', () => {
   beforeEach(() => {
     (fetchNutrientDisplayPreferences as jest.Mock).mockResolvedValue([
       {
-        view_group: 'food_database',
+        view_group: 'summary',
         platform: 'mobile',
         visible_nutrients: ['protein', 'carbs'],
+      },
+      {
+        view_group: 'quick_info',
+        platform: 'desktop',
+        visible_nutrients: ['calories', 'fat'],
       },
     ]);
     (updateNutrientDisplayPreference as jest.Mock).mockResolvedValue({});
@@ -157,7 +162,7 @@ describe('NutrientDisplaySettingsScreen', () => {
 
     await waitFor(() =>
       expect(updateNutrientDisplayPreference).toHaveBeenCalledWith(
-        'food_database',
+        'summary',
         'mobile',
         ['protein', 'carbs', 'fat']
       )
@@ -173,9 +178,27 @@ describe('NutrientDisplaySettingsScreen', () => {
 
     await waitFor(() =>
       expect(updateNutrientDisplayPreference).toHaveBeenCalledWith(
-        'food_database',
+        'summary',
         'mobile',
         ['carbs', 'protein']
+      )
+    );
+  });
+
+  test('switches platform and view group to update desktop quick_info', async () => {
+    const { findByText, findByTestId, findByLabelText } = renderWithProviders(
+      <NutrientDisplaySettingsScreen {...({ navigation: {} } as never)} />
+    );
+
+    fireEvent.press(await findByText('Desktop'));
+    fireEvent.press(await findByTestId('view-group-quick_info'));
+    fireEvent(await findByLabelText('Show Protein'), 'valueChange', true);
+
+    await waitFor(() =>
+      expect(updateNutrientDisplayPreference).toHaveBeenCalledWith(
+        'quick_info',
+        'desktop',
+        ['calories', 'fat', 'protein']
       )
     );
   });
@@ -189,7 +212,7 @@ describe('NutrientDisplaySettingsScreen', () => {
 
     await waitFor(() =>
       expect(resetNutrientDisplayPreference).toHaveBeenCalledWith(
-        'food_database',
+        'summary',
         'mobile'
       )
     );
