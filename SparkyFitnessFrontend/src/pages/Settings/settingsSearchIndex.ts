@@ -304,8 +304,16 @@ export function buildSettingsSearchIndex(
         t('settings.appearance.navLayout', 'Desktop navigation layout'),
       ],
       [
+        'appearance-mobile-nav-label',
+        t('settings.appearance.mobileNavStyle', 'Mobile navigation style'),
+      ],
+      [
         'appearance-streak-badge-label',
         t('settings.appearance.streakBadge', 'Logging streak badge'),
+      ],
+      [
+        'appearance-floating-sparky-label',
+        t('settings.appearance.floatingSparky', 'Floating Sparky button'),
       ],
       [
         'appearance-hover-effects',
@@ -317,7 +325,7 @@ export function buildSettingsSearchIndex(
     ],
     t(
       'settings.search.keywords.appearance',
-      'theme, dark mode, light mode, colors, custom color, hex, accent, background, solid, gradient, sidebar, top bar, navigation, preset, carbon, charcoal, streak, badge'
+      'theme, dark mode, light mode, colors, custom color, hex, accent, background, solid, gradient, sidebar, top bar, navigation, mobile navigation, floating dock, classic bar, top drawer, sparky button, floating sparky, preset, carbon, charcoal, streak, badge'
     )
   );
   add(

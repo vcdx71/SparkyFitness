@@ -331,7 +331,9 @@ const DraggableChatbotButton: React.FC = () => {
 
   // While the chat panel is open it provides its own header controls (minimize
   // / close), so hide the floating launcher to avoid overlapping the panel.
-  if (!showButton || isChatOpen) {
+  // On mobile viewports (< md), the Sparky AI button is docked cleanly with
+  // the bottom navigation bar in MobileFloatingDock (matching the mobile app).
+  if (isMobile || !showButton || isChatOpen) {
     return null;
   }
 

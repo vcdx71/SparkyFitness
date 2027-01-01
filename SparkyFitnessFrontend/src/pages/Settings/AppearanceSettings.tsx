@@ -20,6 +20,7 @@ import {
 import {
   normalizeCustomAccentHex,
   type WebBackgroundStyle,
+  type WebMobileNavStyle,
   type WebNavLayout,
   type WebStreakBadgeMode,
   type WebThemeMode,
@@ -49,6 +50,8 @@ export const AppearanceSettings = () => {
     setCustomAccentColor,
     setBackgroundStyle,
     setNavLayout,
+    setMobileNavStyle,
+    setMobileFloatingSparky,
     setReducedEffects,
     setStreakBadge,
     resetAppearance,
@@ -175,6 +178,24 @@ export const AppearanceSettings = () => {
     },
   ];
 
+  const mobileNavStyles: {
+    id: WebMobileNavStyle;
+    label: string;
+  }[] = [
+    {
+      id: 'floating',
+      label: t('settings.appearance.mobileNavStyles.floating', 'Floating dock'),
+    },
+    {
+      id: 'classic',
+      label: t('settings.appearance.mobileNavStyles.classic', 'Classic bar'),
+    },
+    {
+      id: 'drawer',
+      label: t('settings.appearance.mobileNavStyles.drawer', 'Top drawer'),
+    },
+  ];
+
   const layouts: {
     id: WebNavLayout;
     label: string;
@@ -216,7 +237,7 @@ export const AppearanceSettings = () => {
         className="flex items-center gap-2 p-4 hover:no-underline"
         description={t(
           'settings.appearance.description',
-          'Customize color theme, accent color, and desktop navigation layout'
+          'Customize color theme, accent color, desktop and mobile navigation, and the Sparky button'
         )}
       >
         <Palette className="h-5 w-5" />
@@ -585,6 +606,49 @@ export const AppearanceSettings = () => {
           </div>
         </div>
 
+        {/* Mobile Navigation Style */}
+        <div className="space-y-2 border-t pt-4">
+          <div className="space-y-0.5">
+            <Label
+              id="appearance-mobile-nav-label"
+              className="text-xs uppercase tracking-wider text-muted-foreground"
+            >
+              {t(
+                'settings.appearance.mobileNavStyle',
+                'Mobile navigation style'
+              )}
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              {t(
+                'settings.appearance.mobileNavStyleHint',
+                'Floating dock keeps tabs, menu, and quick log within one-handed thumb reach. Classic bar uses a full-width bottom bar, and Top drawer moves navigation to the top.'
+              )}
+            </p>
+          </div>
+          <div
+            role="group"
+            aria-labelledby="appearance-mobile-nav-label"
+            className="flex flex-wrap gap-2"
+          >
+            {mobileNavStyles.map((option) => {
+              const active = appearance.mobileNavStyle === option.id;
+              return (
+                <Button
+                  key={option.id}
+                  type="button"
+                  size="sm"
+                  variant={active ? 'default' : 'outline'}
+                  disabled={isActingOnBehalf}
+                  onClick={() => setMobileNavStyle(option.id)}
+                  className="rounded-full px-4"
+                >
+                  {option.label}
+                </Button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Logging Streak Badge Visibility */}
         <div className="space-y-2 border-t pt-4">
           <div className="space-y-0.5">
@@ -624,6 +688,53 @@ export const AppearanceSettings = () => {
                 </Button>
               );
             })}
+          </div>
+        </div>
+
+        {/* Floating Sparky Button (Mobile) */}
+        <div className="space-y-2 border-t pt-4">
+          <div className="space-y-0.5">
+            <Label
+              id="appearance-floating-sparky-label"
+              className="text-xs uppercase tracking-wider text-muted-foreground"
+            >
+              {t(
+                'settings.appearance.floatingSparky',
+                'Floating Sparky button'
+              )}
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              {t(
+                'settings.appearance.floatingSparkyHint',
+                'Float the Sparky AI chat button at the bottom of the screen on mobile for one-handed access.'
+              )}
+            </p>
+          </div>
+          <div
+            role="group"
+            aria-labelledby="appearance-floating-sparky-label"
+            className="flex flex-wrap gap-2"
+          >
+            <Button
+              type="button"
+              size="sm"
+              variant={appearance.mobileFloatingSparky ? 'default' : 'outline'}
+              disabled={isActingOnBehalf}
+              onClick={() => setMobileFloatingSparky(true)}
+              className="rounded-full px-4"
+            >
+              {t('settings.appearance.floatingSparkyModes.show', 'Show')}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={!appearance.mobileFloatingSparky ? 'default' : 'outline'}
+              disabled={isActingOnBehalf}
+              onClick={() => setMobileFloatingSparky(false)}
+              className="rounded-full px-4"
+            >
+              {t('settings.appearance.floatingSparkyModes.hide', 'Hide')}
+            </Button>
           </div>
         </div>
 

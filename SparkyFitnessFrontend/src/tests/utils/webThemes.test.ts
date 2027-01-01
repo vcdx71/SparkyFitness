@@ -39,6 +39,8 @@ describe('web appearance and themes', () => {
     expect(
       parseWebAppearance({
         navLayout: 'topbar',
+        mobileNavStyle: 'classic',
+        mobileFloatingSparky: false,
         themeMode: 'dark',
         themePreset: 'unknown-future-preset',
         themeAccent: 'violet',
@@ -49,6 +51,8 @@ describe('web appearance and themes', () => {
       })
     ).toEqual({
       navLayout: 'topbar',
+      mobileNavStyle: 'classic',
+      mobileFloatingSparky: false,
       themeMode: 'dark',
       themePreset: DEFAULT_WEB_APPEARANCE.themePreset,
       themeAccent: 'violet',
@@ -59,6 +63,8 @@ describe('web appearance and themes', () => {
     });
     const sanitized = parseWebAppearance({
       navLayout: 'sidebar',
+      mobileNavStyle: 'invalid-style',
+      mobileFloatingSparky: 'nope',
       themeMode: 'light',
       themePreset: 'compass',
       themeAccent: 'ember',
@@ -67,6 +73,8 @@ describe('web appearance and themes', () => {
       reducedEffects: false,
       streakBadge: 'invalid',
     });
+    expect(sanitized.mobileNavStyle).toBe('floating');
+    expect(sanitized.mobileFloatingSparky).toBe(true);
     expect(sanitized.customAccentColor).toBeNull();
     expect(sanitized.backgroundStyle).toBe('ambient');
     expect(sanitized.streakBadge).toBe('desktop');

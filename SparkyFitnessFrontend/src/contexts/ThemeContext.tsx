@@ -11,6 +11,7 @@ import {
   normalizeCustomAccentHex,
   type WebAppearance,
   type WebBackgroundStyle,
+  type WebMobileNavStyle,
   type WebNavLayout,
   type WebStreakBadgeMode,
   type WebThemeAccent,
@@ -42,6 +43,8 @@ interface ThemeContextType {
   ) => void;
   resetAppearance: () => void;
   setNavLayout: (navLayout: WebNavLayout) => void;
+  setMobileNavStyle: (mobileNavStyle: WebMobileNavStyle) => void;
+  setMobileFloatingSparky: (mobileFloatingSparky: boolean) => void;
   setThemeMode: (mode: WebThemeMode) => void;
   setThemePreset: (preset: WebThemePreset) => void;
   setThemeAccent: (accent: WebThemeAccent) => void;
@@ -214,6 +217,17 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     [updateAppearance]
   );
 
+  const setMobileNavStyle = useCallback(
+    (mobileNavStyle: WebMobileNavStyle) => updateAppearance({ mobileNavStyle }),
+    [updateAppearance]
+  );
+
+  const setMobileFloatingSparky = useCallback(
+    (mobileFloatingSparky: boolean) =>
+      updateAppearance({ mobileFloatingSparky }),
+    [updateAppearance]
+  );
+
   const setThemeMode = useCallback(
     (themeMode: WebThemeMode) => {
       const current = appearanceRef.current;
@@ -304,6 +318,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
       updateAppearance,
       resetAppearance,
       setNavLayout,
+      setMobileNavStyle,
+      setMobileFloatingSparky,
       setThemeMode,
       setThemePreset,
       setThemeAccent,
@@ -322,6 +338,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
       updateAppearance,
       resetAppearance,
       setNavLayout,
+      setMobileNavStyle,
+      setMobileFloatingSparky,
       setThemeMode,
       setThemePreset,
       setThemeAccent,

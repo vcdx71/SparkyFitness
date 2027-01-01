@@ -12,6 +12,7 @@ import {
   Pill, // Used for Medications
   Shield,
   Plus,
+  Menu,
   Droplet,
   Dumbbell,
   Coffee, // Used for Breakfast
@@ -51,9 +52,15 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/hooks/useAuth';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
+import { useChatbotVisibility } from '@/contexts/ChatbotVisibilityContext';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useActiveAIService } from '@/hooks/AI/useAIServiceSettings';
+import {
+  useCoachesAvailable,
+  useCoachUnread,
+} from '@/hooks/Coaches/useCoaches';
 import { useMealTypes } from '@/hooks/Diary/useMealTypes';
 import { useCurrentVersionQuery } from '@/hooks/useGeneralQueries';
 import { useCycleSettings } from '@/hooks/useCycle';
@@ -114,6 +121,30 @@ const MainLayout: React.FC<MainLayoutProps> = ({
   } = usePreferences();
   const { appearance, setNavLayout } = useTheme();
   const useSidebarShell = appearance.navLayout !== 'topbar';
+  const mobileNavStyle = appearance.mobileNavStyle;
+  const isTopDrawerMobile = mobileNavStyle === 'drawer';
+  const { toggleChat, isChatOpen, openCoachChat } = useChatbotVisibility();
+  const { data: activeAiService } = useActiveAIService(!!user);
+  const coachesAvailable = useCoachesAvailable();
+  const { data: coachUnread } = useCoachUnread();
+  const sparkyAvailable =
+    Boolean(activeAiService && Object.keys(activeAiService).length > 0) ||
+    coachesAvailable;
+  const sparkyUnreadCount = coachesAvailable ? (coachUnread?.total ?? 0) : 0;
+  const newestUnreadCoachId = coachesAvailable
+    ? [...(coachUnread?.by_coach ?? [])].sort((a, b) =>
+        b.latest_at.localeCompare(a.latest_at)
+      )[0]?.coach_id
+    : undefined;
+  const handleOpenSparkyChat = useCallback(() => {
+    if (!isChatOpen && newestUnreadCoachId) {
+      openCoachChat(newestUnreadCoachId);
+    } else {
+      toggleChat();
+    }
+  }, [isChatOpen, newestUnreadCoachId, openCoachChat, toggleChat]);
+  const showMobileFloatingSparky =
+    sparkyAvailable && appearance.mobileFloatingSparky && !isChatOpen;
   debug(loggingLevel, 'MainLayout: Component rendered.');
 
   const { data: appVersion } = useCurrentVersionQuery();
@@ -578,21 +609,33 @@ const MainLayout: React.FC<MainLayoutProps> = ({
   const sharedOverlays = (
     <>
       <MobileFloatingDock
+        style={mobileNavStyle}
         primaryTabs={mobilePrimaryTabs}
         isActive={checkPathActive}
         onNavigate={handleNavigatePath}
         onOpenMenu={() => setDrawerOpenedAtPath(location.pathname)}
         isMenuOpen={isMobileDrawerOpen}
         quickLogActions={mobileQuickLogActions}
+        floatingSparky={
+          showMobileFloatingSparky
+            ? {
+                onPress: handleOpenSparkyChat,
+                unreadCount: sparkyUnreadCount,
+              }
+            : null
+        }
         activePathname={location.pathname}
       />
 
       <MobileNavDrawer
         open={isMobileDrawerOpen}
         onClose={() => setDrawerOpenedAtPath(null)}
+        variant={isTopDrawerMobile ? 'drawer' : 'sheet'}
         sections={sidebarSections}
         footerItems={sidebarFooterItems}
         streak={appearance.streakBadge === 'all' ? streakCard : null}
+        onAskSparky={sparkyAvailable ? handleOpenSparkyChat : undefined}
+        sparkyUnreadCount={sparkyUnreadCount}
         isActive={checkPathActive}
         onNavigate={handleNavigatePath}
         appVersion={appVersion?.version}
@@ -641,6 +684,17 @@ const MainLayout: React.FC<MainLayoutProps> = ({
             )}
           >
             <div className="flex min-w-0 items-center gap-2">
+              {isTopDrawerMobile && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9 shrink-0 md:hidden"
+                  onClick={() => setDrawerOpenedAtPath(location.pathname)}
+                  aria-label={t('nav.allSections', 'All sections')}
+                >
+                  <Menu className="h-5 w-5" />
+                </Button>
+              )}
               <button
                 type="button"
                 onClick={() => navigate('/')}
@@ -689,7 +743,12 @@ const MainLayout: React.FC<MainLayoutProps> = ({
                     <Button
                       size="sm"
                       aria-label={t('nav.quickLog', 'Quick Log')}
-                      className="hidden md:inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-primary via-primary to-primary/80 px-4 text-xs sm:text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-95 hover:shadow"
+                      className={cn(
+                        'h-9 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-primary via-primary to-primary/80 px-4 text-xs sm:text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-95 hover:shadow',
+                        isTopDrawerMobile
+                          ? 'inline-flex'
+                          : 'hidden md:inline-flex'
+                      )}
                     >
                       <Plus className="h-4 w-4 stroke-[2.25]" />
                       <span>{t('nav.logShort', 'Log')}</span>
@@ -775,7 +834,12 @@ const MainLayout: React.FC<MainLayoutProps> = ({
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-[1440px] flex-1 px-2.5 py-4 pb-28 sm:px-6 sm:py-6 md:pb-8">
+          <main
+            className={cn(
+              'mx-auto w-full max-w-[1440px] flex-1 px-2.5 py-4 sm:px-6 sm:py-6 md:pb-8',
+              isTopDrawerMobile ? 'pb-20' : 'pb-32'
+            )}
+          >
             <AccountNoticeBanner showRequests={!isActingOnBehalf} />
             {/* Don't mount a disallowed page while the redirect effect runs, or it
                 fires requests the active profile isn't permitted to make. */}
@@ -796,6 +860,17 @@ const MainLayout: React.FC<MainLayoutProps> = ({
       <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8">
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center gap-1">
+            {isTopDrawerMobile && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-9 w-9 shrink-0 md:hidden"
+                onClick={() => setDrawerOpenedAtPath(location.pathname)}
+                aria-label={t('nav.allSections', 'All sections')}
+              >
+                <Menu className="h-5 w-5" />
+              </Button>
+            )}
             <img
               src="/images/SparkyFitness.webp"
               alt={t('mainLayout.sparkyFitnessLogo', 'SparkyFitness Logo')}
@@ -913,7 +988,12 @@ const MainLayout: React.FC<MainLayoutProps> = ({
 
       {sharedOverlays}
 
-      <footer className="text-center text-muted-foreground text-sm py-4 pb-28 md:pb-4">
+      <footer
+        className={cn(
+          'text-center text-muted-foreground text-sm py-4 md:pb-4',
+          isTopDrawerMobile ? 'pb-20' : 'pb-32'
+        )}
+      >
         {isMobile ? (
           <div className="flex flex-col items-center gap-2 mb-2">
             <div className="flex flex-wrap justify-center gap-2">

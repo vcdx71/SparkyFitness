@@ -1352,7 +1352,8 @@
     "streakEmptyHint": "Log a meal, drink, or workout to start.",
     "quickLog": "Quick Log",
     "logShort": "Log",
-    "menuShort": "Menu"
+    "menuShort": "Menu",
+    "askSparky": "Ask Sparky"
   },
   "nutrition": {
     "calories": "Calories",
@@ -4474,7 +4475,7 @@
         "tokenStats": "cost",
         "messageTimestamps": "date, time, clock, coach",
         "sourceRanking": "measurement priority, duplicate, preferred source",
-        "appearance": "theme, dark mode, light mode, colors, custom color, hex, accent, background, solid, gradient, sidebar, top bar, navigation, preset, carbon, charcoal, streak, badge"
+        "appearance": "theme, dark mode, light mode, colors, custom color, hex, accent, background, solid, gradient, sidebar, top bar, navigation, mobile navigation, floating dock, classic bar, top drawer, sparky button, floating sparky, preset, carbon, charcoal, streak, badge"
       },
       "placeholder": "Search settings",
       "clear": "Clear search",
@@ -4608,7 +4609,7 @@
     },
     "appearance": {
       "title": "Appearance & Navigation",
-      "description": "Customize color theme, accent color, and desktop navigation layout",
+      "description": "Customize color theme, accent color, desktop and mobile navigation, and the Sparky button",
       "actingOnBehalf": "Appearance settings belong to your signed-in account and stay personal while viewing another profile.",
       "colorMode": "Color mode",
       "switchToLight": "Switch to light mode",
@@ -4674,12 +4675,25 @@
         "topbar": "Classic Top Bar",
         "topbarDesc": "Original horizontal tab bar"
       },
+      "mobileNavStyle": "Mobile navigation style",
+      "mobileNavStyleHint": "Floating dock keeps tabs, menu, and quick log within one-handed thumb reach. Classic bar uses a full-width bottom bar, and Top drawer moves navigation to the top.",
+      "mobileNavStyles": {
+        "floating": "Floating dock",
+        "classic": "Classic bar",
+        "drawer": "Top drawer"
+      },
       "streakBadge": "Logging streak badge",
       "streakBadgeHint": "Show your current logging streak card in the navigation sidebar or mobile menu.",
       "streakModes": {
         "desktop": "Desktop only",
         "all": "Desktop & mobile",
         "off": "Hidden"
+      },
+      "floatingSparky": "Floating Sparky button",
+      "floatingSparkyHint": "Float the Sparky AI chat button at the bottom of the screen on mobile for one-handed access.",
+      "floatingSparkyModes": {
+        "show": "Show",
+        "hide": "Hide"
       },
       "hoverEffects": "Subtle card hover glow & micro-animations",
       "hoverEffectsHint": "Automatically turns off when your system prefers reduced motion.",

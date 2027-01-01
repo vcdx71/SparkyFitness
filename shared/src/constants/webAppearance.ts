@@ -11,6 +11,9 @@ export const WEB_APPEARANCE_PAGE_KEY = 'web-appearance';
 export const WEB_NAV_LAYOUTS = ['sidebar', 'collapsed', 'topbar'] as const;
 export type WebNavLayout = (typeof WEB_NAV_LAYOUTS)[number];
 
+export const WEB_MOBILE_NAV_STYLES = ['floating', 'classic', 'drawer'] as const;
+export type WebMobileNavStyle = (typeof WEB_MOBILE_NAV_STYLES)[number];
+
 export const WEB_THEME_MODES = ['light', 'dark', 'system'] as const;
 export type WebThemeMode = (typeof WEB_THEME_MODES)[number];
 
@@ -56,6 +59,8 @@ export type WebStreakBadgeMode = (typeof WEB_STREAK_BADGE_MODES)[number];
 
 export const webAppearanceSchema = z.object({
   navLayout: z.enum(WEB_NAV_LAYOUTS),
+  mobileNavStyle: z.enum(WEB_MOBILE_NAV_STYLES).default('floating'),
+  mobileFloatingSparky: z.boolean().default(true),
   themeMode: z.enum(WEB_THEME_MODES),
   themePreset: z.enum(WEB_THEME_PRESETS),
   themeAccent: z.enum(WEB_THEME_ACCENTS),
@@ -73,6 +78,8 @@ export type WebAppearance = z.infer<typeof webAppearanceSchema>;
 
 export const DEFAULT_WEB_APPEARANCE: WebAppearance = {
   navLayout: 'sidebar',
+  mobileNavStyle: 'floating',
+  mobileFloatingSparky: true,
   themeMode: 'system',
   themePreset: 'compass',
   themeAccent: 'ember',
@@ -101,6 +108,8 @@ export function parseWebAppearance(
   }
   const raw = value as Record<string, unknown>;
   const navLayout = raw['navLayout'];
+  const mobileNavStyle = raw['mobileNavStyle'];
+  const mobileFloatingSparky = raw['mobileFloatingSparky'];
   const themeMode = raw['themeMode'];
   const themePreset = raw['themePreset'];
   const themeAccent = raw['themeAccent'];
@@ -118,6 +127,13 @@ export function parseWebAppearance(
     navLayout: isMember(WEB_NAV_LAYOUTS, navLayout)
       ? navLayout
       : fallback.navLayout,
+    mobileNavStyle: isMember(WEB_MOBILE_NAV_STYLES, mobileNavStyle)
+      ? mobileNavStyle
+      : fallback.mobileNavStyle,
+    mobileFloatingSparky:
+      typeof mobileFloatingSparky === 'boolean'
+        ? mobileFloatingSparky
+        : fallback.mobileFloatingSparky,
     themeMode: isMember(WEB_THEME_MODES, themeMode)
       ? themeMode
       : fallback.themeMode,
