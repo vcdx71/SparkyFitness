@@ -1351,7 +1351,8 @@
     "streakSince": "Logged something every day since {{date}}.",
     "streakEmptyHint": "Log a meal, drink, or workout to start.",
     "quickLog": "Quick Log",
-    "logShort": "Log"
+    "logShort": "Log",
+    "menuShort": "Menu"
   },
   "nutrition": {
     "calories": "Calories",
@@ -5908,6 +5909,7 @@
       "unitOver": "{{unit}} over",
       "unitLeft": "{{unit}} left",
       "gramsLeft": "{{g}}g left",
+      "amountLeft": "{{value}}{{unit}} left",
       "eaten": "Eaten",
       "budget": "Budget",
       "foodDiaryEyebrow": "Food Diary",

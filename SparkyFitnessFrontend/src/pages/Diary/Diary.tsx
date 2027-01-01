@@ -642,6 +642,7 @@ const Diary = () => {
         name,
         type: mealTypeObj.name,
         calories: totals.calories,
+        totals,
         entries: meal.entries,
       };
     });
@@ -688,6 +689,7 @@ const Diary = () => {
             calorieBalance={summaryData?.calorieBalance}
             calorieBudget={calorieBudget}
             meals={overviewMealRows}
+            customNutrients={customNutrients}
             onOpenNutritionDetails={() => setIsNutritionDetailsOpen(true)}
             onOpenMeal={(mealId, openSearch) => {
               const target = visibleMealTypes.find((m) => m.id === mealId);

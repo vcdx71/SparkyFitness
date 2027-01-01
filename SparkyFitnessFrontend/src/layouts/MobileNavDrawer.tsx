@@ -1,7 +1,16 @@
 import type React from 'react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, Flame, Heart, Languages, Star, X } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronRight,
+  Flame,
+  Gift,
+  Heart,
+  Languages,
+  Star,
+  X,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { NavEntry, NavSection, SidebarStreakInfo } from './SidebarNav';
 
@@ -18,6 +27,14 @@ interface MobileNavDrawerProps {
   onShowNewReleaseDialog: () => void;
   showSponsorButton?: boolean;
 }
+
+const SECTION_ICON_TONE: Record<string, string> = {
+  daily: 'bg-primary/15 text-primary',
+  library: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+  health: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+  progress: 'bg-violet-500/15 text-violet-600 dark:text-violet-400',
+  shared: 'bg-primary/15 text-primary',
+};
 
 export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
   open,
@@ -58,131 +75,145 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
       aria-label={t('nav.allSections', 'All sections')}
     >
       <div
-        className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="fixed inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col border-r border-sidebar-border bg-card shadow-2xl">
-        <div className="flex h-[58px] shrink-0 items-center justify-between border-b border-sidebar-border px-4">
+      <div className="fixed inset-x-0 bottom-0 flex max-h-[84vh] flex-col rounded-t-3xl border-t border-border/80 bg-card shadow-2xl pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex justify-center pt-2.5 pb-1">
+          <span
+            className="h-1 w-10 rounded-full bg-border"
+            aria-hidden="true"
+          />
+        </div>
+
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/60 px-4 pb-3 pt-1">
           <button
             type="button"
             onClick={() => go('/')}
-            className="flex items-center gap-2.5 text-left"
+            className="flex min-w-0 items-center gap-2.5 text-left"
           >
-            <img
-              src="/images/SparkyFitness.webp"
-              alt={t('mainLayout.sparkyFitnessLogo', 'SparkyFitness Logo')}
-              width={28}
-              height={34}
-              className="h-8 w-7 object-contain"
-            />
-            <span className="text-base font-bold tracking-tight text-foreground">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/15">
+              <img
+                src="/images/SparkyFitness.webp"
+                alt={t('mainLayout.sparkyFitnessLogo', 'SparkyFitness Logo')}
+                width={22}
+                height={26}
+                className="h-6 w-5 object-contain"
+              />
+            </span>
+            <span className="truncate text-base font-bold tracking-tight text-foreground">
               SparkyFitness
             </span>
           </button>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t('common.close', 'Close')}
-            className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
+
+          <div className="flex shrink-0 items-center gap-2">
+            {streak && streak.current > 0 && (
+              <button
+                type="button"
+                onClick={() => go(streak.targetPath)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary tabular-nums transition-colors hover:bg-primary/15"
+              >
+                <Flame className="h-3.5 w-3.5 shrink-0" />
+                <span>
+                  {t('nav.streakDays', '{{count}} days', {
+                    count: streak.current,
+                  })}
+                </span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t('common.close', 'Close')}
+              className="grid h-8 w-8 place-items-center rounded-full bg-muted/70 text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
-        <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-3">
-          {sections.map((section) => (
-            <div key={section.id}>
-              <p className="mb-1 px-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                {section.label}
-              </p>
-              <ul className="space-y-0.5">
-                {section.items.map((item) => {
-                  const Icon = item.icon;
-                  const active = isActive(item.value);
-                  return (
-                    <li key={item.value}>
+        <nav className="flex-1 space-y-4 overflow-y-auto px-4 py-3.5">
+          {sections.map((section) => {
+            const toneClass =
+              SECTION_ICON_TONE[section.id] ?? 'bg-primary/15 text-primary';
+            return (
+              <div key={section.id}>
+                <p className="mb-2 px-1 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                  {section.label}
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {section.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = isActive(item.value);
+                    return (
                       <button
+                        key={item.value}
                         type="button"
                         onClick={() => go(item.value)}
                         aria-current={active ? 'page' : undefined}
                         className={cn(
-                          'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+                          'flex items-center gap-2.5 rounded-2xl border px-3 py-3 text-left text-sm transition-colors active:scale-[0.99]',
                           active
-                            ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-sm font-semibold'
-                            : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
+                            ? 'border-primary/45 bg-primary/10 font-semibold text-primary'
+                            : 'border-border/80 bg-muted/30 font-medium text-foreground hover:bg-muted/60'
                         )}
                       >
-                        <Icon className="h-[18px] w-[18px] shrink-0" />
+                        <span
+                          className={cn(
+                            'grid h-8 w-8 shrink-0 place-items-center rounded-full',
+                            active
+                              ? 'bg-primary text-primary-foreground'
+                              : toneClass
+                          )}
+                        >
+                          <Icon className="h-4 w-4" />
+                        </span>
                         <span className="truncate">{item.label}</span>
                       </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </nav>
-
-        <div className="shrink-0 space-y-1 border-t border-sidebar-border px-3 py-3">
-          {streak && (
-            <button
-              type="button"
-              onClick={() => go(streak.targetPath)}
-              className="mb-2 block w-full rounded-2xl bg-foreground px-3.5 py-3 text-left text-background shadow-sm transition-all hover:opacity-95 dark:border dark:border-primary/30 dark:bg-card dark:bg-gradient-to-br dark:from-primary/18 dark:via-card dark:to-card dark:text-foreground"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium opacity-75">
-                  {t('nav.currentStreakLabel', 'Current streak')}
-                </span>
-                <Flame className="h-3.5 w-3.5 shrink-0 text-amber-400 dark:text-primary" />
+                    );
+                  })}
+                </div>
               </div>
-              <p className="mt-1 text-2xl font-bold leading-none tracking-tight tabular-nums">
-                {t('nav.streakDays', '{{count}} days', {
-                  count: streak.current,
-                })}
-              </p>
-              <p className="mt-1.5 text-[11px] leading-snug opacity-75">
-                {streak.current > 0 && streak.sinceLabel
-                  ? t(
-                      'nav.streakSince',
-                      'Logged something every day since {{date}}.',
-                      { date: streak.sinceLabel }
-                    )
-                  : t(
-                      'nav.streakEmptyHint',
-                      'Log a meal, drink, or workout to start.'
-                    )}
-              </p>
-            </button>
-          )}
-          {footerItems.map((item) => {
-            const Icon = item.icon;
-            const active = isActive(item.value);
-            return (
-              <button
-                key={item.value}
-                type="button"
-                onClick={() => go(item.value)}
-                aria-current={active ? 'page' : undefined}
-                className={cn(
-                  'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
-                  active
-                    ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-sm font-semibold'
-                    : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
-                )}
-              >
-                <Icon className="h-[18px] w-[18px] shrink-0" />
-                <span className="truncate">{item.label}</span>
-              </button>
             );
           })}
+        </nav>
 
-          <div className="space-y-1.5 px-2 pt-2 text-xs text-muted-foreground">
-            <div className="flex items-center gap-1.5 whitespace-nowrap">
+        <div className="shrink-0 space-y-2 border-t border-border/60 px-4 pt-3 pb-1">
+          {footerItems.length > 0 && (
+            <div className="space-y-1.5">
+              {footerItems.map((item) => {
+                const Icon = item.icon;
+                const active = isActive(item.value);
+                return (
+                  <button
+                    key={item.value}
+                    type="button"
+                    onClick={() => go(item.value)}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn(
+                      'flex w-full items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-sm transition-colors',
+                      active
+                        ? 'border-primary/45 bg-primary/10 font-semibold text-primary'
+                        : 'border-border/80 bg-muted/35 font-medium text-foreground hover:bg-muted/65'
+                    )}
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <Icon className="h-[18px] w-[18px] shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="flex items-center justify-between gap-2 px-1 pt-1 text-xs text-muted-foreground">
+            <div className="flex items-center gap-1">
               <button
                 type="button"
-                className="hover:text-foreground hover:underline"
+                className="font-medium hover:text-foreground hover:underline"
                 onClick={() => {
                   onClose();
                   onShowAboutDialog();
@@ -190,26 +221,13 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
               >
                 v{appVersion ?? '—'}
               </button>
-              <span aria-hidden="true">·</span>
-              <button
-                type="button"
-                className="hover:text-foreground hover:underline"
-                onClick={() => {
-                  onClose();
-                  onShowNewReleaseDialog();
-                }}
-              >
-                {t('release.whatsNew', "What's New")}
-              </button>
-            </div>
-            <div className="flex items-center gap-1">
               <a
                 href="https://codewithcj.github.io/SparkyFitness/"
                 target="_blank"
                 rel="noopener noreferrer"
                 title={t('layout.docs', 'Docs')}
                 aria-label={t('layout.docs', 'Docs')}
-                className="grid h-7 w-7 place-items-center rounded-md hover:bg-accent hover:text-foreground"
+                className="ml-1 grid h-7 w-7 place-items-center rounded-md hover:bg-accent hover:text-foreground"
               >
                 <BookOpen className="h-3.5 w-3.5" />
               </a>
@@ -246,6 +264,17 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                 </a>
               )}
             </div>
+            <button
+              type="button"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-muted/40 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+              onClick={() => {
+                onClose();
+                onShowNewReleaseDialog();
+              }}
+            >
+              <Gift className="h-3.5 w-3.5 text-muted-foreground" />
+              <span>{t('release.whatsNew', "What's New")}</span>
+            </button>
           </div>
         </div>
       </div>

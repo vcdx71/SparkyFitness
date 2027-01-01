@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 const BUTTON_SIZE = 56; // 14 * 4 = 56px (w-14)
 const MINIMIZED_SIZE = 24;
 const EDGE_MARGIN = 16;
+const MOBILE_DOCK_CLEARANCE = 76; // Stacks cleanly above the 56px floating + button
 const STORAGE_KEY = 'chatbot_button_state';
 const MINIMIZE_THRESHOLD = 20; // How close to edge before auto-minimizing on drag
 
@@ -30,7 +31,12 @@ const DraggableChatbotButton: React.FC = () => {
   const { toggleChat, isChatOpen, openCoachChat } = useChatbotVisibility();
   const { user } = useAuth();
   const [buttonState, setButtonState] = useState<ButtonState>(() => {
-    const defaultY = window.innerHeight - BUTTON_SIZE - EDGE_MARGIN;
+    const mobileViewport =
+      typeof window !== 'undefined' && window.innerWidth < 768;
+    const bottomMargin = mobileViewport
+      ? EDGE_MARGIN + MOBILE_DOCK_CLEARANCE
+      : EDGE_MARGIN;
+    const defaultY = window.innerHeight - BUTTON_SIZE - bottomMargin;
 
     const defaultState: ButtonState = {
       y: defaultY,
@@ -42,7 +48,7 @@ const DraggableChatbotButton: React.FC = () => {
     if (saved) {
       try {
         const parsed = JSON.parse(saved) as ButtonState;
-        const maxY = window.innerHeight - BUTTON_SIZE - EDGE_MARGIN;
+        const maxY = window.innerHeight - BUTTON_SIZE - bottomMargin;
         return {
           ...parsed,
           y: Math.min(Math.max(EDGE_MARGIN, parsed.y), maxY),
@@ -95,26 +101,32 @@ const DraggableChatbotButton: React.FC = () => {
     };
   }, [buttonState, isDragging, dragPosition]);
 
-  // Calculate max Y position within viewport
-  const getMaxY = useCallback((minimized: boolean) => {
-    const size = minimized ? MINIMIZED_SIZE : BUTTON_SIZE;
-    return window.innerHeight - size - EDGE_MARGIN;
-  }, []);
+  // Calculate max Y position within viewport (reserving bottom clearance above
+  // the mobile floating dock + button on narrow screens)
+  const getMaxY = useCallback(
+    (minimized: boolean) => {
+      const size = minimized ? MINIMIZED_SIZE : BUTTON_SIZE;
+      const bottomMargin = isMobile
+        ? EDGE_MARGIN + MOBILE_DOCK_CLEARANCE
+        : EDGE_MARGIN;
+      return window.innerHeight - size - bottomMargin;
+    },
+    [isMobile]
+  );
 
-  // Handle window resize
+  // Handle window resize and viewport mode switches
   useEffect(() => {
-    const handleResize = () => {
+    const clampToViewport = () => {
       setButtonState((prev: ButtonState) => {
         const maxY = getMaxY(prev.minimized);
-        return {
-          ...prev,
-          y: Math.min(Math.max(EDGE_MARGIN, prev.y), maxY),
-        };
+        const clamped = Math.min(Math.max(EDGE_MARGIN, prev.y), maxY);
+        return clamped === prev.y ? prev : { ...prev, y: clamped };
       });
     };
 
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    clampToViewport();
+    window.addEventListener('resize', clampToViewport);
+    return () => window.removeEventListener('resize', clampToViewport);
   }, [getMaxY]);
 
   // AI Provider check

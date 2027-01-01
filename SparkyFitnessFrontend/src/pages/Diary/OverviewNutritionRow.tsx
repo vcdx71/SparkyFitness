@@ -1,18 +1,30 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { History, Plus, Utensils, UtensilsCrossed } from 'lucide-react';
-import { NUTRIENT_DISPLAY_MODES, toDisplayCarbs } from '@workspace/shared';
+import {
+  NUTRIENT_DISPLAY_MODES,
+  SALT_NUTRIENT_KEY,
+  sodiumMgToSaltGrams,
+  toDisplayCarbs,
+} from '@workspace/shared';
 import { Button } from '@/components/ui/button';
 import { usePreferences } from '@/contexts/PreferencesContext';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useFoodLoggingPreferences } from '@/hooks/Settings/useFoodLoggingPreferences';
 import { useCopyAllFoodEntriesFromYesterdayMutation } from '@/hooks/Diary/useFoodEntries';
+import { DEFAULT_NUTRIENTS } from '@/constants/nutrients';
 import { getEnergyUnitString } from '@/utils/nutritionCalculations';
-import { getNetCarbsValue } from '@/utils/nutrientUtils';
+import {
+  formatNutrientValue,
+  getNetCarbsValue,
+  getNutrientMetadata,
+} from '@/utils/nutrientUtils';
 import { diaryEntryImages, usableFoodImages } from '@/utils/foodImages';
 import type { DayTotals } from './NutritionSummaryCard';
 import type { ExpandedGoals } from '@/types/goals';
 import type { FoodEntry } from '@/types/food';
-import type { FoodEntryMeal } from '@/types/meal';
+import type { FoodEntryMeal, MealTotals } from '@/types/meal';
+import type { UserCustomNutrient } from '@/types/customNutrient';
 import { cn } from '@/lib/utils';
 
 export interface OverviewMealRowItem {
@@ -20,6 +32,7 @@ export interface OverviewMealRowItem {
   name: string;
   type: string;
   calories: number;
+  totals: MealTotals;
   entries: Array<FoodEntry | FoodEntryMeal>;
 }
 
@@ -35,9 +48,44 @@ interface OverviewNutritionRowProps {
   };
   calorieBudget?: number;
   meals: OverviewMealRowItem[];
+  customNutrients?: UserCustomNutrient[];
   onOpenNutritionDetails: () => void;
   onOpenMeal: (mealId: string, openSearch?: boolean) => void;
 }
+
+const DEFAULT_SUMMARY_BAR_KEYS = ['protein', 'carbs', 'fat', 'dietary_fiber'];
+
+const BASE_SUMMABLE_NUTRIENTS = new Set<string>([
+  'calories',
+  'protein',
+  'carbs',
+  'fat',
+  'dietary_fiber',
+  'sugars',
+  'sodium',
+  'cholesterol',
+  'saturated_fat',
+  'monounsaturated_fat',
+  'polyunsaturated_fat',
+  'trans_fat',
+  'potassium',
+  'vitamin_a',
+  'vitamin_c',
+  'iron',
+  'calcium',
+  'caffeine_mg',
+  'water_ml',
+  'alcohol_g',
+  'added_sugars',
+  SALT_NUTRIENT_KEY,
+]);
+
+const SUMMARY_BAR_CLASSES: Record<string, string> = {
+  protein: 'bg-primary',
+  carbs: 'bg-amber-500',
+  fat: 'bg-violet-500',
+  dietary_fiber: 'bg-emerald-500',
+};
 
 const MEAL_EMOJI: Record<string, string> = {
   breakfast: '☕',
@@ -63,6 +111,40 @@ const mealEntryImages = (item: FoodEntry | FoodEntryMeal): string[] => {
     : usableFoodImages(loggedMeal.meal_images);
 };
 
+const formatCompactNutrient = (
+  key: string,
+  value: number,
+  customNutrients: UserCustomNutrient[]
+): string => {
+  const formatted = formatNutrientValue(key, value, customNutrients);
+  return formatted.includes('.') ? formatted.replace(/\.?0+$/, '') : formatted;
+};
+
+const getMealNutrientValue = (
+  key: string,
+  totals: MealTotals,
+  effectiveNetCarbs: boolean
+): number => {
+  if (key === SALT_NUTRIENT_KEY) {
+    return sodiumMgToSaltGrams(totals.sodium) ?? 0;
+  }
+  const raw = totals[key as keyof MealTotals];
+  const numeric =
+    typeof raw === 'number'
+      ? raw
+      : typeof raw === 'string'
+        ? parseFloat(raw) || 0
+        : (totals.custom_nutrients?.[key] ?? 0);
+  if (key === 'carbs' && effectiveNetCarbs) {
+    return toDisplayCarbs(
+      numeric,
+      Number(totals.dietary_fiber ?? 0),
+      'excluding_fiber'
+    );
+  }
+  return numeric;
+};
+
 const OverviewNutritionRow = ({
   selectedDate,
   dayTotals,
@@ -70,11 +152,19 @@ const OverviewNutritionRow = ({
   calorieBalance,
   calorieBudget,
   meals,
+  customNutrients = [],
   onOpenNutritionDetails,
   onOpenMeal,
 }: OverviewNutritionRowProps) => {
   const { t } = useTranslation();
-  const { energyUnit, convertEnergy, showNetCarbs } = usePreferences();
+  const {
+    energyUnit,
+    convertEnergy,
+    showNetCarbs,
+    nutrientDisplayPreferences,
+  } = usePreferences();
+  const isMobile = useIsMobile();
+  const platform = isMobile ? 'mobile' : 'desktop';
   const { nutrientDisplayMode, setNutrientDisplayMode, carbDisplayBasis } =
     useFoodLoggingPreferences();
   const {
@@ -137,59 +227,119 @@ const OverviewNutritionRow = ({
         ? t('diary.overview.unitOver', '{{unit}} over', { unit: unitLabel })
         : t('diary.overview.unitLeft', '{{unit}} left', { unit: unitLabel });
 
+  const summaryPreferences =
+    nutrientDisplayPreferences.find(
+      (p) => p.view_group === 'summary' && p.platform === platform
+    ) ||
+    nutrientDisplayPreferences.find(
+      (p) => p.view_group === 'summary' && p.platform === 'desktop'
+    );
+
+  const quickInfoPreferences =
+    nutrientDisplayPreferences.find(
+      (p) => p.view_group === 'quick_info' && p.platform === platform
+    ) ||
+    nutrientDisplayPreferences.find(
+      (p) => p.view_group === 'quick_info' && p.platform === 'desktop'
+    );
+
+  const visibleSummaryNutrients = useMemo(() => {
+    const keys = summaryPreferences
+      ? summaryPreferences.visible_nutrients
+      : DEFAULT_SUMMARY_BAR_KEYS;
+    return keys.filter((key) => key !== 'calories');
+  }, [summaryPreferences]);
+
+  const visibleMealNutrients = useMemo(() => {
+    const rawKeys = quickInfoPreferences
+      ? quickInfoPreferences.visible_nutrients
+      : DEFAULT_NUTRIENTS;
+    const customNames = new Set(customNutrients.map((cn) => cn.name));
+    return rawKeys.filter(
+      (key) => BASE_SUMMABLE_NUTRIENTS.has(key) || customNames.has(key)
+    );
+  }, [quickInfoPreferences, customNutrients]);
+
+  const showMealCalories = visibleMealNutrients.includes('calories');
+  const extraMealNutrients = useMemo(
+    () => visibleMealNutrients.filter((key) => key !== 'calories'),
+    [visibleMealNutrients]
+  );
+
   const macros = useMemo(() => {
-    const carbsValue = effectiveNetCarbs
-      ? getNetCarbsValue(dayTotals.carbs, dayTotals.dietary_fiber)
-      : toDisplayCarbs(dayTotals.carbs, dayTotals.dietary_fiber, 'total');
+    return visibleSummaryNutrients.map((key) => {
+      const isSalt = key === SALT_NUTRIENT_KEY;
+      const metadata = getNutrientMetadata(key, customNutrients);
+      const rawValue = isSalt
+        ? (sodiumMgToSaltGrams(dayTotals.sodium) ?? 0)
+        : ((dayTotals[key as keyof DayTotals] as number | undefined) ??
+          dayTotals.custom_nutrients?.[key] ??
+          0);
+      const value =
+        key === 'carbs' && effectiveNetCarbs
+          ? getNetCarbsValue(dayTotals.carbs, dayTotals.dietary_fiber)
+          : Number(rawValue) || 0;
 
-    const raw = [
-      {
-        key: 'protein',
-        label: t('nutrition.protein', 'Protein'),
-        value: dayTotals.protein ?? 0,
-        goal: goals.protein ?? 0,
-        barClass: 'bg-primary',
-      },
-      {
-        key: 'carbs',
-        label: effectiveNetCarbs
+      const rawGoal = isSalt
+        ? sodiumMgToSaltGrams(goals.sodium)
+        : goals[key as keyof ExpandedGoals];
+      const baseGoal =
+        typeof rawGoal === 'number'
+          ? rawGoal
+          : (goals.custom_nutrients?.[key] ?? 0);
+      const goal =
+        key === 'carbs' && effectiveNetCarbs
+          ? toDisplayCarbs(
+              baseGoal,
+              goals.dietary_fiber ?? 0,
+              'excluding_fiber'
+            )
+          : baseGoal;
+
+      const label =
+        key === 'carbs' && effectiveNetCarbs
           ? t('nutrition.netCarbs', 'Net Carbs')
-          : t('nutrition.carbs', 'Carbs'),
-        value: carbsValue ?? 0,
-        goal: goals.carbs ?? 0,
-        barClass: 'bg-amber-500',
-      },
-      {
-        key: 'fat',
-        label: t('nutrition.fat', 'Fat'),
-        value: dayTotals.fat ?? 0,
-        goal: goals.fat ?? 0,
-        barClass: 'bg-violet-500',
-      },
-      {
-        key: 'fiber',
-        label: t('nutrition.fiber', 'Fiber'),
-        value: dayTotals.dietary_fiber ?? 0,
-        goal: goals.dietary_fiber ?? 0,
-        barClass: 'bg-emerald-500',
-      },
-    ];
-
-    return raw.map((m) => {
+          : t(metadata.label, metadata.defaultLabel);
+      const unit = metadata.unit;
       const pct =
-        m.goal > 0 ? Math.min(100, Math.round((m.value / m.goal) * 100)) : 0;
-      const eatenR = Math.round(m.value);
-      const goalR = Math.round(m.goal);
-      const leftR = Math.max(0, Math.round(m.goal - m.value));
+        goal > 0 ? Math.min(100, Math.round((value / goal) * 100)) : 0;
+
+      const eatenText = formatCompactNutrient(key, value, customNutrients);
+      const goalText = formatCompactNutrient(key, goal, customNutrients);
+      const leftText = formatCompactNutrient(
+        key,
+        Math.max(0, goal - value),
+        customNutrients
+      );
+
       const summary =
-        nutrientDisplayMode === 'remaining' && goalR > 0
-          ? t('diary.overview.gramsLeft', '{{g}}g left', { g: leftR })
-          : nutrientDisplayMode === 'both' && goalR > 0
-            ? `${eatenR} / ${goalR}g`
-            : `${eatenR}g`;
-      return { ...m, pct, summary };
+        nutrientDisplayMode === 'remaining' && goal > 0
+          ? t('diary.overview.amountLeft', '{{value}}{{unit}} left', {
+              value: leftText,
+              unit,
+            })
+          : nutrientDisplayMode === 'both' && goal > 0
+            ? `${eatenText} / ${goalText}${unit}`
+            : `${eatenText}${unit}`;
+
+      return {
+        key,
+        label,
+        pct,
+        summary,
+        barClass: SUMMARY_BAR_CLASSES[key],
+        barColor: SUMMARY_BAR_CLASSES[key] ? undefined : metadata.chartColor,
+      };
     });
-  }, [dayTotals, goals, effectiveNetCarbs, nutrientDisplayMode, t]);
+  }, [
+    visibleSummaryNutrients,
+    customNutrients,
+    dayTotals,
+    goals,
+    effectiveNetCarbs,
+    nutrientDisplayMode,
+    t,
+  ]);
 
   const macroCalSplit = useMemo(() => {
     const pCal = (dayTotals.protein ?? 0) * 4;
@@ -296,7 +446,7 @@ const OverviewNutritionRow = ({
               </div>
             </button>
 
-            {/* Eaten / Exercise / Budget + 4 Macro Bars */}
+            {/* Eaten / Exercise / Budget + Configured Summary Nutrient Bars */}
             <div className="w-full min-w-0 flex-1 space-y-4">
               <div className="grid grid-cols-3 gap-2">
                 <div>
@@ -325,29 +475,39 @@ const OverviewNutritionRow = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-x-5 gap-y-3">
-                {macros.map((m) => (
-                  <div key={m.key} className="min-w-0 space-y-1.5">
-                    <div className="flex items-baseline justify-between gap-1 text-xs">
-                      <span className="truncate font-medium text-muted-foreground">
-                        {m.label}
-                      </span>
-                      <span className="shrink-0 font-semibold tabular-nums text-foreground">
-                        {m.summary}
-                      </span>
+              {macros.length > 0 && (
+                <div
+                  data-testid="overview-summary-nutrients"
+                  className="grid grid-cols-2 gap-x-5 gap-y-3"
+                >
+                  {macros.map((m) => (
+                    <div key={m.key} className="min-w-0 space-y-1.5">
+                      <div className="flex items-baseline justify-between gap-1 text-xs">
+                        <span className="truncate font-medium text-muted-foreground">
+                          {m.label}
+                        </span>
+                        <span className="shrink-0 font-semibold tabular-nums text-foreground">
+                          {m.summary}
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                        <div
+                          className={cn(
+                            'h-full rounded-full transition-[width] duration-300',
+                            m.barClass
+                          )}
+                          style={{
+                            width: `${m.pct}%`,
+                            ...(m.barColor
+                              ? { backgroundColor: m.barColor }
+                              : {}),
+                          }}
+                        />
+                      </div>
                     </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                      <div
-                        className={cn(
-                          'h-full rounded-full transition-[width] duration-300',
-                          m.barClass
-                        )}
-                        style={{ width: `${m.pct}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -414,11 +574,45 @@ const OverviewNutritionRow = ({
                 .filter(Boolean)
                 .join(', ');
               const kcalDisplay = Math.round(
-                convertEnergy(meal.calories, 'kcal', energyUnit)
+                convertEnergy(
+                  meal.totals?.calories ?? meal.calories,
+                  'kcal',
+                  energyUnit
+                )
               );
               const emoji =
                 MEAL_EMOJI[meal.type.toLowerCase()] ??
                 MEAL_EMOJI[meal.name.toLowerCase()];
+
+              const mealNutrientItems =
+                meal.entries.length > 0 && extraMealNutrients.length > 0
+                  ? extraMealNutrients.map((key) => {
+                      const metadata = getNutrientMetadata(
+                        key,
+                        customNutrients
+                      );
+                      const value = getMealNutrientValue(
+                        key,
+                        meal.totals,
+                        effectiveNetCarbs
+                      );
+                      const label =
+                        key === 'carbs' && effectiveNetCarbs
+                          ? t('nutrition.netCarbs', 'Net Carbs')
+                          : t(metadata.label, metadata.defaultLabel);
+                      return {
+                        key,
+                        label,
+                        value: formatCompactNutrient(
+                          key,
+                          value,
+                          customNutrients
+                        ),
+                        unit: metadata.unit,
+                        colorClass: metadata.color,
+                      };
+                    })
+                  : [];
 
               return (
                 <div
@@ -472,16 +666,39 @@ const OverviewNutritionRow = ({
                             'Nothing logged yet — tap to add'
                           )}
                       </p>
+                      {mealNutrientItems.length > 0 && (
+                        <div
+                          data-testid={`overview-meal-nutrients-${meal.id}`}
+                          className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] tabular-nums"
+                        >
+                          {mealNutrientItems.map((item) => (
+                            <span
+                              key={item.key}
+                              className="inline-flex items-baseline gap-1 text-muted-foreground"
+                            >
+                              <span>{item.label}</span>
+                              <span
+                                className={cn('font-semibold', item.colorClass)}
+                              >
+                                {item.value}
+                                {item.unit}
+                              </span>
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
-                    <div className="shrink-0 text-right tabular-nums">
-                      <span className="text-sm font-bold text-foreground">
-                        {kcalDisplay.toLocaleString()}
-                      </span>{' '}
-                      <span className="text-xs text-muted-foreground">
-                        {unitLabel}
-                      </span>
-                    </div>
+                    {showMealCalories && (
+                      <div className="shrink-0 text-right tabular-nums">
+                        <span className="text-sm font-bold text-foreground">
+                          {kcalDisplay.toLocaleString()}
+                        </span>{' '}
+                        <span className="text-xs text-muted-foreground">
+                          {unitLabel}
+                        </span>
+                      </div>
+                    )}
                   </button>
 
                   <Button

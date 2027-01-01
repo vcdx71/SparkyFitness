@@ -473,6 +473,16 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
     0,
     4
   );
+  const quickInfoRow =
+    nutrientPrefs.find(
+      (p) => p.view_group === 'quick_info' && p.platform === 'mobile'
+    ) ??
+    nutrientPrefs.find(
+      (p) => p.view_group === 'quick_info' && p.platform === 'desktop'
+    );
+  const mealQuickInfoNutrients = quickInfoRow
+    ? quickInfoRow.visible_nutrients
+    : ['calories', 'protein', 'carbs', 'fat'];
   // Manual-only custom entries for the Diary tiles: health-synced entries are
   // filtered here (before presentation) so MeasurementsSummary never receives
   // them; the component itself re-filters defensively too. Entries of a
@@ -816,6 +826,8 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
       allMealTypes,
       goals: summary?.goals,
       calorieGoal: summary?.calorieGoal,
+      quickInfoNutrients: mealQuickInfoNutrients,
+      customNutrients,
       onAddFood: () =>
         navigation.navigate('FoodSearch', { date: selectedDate }),
       onAdjustServing: (entry: FoodEntry) =>

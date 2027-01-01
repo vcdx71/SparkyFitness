@@ -12,7 +12,6 @@ import {
   Pill, // Used for Medications
   Shield,
   Plus,
-  Menu,
   Droplet,
   Dumbbell,
   Coffee, // Used for Breakfast
@@ -32,6 +31,10 @@ import AddComp from '@/layouts/AddComp';
 import { addDays, todayInZone } from '@workspace/shared';
 import { SidebarNav, type NavEntry, type NavSection } from './SidebarNav';
 import { MobileNavDrawer } from './MobileNavDrawer';
+import {
+  MobileFloatingDock,
+  type MobileQuickLogAction,
+} from './MobileFloatingDock';
 import ThemeToggle from '@/components/ThemeToggle';
 import GlobalSyncButton from '@/components/GlobalSyncButton';
 import ProfileSwitcher from '@/components/ProfileSwitcher';
@@ -490,8 +493,100 @@ const MainLayout: React.FC<MainLayoutProps> = ({
     [navigate]
   );
 
+  const mobilePrimaryTabs: NavEntry[] = useMemo(() => {
+    const priorityPaths = [
+      '/',
+      '/foods',
+      '/reports',
+      '/checkin',
+      '/exercises',
+      '/medications',
+      '/journal',
+    ];
+    const byPath = new Map(availableTabs.map((tab) => [tab.value, tab]));
+    const picked: NavEntry[] = [];
+    for (const path of priorityPaths) {
+      const tab = byPath.get(path);
+      if (tab && picked.length < 3) picked.push(tab);
+    }
+    for (const tab of availableTabs) {
+      if (
+        picked.length < 3 &&
+        tab.value !== '/settings' &&
+        tab.value !== '/admin' &&
+        !picked.some((p) => p.value === tab.value)
+      ) {
+        picked.push(tab);
+      }
+    }
+    return picked;
+  }, [availableTabs]);
+
+  const mobileQuickLogActions: MobileQuickLogAction[] = useMemo(() => {
+    const actions: MobileQuickLogAction[] = [];
+    if (!isActingOnBehalf || hasWritePermission('diary')) {
+      actions.push(
+        {
+          id: 'food',
+          label: t('nav.foodLog', 'Food Log'),
+          icon: Salad,
+          toneClass: 'bg-primary/15 text-primary',
+          onSelect: () => setIsMealTypeSelectOpen(true),
+        },
+        {
+          id: 'water',
+          label: t('diary.waterIntake', 'Water Intake'),
+          icon: Droplet,
+          toneClass: 'bg-sky-500/15 text-sky-600 dark:text-sky-400',
+          onSelect: () =>
+            navigate('/', { state: { openOverviewDialog: 'water' } }),
+        },
+        {
+          id: 'exercise',
+          label: t('diary.exercise', 'Exercise'),
+          icon: Dumbbell,
+          toneClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+          onSelect: () =>
+            navigate('/', { state: { openOverviewDialog: 'exercise' } }),
+        }
+      );
+    }
+    if (!isActingOnBehalf || hasWritePermission('checkin')) {
+      actions.push({
+        id: 'checkin',
+        label: t('nav.checkin', 'Check-In'),
+        icon: Activity,
+        toneClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+        onSelect: () => navigate('/checkin'),
+      });
+    }
+    if (
+      (!isActingOnBehalf || hasWritePermission('can_manage_medications')) &&
+      isFeatureOn('medications')
+    ) {
+      actions.push({
+        id: 'medications',
+        label: t('nav.medications', 'Medications'),
+        icon: Pill,
+        toneClass: 'bg-violet-500/15 text-violet-600 dark:text-violet-400',
+        onSelect: () => navigate('/medications'),
+      });
+    }
+    return actions;
+  }, [isActingOnBehalf, hasWritePermission, isFeatureOn, navigate, t]);
+
   const sharedOverlays = (
     <>
+      <MobileFloatingDock
+        primaryTabs={mobilePrimaryTabs}
+        isActive={checkPathActive}
+        onNavigate={handleNavigatePath}
+        onOpenMenu={() => setDrawerOpenedAtPath(location.pathname)}
+        isMenuOpen={isMobileDrawerOpen}
+        quickLogActions={mobileQuickLogActions}
+        activePathname={location.pathname}
+      />
+
       <MobileNavDrawer
         open={isMobileDrawerOpen}
         onClose={() => setDrawerOpenedAtPath(null)}
@@ -546,15 +641,6 @@ const MainLayout: React.FC<MainLayoutProps> = ({
             )}
           >
             <div className="flex min-w-0 items-center gap-2">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 shrink-0 md:hidden"
-                onClick={() => setDrawerOpenedAtPath(location.pathname)}
-                aria-label={t('nav.allSections', 'All sections')}
-              >
-                <Menu className="h-5 w-5" />
-              </Button>
               <button
                 type="button"
                 onClick={() => navigate('/')}
@@ -603,7 +689,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
                     <Button
                       size="sm"
                       aria-label={t('nav.quickLog', 'Quick Log')}
-                      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-primary via-primary to-primary/80 px-4 text-xs sm:text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-95 hover:shadow"
+                      className="hidden md:inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-primary via-primary to-primary/80 px-4 text-xs sm:text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-95 hover:shadow"
                     >
                       <Plus className="h-4 w-4 stroke-[2.25]" />
                       <span>{t('nav.logShort', 'Log')}</span>
@@ -689,7 +775,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-[1440px] flex-1 px-2.5 py-4 pb-8 sm:px-6 sm:py-6">
+          <main className="mx-auto w-full max-w-[1440px] flex-1 px-2.5 py-4 pb-28 sm:px-6 sm:py-6 md:pb-8">
             <AccountNoticeBanner showRequests={!isActingOnBehalf} />
             {/* Don't mount a disallowed page while the redirect effect runs, or it
                 fires requests the active profile isn't permitted to make. */}
@@ -710,15 +796,6 @@ const MainLayout: React.FC<MainLayoutProps> = ({
       <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8">
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-9 w-9 shrink-0 md:hidden"
-              onClick={() => setDrawerOpenedAtPath(location.pathname)}
-              aria-label={t('nav.allSections', 'All sections')}
-            >
-              <Menu className="h-5 w-5" />
-            </Button>
             <img
               src="/images/SparkyFitness.webp"
               alt={t('mainLayout.sparkyFitnessLogo', 'SparkyFitness Logo')}
@@ -836,7 +913,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
 
       {sharedOverlays}
 
-      <footer className="text-center text-muted-foreground text-sm py-4">
+      <footer className="text-center text-muted-foreground text-sm py-4 pb-28 md:pb-4">
         {isMobile ? (
           <div className="flex flex-col items-center gap-2 mb-2">
             <div className="flex flex-wrap justify-center gap-2">
