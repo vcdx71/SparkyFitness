@@ -23,6 +23,7 @@ import {
   LayoutGrid,
   ChevronDown,
   type LucideIcon,
+  Toilet,
 } from 'lucide-react';
 import { filterByFeature, type FeatureKey } from '@workspace/shared';
 import Tooth from '@/components/icons/Tooth';
@@ -112,6 +113,13 @@ const ReportsControls = ({
       icon: Tooth,
       group: 'health',
       feature: 'oralCare',
+    },
+    {
+      id: 'bowel',
+      label: t('reports.bowelTab', 'Bowel'),
+      icon: Toilet,
+      group: 'health',
+      feature: 'bowelTracking',
     },
     {
       id: 'exercise-charts',

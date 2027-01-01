@@ -18,6 +18,11 @@ const ICON_MAP = {
   'chevron-back': { sf: 'chevron.left', ion: 'chevron-back' },
   'chevron-expand': { sf: 'chevron.up.chevron.down', ion: 'chevron-expand' },
   menu: { sf: 'line.3.horizontal', ion: 'menu-outline' },
+  'page-home': { sf: 'house', ion: 'home-outline' },
+  'page-person': { sf: 'person', ion: 'person-outline' },
+  'page-moon': { sf: 'moon', ion: 'moon-outline' },
+  'page-activity': { sf: 'waveform.path.ecg', ion: 'pulse-outline' },
+  'page-fitness': { sf: 'figure.run', ion: 'walk-outline' },
   journal: { sf: 'square.and.pencil', ion: 'journal-outline' },
   notifications: { sf: 'bell', ion: 'notifications-outline' },
 
@@ -42,6 +47,10 @@ const ICON_MAP = {
   settings: { sf: 'gearshape.fill', ion: 'settings' },
   add: { sf: 'plus', ion: 'add' },
   remove: { sf: 'minus', ion: 'remove' },
+  'keyboard-hide': { mci: 'keyboard-close-outline' },
+  backspace: { sf: 'delete.left', ion: 'backspace-outline' },
+  'arrow-forward': { sf: 'arrow.right', ion: 'arrow-forward' },
+  'arrow-back': { sf: 'arrow.left', ion: 'arrow-back' },
   'arrow-up': { sf: 'arrow.up', ion: 'arrow-up' },
   close: { sf: 'xmark', ion: 'close' },
   'ellipsis-horizontal': { sf: 'ellipsis', ion: 'ellipsis-horizontal' },
@@ -148,6 +157,7 @@ const ICON_MAP = {
   'exercise-yoga': { sf: 'figure.yoga', ion: 'body-outline' },
   // Neither SF Symbols nor Ionicons draw a tooth, so both platforms use the
   // Material Community glyph (`mci`); `sf`/`ion` stay for the type's shape.
+  bowel: { sf: 'toilet', ion: 'water-outline', mci: 'toilet' },
   'oral-care': { sf: 'mouth', ion: 'happy-outline', mci: 'tooth-outline' },
   'exercise-tennis': { sf: 'figure.tennis', ion: 'tennisball-outline' },
   'exercise-basketball': { sf: 'figure.basketball', ion: 'basketball-outline' },

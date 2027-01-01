@@ -43,7 +43,8 @@ export type SettingsSearchRoute =
   | 'WarmupSettings'
   | 'HeartRateZonesSettings'
   | 'HealthTrendsSettings'
-  | 'TreadmillSettings';
+  | 'TreadmillSettings'
+  | 'RunWindowSettings';
 
 export interface SettingsSearchEntry extends SettingsSearchable {
   id: string;
@@ -102,6 +103,9 @@ export function buildSettingsSearchIndex(
     }),
     oralCare: t('featureSettings.oralCare.title', {
       defaultValue: 'Oral care',
+    }),
+    bowelTracking: t('featureSettings.bowelTracking.title', {
+      defaultValue: 'Bowel movements',
     }),
     routines: t('featureSettings.routines.title', { defaultValue: 'Routines' }),
     fasting: t('featureSettings.fasting.title', { defaultValue: 'Fasting' }),
@@ -341,7 +345,7 @@ export function buildSettingsSearchIndex(
       }),
       route: 'WatchSettings',
     },
-    a.connected && {
+    {
       id: 'dashboard',
       title: t('settings.rows.dashboard', { defaultValue: 'Dashboard' }),
       path: t('settings.rows.app', { defaultValue: 'App Settings' }),
@@ -781,6 +785,20 @@ export function buildSettingsSearchIndex(
       }),
       route: 'NotificationSettings',
       settingId: a.alerts ? 'bedtimeReminder' : 'allowNotifications',
+    },
+    a.isOn('bowelTracking') && {
+      id: 'bowelReminder',
+      title: t('notificationSettings.bowelReminder', {
+        defaultValue: 'Check-in reminder',
+      }),
+      path: t('settings.notifications.title', {
+        defaultValue: 'Notifications',
+      }),
+      keywords: t('settings.search.keywords.bowelReminder', {
+        defaultValue: 'bowel toilet constipation stool',
+      }),
+      route: 'NotificationSettings',
+      settingId: a.alerts ? 'bowelReminder' : 'allowNotifications',
     },
     a.isOn('oralCare') && {
       id: 'brushingReminders',
@@ -1502,6 +1520,76 @@ export function buildSettingsSearchIndex(
       settingId: a.alerts ? 'waterReminderEnd' : 'allowNotifications',
     },
     {
+      id: 'runWindow',
+      title: t('workoutSettings.runWindow', {
+        defaultValue: 'Best time to run',
+      }),
+      path: t('screens.workoutSettings', {
+        defaultValue: 'Workout Settings',
+      }),
+      keywords: t('settings.search.keywords.runWindow', {
+        defaultValue: 'weather forecast running hour',
+      }),
+      route: 'WorkoutSettings',
+      settingId: 'runWindow',
+    },
+    {
+      id: 'runWindowEarliest',
+      title: t('runWindowSettings.earliest', {
+        defaultValue: 'Earliest I can run',
+      }),
+      path: t('workoutSettings.runWindow', {
+        defaultValue: 'Best time to run',
+      }),
+      keywords: t('settings.search.keywords.runWindowEarliest', {
+        defaultValue: 'morning start hour',
+      }),
+      route: 'RunWindowSettings',
+      settingId: 'runWindowEarliest',
+    },
+    {
+      id: 'runWindowLatest',
+      title: t('runWindowSettings.latest', {
+        defaultValue: 'Done running by',
+      }),
+      path: t('workoutSettings.runWindow', {
+        defaultValue: 'Best time to run',
+      }),
+      keywords: t('settings.search.keywords.runWindowLatest', {
+        defaultValue: 'evening end hour',
+      }),
+      route: 'RunWindowSettings',
+      settingId: 'runWindowLatest',
+    },
+    {
+      id: 'runWindowAvoidDark',
+      title: t('runWindowSettings.avoidDark', {
+        defaultValue: 'Avoid the dark',
+      }),
+      path: t('workoutSettings.runWindow', {
+        defaultValue: 'Best time to run',
+      }),
+      keywords: t('settings.search.keywords.runWindowAvoidDark', {
+        defaultValue: 'daylight night sunrise sunset',
+      }),
+      route: 'RunWindowSettings',
+      settingId: 'runWindowAvoidDark',
+    },
+    {
+      id: 'runWindowArea',
+      title: t('runWindowSettings.area', {
+        defaultValue: 'My area',
+      }),
+      path: t('workoutSettings.runWindow', {
+        defaultValue: 'Best time to run',
+      }),
+      keywords: t('settings.search.keywords.runWindowArea', {
+        defaultValue: 'home town place weather',
+      }),
+      route: 'RunWindowSettings',
+      settingId: 'runWindowArea',
+    },
+    {
       id: 'treadmillStride',
       title: t('treadmillSettings.strideSection', {
         defaultValue: 'Your stride',
@@ -2118,7 +2206,7 @@ export function buildSettingsSearchIndex(
       route: 'DiarySettings',
       settingId: 'diaryNutrients',
     },
-    a.connected && {
+    {
       id: 'dashboardCards',
       title: t('dashboardSettings.title', {
         defaultValue: 'Dashboard Settings',
@@ -2128,6 +2216,58 @@ export function buildSettingsSearchIndex(
         defaultValue: 'reorder hide cards',
       }),
       route: 'DashboardSettings',
+    },
+    {
+      id: 'dashboardPages',
+      title: t('dashboardPages.title', { defaultValue: 'Dashboard pages' }),
+      path: t('settings.rows.dashboard', { defaultValue: 'Dashboard' }),
+      keywords: t('settings.search.keywords.dashboardPages', {
+        defaultValue: 'pages tabs layout add edit rename reorder icons cards',
+      }),
+      route: 'DashboardSettings',
+      settingId: 'dashboardPages',
+    },
+    {
+      id: 'dashboardOpeningMode',
+      title: t('dashboardPages.opening', { defaultValue: 'Starting page' }),
+      path: t('settings.rows.dashboard', { defaultValue: 'Dashboard' }),
+      keywords: t('settings.search.keywords.dashboardOpeningMode', {
+        defaultValue: 'first last used launch',
+      }),
+      route: 'DashboardSettings',
+      settingId: 'dashboardOpeningMode',
+    },
+    {
+      id: 'dashboardExport',
+      title: t('dashboardPages.export', { defaultValue: 'Export layout' }),
+      path: t('settings.rows.dashboard', { defaultValue: 'Dashboard' }),
+      keywords: t('settings.search.keywords.dashboardExport', {
+        defaultValue: 'backup share file json',
+      }),
+      route: 'DashboardSettings',
+      settingId: 'dashboardExport',
+    },
+    {
+      id: 'dashboardImport',
+      title: t('dashboardPages.import', { defaultValue: 'Import layout' }),
+      path: t('settings.rows.dashboard', { defaultValue: 'Dashboard' }),
+      keywords: t('settings.search.keywords.dashboardImport', {
+        defaultValue: 'restore append replace backup file',
+      }),
+      route: 'DashboardSettings',
+      settingId: 'dashboardImport',
+    },
+    {
+      id: 'dashboardReset',
+      title: t('dashboardPages.reset', {
+        defaultValue: 'Reset Dashboard layout',
+      }),
+      path: t('settings.rows.dashboard', { defaultValue: 'Dashboard' }),
+      keywords: t('settings.search.keywords.dashboardReset', {
+        defaultValue: 'default restore clear pages',
+      }),
+      route: 'DashboardSettings',
+      settingId: 'dashboardReset',
     },
     a.connected && {
       id: 'dashboardNutrients',

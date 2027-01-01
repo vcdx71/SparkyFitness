@@ -278,6 +278,8 @@ describe('dashboardLayoutService', () => {
   describe('web-appearance page', () => {
     const validAppearance = {
       navLayout: 'sidebar',
+      mobileNavStyle: 'floating',
+      mobileFloatingSparky: true,
       themeMode: 'dark',
       themePreset: 'compass',
       themeAccent: 'ember',

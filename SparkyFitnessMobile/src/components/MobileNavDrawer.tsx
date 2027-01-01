@@ -210,8 +210,10 @@ const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
       | 'LabResults'
       | 'Immunizations'
       | 'Injuries'
+      | 'Bowel'
       | 'CycleHub'
       | 'Reports'
+      | 'Races'
       | 'CompareReport'
       | 'PersonalRecords'
       | 'Achievements'
@@ -410,6 +412,16 @@ const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
               },
             ]
           : []),
+        ...(isFeatureOn('bowelTracking')
+          ? [
+              {
+                key: 'bowel',
+                label: t('bowel.title', { defaultValue: 'Bowel movements' }),
+                icon: 'bowel' as IconName,
+                onPress: () => goRoute('Bowel'),
+              },
+            ]
+          : []),
         ...(isFeatureOn('cycle')
           ? [
               {
@@ -448,6 +460,12 @@ const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
           }),
           icon: 'trophy',
           onPress: () => goRoute('PersonalRecords'),
+        },
+        {
+          key: 'races',
+          label: t('screens.library.races', { defaultValue: 'Races' }),
+          icon: 'page-fitness',
+          onPress: () => goRoute('Races'),
         },
         ...(achievements.isAvailable
           ? [

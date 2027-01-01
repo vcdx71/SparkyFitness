@@ -1,9 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text, TouchableOpacity, Pressable } from 'react-native';
-import type { CompositeNavigationProp } from '@react-navigation/native';
-import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   dailyMoodSeries,
   moodByName,
@@ -16,15 +13,10 @@ import { useMoodEntriesBetween } from '../../hooks/useMood';
 import { useMoodCheckinsSupport } from '../../hooks/useMoodCheckinsSupport';
 import { getBuiltInMoodLabels } from './moodLabels';
 import { addDays, getTodayDate } from '../../utils/dateUtils';
-import type { RootStackParamList, TabParamList } from '../../types/navigation';
-
-type MoodCardNavigation = CompositeNavigationProp<
-  BottomTabNavigationProp<TabParamList, 'Dashboard'>,
-  NativeStackNavigationProp<RootStackParamList>
->;
+import type { DashboardNavigation } from '../dashboard/cards/defineDashboardCard';
 
 interface MoodCardProps {
-  navigation: MoodCardNavigation;
+  navigation: DashboardNavigation;
   date?: string;
 }
 

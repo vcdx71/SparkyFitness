@@ -10,12 +10,8 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   hasSupplementNutrition,
   normalizeEnergyUnit,
-  isCardioModality,
   isRawSeriesCategory,
-  plannedTargetsFromTemplate,
-  resolveExerciseModality,
   type ExerciseSessionResponse,
-  type PresetSessionExerciseRequest,
 } from '@workspace/shared';
 import React, {
   useCallback,
@@ -69,6 +65,8 @@ import FoodSummary from '../components/FoodSummary';
 import MeasurementsSummary from '../components/MeasurementsSummary';
 import RoutinesCard from '../components/RoutinesCard';
 import { useRoutinesForDay } from '../hooks/useRoutines';
+import { useBloodPressureRange } from '../hooks/useBloodPressure';
+import { useRefetchOnFocus } from '../hooks/useRefetchOnFocus';
 import ServingAdjustSheet, {
   type ServingAdjustSheetRef,
 } from '../components/ServingAdjustSheet';
@@ -89,13 +87,12 @@ import {
   useNutrientDisplayPreferences,
   useServerConnection,
 } from '../hooks';
-import { useWorkoutPresets } from '../hooks/useWorkoutPresets';
-import { getWorkoutPresetById } from '../services/api/workoutPresetsApi';
 import RunProgramBanner from '../components/recording/RunProgramBanner';
+import RunWindowCard from '../components/recording/RunWindowCard';
 import RunEffortPrompt from '../components/recording/RunEffortPrompt';
 import ProgramRetestPrompt from '../components/recording/ProgramRetestPrompt';
 import { useActiveWorkoutPlans } from '../hooks/useActiveWorkoutPlan';
-import { useStartLiveWorkout } from '../hooks/useStartLiveWorkout';
+import { useStartPlanAssignment } from '../hooks/useStartPlanAssignment';
 import { useMobileFeatures } from '../hooks/useMobileFeatures';
 import {
   useCheckInPhotoDates,
@@ -112,13 +109,9 @@ import { useSleepDay } from '../hooks/useSleepDay';
 import { useNativeIOSTabsActive } from '../services/nativeTabBarPreference';
 import { useVerticalBar } from '../hooks/useVerticalBar';
 import { useActiveWorkoutStore } from '../stores/activeWorkoutStore';
-import { useDiaryDateStore } from '../stores/diaryDateStore';
+import { useDiaryDateStore, type DiarySection } from '../stores/diaryDateStore';
 import type { FoodEntry } from '../types/foodEntries';
 import type { RootStackParamList, TabParamList } from '../types/navigation';
-import type {
-  WorkoutPlanAssignment,
-  WorkoutPlanTemplate,
-} from '../types/workoutPlans';
 import { isManualSource } from '../utils/customMeasurementsForm';
 import {
   formatDateLabel,
@@ -130,12 +123,7 @@ import {
   getHistoricalMealTypeLabel,
   getMealTypeDisplayLabel,
 } from '../utils/mealNutrition';
-import {
-  liveExerciseConfigFromPreset,
-  makeDefaultStartSet,
-  normalizeWeightUnit,
-} from '../utils/workoutSession';
-import type { LiveExerciseConfig } from '../utils/workoutSession';
+import { normalizeWeightUnit } from '../utils/workoutSession';
 import { setNativeHeaderDatePickerOptions } from '../utils/nativeHeaderDatePicker';
 import {
   createNativeHeaderIconButtonItem,
@@ -181,6 +169,7 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
   const goToToday = useDiaryDateStore((s) => s.goToToday);
   const syncTodayRollover = useDiaryDateStore((s) => s.syncTodayRollover);
   const scrollViewRef = useRef<ScrollViewInstance>(null);
+  const sectionRequest = useDiaryDateStore((state) => state.sectionRequest);
   const calendarRef = useRef<CalendarSheetRef>(null);
   const servingSheetRef = useRef<ServingAdjustSheetRef>(null);
 
@@ -259,7 +248,11 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
     selectionActions.current = diarySelection;
   }, [diarySelection]);
   useEffect(
-    () => navigation.addListener('blur', cancelSelection),
+    () =>
+      navigation.addListener('blur', () => {
+        cancelSelection();
+        useDiaryDateStore.getState().clearSectionRequest();
+      }),
     [navigation, cancelSelection]
   );
 
@@ -445,6 +438,24 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
     useMobileFeatures();
   const { data: customMeasurements, refetch: refetchCustomMeasurements } =
     useCustomMeasurementsByDate(selectedDate, { enabled: isConnected });
+  const {
+    readings: bloodPressureReadingsRaw,
+    isLoading: isBloodPressureLoading,
+    refetch: refetchBloodPressure,
+  } = useBloodPressureRange(selectedDate, selectedDate, {
+    enabled: isConnected && isFeatureOn('bloodPressure'),
+  });
+  useRefetchOnFocus(
+    refetchBloodPressure,
+    isConnected && isFeatureOn('bloodPressure')
+  );
+  // The feature switch hides UI only, but a day's readings can still sit in
+  // the query cache from before it was turned off; gate the value itself so
+  // a stale cache entry cannot show the tile while the feature is off.
+  const bloodPressureReadingsForDay = useMemo(
+    () => (isFeatureOn('bloodPressure') ? bloodPressureReadingsRaw : []),
+    [isFeatureOn, bloodPressureReadingsRaw]
+  );
   const { data: routinesData, refetch: refetchRoutines } = useRoutinesForDay(
     selectedDate,
     isConnected && isFeatureOn('routines')
@@ -502,6 +513,7 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
   );
 
   const hasAnyMeasurement = useMemo(() => {
+    if (bloodPressureReadingsForDay.length > 0) return true;
     // Only MANUAL custom entries make the Measurements section meaningful — a
     // user with pages of health-synced custom entries should not see the
     // section flash on their behalf.
@@ -520,144 +532,11 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
       measurements.hips != null ||
       measurements.steps != null
     );
-  }, [measurements, manualCustomMeasurements]);
+  }, [measurements, manualCustomMeasurements, bloodPressureReadingsForDay]);
 
-  const { startLiveWorkout } = useStartLiveWorkout(navigation);
   const { plans: activePlans } = useActiveWorkoutPlans(selectedDate);
-  const { presets: allPresets } = useWorkoutPresets();
 
-  const handleStartPlanAssignment = useCallback(
-    async (
-      targetPlan: WorkoutPlanTemplate,
-      assignment: WorkoutPlanAssignment
-    ) => {
-      if (!targetPlan) return;
-
-      const isSequential = targetPlan.schedule_type === 'sequential';
-      const sessionAssignments = isSequential
-        ? targetPlan.assignments?.filter(
-            (a) => (a.session_index ?? 1) === (assignment.session_index ?? 1)
-          ) || [assignment]
-        : targetPlan.assignments?.filter(
-            (a) => a.day_of_week === assignment.day_of_week
-          ) || [assignment];
-
-      const startExercises: PresetSessionExerciseRequest[] = [];
-      // Positional with startExercises: the preset's progression/ramp
-      // settings, which the server session doesn't carry.
-      const startConfigs: LiveExerciseConfig[] = [];
-
-      for (let i = 0; i < sessionAssignments.length; i++) {
-        const a = sessionAssignments[i]!;
-        if (a.workout_preset_id) {
-          let preset = allPresets.find(
-            (p) => String(p.id) === String(a.workout_preset_id)
-          );
-          if (!preset) {
-            try {
-              preset = await getWorkoutPresetById(Number(a.workout_preset_id));
-            } catch {
-              // Ignore fetch error, fallback gracefully
-            }
-          }
-          if (preset && preset.exercises) {
-            preset.exercises.forEach((ex) => {
-              const modality = resolveExerciseModality(
-                ex.modality,
-                ex.category
-              );
-              startConfigs.push(liveExerciseConfigFromPreset(ex));
-              startExercises.push({
-                exercise_id: ex.exercise_id,
-                sort_order: startExercises.length,
-                duration_minutes: 0,
-                notes: null,
-                superset_group: ex.superset_group ?? null,
-                workout_plan_assignment_id: a.id ? Number(a.id) : null,
-                sets:
-                  ex.sets.length === 0
-                    ? [makeDefaultStartSet(1, modality)]
-                    : ex.sets.map((set, setIndex) => ({
-                        set_number: setIndex + 1,
-                        set_type: set.set_type ?? 'normal',
-                        reps: set.reps ?? null,
-                        weight: set.weight ?? null,
-                        duration: set.duration ?? null,
-                        distance: isCardioModality(modality)
-                          ? (set.distance ?? null)
-                          : null,
-                        rest_time: isCardioModality(modality)
-                          ? 0
-                          : (set.rest_time ?? null),
-                        notes: set.notes ?? null,
-                        rpe: null,
-                        planned: plannedTargetsFromTemplate(set, modality),
-                        completed_at: null,
-                      })),
-              });
-            });
-          }
-        } else if (a.exercise_id) {
-          const modality = resolveExerciseModality(a.modality, a.category);
-          startConfigs.push(liveExerciseConfigFromPreset({}));
-          startExercises.push({
-            exercise_id: a.exercise_id,
-            sort_order: startExercises.length,
-            duration_minutes: 0,
-            notes: null,
-            superset_group: null,
-            workout_plan_assignment_id: a.id ? Number(a.id) : null,
-            sets:
-              a.sets.length === 0
-                ? [makeDefaultStartSet(1, modality)]
-                : a.sets.map((set, setIndex) => ({
-                    set_number: setIndex + 1,
-                    set_type: set.set_type ?? 'normal',
-                    reps: set.reps ?? null,
-                    weight: set.weight ?? null,
-                    duration: set.duration ?? null,
-                    distance: isCardioModality(modality)
-                      ? (set.distance ?? null)
-                      : null,
-                    rest_time: isCardioModality(modality)
-                      ? 0
-                      : (set.rest_time ?? null),
-                    notes: set.notes ?? null,
-                    rpe: null,
-                    planned: plannedTargetsFromTemplate(set, modality),
-                    completed_at: null,
-                  })),
-          });
-        }
-      }
-
-      if (startExercises.length === 0) return;
-
-      const sessionName =
-        assignment.session_name ||
-        targetPlan.sequence_position?.session_name ||
-        assignment.workout_preset_name ||
-        assignment.exercise_name ||
-        targetPlan.plan_name;
-
-      const singlePresetId =
-        sessionAssignments.length === 1 &&
-        sessionAssignments[0]?.workout_preset_id
-          ? Number(sessionAssignments[0].workout_preset_id)
-          : undefined;
-
-      await startLiveWorkout({
-        name: sessionName,
-        exercises: startExercises,
-        exerciseConfigs: startConfigs,
-        sourcePresetId: singlePresetId,
-        workoutPlanAssignmentId: assignment.id
-          ? Number(assignment.id)
-          : undefined,
-      });
-    },
-    [allPresets, startLiveWorkout]
-  );
+  const handleStartPlanAssignment = useStartPlanAssignment(navigation);
 
   const [refreshing, setRefreshing] = useState(false);
   const [headerHeight, setHeaderHeight] = useState(
@@ -682,6 +561,7 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
         refetch(),
         refetchMeasurements(),
         refetchCustomMeasurements(),
+        refetchBloodPressure(),
         refetchRoutines(),
         refetchCustomNutrients(),
         refetchNutrientPrefs(),
@@ -695,6 +575,7 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
     refetch,
     refetchMeasurements,
     refetchCustomMeasurements,
+    refetchBloodPressure,
     refetchRoutines,
     refetchCustomNutrients,
     refetchNutrientPrefs,
@@ -713,6 +594,7 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
       // A workout waiting to upload is on the day too (#1983), whether or
       // not the server has it yet.
       offlineDay.waiting.length === 0 &&
+      !isBloodPressureLoading &&
       !hasAnyMeasurement &&
       // A progress photo is something the user recorded for this day, so it
       // defeats the empty state exactly as a logged supplement does. Gated on
@@ -730,6 +612,7 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
     wakeUp,
     summary,
     offlineDay.waiting,
+    isBloodPressureLoading,
     hasAnyMeasurement,
     isPhotosLoading,
     dayPhotos,
@@ -854,6 +737,68 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
     );
   };
 
+  const hasOfflineMeals =
+    summary != null ||
+    offlineDay.savedFood != null ||
+    (offlineDay.waitingFood?.length ?? 0) > 0;
+  const hasOfflineExercise =
+    hasOfflineMeals ||
+    offlineDay.saved != null ||
+    offlineDay.waiting.length > 0;
+  const sectionLayoutReady = isOffline
+    ? !offlineDay.isLoading && !isLoading
+    : !isLoading && !isConnectionLoading && !isSleepLoading;
+  const sectionLayoutKey = `${selectedDate}-${isOffline ? 'offline' : 'online'}-${sectionLayoutReady}`;
+  const sectionPositions = useRef<
+    Partial<Record<DiarySection, { key: string; y: number }>>
+  >({});
+  const scrollToSection = useCallback(() => {
+    if (
+      !navigation.isFocused() ||
+      !sectionLayoutReady ||
+      sectionRequest?.date !== selectedDate ||
+      useDiaryDateStore.getState().sectionRequest !== sectionRequest
+    )
+      return;
+    if (
+      isOffline &&
+      (sectionRequest.section === 'sleep' ||
+        (sectionRequest.section === 'meals' && !hasOfflineMeals) ||
+        (sectionRequest.section === 'exercise' && !hasOfflineExercise))
+    ) {
+      useDiaryDateStore.getState().clearSectionRequest();
+      return;
+    }
+    const position = sectionPositions.current[sectionRequest.section];
+    if (position?.key !== sectionLayoutKey || !scrollViewRef.current) return;
+    scrollViewRef.current.scrollTo({ y: position.y, animated: true });
+    useDiaryDateStore.getState().clearSectionRequest();
+  }, [
+    navigation,
+    sectionLayoutReady,
+    sectionRequest,
+    selectedDate,
+    isOffline,
+    hasOfflineMeals,
+    hasOfflineExercise,
+    sectionLayoutKey,
+  ]);
+  useFocusEffect(scrollToSection);
+  // Mount fresh anchors once the data above them has finished loading.
+  const sectionAnchor = (section: DiarySection) => (
+    <View
+      key={`${section}-${sectionLayoutKey}`}
+      collapsable={false}
+      onLayout={({ nativeEvent }) => {
+        sectionPositions.current[section] = {
+          key: sectionLayoutKey,
+          y: nativeEvent.layout.y,
+        };
+        scrollToSection();
+      }}
+    />
+  );
+
   const renderOfflineDay = () => {
     const sessions = mergeWaitingWorkouts(
       offlineDay.saved ?? [],
@@ -862,8 +807,6 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
     );
     const waitingFood = offlineDay.waitingFood ?? [];
     // The day's summary from the phone already has the waiting entries in it.
-    const hasFoodDay =
-      summary != null || offlineDay.savedFood != null || waitingFood.length > 0;
     const offlineFood = summary
       ? summary.foodEntries
       : mergeWaitingFood(
@@ -875,6 +818,7 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
         );
     return (
       <ScrollView
+        ref={scrollViewRef}
         className="flex-1 bg-background"
         style={{ flex: 1 }}
         contentContainerStyle={{
@@ -917,8 +861,10 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
             customNutrients={customNutrients}
           />
         ) : null}
-        {hasFoodDay ? renderFoodSection(offlineFood, true) : null}
-        {offlineDay.saved == null && sessions.length === 0 && !hasFoodDay ? (
+        {hasOfflineMeals && sectionAnchor('meals')}
+        {hasOfflineMeals ? renderFoodSection(offlineFood, true) : null}
+        {hasOfflineExercise && sectionAnchor('exercise')}
+        {!hasOfflineExercise ? (
           <StatusView
             inline
             icon="cloud-offline"
@@ -1057,6 +1003,7 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
             eatenToday={summary.calorieBalance.eaten}
           />
         )}
+        {sectionAnchor('sleep')}
         {!isDayEmpty && (
           <WakeUpCard
             entry={wakeUp}
@@ -1064,6 +1011,7 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
             navigation={navigation}
           />
         )}
+        {sectionAnchor('meals')}
         {/* Keep the meal section mounted when the first copy fills an empty
             day. Its success toast can still open the preference dialog. */}
         {isDayEmpty && mealTypes.length === 0 ? (
@@ -1082,6 +1030,12 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
         ) : (
           renderFoodSection(summary.foodEntries)
         )}
+        {/* A morning with nothing logged yet is when the best time to run
+            matters most, and the exercise section is left out then. */}
+        {isDayEmpty && selectedDate === toLocalDateString(new Date()) ? (
+          <RunWindowCard className="mt-2" />
+        ) : null}
+        {sectionAnchor('exercise')}
         {!isDayEmpty && (
           <>
             <ExerciseSummary
@@ -1118,6 +1072,9 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
                       })
                     }
                   />
+                  {selectedDate === toLocalDateString(new Date()) ? (
+                    <RunWindowCard className="mb-2" />
+                  ) : null}
                 </>
               }
               onPressPlanAssignment={handleStartPlanAssignment}
@@ -1137,6 +1094,7 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
             <MeasurementsSummary
               measurements={measurements}
               customMeasurements={manualCustomMeasurements}
+              bloodPressureReadings={bloodPressureReadingsForDay}
               weightMode={weightMode}
               energyUnit={normalizeEnergyUnit(preferences?.energy_unit)}
               bodyUnit={bodyUnit}
@@ -1144,6 +1102,7 @@ const DiaryScreen: React.FC<DiaryScreenProps> = ({ navigation }) => {
               onPress={() =>
                 navigation.navigate('MeasurementsAdd', { date: selectedDate })
               }
+              onPressBloodPressure={() => navigation.navigate('BloodPressure')}
             />
 
             {/* Below the measurements: both are the same check-in, keyed on

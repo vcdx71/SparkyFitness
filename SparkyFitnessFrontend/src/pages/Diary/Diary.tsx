@@ -792,10 +792,7 @@ const Diary = () => {
     if (todaysHealthMetrics) {
       list.push({
         key: 'healthMetrics',
-        title: t(
-          'diary.wearableHealthSummary',
-          'Daily Wearable Health Summary'
-        ),
+        title: t('dailyHealthMetrics.title', 'Wearable summary'),
         icon: HeartPulse,
         render: () => (
           <DailyHealthMetricsCard

@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 import { toDisplayCarbs } from '@workspace/shared';
 
-import Icon from './Icon';
+import DashboardNutrientsFrame from './dashboard/DashboardNutrientsFrame';
 import MacroCard from './MacroCard';
 import {
   dashboardNutrientMeta,
@@ -14,7 +13,6 @@ import type { UserCustomNutrient } from '../hooks/useCustomNutrients';
 import type { DailySummary } from '../types/dailySummary';
 import type { RootStackParamList } from '../types/navigation';
 import { fromExerciseNote } from '../utils/breastfeedingLabel';
-import { withAlpha } from '../utils/colors';
 import { dayNutrient, getNetCarbsValue } from '../utils/nutrientUtils';
 
 interface DashboardNutrientsCardProps {
@@ -27,10 +25,6 @@ interface DashboardNutrientsCardProps {
   onOpenNutrient: (params: RootStackParamList['NutrientTrends']) => void;
 }
 
-const MIN_TWO_COLUMN_WIDTH = 260;
-// The Dashboard and the card add 16 dp and 16 dp of padding on each side.
-const HORIZONTAL_PADDING = 2 * (16 + 16);
-
 /** The Dashboard's Nutrients card: the picked nutrients, each opening its day. */
 const DashboardNutrientsCard: React.FC<DashboardNutrientsCardProps> = ({
   summary,
@@ -41,11 +35,6 @@ const DashboardNutrientsCard: React.FC<DashboardNutrientsCardProps> = ({
   onOpenNutrient,
 }) => {
   const { t } = useTranslation();
-  const { width, fontScale } = useWindowDimensions();
-  const [gridWidth, setGridWidth] = useState(0);
-  const stackNutrients =
-    (gridWidth || width - HORIZONTAL_PADDING) / fontScale <
-    MIN_TWO_COLUMN_WIDTH;
   const [accentColor, overfillColor] = useCSSVariable([
     '--color-accent-primary',
     '--color-progress-overfill',
@@ -96,52 +85,14 @@ const DashboardNutrientsCard: React.FC<DashboardNutrientsCardProps> = ({
   if (items.length === 0) return null;
 
   return (
-    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
-      <Pressable
-        onPress={onOpenDetails}
-        className="flex-row items-center justify-between gap-2 mb-3"
-      >
-        <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
-          <View
-            className="h-8 w-8 rounded-xl items-center justify-center"
-            style={{
-              backgroundColor: withAlpha(accentColor || '#3b82f6', 0.14),
-            }}
-          >
-            <Icon name="food" size={16} color={accentColor || '#3b82f6'} />
-          </View>
-          <View className="min-w-0 flex-1">
-            <Text className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
-              {t('dashboard.nutrientsEyebrow', {
-                defaultValue: 'Macros & Micros',
-              })}
-            </Text>
-            <Text
-              className="text-base font-bold text-text-primary leading-tight"
-              numberOfLines={1}
-            >
-              {t('dashboard.nutrients', { defaultValue: 'Nutrients' })}
-            </Text>
-          </View>
-        </View>
-        <View className="rounded-full bg-raised border border-border-subtle px-2.5 py-1 flex-row items-center gap-0.5">
-          <Text className="text-xs font-semibold text-accent-primary">
-            {t('common.details', { defaultValue: 'Details' })}
-          </Text>
-          <Icon name="chevron-forward" size={13} color={accentColor} />
-        </View>
-      </Pressable>
-      <View
-        testID="dashboard-nutrients-grid"
-        className="flex-row flex-wrap justify-between"
-        onLayout={({ nativeEvent }) => setGridWidth(nativeEvent.layout.width)}
-      >
-        {items.map(({ key, label, unit, consumed, goal }) => {
+    <DashboardNutrientsFrame onPressDetails={onOpenDetails}>
+      {(widthClassName) =>
+        items.map(({ key, label, unit, consumed, goal }) => {
           const isNetCarbs = key === 'carbs' && showNetCarbs;
           return (
             <MacroCard
               key={key}
-              widthClassName={stackNutrients ? 'w-full' : undefined}
+              widthClassName={widthClassName}
               testID={`dashboard-nutrient-${key}`}
               label={
                 isNetCarbs
@@ -186,9 +137,9 @@ const DashboardNutrientsCard: React.FC<DashboardNutrientsCardProps> = ({
               }
             />
           );
-        })}
-      </View>
-    </View>
+        })
+      }
+    </DashboardNutrientsFrame>
   );
 };
 

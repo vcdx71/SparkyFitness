@@ -1,9 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
-import type { CompositeNavigationProp } from '@react-navigation/native';
-import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import DashboardCardHeader from '../DashboardCardHeader';
 import {
   useChallenges,
@@ -24,15 +21,10 @@ import {
   formatChallengeValue,
   type ChallengeUnits,
 } from '../../utils/challenges';
-import type { RootStackParamList, TabParamList } from '../../types/navigation';
-
-type ChallengesCardNavigation = CompositeNavigationProp<
-  BottomTabNavigationProp<TabParamList, 'Dashboard'>,
-  NativeStackNavigationProp<RootStackParamList>
->;
+import type { DashboardNavigation } from '../dashboard/cards/defineDashboardCard';
 
 interface ChallengesCardProps {
-  navigation: ChallengesCardNavigation;
+  navigation: DashboardNavigation;
 }
 
 /** Most challenges the card lists; the rest are a tap away. */
@@ -69,24 +61,7 @@ const ChallengesCard: React.FC<ChallengesCardProps> = ({ navigation }) => {
   if (shown.length === 0) return null;
 
   return (
-    <Pressable
-      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
-      onPress={() => navigation.navigate('Challenges')}
-      accessibilityRole="button"
-      accessibilityLabel={t('challenges.card.a11y', {
-        defaultValue: 'Challenges',
-      })}
-    >
-      <DashboardCardHeader
-        icon="trophy"
-        tint="#f59e0b"
-        eyebrow={t('dashboard.communityEyebrow', {
-          defaultValue: 'Community',
-        })}
-        title={t('challenges.title', { defaultValue: 'Challenges' })}
-        showChevron
-        className="mb-2"
-      />
+    <ChallengesCardFrame onPress={() => navigation.navigate('Challenges')}>
       {shown.map((challenge, index) => {
         const state = challengeStateNow(challenge, now);
         const period = standings.byId.get(challenge.id);
@@ -168,8 +143,41 @@ const ChallengesCard: React.FC<ChallengesCardProps> = ({ navigation }) => {
           </Pressable>
         );
       })}
-    </Pressable>
+    </ChallengesCardFrame>
   );
 };
+
+export function ChallengesCardFrame({
+  children,
+  onPress,
+}: {
+  children: React.ReactNode;
+  onPress?: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Pressable
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={t('challenges.card.a11y', {
+        defaultValue: 'Challenges',
+      })}
+    >
+      <DashboardCardHeader
+        icon="trophy"
+        tint="#f59e0b"
+        eyebrow={t('dashboard.communityEyebrow', {
+          defaultValue: 'Community',
+        })}
+        title={t('challenges.title', { defaultValue: 'Challenges' })}
+        showChevron
+        className="mb-2"
+      />
+
+      {children}
+    </Pressable>
+  );
+}
 
 export default ChallengesCard;
