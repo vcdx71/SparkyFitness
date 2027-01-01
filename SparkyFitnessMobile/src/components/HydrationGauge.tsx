@@ -1,4 +1,15 @@
-import { Canvas, Group, Path, Rect, Skia } from '@shopify/react-native-skia';
+import {
+  Canvas,
+  Group,
+  LinearGradient,
+  Path,
+  Rect,
+  RoundedRect,
+  Skia,
+  rect,
+  rrect,
+  vec,
+} from '@shopify/react-native-skia';
 import React, { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
@@ -17,7 +28,6 @@ import {
   volumeFromMl,
 } from '../utils/unitConversions';
 import Icon from './Icon';
-import Button from './ui/Button';
 
 interface ContainerOption {
   id: number;
@@ -63,13 +73,12 @@ interface HydrationGaugeProps {
   onSelectContainer?: (id: number) => void;
 }
 
-const CANVAS_WIDTH = 70;
-const CANVAS_HEIGHT = 130;
-
-// Fillable region (bottom of lip to bottom of bottle)
-const FILL_TOP = 28;
-const FILL_BOTTOM = 124;
-const FILL_HEIGHT = FILL_BOTTOM - FILL_TOP;
+const CAPSULE_WIDTH = 46;
+const CAPSULE_HEIGHT = 96;
+const CAPSULE_INSET = 2;
+const CAPSULE_INNER_W = CAPSULE_WIDTH - CAPSULE_INSET * 2;
+const CAPSULE_INNER_H = CAPSULE_HEIGHT - CAPSULE_INSET * 2;
+const CAPSULE_RADIUS = CAPSULE_INNER_W / 2;
 
 const HydrationGauge: React.FC<HydrationGaugeProps> = ({
   consumed,
@@ -91,63 +100,43 @@ const HydrationGauge: React.FC<HydrationGaugeProps> = ({
   onCustomAmount,
 }) => {
   const { t } = useTranslation();
-  const hydrationColor = useCSSVariable('--color-hydration') as string;
-  const trackColor = useCSSVariable('--color-progress-track') as string;
-  const outlineColor = useCSSVariable('--color-border-strong') as string;
-  const accentPrimary = useCSSVariable('--color-accent-primary') as string;
+  const [hydrationColor, trackColor, accentPrimary, onAccent, textPrimary] =
+    useCSSVariable([
+      '--color-hydration',
+      '--color-progress-track',
+      '--color-accent-primary',
+      '--color-on-accent',
+      '--color-text-primary',
+    ]) as [string, string, string, string, string];
 
   const progress = goal > 0 ? Math.min(consumed / goal, 1) : 0;
+  const pct = goal > 0 ? Math.min(100, Math.round((consumed / goal) * 100)) : 0;
 
   const animatedProgress = useSharedValue(0);
 
   useEffect(() => {
     animatedProgress.value = withTiming(progress, {
-      duration: 800,
+      duration: 700,
       easing: Easing.out(Easing.cubic),
     });
   }, [progress, animatedProgress]);
 
-  const bottlePath = useMemo(() => {
-    const b = Skia.PathBuilder.Make();
-
-    // Neck
-    b.moveTo(26, 6);
-    b.lineTo(26, 23);
-
-    // Lip (cap ridge)
-    b.lineTo(23, 23);
-    b.lineTo(23, 28);
-
-    // Left shoulder curve
-    b.cubicTo(23, 34, 12, 37, 12, 42);
-
-    // Left body
-    b.lineTo(12, 112);
-
-    // Bottom curves
-    b.cubicTo(12, 121, 20, 124, 35, 124);
-    b.cubicTo(50, 124, 58, 121, 58, 112);
-
-    // Right body
-    b.lineTo(58, 42);
-
-    // Right shoulder curve
-    b.cubicTo(58, 37, 47, 34, 47, 28);
-
-    // Lip right
-    b.lineTo(47, 23);
-    b.lineTo(44, 23);
-
-    // Right neck
-    b.lineTo(44, 6);
-
-    b.close();
-    return b.build();
-  }, []);
+  const capsuleClip = useMemo(
+    () =>
+      rrect(
+        rect(CAPSULE_INSET, CAPSULE_INSET, CAPSULE_INNER_W, CAPSULE_INNER_H),
+        CAPSULE_RADIUS,
+        CAPSULE_RADIUS
+      ),
+    []
+  );
 
   const fillPath = useDerivedValue(() => {
-    const y = FILL_BOTTOM - FILL_HEIGHT * animatedProgress.value;
-    return Skia.Path.Rect(Skia.XYWHRect(0, y, CANVAS_WIDTH, CANVAS_HEIGHT - y));
+    const fillH = CAPSULE_INNER_H * animatedProgress.value;
+    const y = CAPSULE_INSET + CAPSULE_INNER_H - fillH;
+    return Skia.Path.Rect(
+      Skia.XYWHRect(CAPSULE_INSET, y, CAPSULE_INNER_W, fillH + 2)
+    );
   });
 
   const displayConsumed = formatVolumeForUnit(
@@ -181,17 +170,17 @@ const HydrationGauge: React.FC<HydrationGaugeProps> = ({
         })
       : (linkedPressLabel ?? null);
 
+  const skyTint = hydrationColor || '#38bdf8';
+
   return (
     <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
       <View className="flex-row items-center justify-between gap-2 mb-3.5">
         <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
           <View
             className="h-8 w-8 rounded-xl items-center justify-center"
-            style={{
-              backgroundColor: withAlpha(hydrationColor || '#38bdf8', 0.14),
-            }}
+            style={{ backgroundColor: withAlpha(skyTint, 0.16) }}
           >
-            <Icon name="water" size={16} color={hydrationColor || '#38bdf8'} />
+            <Icon name="water" size={16} color={skyTint} />
           </View>
           <View className="min-w-0 flex-1">
             <Text className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
@@ -201,116 +190,87 @@ const HydrationGauge: React.FC<HydrationGaugeProps> = ({
               className="text-base font-bold text-text-primary leading-tight"
               numberOfLines={1}
             >
-              {t('dashboard.hydration', { defaultValue: 'Hydration' })}
+              {t('dashboard.waterIntakeTitle', {
+                defaultValue: 'Water Intake',
+              })}
             </Text>
           </View>
         </View>
-        {onPressHistory ? (
-          <Pressable
-            onPress={onPressHistory}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            className="rounded-full bg-raised border border-border-subtle px-2.5 py-1 flex-row items-center gap-0.5"
-            accessibilityRole="button"
-            accessibilityLabel={t('waterLog.open', {
-              defaultValue: 'Drink history',
-            })}
-          >
-            <Text className="text-xs font-semibold text-accent-primary">
-              {t('waterLog.history', { defaultValue: 'History' })}
+        <View className="flex-row items-center gap-2">
+          {goal > 0 ? (
+            <Text className="text-xs font-semibold tabular-nums text-text-muted">
+              {formatLocalizedNumber(pct)}%
             </Text>
-            <Icon name="chevron-forward" size={13} color={accentPrimary} />
-          </Pressable>
-        ) : null}
-      </View>
-      <View className="flex-row items-center">
-        <View className="items-center mr-4">
-          <View className="flex-row items-center">
-            {showButtons && (
-              <Button
-                variant="ghost"
-                onPress={onDecrement}
-                disabled={disableDecrement || noContainer}
-                className="p-2"
-                accessibilityRole="button"
-                accessibilityLabel={t('dashboard.removeWater', {
-                  defaultValue: 'Remove water',
-                })}
-                style={
-                  disableDecrement || noContainer ? { opacity: 0.3 } : undefined
-                }
-              >
-                <Icon name="remove-circle" size={28} color={hydrationColor} />
-              </Button>
-            )}
-            <Canvas style={{ width: CANVAS_WIDTH, height: CANVAS_HEIGHT }}>
-              {/* Fill clipped to bottle shape */}
-              <Group clip={bottlePath}>
-                <Rect
-                  x={0}
-                  y={0}
-                  width={CANVAS_WIDTH}
-                  height={CANVAS_HEIGHT}
-                  color={trackColor}
-                />
-                <Path path={fillPath} color={hydrationColor} />
-              </Group>
-              {/* Bottle outline */}
-              <Path
-                path={bottlePath}
-                style="stroke"
-                strokeWidth={2}
-                color={outlineColor}
-              />
-            </Canvas>
-            {showButtons && (
-              <Button
-                variant="ghost"
-                onPress={onIncrement}
-                disabled={noContainer}
-                className="p-2"
-                accessibilityRole="button"
-                accessibilityLabel={t('dashboard.addWater', {
-                  defaultValue: 'Add water',
-                })}
-                style={noContainer ? { opacity: 0.3 } : undefined}
-              >
-                <Icon name="add-circle" size={28} color={hydrationColor} />
-              </Button>
-            )}
-          </View>
-          {/* Directly under the buttons it describes, rather than centred on
-              the whole card where it read as belonging to the totals. Also
-              the entry point for logging a one-off custom amount (#3734):
-              the one place on the card that already states "what one press
-              logs" is the way in to "log something other than one press,"
-              so this reuses it rather than adding a new row. */}
-          {showButtons && pressLabel ? (
+          ) : null}
+          {onPressHistory ? (
             <Pressable
-              onPress={onCustomAmount}
-              disabled={!onCustomAmount}
+              onPress={onPressHistory}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              className="rounded-full bg-raised border border-border-subtle px-2.5 py-1 flex-row items-center gap-0.5"
               accessibilityRole="button"
-              accessibilityLabel={t('dashboard.customAmount', {
-                defaultValue: 'Custom amount',
+              accessibilityLabel={t('waterLog.open', {
+                defaultValue: 'Drink history',
               })}
-              className="rounded-full bg-raised border border-border-subtle px-3 py-1 mt-2"
             >
-              <Text className="text-xs font-semibold tabular-nums text-accent-primary">
-                {pressLabel}
+              <Text className="text-xs font-semibold text-accent-primary">
+                {t('waterLog.history', { defaultValue: 'History' })}
               </Text>
+              <Icon name="chevron-forward" size={13} color={accentPrimary} />
             </Pressable>
           ) : null}
         </View>
-        <View className="flex-1 items-center mr-2">
-          <Text className="text-2xl font-bold tabular-nums text-text-primary">
-            {displayConsumed} {unitLabel}
-          </Text>
-          <Text className="text-sm text-text-secondary mt-0.5">
-            {t('dashboard.ofVolume', {
-              defaultValue: 'of {{value}} {{unit}}',
-              value: displayGoal,
-              unit: unitLabel,
-            })}
-          </Text>
+      </View>
+
+      <View className="flex-row items-center gap-4">
+        {/* Sleek pill capsule tank matching Web Overview */}
+        <Pressable
+          onPress={onPressHistory ?? onCustomAmount}
+          disabled={!onPressHistory && !onCustomAmount}
+          style={({ pressed }) => (pressed ? { opacity: 0.8 } : null)}
+        >
+          <Canvas style={{ width: CAPSULE_WIDTH, height: CAPSULE_HEIGHT }}>
+            <Group clip={capsuleClip}>
+              <Rect
+                x={0}
+                y={0}
+                width={CAPSULE_WIDTH}
+                height={CAPSULE_HEIGHT}
+                color={trackColor || '#1e293b'}
+              />
+              <Path path={fillPath}>
+                <LinearGradient
+                  start={vec(0, CAPSULE_HEIGHT)}
+                  end={vec(0, 0)}
+                  colors={['#0ea5e9', '#7dd3fc']}
+                />
+              </Path>
+            </Group>
+            <RoundedRect
+              x={CAPSULE_INSET}
+              y={CAPSULE_INSET}
+              width={CAPSULE_INNER_W}
+              height={CAPSULE_INNER_H}
+              r={CAPSULE_RADIUS}
+              style="stroke"
+              strokeWidth={2}
+              color={withAlpha(skyTint, 0.85)}
+            />
+          </Canvas>
+        </Pressable>
+
+        <View className="flex-1 min-w-0">
+          <View className="flex-row flex-wrap items-baseline gap-x-1.5">
+            <Text className="text-2xl font-bold tabular-nums text-text-primary">
+              {displayConsumed} {unitLabel}
+            </Text>
+            <Text className="text-sm text-text-secondary tabular-nums">
+              {t('dashboard.ofVolume', {
+                defaultValue: 'of {{value}} {{unit}}',
+                value: displayGoal,
+                unit: unitLabel,
+              })}
+            </Text>
+          </View>
           {!!fromFoodMl && fromFoodMl > 0 && (
             <Text className="text-xs text-text-muted mt-0.5">
               {t('dashboard.waterFromFood', {
@@ -323,8 +283,71 @@ const HydrationGauge: React.FC<HydrationGaugeProps> = ({
               })}
             </Text>
           )}
+
+          {showButtons ? (
+            <View className="flex-row flex-wrap items-center gap-2 mt-2.5">
+              <Pressable
+                onPress={onDecrement}
+                disabled={disableDecrement || noContainer}
+                accessibilityRole="button"
+                accessibilityLabel={t('dashboard.removeWater', {
+                  defaultValue: 'Remove water',
+                })}
+                hitSlop={4}
+                className="h-8 min-w-9 rounded-full border border-border-subtle bg-raised px-3 items-center justify-center"
+                style={({ pressed }) => ({
+                  opacity:
+                    disableDecrement || noContainer ? 0.35 : pressed ? 0.7 : 1,
+                })}
+              >
+                <Icon
+                  name="remove"
+                  size={15}
+                  color={textPrimary || '#f8fafc'}
+                />
+              </Pressable>
+
+              <Pressable
+                onPress={onIncrement}
+                disabled={noContainer}
+                accessibilityRole="button"
+                accessibilityLabel={t('dashboard.addWater', {
+                  defaultValue: 'Add water',
+                })}
+                hitSlop={4}
+                className="h-8 rounded-full bg-accent-primary px-4 flex-row items-center justify-center gap-1"
+                style={({ pressed }) => ({
+                  opacity: noContainer ? 0.35 : pressed ? 0.8 : 1,
+                })}
+              >
+                <Icon name="add" size={16} color={onAccent || '#ffffff'} />
+              </Pressable>
+
+              {pressLabel ? (
+                <Pressable
+                  onPress={onCustomAmount}
+                  disabled={!onCustomAmount}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('dashboard.customAmount', {
+                    defaultValue: 'Custom amount',
+                  })}
+                  hitSlop={4}
+                  className="h-8 rounded-full border border-border-subtle bg-raised px-3 items-center justify-center"
+                  style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
+                >
+                  <Text
+                    className="text-xs font-semibold tabular-nums text-text-primary"
+                    numberOfLines={1}
+                  >
+                    {pressLabel}
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
+
           {showChips && (
-            <View className="flex-row flex-wrap justify-center mt-2 gap-1">
+            <View className="flex-row flex-wrap mt-2 gap-1.5">
               {containers!.map((c) => {
                 const active = c.id === activeContainerId;
                 return (
@@ -337,10 +360,16 @@ const HydrationGauge: React.FC<HydrationGaugeProps> = ({
                       container: c.name,
                     })}
                     accessibilityState={{ selected: active }}
-                    className={`rounded-full px-3 py-1 border ${active ? 'bg-accent-primary border-accent-primary' : 'bg-raised border-border-subtle'}`}
+                    className={`rounded-full px-2.5 py-0.5 border ${
+                      active
+                        ? 'bg-accent-primary/15 border-accent-primary/40'
+                        : 'bg-raised border-border-subtle'
+                    }`}
                   >
                     <Text
-                      className={`text-xs font-medium ${active ? 'text-white' : 'text-text-primary'}`}
+                      className={`text-[11px] font-semibold ${
+                        active ? 'text-accent-primary' : 'text-text-secondary'
+                      }`}
                     >
                       {c.name}
                     </Text>
@@ -351,19 +380,14 @@ const HydrationGauge: React.FC<HydrationGaugeProps> = ({
           )}
         </View>
       </View>
-      {/* What one press logs, stated once and prominently. It was previously
-          split across two muted captions -- "N ml per container" for a plain
-          container and the drink name for a linked one -- either of which was
-          the least readable thing on the card. */}
-      {/* One tap logs the drink. These deliberately do not carry +/- of their
-          own: a second latte is another tap, and removing one belongs in the
-          drinks log where you can see which you are deleting. */}
+
+      {/* Uniform 2-column quick-add drinks grid matching Web Overview */}
       {quickAddPresets && quickAddPresets.length > 0 ? (
-        <View className="mt-3 pt-3 border-t border-border-subtle">
-          <Text className="text-[11px] font-semibold uppercase tracking-wider text-text-muted mb-2">
+        <View className="mt-4 pt-3 border-t border-border-subtle">
+          <Text className="text-[10px] font-bold uppercase tracking-wider text-text-muted mb-2">
             {t('dashboard.quickAddDrinks', { defaultValue: 'Quick add' })}
           </Text>
-          <View className="flex-row flex-wrap gap-2">
+          <View className="flex-row flex-wrap justify-between gap-y-2">
             {quickAddPresets.map((preset) => (
               <Pressable
                 key={preset.id}
@@ -374,25 +398,46 @@ const HydrationGauge: React.FC<HydrationGaugeProps> = ({
                   defaultValue: 'Log {{drink}}',
                   drink: preset.name,
                 })}
-                style={({ pressed }) => (pressed ? { opacity: 0.6 } : null)}
-                className="flex-row items-center gap-2 rounded-xl border border-border-subtle bg-raised px-3 py-2"
+                style={({ pressed }) => (pressed ? { opacity: 0.65 } : null)}
+                className="w-[48.5%] flex-row items-center justify-between gap-1.5 rounded-xl border border-border-subtle bg-raised px-2.5 py-2"
               >
-                <View className="min-w-0">
-                  <Text className="text-xs font-medium text-text-primary">
+                <View className="min-w-0 flex-1">
+                  <Text
+                    className="text-xs font-semibold text-text-primary"
+                    numberOfLines={1}
+                  >
                     {preset.name}
                   </Text>
                   {preset.pressLabel ? (
-                    <Text className="text-[11px] text-text-muted">
+                    <Text
+                      className="text-[11px] text-text-muted tabular-nums"
+                      numberOfLines={1}
+                    >
                       {preset.pressLabel}
                     </Text>
                   ) : null}
                 </View>
-                <Icon name="add-circle" size={18} color={hydrationColor} />
+                <View
+                  className="h-5 w-5 rounded-full items-center justify-center"
+                  style={{
+                    backgroundColor: withAlpha(
+                      accentPrimary || '#3b82f6',
+                      0.16
+                    ),
+                  }}
+                >
+                  <Icon
+                    name="add"
+                    size={13}
+                    color={accentPrimary || '#3b82f6'}
+                  />
+                </View>
               </Pressable>
             ))}
           </View>
         </View>
       ) : null}
+
       {/* No container to press. This used to be a dead sentence telling the
           user to go to the server; the containers screen lives here now, so
           it is a way in. */}
@@ -404,7 +449,7 @@ const HydrationGauge: React.FC<HydrationGaugeProps> = ({
           style={({ pressed }) => (pressed ? { opacity: 0.6 } : null)}
         >
           <Text
-            className={`text-xs text-center mt-2 ${
+            className={`text-xs text-center mt-2.5 ${
               onConfigure ? 'text-accent-primary' : 'text-text-muted'
             }`}
           >

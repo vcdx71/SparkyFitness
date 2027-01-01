@@ -8,6 +8,7 @@ import {
   Platform,
 } from 'react-native';
 import { useCSSVariable } from 'uniwind';
+import { withAlpha } from '../../utils/colors';
 import Icon from '../Icon';
 
 interface ScheduledDoseRowProps {
@@ -197,18 +198,43 @@ const DoseRow: React.FC<DoseRowProps> = (props) => {
     }
     return (
       <SizedActionColumn>
-        <Text className="text-sm text-text-secondary">
-          {props.status === 'taken'
-            ? t('medications.dose.taken', { defaultValue: 'Taken' })
-            : t('medications.dose.skipped', { defaultValue: 'Skipped' })}
-        </Text>
+        {props.status === 'taken' ? (
+          <View
+            className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
+            style={{ backgroundColor: withAlpha('#10b981', 0.16) }}
+          >
+            <Icon name="checkmark" size={12} color="#10b981" />
+            <Text
+              className="text-xs font-semibold"
+              style={{ color: '#10b981' }}
+            >
+              {t('medications.dose.taken', { defaultValue: 'Taken' })}
+            </Text>
+          </View>
+        ) : (
+          <View className="rounded-full bg-raised border border-border-subtle px-2.5 py-1">
+            <Text className="text-xs font-medium text-text-secondary">
+              {t('medications.dose.skipped', { defaultValue: 'Skipped' })}
+            </Text>
+          </View>
+        )}
       </SizedActionColumn>
     );
   };
 
   return (
     <Pressable
-      className="py-2 px-1 flex-row items-center bg-surface"
+      className={`my-1 px-3 py-2.5 rounded-xl border flex-row items-center ${
+        taken ? '' : 'bg-raised border-border-subtle'
+      }`}
+      style={
+        taken
+          ? {
+              backgroundColor: withAlpha('#10b981', 0.08),
+              borderColor: withAlpha('#10b981', 0.3),
+            }
+          : undefined
+      }
       onPress={onPress}
       disabled={onPress == null}
     >

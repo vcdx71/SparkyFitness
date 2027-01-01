@@ -18,6 +18,7 @@ import { useDiaryDateStore } from '../stores/diaryDateStore';
 import { getDueDosesForDate } from '@workspace/shared';
 import { getDeviceTimezone } from '../utils/dateUtils';
 import type { RootStackParamList, TabParamList } from '../types/navigation';
+import { withAlpha } from '../utils/colors';
 import { formatLocalizedTimeOfDay } from '../utils/medicationScheduleLocalization';
 
 import { medicationDoseSubtitle } from '../utils/medicationLocalization';
@@ -88,13 +89,37 @@ const MedicationsCard: React.FC<MedicationsCardProps> = ({ navigation }) => {
     [logDosesBatch]
   );
 
+  const { takenTotal, scheduledTotal } = useMemo(() => {
+    let total = 0;
+    let taken = 0;
+    for (const group of groups) {
+      for (const due of group.dues) {
+        total += 1;
+        if (doseSlotStatus(entryForDue(due)) === 'taken') {
+          taken += 1;
+        }
+      }
+    }
+    return { takenTotal: taken, scheduledTotal: total };
+  }, [groups, entryForDue]);
+
+  const amberTint = '#f59e0b';
+
   if (isLoadingMeds || isLoadingEntries) {
     return (
       <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
         <View className="flex-row items-center justify-between">
-          <Text className="font-bold text-text-secondary">
-            {t('medications.card.title', { defaultValue: 'Medications' })}
-          </Text>
+          <View className="flex-row items-center gap-2.5">
+            <View
+              className="h-8 w-8 rounded-xl items-center justify-center"
+              style={{ backgroundColor: withAlpha(amberTint, 0.15) }}
+            >
+              <Icon name="medication" size={16} color={amberTint} />
+            </View>
+            <Text className="text-base font-bold text-text-primary">
+              {t('medications.card.title', { defaultValue: 'Medications' })}
+            </Text>
+          </View>
           <ActivityIndicator size="small" color={accentPrimary} />
         </View>
       </View>
@@ -112,21 +137,40 @@ const MedicationsCard: React.FC<MedicationsCardProps> = ({ navigation }) => {
         accessibilityLabel={t('medications.card.viewAllA11y', {
           defaultValue: 'View all medications',
         })}
-        className="flex-row items-center justify-between mb-2"
+        className="flex-row items-center justify-between gap-2 mb-3"
       >
-        <Text className="font-bold text-text-secondary">
-          {t('medications.card.title', { defaultValue: 'Medications' })}
-        </Text>
-        <View className="flex-row items-center">
-          <Text className="text-accent-primary font-medium">
+        <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
+          <View
+            className="h-8 w-8 rounded-xl items-center justify-center"
+            style={{ backgroundColor: withAlpha(amberTint, 0.15) }}
+          >
+            <Icon name="medication" size={16} color={amberTint} />
+          </View>
+          <View className="min-w-0 flex-1">
+            <Text className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+              {scheduledTotal > 0
+                ? t('medications.card.progressEyebrow', {
+                    defaultValue: '{{taken}} of {{total}} taken',
+                    taken: takenTotal,
+                    total: scheduledTotal,
+                  })
+                : t('medications.card.scheduleEyebrow', {
+                    defaultValue: 'Schedule',
+                  })}
+            </Text>
+            <Text
+              className="text-base font-bold text-text-primary leading-tight"
+              numberOfLines={1}
+            >
+              {t('medications.card.title', { defaultValue: 'Medications' })}
+            </Text>
+          </View>
+        </View>
+        <View className="rounded-full bg-raised border border-border-subtle px-2.5 py-1 flex-row items-center gap-0.5">
+          <Text className="text-xs font-semibold text-accent-primary">
             {t('medications.card.viewAll', { defaultValue: 'View all' })}
           </Text>
-          <Icon
-            name="chevron-forward"
-            size={14}
-            color={accentPrimary}
-            style={{ marginLeft: 2 }}
-          />
+          <Icon name="chevron-forward" size={13} color={accentPrimary} />
         </View>
       </TouchableOpacity>
 

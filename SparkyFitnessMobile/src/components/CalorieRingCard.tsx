@@ -73,7 +73,7 @@ const CalorieRingCard: React.FC<CalorieRingCardProps> = ({
   const energyUnit = useEnergyUnit();
   const [progressTrackColor, progressFillColor] = useCSSVariable([
     '--color-progress-track',
-    '--color-calories',
+    '--color-accent-primary',
   ]) as [string, string];
 
   const displayRemaining =

@@ -46,21 +46,33 @@ const DashboardNutrientsCard: React.FC<DashboardNutrientsCardProps> = ({
   const stackNutrients =
     (gridWidth || width - HORIZONTAL_PADDING) / fontScale <
     MIN_TWO_COLUMN_WIDTH;
-  // CSS variable macro colors are theme-aware (lower saturation than hardcoded hex)
-  const [protein, carbs, fat, fiber, accentColor, overfillColor] =
-    useCSSVariable([
-      '--color-macro-protein',
-      '--color-macro-carbs',
-      '--color-macro-fat',
-      '--color-macro-fiber',
-      '--color-accent-primary',
-      '--color-progress-overfill',
-    ]) as [string, string, string, string, string, string];
-  const macroColors: Record<string, string> = {
-    protein,
-    carbs,
-    fat,
-    dietary_fiber: fiber,
+  const [accentColor, overfillColor] = useCSSVariable([
+    '--color-accent-primary',
+    '--color-progress-overfill',
+  ]) as [string, string];
+  // Vivid editorial palette matching Web Overview's summary bars.
+  const nutrientColors: Record<string, string> = {
+    protein: accentColor || '#3b82f6',
+    carbs: '#f59e0b',
+    fat: '#8b5cf6',
+    dietary_fiber: '#10b981',
+    sugars: '#ec4899',
+    added_sugars: '#ec4899',
+    sodium: '#a855f7',
+    salt_g: '#a855f7',
+    caffeine_mg: '#d97706',
+    potassium: '#06b6d4',
+    iron: '#ef4444',
+    calcium: '#14b8a6',
+    cholesterol: '#f97316',
+    saturated_fat: '#a855f7',
+    monounsaturated_fat: '#0ea5e9',
+    polyunsaturated_fat: '#14b8a6',
+    trans_fat: '#ef4444',
+    vitamin_a: '#f97316',
+    vitamin_c: '#eab308',
+    water_ml: '#38bdf8',
+    alcohol_g: '#f43f5e',
   };
 
   // A picked key that is neither built in nor one of the person's own (a custom
@@ -153,7 +165,7 @@ const DashboardNutrientsCard: React.FC<DashboardNutrientsCardProps> = ({
                     )
                   : goal
               }
-              color={macroColors[key] ?? accentColor}
+              color={nutrientColors[key] ?? accentColor ?? '#3b82f6'}
               overfillColor={overfillColor}
               unit={unit}
               note={

@@ -68,6 +68,8 @@ import { useEnergyUnit } from '../hooks/useEnergyUnit';
 import { breastfeedingLabel } from '../utils/breastfeedingLabel';
 import { workoutRefuelLabel } from '../utils/workoutRefuelLabel';
 import DashboardNutrientsCard from '../components/DashboardNutrientsCard';
+import OverviewMealsCard from '../components/OverviewMealsCard';
+import OverviewVitalsGrid from '../components/OverviewVitalsGrid';
 import MedicationsCard from '../components/MedicationsCard';
 import { MindfulnessCard } from '../components/mindfulness/MindfulnessCard';
 import SymptomsCard from '../components/SymptomsCard';
@@ -1171,21 +1173,46 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
                   summaryNutrients.length > 0
                 ) {
                   return (
-                    <DashboardNutrientsCard
-                      key="macros"
-                      summary={summary}
-                      nutrientKeys={summaryNutrients}
-                      customNutrients={customNutrients}
-                      showNetCarbs={showNetCarbs}
-                      onOpenDetails={() =>
-                        navigation.navigate('DailyNutritionDetails', {
-                          date: summary.date,
-                        })
-                      }
-                      onOpenNutrient={(params) =>
-                        navigation.navigate('NutrientTrends', params)
-                      }
-                    />
+                    <React.Fragment key="macros">
+                      <DashboardNutrientsCard
+                        summary={summary}
+                        nutrientKeys={summaryNutrients}
+                        customNutrients={customNutrients}
+                        showNetCarbs={showNetCarbs}
+                        onOpenDetails={() =>
+                          navigation.navigate('DailyNutritionDetails', {
+                            date: summary.date,
+                          })
+                        }
+                        onOpenNutrient={(params) =>
+                          navigation.navigate('NutrientTrends', params)
+                        }
+                      />
+                      {summary.foodEntries.length > 0 ? (
+                        <OverviewMealsCard
+                          entries={summary.foodEntries}
+                          onOpenDiary={() =>
+                            navigation.navigate('Diary', {
+                              selectedDate: summary.date,
+                            })
+                          }
+                          onOpenMeal={({ mealTypeId, mealType, mealLabel }) =>
+                            navigation.navigate('MealTypeDetail', {
+                              date: summary.date,
+                              mealTypeId,
+                              mealType,
+                              mealLabel,
+                            })
+                          }
+                          onAddFood={(mealTypeId) =>
+                            navigation.navigate('FoodSearch', {
+                              date: summary.date,
+                              mealTypeId,
+                            })
+                          }
+                        />
+                      ) : null}
+                    </React.Fragment>
                   );
                 }
                 if (summary.foodEntries.length === 0) {
@@ -1225,6 +1252,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
                     exerciseMinutesGoal={summary.exerciseMinutesGoal}
                     exerciseCalories={summary.otherExerciseCalories}
                     exerciseCaloriesGoal={summary.exerciseCaloriesGoal}
+                    sessions={summary.exerciseEntries}
                     onPressDetails={() =>
                       navigation.navigate('ExerciseStatistics')
                     }
@@ -1338,6 +1366,23 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
                         style={{ marginLeft: 2 }}
                       />
                     </Pressable>
+                    <OverviewVitalsGrid
+                      sleep={trends.sleep}
+                      steps={trends.steps}
+                      weight={weightSeries}
+                      heartRate={trends.heartRate}
+                      weightUnit={weightUnit}
+                      showFasting={isFeatureOn('fasting')}
+                      onPressSleep={() => navigation.navigate('SleepAnalytics')}
+                      onPressSteps={() => navigation.navigate('Reports')}
+                      onPressWeight={() =>
+                        navigation.navigate('MeasurementsReport')
+                      }
+                      onPressFasting={() =>
+                        navigation.navigate('FastingDetail')
+                      }
+                      onPressHeartRate={() => navigation.navigate('Reports')}
+                    />
                     {(visibleTrends.length > 0 ||
                       pinnedCustomReports.length > 0) && (
                       <SegmentedControl
