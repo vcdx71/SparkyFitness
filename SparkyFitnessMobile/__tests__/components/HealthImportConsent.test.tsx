@@ -415,3 +415,16 @@ it('gates both native providers on the exact destination and the phone selection
     expect(await read('syncWeightEnabled', 'selection')).toBe(true);
   }
 });
+
+it('bounds the modal height and keeps the metrics list scrollable with pinned actions', async () => {
+  await AsyncStorage.setItem(weight, 'true');
+  render(<HealthImportConsent />);
+  const card = await screen.findByTestId('health-import-consent-card');
+  const scroll = screen.getByTestId('health-import-consent-scroll');
+  expect(card.props.style).toEqual(
+    expect.objectContaining({ maxHeight: expect.any(Number) })
+  );
+  expect(scroll.props.nestedScrollEnabled).toBe(true);
+  expect(screen.getByText('Allow imports')).toBeTruthy();
+  expect(screen.getByText('Turn off imports')).toBeTruthy();
+});

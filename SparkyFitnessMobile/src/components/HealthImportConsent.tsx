@@ -3,11 +3,12 @@ import {
   AppState,
   DeviceEventEmitter,
   Modal,
-  Pressable,
   ScrollView,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import Toast from 'react-native-toast-message';
 import { getHealthMetricLabel } from '../HealthMetrics';
@@ -24,6 +25,8 @@ import Button from './ui/Button';
 
 export default function HealthImportConsent() {
   const { t } = useTranslation();
+  const { height: windowHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const { isConnected } = useServerConnection();
   const generation = useSyncExternalStore(
     subscribeAccountChanged,
@@ -126,6 +129,10 @@ export default function HealthImportConsent() {
       if (!prompt.current()) setOpening((value) => value + 1);
     }
   };
+  const maxCardHeight = Math.max(
+    320,
+    windowHeight - insets.top - insets.bottom - 48
+  );
   return (
     <Modal
       transparent
@@ -138,28 +145,36 @@ export default function HealthImportConsent() {
         onPress={dismiss}
         accessibilityLabel={t('common.dismiss', { defaultValue: 'Dismiss' })}
       >
-        <Pressable
-          accessible={false}
-          onPress={() => {}}
-          className="bg-surface rounded-2xl w-full max-w-md self-center"
+        <View
+          testID="health-import-consent-card"
+          className="bg-surface border border-border-subtle rounded-2xl w-full max-w-md self-center overflow-hidden shadow-lg"
+          style={{ maxHeight: maxCardHeight }}
         >
-          <ScrollView contentContainerClassName="p-5 gap-3">
+          <View className="px-5 pt-5 pb-3 gap-3">
             <Text className="text-xl font-semibold text-text-primary">
               {t('syncScreen.importConsent.title', {
                 defaultValue: 'Send health data to this account?',
               })}
             </Text>
-            <Text className="text-base text-text-primary font-semibold bg-raised rounded-xl p-3">
+            <Text className="text-base text-text-primary font-semibold bg-raised border border-border-subtle rounded-xl p-3">
               {prompt.profileName}
               {'\n'}
               {prompt.server}
             </Text>
-            <Text className="text-base text-text-secondary">
+            <Text className="text-sm text-text-secondary">
               {t('syncScreen.importConsent.message', {
                 defaultValue:
                   'This phone will share the following data with this account.',
               })}
             </Text>
+          </View>
+          <ScrollView
+            testID="health-import-consent-scroll"
+            style={{ flexShrink: 1 }}
+            contentContainerClassName="px-5 py-1 gap-2.5"
+            showsVerticalScrollIndicator
+            nestedScrollEnabled
+          >
             {prompt.metrics.map((metric) => (
               <View key={metric.id}>
                 <Text className="text-base text-text-primary">
@@ -175,12 +190,14 @@ export default function HealthImportConsent() {
                 )}
               </View>
             ))}
-            <Text className="text-sm text-text-secondary">
+            <Text className="text-sm text-text-secondary pt-1 pb-2">
               {t('syncScreen.importConsent.detail', {
                 defaultValue:
                   'Your metric choices stay on this phone even if you turn imports off. You can change them in Sync settings.',
               })}
             </Text>
+          </ScrollView>
+          <View className="px-5 pt-3 pb-5 gap-2.5 border-t border-border-subtle">
             {failed && (
               <Text accessibilityRole="alert" className="text-icon-danger">
                 {t('syncScreen.importConsent.error', {
@@ -203,8 +220,8 @@ export default function HealthImportConsent() {
                 defaultValue: 'Turn off imports',
               })}
             </Button>
-          </ScrollView>
-        </Pressable>
+          </View>
+        </View>
       </SafeAreaModalBackdrop>
     </Modal>
   );
