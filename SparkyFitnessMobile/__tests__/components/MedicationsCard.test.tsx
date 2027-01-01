@@ -433,4 +433,56 @@ describe('MedicationsCard', () => {
     expect(mockLogDose).not.toHaveBeenCalled();
     expect(mockToggleTaken).not.toHaveBeenCalled();
   });
+
+  it('collapses completed and large time groups by default and expands them on tap', () => {
+    mockEntryForDue.mockReturnValue({ status: 'taken' });
+    const screen = setupCard([
+      buildMedication({
+        id: 'med-a',
+        name: 'Adderall',
+        schedules: [buildSchedule({ id: 'sched-a', medication_id: 'med-a' })],
+      }),
+      buildMedication({
+        id: 'med-b',
+        name: 'Famotidine',
+        schedules: [buildSchedule({ id: 'sched-b', medication_id: 'med-b' })],
+      }),
+    ]);
+
+    expect(screen.getByText('8:00 AM')).toBeTruthy();
+    expect(screen.getByText('2/2 taken')).toBeTruthy();
+    expect(screen.queryByText('Adderall')).toBeNull();
+
+    fireEvent.press(screen.getByTestId('dashboard-time-group-toggle-08:00'));
+    expect(screen.getByText('Adderall')).toBeTruthy();
+    expect(screen.getByText('Famotidine')).toBeTruthy();
+
+    fireEvent.press(screen.getByTestId('dashboard-time-group-toggle-08:00'));
+    expect(screen.queryByText('Adderall')).toBeNull();
+  });
+
+  it('collapses a time group with 4+ pending doses by default while keeping Mark all accessible', () => {
+    const meds = [1, 2, 3, 4].map((n) =>
+      buildMedication({
+        id: `med-${n}`,
+        name: `Med ${n}`,
+        schedules: [
+          buildSchedule({ id: `sched-${n}`, medication_id: `med-${n}` }),
+        ],
+      })
+    );
+    const screen = setupCard(meds);
+
+    expect(screen.getByText('4 doses pending')).toBeTruthy();
+    expect(screen.queryByText('Med 1')).toBeNull();
+
+    fireEvent.press(screen.getByText('Mark all as taken'), {
+      stopPropagation: jest.fn(),
+    });
+    expect(mockLogDosesBatch).toHaveBeenCalledTimes(1);
+
+    fireEvent.press(screen.getByTestId('dashboard-time-group-toggle-08:00'));
+    expect(screen.getByText('Med 1')).toBeTruthy();
+    expect(screen.getByText('Med 4')).toBeTruthy();
+  });
 });

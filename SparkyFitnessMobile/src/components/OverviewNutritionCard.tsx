@@ -361,7 +361,7 @@ const OverviewNutritionCard: React.FC<OverviewNutritionCardProps> = ({
           <Pressable
             testID="overview-nutrition-view-mode"
             onPress={(e) => {
-              e.stopPropagation();
+              e?.stopPropagation?.();
               cycleDisplayMode();
             }}
             accessibilityRole="button"
@@ -376,7 +376,7 @@ const OverviewNutritionCard: React.FC<OverviewNutritionCardProps> = ({
           <Pressable
             testID="overview-nutrition-details-btn"
             onPress={(e) => {
-              e.stopPropagation();
+              e?.stopPropagation?.();
               onOpenDetails();
             }}
             accessibilityRole="button"

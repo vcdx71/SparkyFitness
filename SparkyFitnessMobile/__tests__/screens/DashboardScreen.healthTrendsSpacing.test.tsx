@@ -581,6 +581,37 @@ describe('DashboardScreen cards', () => {
     expect(screen.queryByText('Family dashboard: Sam')).toBeNull();
     expect(screen.getByText('Health Trends')).toBeTruthy();
   });
+
+  it('lets the user reorder, hide, and restore cards directly from the dashboard', () => {
+    renderDashboard();
+
+    fireEvent.press(screen.getByTestId('dashboard-customize-button'));
+    expect(screen.getByTestId('dashboard-edit-banner')).toBeTruthy();
+    expect(
+      screen.getByTestId('dashboard-edit-wrapper-healthTrends')
+    ).toBeTruthy();
+    expect(screen.getByTestId('dashboard-edit-wrapper-askSparky')).toBeTruthy();
+
+    // Move Ask Sparky above Health Trends directly in place.
+    fireEvent.press(screen.getByTestId('dashboard-move-up-askSparky'));
+    const order = useAppPreferencesStore.getState().dashboardCardOrder;
+    expect(order.indexOf('askSparky')).toBeLessThan(
+      order.indexOf('healthTrends')
+    );
+
+    // Hide Ask Sparky and verify it moves into the Hidden cards tray.
+    fireEvent.press(screen.getByTestId('dashboard-hide-askSparky'));
+    expect(useAppPreferencesStore.getState().askSparkyVisible).toBe(false);
+    expect(screen.getByTestId('dashboard-show-askSparky')).toBeTruthy();
+
+    // Restore Ask Sparky from the Hidden cards tray.
+    fireEvent.press(screen.getByTestId('dashboard-show-askSparky'));
+    expect(useAppPreferencesStore.getState().askSparkyVisible).toBe(true);
+
+    // Done exits edit mode cleanly.
+    fireEvent.press(screen.getByTestId('dashboard-done-editing-button'));
+    expect(screen.queryByTestId('dashboard-edit-banner')).toBeNull();
+  });
 });
 
 describe('DashboardScreen while fasting is turned off in Features', () => {

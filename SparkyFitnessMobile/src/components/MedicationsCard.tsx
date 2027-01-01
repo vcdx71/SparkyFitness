@@ -1,6 +1,12 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useCSSVariable } from 'uniwind';
 import type { CompositeNavigationProp } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
@@ -59,10 +65,24 @@ const MedicationsCard: React.FC<MedicationsCardProps> = ({ navigation }) => {
     isSlotInFlight,
   } = useLogDose(selectedDate, entries, medications);
 
-  const [accentPrimary] = useCSSVariable(['--color-accent-primary']) as [
-    string,
-  ];
+  const [accentPrimary, textMuted] = useCSSVariable([
+    '--color-accent-primary',
+    '--color-text-muted',
+  ]) as [string, string];
   const [busyTime, setBusyTime] = useState<string | null>(null);
+  const [expandedOverrides, setExpandedOverrides] = useState<
+    Record<string, boolean>
+  >({});
+
+  const toggleGroupExpanded = useCallback(
+    (overrideKey: string, currentExpanded: boolean) => {
+      setExpandedOverrides((prev) => ({
+        ...prev,
+        [overrideKey]: !currentExpanded,
+      }));
+    },
+    []
+  );
 
   const groups = useMemo<TimeGroup[]>(() => {
     if (!medications) return [];
@@ -174,144 +194,282 @@ const MedicationsCard: React.FC<MedicationsCardProps> = ({ navigation }) => {
         </View>
       </TouchableOpacity>
 
-      {groups.map((group) => {
-        const pendingCount = group.pending.length;
-        const timeLabel =
-          group.time != null
-            ? formatLocalizedTimeOfDay(
-                group.time,
-                undefined,
-                preferences?.time_format
-              )
-            : t('medications.timeGroups.noTime', {
-                defaultValue: 'No set time',
-              });
-        const groupKey = group.time ?? 'no-time';
-        // A dose of this group being written by another surface makes the
-        // group's batch inert until that write reconciles.
-        const anySlotInFlight = group.pending.some((due) =>
-          isSlotInFlight(due)
-        );
-        return (
-          <View key={groupKey}>
-            <View className="flex-row items-center justify-between pt-2 pb-1">
-              <View className="flex-1 mr-2">
-                <Text
-                  className="text-base font-medium text-text-primary"
-                  style={{ fontVariant: ['tabular-nums'] }}
-                >
-                  {timeLabel}
-                </Text>
-                {pendingCount > 0 && (
-                  <Text className="text-xs text-text-muted mt-0.5">
-                    {t('medications.timeGroups.pendingCount', {
-                      defaultValue: '{{count}} doses pending',
-                      defaultValue_one: '{{count}} dose pending',
-                      count: pendingCount,
-                    })}
-                  </Text>
-                )}
-              </View>
-              {/* An entry read that failed leaves the history unknown: the
-                    batch must not offer on a guess that every dose is pending. */}
-              {pendingCount > 0 && entries !== undefined && (
-                <TouchableOpacity
-                  onPress={() => void markAll(group)}
-                  disabled={busyTime !== null || anySlotInFlight}
-                  activeOpacity={0.6}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    group.time != null
-                      ? t('medications.timeGroups.markAllA11y', {
-                          defaultValue:
-                            'Mark all {{count}} doses at {{time}} as taken',
-                          defaultValue_one:
-                            'Mark all {{count}} dose at {{time}} as taken',
-                          count: pendingCount,
-                          time: timeLabel,
-                        })
-                      : t('medications.timeGroups.markAllNoTimeA11y', {
-                          defaultValue:
-                            'Mark all {{count}} doses with no set time as taken',
-                          defaultValue_one:
-                            'Mark all {{count}} dose with no set time as taken',
-                          count: pendingCount,
-                        })
-                  }
-                  className="rounded-full px-3 py-1 bg-raised"
-                  testID={`dashboard-time-group-mark-all-${groupKey}`}
-                >
-                  {busyTime === groupKey ? (
-                    <ActivityIndicator size="small" color={accentPrimary} />
-                  ) : (
+      <View className="gap-2">
+        {groups.map((group) => {
+          const pendingCount = group.pending.length;
+          const totalCount = group.dues.length;
+          const groupTakenCount = group.dues.filter(
+            (due) => doseSlotStatus(entryForDue(due)) === 'taken'
+          ).length;
+          const allDone = pendingCount === 0 && totalCount > 0;
+          const timeLabel =
+            group.time != null
+              ? formatLocalizedTimeOfDay(
+                  group.time,
+                  undefined,
+                  preferences?.time_format
+                )
+              : t('medications.timeGroups.noTime', {
+                  defaultValue: 'No set time',
+                });
+          const groupKey = group.time ?? 'no-time';
+          const overrideKey = `${selectedDate}:${groupKey}`;
+          const defaultExpanded = pendingCount > 0 && totalCount <= 3;
+          const isExpanded = expandedOverrides[overrideKey] ?? defaultExpanded;
+          // A dose of this group being written by another surface makes the
+          // group's batch inert until that write reconciles.
+          const anySlotInFlight = group.pending.some((due) =>
+            isSlotInFlight(due)
+          );
+          return (
+            <View key={groupKey}>
+              <Pressable
+                onPress={() => toggleGroupExpanded(overrideKey, isExpanded)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: isExpanded }}
+                accessibilityLabel={
+                  isExpanded
+                    ? t('medications.timeGroups.collapseA11y', {
+                        defaultValue: 'Collapse {{time}} doses',
+                        time: timeLabel,
+                      })
+                    : t('medications.timeGroups.expandA11y', {
+                        defaultValue: 'Expand {{time}} doses',
+                        time: timeLabel,
+                      })
+                }
+                testID={`dashboard-time-group-toggle-${groupKey}`}
+                className={`flex-row items-center justify-between gap-2 rounded-xl border px-3 py-2.5 ${
+                  allDone ? '' : 'bg-raised border-border-subtle'
+                }`}
+                style={
+                  allDone
+                    ? {
+                        backgroundColor: withAlpha('#10b981', 0.08),
+                        borderColor: withAlpha('#10b981', 0.3),
+                      }
+                    : undefined
+                }
+              >
+                <View className="flex-1 min-w-0">
+                  <View className="flex-row items-center flex-wrap gap-2">
                     <Text
-                      className="text-sm font-semibold"
-                      style={{ color: accentPrimary }}
+                      className="text-sm font-bold text-text-primary"
+                      style={{ fontVariant: ['tabular-nums'] }}
                     >
-                      {t('medications.timeGroups.markAll', {
-                        defaultValue: 'Mark all as taken',
+                      {timeLabel}
+                    </Text>
+                    {allDone ? (
+                      <View
+                        className="flex-row items-center gap-1 rounded-full px-2 py-0.5"
+                        style={{
+                          backgroundColor: withAlpha('#10b981', 0.16),
+                        }}
+                      >
+                        <Icon name="checkmark" size={11} color="#10b981" />
+                        <Text
+                          className="text-[11px] font-semibold tabular-nums"
+                          style={{ color: '#10b981' }}
+                        >
+                          {t('medications.timeGroups.takenRatio', {
+                            defaultValue: '{{taken}}/{{total}} taken',
+                            taken: groupTakenCount,
+                            total: totalCount,
+                          })}
+                        </Text>
+                      </View>
+                    ) : groupTakenCount > 0 ? (
+                      <Text className="text-[11px] font-medium text-text-muted tabular-nums">
+                        {t('medications.timeGroups.takenRatio', {
+                          defaultValue: '{{taken}}/{{total}} taken',
+                          taken: groupTakenCount,
+                          total: totalCount,
+                        })}
+                      </Text>
+                    ) : null}
+                  </View>
+                  {pendingCount > 0 && (
+                    <Text className="text-xs text-text-muted mt-0.5">
+                      {t('medications.timeGroups.pendingCount', {
+                        defaultValue: '{{count}} doses pending',
+                        defaultValue_one: '{{count}} dose pending',
+                        count: pendingCount,
                       })}
                     </Text>
                   )}
-                </TouchableOpacity>
-              )}
-            </View>
-            {group.dues.map((due) => {
-              const med = due.medication;
-              const subtitle = medicationDoseSubtitle(med, due.schedule, t);
-              return (
-                <DoseRow
-                  key={`${med.id}-${due.schedule.id}`}
-                  kind="scheduled"
-                  status={doseSlotStatus(entryForDue(due))}
-                  onToggle={() => toggleTaken(due)}
-                  onTake={() => logDose(due, 'taken')}
-                  onSkip={() => logDose(due, 'skipped')}
-                  disabled={isSlotInFlight(due)}
-                  title={med.name}
-                  subtitle={subtitle}
-                  onPress={() =>
-                    navigation.navigate('MedicationDetail', {
-                      medicationId: med.id,
-                    })
-                  }
-                />
-              );
-            })}
-          </View>
-        );
-      })}
+                </View>
 
-      {/* As-needed medications have no time: without their own header they read
-          as pending doses of the last time group that its batch left out. */}
-      {prnMeds.length > 0 && (
-        <Text className="text-base font-medium text-text-primary pt-2 pb-1">
-          {t('medications.today.asNeeded', { defaultValue: 'As needed' })}
-        </Text>
-      )}
-      {prnMeds.map((med) => {
-        const prnCount =
-          entries?.filter(
-            (e) =>
-              e.medication_id === med.id &&
-              e.status === 'prn_taken' &&
-              e.entry_date === selectedDate
-          ).length ?? 0;
-        const subtitle = medicationDoseSubtitle(med, undefined, t);
-        return (
-          <DoseRow
-            key={med.id}
-            kind="prn"
-            count={prnCount}
-            onLog={() => logPrn(med)}
-            title={med.name}
-            subtitle={subtitle}
-            onPress={() =>
-              navigation.navigate('MedicationDetail', { medicationId: med.id })
-            }
-          />
-        );
-      })}
+                <View className="flex-row items-center gap-2">
+                  {/* An entry read that failed leaves the history unknown: the
+                      batch must not offer on a guess that every dose is pending. */}
+                  {pendingCount > 0 && entries !== undefined && (
+                    <TouchableOpacity
+                      onPress={(e) => {
+                        e?.stopPropagation?.();
+                        void markAll(group);
+                      }}
+                      disabled={busyTime !== null || anySlotInFlight}
+                      activeOpacity={0.6}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        group.time != null
+                          ? t('medications.timeGroups.markAllA11y', {
+                              defaultValue:
+                                'Mark all {{count}} doses at {{time}} as taken',
+                              defaultValue_one:
+                                'Mark all {{count}} dose at {{time}} as taken',
+                              count: pendingCount,
+                              time: timeLabel,
+                            })
+                          : t('medications.timeGroups.markAllNoTimeA11y', {
+                              defaultValue:
+                                'Mark all {{count}} doses with no set time as taken',
+                              defaultValue_one:
+                                'Mark all {{count}} dose with no set time as taken',
+                              count: pendingCount,
+                            })
+                      }
+                      className="rounded-full border border-border-subtle bg-surface px-2.5 py-1"
+                      testID={`dashboard-time-group-mark-all-${groupKey}`}
+                    >
+                      {busyTime === groupKey ? (
+                        <ActivityIndicator size="small" color={accentPrimary} />
+                      ) : (
+                        <Text
+                          className="text-xs font-semibold"
+                          style={{ color: accentPrimary }}
+                        >
+                          {t('medications.timeGroups.markAll', {
+                            defaultValue: 'Mark all as taken',
+                          })}
+                        </Text>
+                      )}
+                    </TouchableOpacity>
+                  )}
+                  <Icon
+                    name={isExpanded ? 'chevron-up' : 'chevron-down'}
+                    size={16}
+                    color={allDone ? '#10b981' : textMuted || '#94a3b8'}
+                  />
+                </View>
+              </Pressable>
+
+              {isExpanded ? (
+                <View className="mt-1">
+                  {group.dues.map((due) => {
+                    const med = due.medication;
+                    const subtitle = medicationDoseSubtitle(
+                      med,
+                      due.schedule,
+                      t
+                    );
+                    return (
+                      <DoseRow
+                        key={`${med.id}-${due.schedule.id}`}
+                        kind="scheduled"
+                        status={doseSlotStatus(entryForDue(due))}
+                        onToggle={() => toggleTaken(due)}
+                        onTake={() => logDose(due, 'taken')}
+                        onSkip={() => logDose(due, 'skipped')}
+                        disabled={isSlotInFlight(due)}
+                        title={med.name}
+                        subtitle={subtitle}
+                        onPress={() =>
+                          navigation.navigate('MedicationDetail', {
+                            medicationId: med.id,
+                          })
+                        }
+                      />
+                    );
+                  })}
+                </View>
+              ) : null}
+            </View>
+          );
+        })}
+
+        {/* As-needed medications have no time: without their own header they read
+            as pending doses of the last time group that its batch left out. */}
+        {prnMeds.length > 0
+          ? (() => {
+              const prnKey = `${selectedDate}:as-needed`;
+              const prnExpanded =
+                expandedOverrides[prnKey] ?? prnMeds.length <= 3;
+              const prnLabel = t('medications.today.asNeeded', {
+                defaultValue: 'As needed',
+              });
+              return (
+                <View>
+                  <Pressable
+                    onPress={() => toggleGroupExpanded(prnKey, prnExpanded)}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: prnExpanded }}
+                    accessibilityLabel={
+                      prnExpanded
+                        ? t('medications.timeGroups.collapseA11y', {
+                            defaultValue: 'Collapse {{time}} doses',
+                            time: prnLabel,
+                          })
+                        : t('medications.timeGroups.expandA11y', {
+                            defaultValue: 'Expand {{time}} doses',
+                            time: prnLabel,
+                          })
+                    }
+                    testID="dashboard-time-group-toggle-as-needed"
+                    className="flex-row items-center justify-between gap-2 rounded-xl border border-border-subtle bg-raised px-3 py-2.5"
+                  >
+                    <View className="flex-row items-center gap-2">
+                      <Text className="text-sm font-bold text-text-primary">
+                        {prnLabel}
+                      </Text>
+                      <Text className="text-[11px] font-medium text-text-muted tabular-nums">
+                        {prnMeds.length}
+                      </Text>
+                    </View>
+                    <Icon
+                      name={prnExpanded ? 'chevron-up' : 'chevron-down'}
+                      size={16}
+                      color={textMuted || '#94a3b8'}
+                    />
+                  </Pressable>
+                  {prnExpanded ? (
+                    <View className="mt-1">
+                      {prnMeds.map((med) => {
+                        const prnCount =
+                          entries?.filter(
+                            (e) =>
+                              e.medication_id === med.id &&
+                              e.status === 'prn_taken' &&
+                              e.entry_date === selectedDate
+                          ).length ?? 0;
+                        const subtitle = medicationDoseSubtitle(
+                          med,
+                          undefined,
+                          t
+                        );
+                        return (
+                          <DoseRow
+                            key={med.id}
+                            kind="prn"
+                            count={prnCount}
+                            onLog={() => logPrn(med)}
+                            title={med.name}
+                            subtitle={subtitle}
+                            onPress={() =>
+                              navigation.navigate('MedicationDetail', {
+                                medicationId: med.id,
+                              })
+                            }
+                          />
+                        );
+                      })}
+                    </View>
+                  ) : null}
+                </View>
+              );
+            })()
+          : null}
+      </View>
     </View>
   );
 };
