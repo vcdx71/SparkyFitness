@@ -211,13 +211,20 @@ export interface SymptomEntry {
 
 export interface SleepAnalyticsData {
   date: string;
-  total_sleep_hours: number;
-  deep_sleep_hours: number;
-  rem_sleep_hours: number;
-  light_sleep_hours: number;
-  awake_hours: number;
-  sleep_score: number;
-  time_in_bed_hours: number;
+  /** Seconds of actual sleep returned by /api/reports sleepAnalyticsData. */
+  timeAsleep?: number | null;
+  /** Total sleep duration in seconds returned by /api/reports sleepAnalyticsData. */
+  totalSleepDuration?: number | null;
+  /** Headline sleep score (device or Sparky) returned by /api/reports sleepAnalyticsData. */
+  sleepScore?: number | null;
+  sparkySleepScore?: number | null;
+  total_sleep_hours?: number;
+  deep_sleep_hours?: number;
+  rem_sleep_hours?: number;
+  light_sleep_hours?: number;
+  awake_hours?: number;
+  sleep_score?: number;
+  time_in_bed_hours?: number;
 }
 
 export interface ReportResponse {

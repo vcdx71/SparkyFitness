@@ -148,4 +148,53 @@ describe('buildWeeklyReportSummary', () => {
     ]);
     expect(summary.hasMacroData).toBe(false);
   });
+
+  it('reads camelCase /api/reports sleepAnalyticsData fields (seconds + sleepScore)', () => {
+    const summary = buildWeeklyReportSummary({
+      startDate: '2026-12-25',
+      endDate: '2026-12-31',
+      rangeDays: 7,
+      currentData: {
+        sleepAnalyticsData: [
+          {
+            date: '2026-12-29',
+            timeAsleep: 7.5 * 3600,
+            totalSleepDuration: 8.1 * 3600,
+            sleepScore: 86,
+          },
+          {
+            date: '2026-12-30',
+            timeAsleep: 0,
+            totalSleepDuration: 8.0 * 3600,
+            sleepScore: null,
+            sparkySleepScore: 90,
+          },
+        ],
+      },
+      priorData: {
+        sleepAnalyticsData: [
+          {
+            date: '2026-12-22',
+            timeAsleep: 7.0 * 3600,
+            totalSleepDuration: 7.4 * 3600,
+            sleepScore: 78,
+          },
+        ],
+      },
+      showMedications: false,
+      energyUnit: 'kcal',
+      energyLabel: 'kcal',
+      weightUnit: 'lbs',
+      locale: 'en-US',
+      t: i18n.t.bind(i18n),
+    });
+
+    const sleepArea = summary.areas.find((a) => a.id === 'sleep');
+    expect(sleepArea?.score).toBe(88);
+    const sleepComparison = summary.comparisons.find((c) => c.id === 'sleep');
+    expect(sleepComparison).toMatchObject({
+      valueText: '7.8',
+      delta: 0.8,
+    });
+  });
 });

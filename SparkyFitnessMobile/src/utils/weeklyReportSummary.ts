@@ -5,7 +5,10 @@ import {
   energyFromKcal,
   type EnergyUnit,
 } from '@workspace/shared';
-import type { CoreReportResponse } from '../services/api/reportsApi';
+import type {
+  CoreReportResponse,
+  CoreReportSleepRow,
+} from '../services/api/reportsApi';
 import type { MoodEntry } from '../services/api/moodApi';
 import type { DailyGoals } from '../types/goals';
 import { formatLocalizedNumber } from '../localization';
@@ -73,6 +76,29 @@ export interface BuildWeeklyReportSummaryInput {
   weightUnit: 'kg' | 'lbs';
   locale: string;
   t: TFunction;
+}
+
+function sleepRowHours(row: CoreReportSleepRow): number | null {
+  const timeAsleepSec = Number(row.timeAsleep);
+  if (Number.isFinite(timeAsleepSec) && timeAsleepSec > 0) {
+    return timeAsleepSec / 3600;
+  }
+  const totalDurationSec = Number(row.totalSleepDuration);
+  if (Number.isFinite(totalDurationSec) && totalDurationSec > 0) {
+    return totalDurationSec / 3600;
+  }
+  const legacyHours = Number(row.total_sleep_hours);
+  if (Number.isFinite(legacyHours) && legacyHours > 0) {
+    return legacyHours;
+  }
+  return null;
+}
+
+function sleepRowScore(row: CoreReportSleepRow): number | null {
+  const score = Number(
+    row.sleepScore ?? row.sparkySleepScore ?? row.sleep_score
+  );
+  return Number.isFinite(score) && score > 0 ? score : null;
 }
 
 function mean(values: number[]): number | null {
@@ -258,18 +284,16 @@ export function buildWeeklyReportSummary({
   }
 
   // --- 3. Sleep averages & score ---
-  const validSleep = sleep.filter((s) => Number(s.total_sleep_hours) > 0);
-  const priorValidSleep = priorSleep.filter(
-    (s) => Number(s.total_sleep_hours) > 0
-  );
-  const avgSleepHours = mean(
-    validSleep.map((s) => Number(s.total_sleep_hours))
-  );
-  const priorAvgSleepHours = mean(
-    priorValidSleep.map((s) => Number(s.total_sleep_hours))
-  );
-  const sleepScoreValues = validSleep
-    .map((s) => (Number(s.sleep_score) > 0 ? Number(s.sleep_score) : null))
+  const sleepHoursValues = sleep
+    .map(sleepRowHours)
+    .filter((v): v is number => v !== null);
+  const priorSleepHoursValues = priorSleep
+    .map(sleepRowHours)
+    .filter((v): v is number => v !== null);
+  const avgSleepHours = mean(sleepHoursValues);
+  const priorAvgSleepHours = mean(priorSleepHoursValues);
+  const sleepScoreValues = sleep
+    .map(sleepRowScore)
     .filter((v): v is number => v !== null);
   const sleepScore =
     sleepScoreValues.length > 0
@@ -610,7 +634,7 @@ export function buildWeeklyReportSummary({
         defaultValue:
           'Averaged {{hours}} h of sleep per night across {{nights}} tracked nights.',
         hours: formatDecimal1(avgSleepHours),
-        nights: formatInt(validSleep.length),
+        nights: formatInt(sleepHoursValues.length),
       })
     );
   }

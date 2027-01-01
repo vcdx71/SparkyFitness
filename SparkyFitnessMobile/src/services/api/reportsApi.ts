@@ -68,6 +68,14 @@ export interface CoreReportMeasurementRow {
 
 export interface CoreReportSleepRow {
   date: string;
+  /** Seconds of actual sleep returned by /api/reports sleepAnalyticsData. */
+  timeAsleep?: number | string | null;
+  /** Total session duration in seconds returned by /api/reports sleepAnalyticsData. */
+  totalSleepDuration?: number | string | null;
+  /** Headline sleep score (device or Sparky) returned by /api/reports sleepAnalyticsData. */
+  sleepScore?: number | string | null;
+  sparkySleepScore?: number | string | null;
+  /** Legacy snake_case fields retained for backward compatibility. */
   total_sleep_hours?: number | string | null;
   sleep_score?: number | string | null;
 }

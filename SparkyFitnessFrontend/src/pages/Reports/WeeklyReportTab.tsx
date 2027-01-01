@@ -15,7 +15,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { SectionHeader } from '@/components/PageHeader';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { useWebFeatures } from '@/hooks/Settings/useWebFeatures';
-import type { ReportResponse } from '@/types/reports';
+import type { ReportResponse, SleepAnalyticsData } from '@/types/reports';
 import type { MoodEntry } from '@/types/mood';
 import { cn } from '@/lib/utils';
 
@@ -66,6 +66,29 @@ interface MacroChartRow {
   carbsGrams: number;
   fatGrams: number;
   totalEnergy: number;
+}
+
+function sleepRowHours(row: SleepAnalyticsData): number | null {
+  const timeAsleepSec = Number(row.timeAsleep);
+  if (Number.isFinite(timeAsleepSec) && timeAsleepSec > 0) {
+    return timeAsleepSec / 3600;
+  }
+  const totalDurationSec = Number(row.totalSleepDuration);
+  if (Number.isFinite(totalDurationSec) && totalDurationSec > 0) {
+    return totalDurationSec / 3600;
+  }
+  const legacyHours = Number(row.total_sleep_hours);
+  if (Number.isFinite(legacyHours) && legacyHours > 0) {
+    return legacyHours;
+  }
+  return null;
+}
+
+function sleepRowScore(row: SleepAnalyticsData): number | null {
+  const score = Number(
+    row.sleepScore ?? row.sparkySleepScore ?? row.sleep_score
+  );
+  return Number.isFinite(score) && score > 0 ? score : null;
 }
 
 function mean(values: number[]): number | null {
@@ -283,18 +306,16 @@ export default function WeeklyReportTab({
     }
 
     // --- 3. Sleep averages & score ---
-    const validSleep = sleep.filter((s) => Number(s.total_sleep_hours) > 0);
-    const priorValidSleep = priorSleep.filter(
-      (s) => Number(s.total_sleep_hours) > 0
-    );
-    const avgSleepHours = mean(
-      validSleep.map((s) => Number(s.total_sleep_hours))
-    );
-    const priorAvgSleepHours = mean(
-      priorValidSleep.map((s) => Number(s.total_sleep_hours))
-    );
-    const sleepScoreValues = validSleep
-      .map((s) => (Number(s.sleep_score) > 0 ? Number(s.sleep_score) : null))
+    const sleepHoursValues = sleep
+      .map(sleepRowHours)
+      .filter((v): v is number => v !== null);
+    const priorSleepHoursValues = priorSleep
+      .map(sleepRowHours)
+      .filter((v): v is number => v !== null);
+    const avgSleepHours = mean(sleepHoursValues);
+    const priorAvgSleepHours = mean(priorSleepHoursValues);
+    const sleepScoreValues = sleep
+      .map(sleepRowScore)
       .filter((v): v is number => v !== null);
     const sleepScore =
       sleepScoreValues.length > 0
@@ -642,7 +663,7 @@ export default function WeeklyReportTab({
         t(
           'reports.weekly.winSleep',
           'Averaged {{hours}} h of sleep per night across {{nights}} tracked nights.',
-          { hours: avgSleepHours.toFixed(1), nights: validSleep.length }
+          { hours: avgSleepHours.toFixed(1), nights: sleepHoursValues.length }
         )
       );
     }
