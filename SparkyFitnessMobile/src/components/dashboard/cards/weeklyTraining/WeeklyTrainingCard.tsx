@@ -146,6 +146,10 @@ function WeeklyTrainingView({
   return (
     <AdditionCard
       title={title(t)}
+      eyebrow={t('dashboard.trainingEyebrow', {
+        defaultValue: 'Training & Activity',
+      })}
+      icon="chart-bar"
       showTitle={settings.showTitle}
       size={size}
       onPress={onPress}

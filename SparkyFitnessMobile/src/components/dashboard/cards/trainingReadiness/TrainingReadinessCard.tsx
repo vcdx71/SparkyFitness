@@ -123,6 +123,8 @@ function ReadinessView({
     <AdditionCard
       size={size}
       title={title(t)}
+      eyebrow={t('dashboard.workloadEyebrow', { defaultValue: 'Workload' })}
+      icon="sparkles"
       showTitle={settings.showTitle}
       onPress={onPress}
       tone="icon-success"

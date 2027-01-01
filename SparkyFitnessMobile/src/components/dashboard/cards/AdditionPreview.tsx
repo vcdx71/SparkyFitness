@@ -478,7 +478,7 @@ export default function createPreview(key: PreviewCard, tone: string) {
     };
     return (
       <View
-        className="flex-1 rounded-lg border border-border-subtle bg-surface overflow-hidden"
+        className="flex-1 rounded-xl border border-border-subtle bg-surface overflow-hidden"
         importantForAccessibility="no-hide-descendants"
       >
         <View

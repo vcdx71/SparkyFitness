@@ -128,8 +128,11 @@ function MuscleMapView({
       }
     >
       {rows.slice(0, tall ? 6 : wide ? 4 : 3).map((row) => (
-        <View key={row.key} className="rounded-lg bg-surface/65 px-2 py-1">
-          <Text className="text-xs text-text-primary">
+        <View
+          key={row.key}
+          className="rounded-full bg-raised border border-border-subtle px-2.5 py-1"
+        >
+          <Text className="text-xs font-medium text-text-primary">
             {localizeExerciseTaxonomyValue(t, 'muscle', row.name)} ·{' '}
             {number(row.sets)}
           </Text>
@@ -140,6 +143,10 @@ function MuscleMapView({
   return (
     <AdditionCard
       title={title(t)}
+      eyebrow={t('dashboard.trainingEyebrow', {
+        defaultValue: 'Training & Activity',
+      })}
+      icon="exercise-weights"
       showTitle={settings.showTitle}
       size={size}
       tone="icon-success"

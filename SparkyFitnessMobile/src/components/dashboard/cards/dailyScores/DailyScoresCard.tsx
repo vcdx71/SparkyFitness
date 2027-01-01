@@ -186,6 +186,10 @@ function ScoresView({
   return (
     <AdditionCard
       title={title(t)}
+      eyebrow={t('dashboard.scoresEyebrow', {
+        defaultValue: 'Recovery · Activity · Sleep',
+      })}
+      icon="sparkles"
       showTitle={settings.showTitle}
       size={size}
       onPress={onPress}
@@ -222,7 +226,7 @@ function ScoresView({
                   key={key}
                   className={
                     wide
-                      ? 'flex-1 items-center rounded-lg bg-surface/65 py-2 gap-1'
+                      ? 'flex-1 items-center rounded-xl bg-raised border border-border-subtle py-2 gap-1'
                       : 'items-center gap-1'
                   }
                 >

@@ -308,6 +308,8 @@ function HeartRateView({
     <AdditionCard
       size={size}
       title={title(t)}
+      eyebrow={t('dashboard.activityEyebrow', { defaultValue: 'Activity' })}
+      icon="heart-rate"
       showTitle={settings.showTitle}
       onPress={onPress}
       tone="heart-rate"

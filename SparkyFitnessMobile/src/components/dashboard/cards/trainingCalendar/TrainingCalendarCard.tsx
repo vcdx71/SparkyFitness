@@ -155,6 +155,10 @@ function CalendarView({
   return (
     <AdditionCard
       title={title(t)}
+      eyebrow={t('dashboard.trainingEyebrow', {
+        defaultValue: 'Training & Activity',
+      })}
+      icon="calendar"
       showTitle={settings.showTitle}
       size={size}
       tone="sport-running"

@@ -400,6 +400,10 @@ function NextWorkoutView({
   return (
     <AdditionCard
       title={title(t)}
+      eyebrow={t('dashboard.trainingEyebrow', {
+        defaultValue: 'Training & Activity',
+      })}
+      icon="workout-settings"
       showTitle={settings.showTitle}
       size={size}
       tone="sport-strength"

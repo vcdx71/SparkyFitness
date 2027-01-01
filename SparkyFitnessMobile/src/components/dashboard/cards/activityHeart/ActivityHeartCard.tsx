@@ -213,6 +213,8 @@ function ActivityHeartView({
     <AdditionCard
       {...{ size, onPress }}
       title={title(t)}
+      eyebrow={t('dashboard.activityEyebrow', { defaultValue: 'Activity' })}
+      icon="exercise"
       showTitle={settings.showTitle}
       tone="exercise"
     >

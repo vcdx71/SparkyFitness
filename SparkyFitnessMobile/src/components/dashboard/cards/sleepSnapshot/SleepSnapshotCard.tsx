@@ -213,6 +213,8 @@ function SleepSnapshotView({
   return (
     <AdditionCard
       title={title(t)}
+      eyebrow={t('dashboard.vitalsSleepEyebrow', { defaultValue: 'Sleep' })}
+      icon="sleep-bedtime"
       showTitle={settings.showTitle}
       size={size}
       tone="cat-violet"

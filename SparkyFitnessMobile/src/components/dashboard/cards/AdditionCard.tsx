@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { useCSSVariable } from 'uniwind';
-import Icon from '../../Icon';
+import Icon, { type IconName } from '../../Icon';
 import { formatLocalizedNumber } from '../../../localization';
+import { withAlpha } from '../../../utils/colors';
 import type { DashboardSize } from './defineDashboardCard';
 
 export type ViewStatus = {
@@ -19,6 +20,8 @@ export const number = (value: number, digits = 0) =>
 
 export function AdditionCard({
   title,
+  eyebrow,
+  icon,
   showTitle,
   tone,
   size,
@@ -26,6 +29,8 @@ export function AdditionCard({
   children,
 }: {
   title: string;
+  eyebrow?: string;
+  icon?: IconName;
   showTitle: boolean;
   tone: string;
   size: DashboardSize;
@@ -33,6 +38,8 @@ export function AdditionCard({
   children: ReactNode;
 }) {
   const accent = useCSSVariable('--color-accent-primary') as string;
+  const toneColor = useCSSVariable(`--color-${tone}`) as string;
+  const tint = toneColor || accent || '#3b82f6';
   const { fontScale } = useWindowDimensions();
   const compact = size.rowSpan === 1;
   const [height, setHeight] = useState(0);
@@ -58,10 +65,10 @@ export function AdditionCard({
           minHeight: height,
           transformOrigin: 'top center',
           transform: [{ scale }],
-          gap: compact ? 2 : 5,
-          paddingHorizontal: compact ? 9 : 11,
-          paddingVertical: compact ? 5 : 8,
-          paddingRight: !showTitle && onPress ? 26 : compact ? 9 : 11,
+          gap: compact ? 4 : 7,
+          paddingHorizontal: compact ? 10 : 12,
+          paddingVertical: compact ? 7 : 10,
+          paddingRight: !showTitle && onPress ? 32 : compact ? 10 : 12,
         }}
       >
         {showTitle ? (
@@ -70,16 +77,46 @@ export function AdditionCard({
             onPress={onPress}
             accessibilityRole={onPress ? 'button' : 'header'}
             accessibilityLabel={title}
-            className="flex-row items-center gap-1"
+            className="flex-row items-center gap-2"
           >
-            <Text
-              className="flex-1 text-text-primary font-bold"
-              style={{ fontSize: compact ? 11 : 13 }}
-            >
-              {title}
-            </Text>
+            {icon ? (
+              <View
+                className={
+                  compact
+                    ? 'h-6 w-6 rounded-lg items-center justify-center'
+                    : 'h-7 w-7 rounded-xl items-center justify-center'
+                }
+                style={{ backgroundColor: withAlpha(tint, 0.15) }}
+              >
+                <Icon name={icon} size={compact ? 12 : 14} color={tint} />
+              </View>
+            ) : (
+              <View
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: tint }}
+              />
+            )}
+            <View className="flex-1 min-w-0">
+              {!compact && eyebrow ? (
+                <Text
+                  className="text-[10px] font-bold uppercase tracking-wider text-text-muted"
+                  numberOfLines={1}
+                >
+                  {eyebrow}
+                </Text>
+              ) : null}
+              <Text
+                className="text-text-primary font-bold leading-tight"
+                style={{ fontSize: compact ? 12 : 14 }}
+                numberOfLines={1}
+              >
+                {title}
+              </Text>
+            </View>
             {onPress && (
-              <Icon name="chevron-forward" size={13} color={accent} />
+              <View className="h-6 w-6 rounded-full bg-raised border border-border-subtle items-center justify-center">
+                <Icon name="chevron-forward" size={12} color={accent} />
+              </View>
             )}
           </Pressable>
         ) : null}
@@ -87,7 +124,7 @@ export function AdditionCard({
           <Pressable
             accessible={false}
             onPress={onPress}
-            style={{ flexGrow: 1, gap: compact ? 2 : 5 }}
+            style={{ flexGrow: 1, gap: compact ? 3 : 6 }}
           >
             {children}
           </Pressable>
@@ -95,7 +132,7 @@ export function AdditionCard({
           <View
             style={{
               flexGrow: 1,
-              gap: compact ? 2 : 5,
+              gap: compact ? 3 : 6,
               justifyContent:
                 compact && fontScale <= 1.15 ? 'center' : undefined,
             }}
@@ -106,12 +143,12 @@ export function AdditionCard({
       </View>
       {!showTitle && onPress && (
         <Pressable
-          className="absolute right-0 top-0 items-center justify-center w-7 h-8"
+          className="absolute right-2 top-2 h-6 w-6 rounded-full bg-raised border border-border-subtle items-center justify-center"
           accessibilityRole="button"
           accessibilityLabel={title}
           onPress={onPress}
         >
-          <Icon name="chevron-forward" size={14} color={accent} />
+          <Icon name="chevron-forward" size={12} color={accent} />
         </Pressable>
       )}
     </View>
@@ -159,7 +196,7 @@ export function Headline({
 
 export function Panel({ children }: { children: ReactNode }) {
   return (
-    <View className="rounded-lg bg-surface/65 px-2 py-1.5 gap-1">
+    <View className="rounded-xl bg-raised border border-border-subtle px-2.5 py-2 gap-1">
       {children}
     </View>
   );
@@ -174,17 +211,20 @@ export function CardAction({
 }) {
   if (!onPress)
     return (
-      <Text className="self-start py-1 text-accent-primary text-sm font-bold">
-        {label}
-      </Text>
+      <View className="self-start rounded-full bg-raised border border-border-subtle px-3 py-1">
+        <Text className="text-accent-primary text-xs font-semibold">
+          {label}
+        </Text>
+      </View>
     );
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      className="self-start py-1"
+      className="self-start rounded-full bg-raised border border-border-subtle px-3 py-1.5"
+      style={({ pressed }) => (pressed ? { opacity: 0.75 } : null)}
     >
-      <Text className="text-accent-primary text-sm font-bold">{label}</Text>
+      <Text className="text-accent-primary text-xs font-semibold">{label}</Text>
     </Pressable>
   );
 }
@@ -232,7 +272,7 @@ export function Track({
 }) {
   return (
     <View
-      className="h-1.5 rounded-full bg-progress-track overflow-hidden"
+      className="h-2 rounded-full bg-progress-track overflow-hidden"
       importantForAccessibility="no"
     >
       <View

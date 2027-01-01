@@ -185,6 +185,14 @@ function GoalProgressView({
   return (
     <AdditionCard
       title={title(t)}
+      eyebrow={
+        metric === 'water'
+          ? t('dashboard.hydrationEyebrow', { defaultValue: 'Hydration' })
+          : t('dashboard.nutritionSummaryEyebrow', {
+              defaultValue: 'Nutrition Summary',
+            })
+      }
+      icon={metric === 'water' ? 'water' : 'food'}
       showTitle={settings.showTitle}
       tone={tones[metric]}
       size={size}

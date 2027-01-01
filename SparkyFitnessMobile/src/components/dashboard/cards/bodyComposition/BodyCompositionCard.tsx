@@ -265,6 +265,8 @@ function CompositionView({
   return (
     <AdditionCard
       title={title(t)}
+      eyebrow={t('dashboard.checkInEyebrow', { defaultValue: 'Check-In' })}
+      icon="measurements"
       showTitle={settings.showTitle}
       size={size}
       tone="cat-violet"
