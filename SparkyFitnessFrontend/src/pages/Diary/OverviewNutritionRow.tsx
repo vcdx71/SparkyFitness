@@ -581,7 +581,7 @@ const OverviewNutritionRow = ({
         </section>
 
         {/* Right Card: Unified Meals Card */}
-        <section className="sf-card flex flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-xs">
+        <section className="sf-card flex flex-col rounded-2xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
@@ -676,27 +676,27 @@ const OverviewNutritionRow = ({
 
               return (
                 <div key={meal.id} className="py-3 first:pt-0 last:pb-0">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() =>
                         onOpenMeal(meal.id, meal.entries.length === 0)
                       }
-                      className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-1.5 py-1 text-left transition-colors hover:bg-muted/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1 py-1 text-left transition-colors hover:bg-muted/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {/* Meal type icon badge — always preserved (never replaced by an entry photo) */}
                       <span
                         aria-hidden="true"
                         data-testid={`overview-meal-icon-${meal.id}`}
                         className={cn(
-                          'grid h-10 w-10 shrink-0 place-items-center rounded-full ring-2 shadow-xs',
+                          'grid h-9 w-9 shrink-0 place-items-center rounded-full ring-2 shadow-xs',
                           badgeStyle
                             ? badgeStyle.className
                             : 'bg-muted/70 text-muted-foreground ring-border/70'
                         )}
                       >
                         {badgeStyle ? (
-                          <span className="text-lg leading-none select-none">
+                          <span className="text-base leading-none select-none">
                             {badgeStyle.emoji}
                           </span>
                         ) : (
@@ -705,32 +705,30 @@ const OverviewNutritionRow = ({
                       </span>
 
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-baseline gap-2 min-w-0">
-                          <p className="truncate text-sm font-semibold text-foreground">
-                            {meal.name}
+                        <p className="truncate text-sm font-semibold leading-tight text-foreground">
+                          {meal.name}
+                        </p>
+                        {mealStartTime ? (
+                          <p className="truncate text-[11px] text-muted-foreground mt-0.5">
+                            {t('mealCard.fromTime', 'from {{time}}', {
+                              time: mealStartTime,
+                            })}
                           </p>
-                          {mealStartTime && (
-                            <span className="shrink-0 text-[11px] text-muted-foreground">
-                              {t('mealCard.fromTime', 'from {{time}}', {
-                                time: mealStartTime,
-                              })}
-                            </span>
-                          )}
-                        </div>
-                        <p className="truncate text-xs text-muted-foreground mt-0.5">
-                          {foodSummary ||
-                            t(
+                        ) : meal.entries.length === 0 ? (
+                          <p className="truncate text-xs text-muted-foreground mt-0.5">
+                            {t(
                               'diary.overview.tapToAddFood',
                               'Nothing logged yet — tap to add'
                             )}
-                        </p>
+                          </p>
+                        ) : null}
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-1.5">
+                      <div className="flex shrink-0 items-center gap-1">
                         {showMealCalories && (
                           <span
                             className={cn(
-                              'rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums',
+                              'whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] sm:text-xs font-semibold tabular-nums',
                               meal.entries.length > 0
                                 ? 'bg-primary/15 text-primary'
                                 : 'text-muted-foreground'
@@ -744,7 +742,7 @@ const OverviewNutritionRow = ({
                           </span>
                         )}
                         <ChevronRight
-                          className="h-4 w-4 text-muted-foreground/70"
+                          className="h-4 w-4 shrink-0 text-muted-foreground/70"
                           aria-hidden="true"
                         />
                       </div>
@@ -763,21 +761,52 @@ const OverviewNutritionRow = ({
                     </Button>
                   </div>
 
-                  {(mealNutrientItems.length > 0 ||
+                  {(foodSummary ||
+                    mealNutrientItems.length > 0 ||
                     previewImages.length > 0) && (
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 pl-[54px] pr-2">
+                    <div className="mt-1.5 space-y-1.5 px-1">
+                      {(foodSummary || previewImages.length > 0) && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenMeal(meal.id, false)}
+                          className="flex w-full items-center justify-between gap-2 text-left transition-opacity hover:opacity-85"
+                        >
+                          <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                            {foodSummary}
+                          </p>
+                          {previewImages.length > 0 && (
+                            <span className="flex shrink-0 items-center gap-1">
+                              {previewImages.map((src, idx) => (
+                                <img
+                                  key={`${meal.id}-thumb-${idx}-${src}`}
+                                  src={src}
+                                  alt=""
+                                  loading="lazy"
+                                  className="h-6 w-6 rounded-md object-cover ring-1 ring-border/70"
+                                />
+                              ))}
+                              {extraImageCount > 0 && (
+                                <span className="grid h-6 min-w-6 place-items-center rounded-md bg-muted px-1 text-[10px] font-semibold text-muted-foreground">
+                                  +{extraImageCount}
+                                </span>
+                              )}
+                            </span>
+                          )}
+                        </button>
+                      )}
+
                       {mealNutrientItems.length > 0 && (
                         <div
                           data-testid={`overview-meal-nutrients-${meal.id}`}
-                          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] tabular-nums"
+                          className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] tabular-nums"
                         >
                           {mealNutrientItems.map((item) => (
                             <span
                               key={item.key}
-                              className="inline-flex items-center gap-1.5 text-muted-foreground"
+                              className="inline-flex items-center gap-1 text-muted-foreground"
                             >
                               <span
-                                className="h-2 w-2 shrink-0 rounded-full"
+                                className="h-1.5 w-1.5 shrink-0 rounded-full"
                                 style={{ backgroundColor: item.dotColor }}
                                 aria-hidden="true"
                               />
@@ -789,30 +818,6 @@ const OverviewNutritionRow = ({
                             </span>
                           ))}
                         </div>
-                      )}
-
-                      {previewImages.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenMeal(meal.id, false)}
-                          className="ml-auto flex shrink-0 items-center gap-1 rounded-lg p-0.5 transition-opacity hover:opacity-85"
-                          aria-label={meal.name}
-                        >
-                          {previewImages.map((src, idx) => (
-                            <img
-                              key={`${meal.id}-thumb-${idx}-${src}`}
-                              src={src}
-                              alt=""
-                              loading="lazy"
-                              className="h-6 w-6 rounded-md object-cover ring-1 ring-border/70"
-                            />
-                          ))}
-                          {extraImageCount > 0 && (
-                            <span className="grid h-6 min-w-6 place-items-center rounded-md bg-muted px-1 text-[10px] font-semibold text-muted-foreground">
-                              +{extraImageCount}
-                            </span>
-                          )}
-                        </button>
                       )}
                     </div>
                   )}
