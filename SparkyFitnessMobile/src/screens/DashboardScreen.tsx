@@ -69,6 +69,7 @@ import { breastfeedingLabel } from '../utils/breastfeedingLabel';
 import { workoutRefuelLabel } from '../utils/workoutRefuelLabel';
 import DashboardNutrientsCard from '../components/DashboardNutrientsCard';
 import OverviewMealsCard from '../components/OverviewMealsCard';
+import OverviewNutritionCard from '../components/OverviewNutritionCard';
 import OverviewVitalsGrid from '../components/OverviewVitalsGrid';
 import MedicationsCard from '../components/MedicationsCard';
 import { MindfulnessCard } from '../components/mindfulness/MindfulnessCard';
@@ -1024,7 +1025,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
       return null;
     }
 
-    const { eaten, burned, remaining, goal, progress } = summary.calorieBalance;
+    const { eaten, goal } = summary.calorieBalance;
     const showNetCarbs =
       preferences.show_net_carbs === true ||
       preferences.carb_display_basis === 'excluding_fiber';
@@ -1101,18 +1102,17 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
                     summary.exerciseEntries.length > 0 ||
                     goal > 0) ? (
                   <React.Fragment key="calorieRing">
-                    <CalorieRingCard
-                      caloriesConsumed={eaten}
-                      caloriesBurned={burned}
-                      calorieGoal={eaten + remaining}
-                      remainingCalories={remaining}
-                      progressPercent={progress / 100}
-                      macroSplit={{
-                        protein: summary.protein.consumed,
-                        carbs: summary.carbs.consumed,
-                        fat: summary.fat.consumed,
-                      }}
+                    <OverviewNutritionCard
+                      summary={summary}
+                      nutrientKeys={macrosCardVisible ? summaryNutrients : []}
+                      customNutrients={customNutrients}
+                      showNetCarbs={showNetCarbs}
                       note={ringNote(summary)}
+                      onOpenDetails={() =>
+                        navigation.navigate('DailyNutritionDetails', {
+                          date: summary.date,
+                        })
+                      }
                     />
                     {summary.weeklyCalorieBudget && (
                       <WeeklyCalorieBudgetCard
@@ -1167,6 +1167,41 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
                 ) : null;
               case 'macros':
                 if (!macrosCardVisible) return null;
+                if (
+                  calorieRingCardVisible &&
+                  (summary.foodEntries.length > 0 ||
+                    hasSupplementNutrition(summary.supplementTotals) ||
+                    summary.exerciseEntries.length > 0 ||
+                    goal > 0)
+                ) {
+                  // Calories & macros are unified in OverviewNutritionCard above;
+                  // show the compact Food Diary Meals summary card here when logged.
+                  return summary.foodEntries.length > 0 ? (
+                    <OverviewMealsCard
+                      key="meals-summary"
+                      entries={summary.foodEntries}
+                      onOpenDiary={() =>
+                        navigation.navigate('Diary', {
+                          selectedDate: summary.date,
+                        })
+                      }
+                      onOpenMeal={({ mealTypeId, mealType, mealLabel }) =>
+                        navigation.navigate('MealTypeDetail', {
+                          date: summary.date,
+                          mealTypeId,
+                          mealType,
+                          mealLabel,
+                        })
+                      }
+                      onAddFood={(mealTypeId) =>
+                        navigation.navigate('FoodSearch', {
+                          date: summary.date,
+                          mealTypeId,
+                        })
+                      }
+                    />
+                  ) : null;
+                }
                 if (
                   (summary.foodEntries.length > 0 ||
                     hasSupplementNutrition(summary.supplementTotals)) &&

@@ -163,7 +163,7 @@ describe('DailyNutritionDetailsScreen calorie progress', () => {
       progress: 49,
     });
     mockUseDailySummary.mockReturnValue(data);
-    const { getByText } = render(
+    const { getByText, getAllByText } = render(
       <SafeAreaProvider
         initialMetrics={{
           frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -177,7 +177,7 @@ describe('DailyNutritionDetailsScreen calorie progress', () => {
       </SafeAreaProvider>
     );
     expect(getByText(/49%/)).toBeTruthy();
-    expect(getByText(/2,481/)).toBeTruthy();
+    expect(getAllByText(/2,481/).length).toBeGreaterThanOrEqual(1);
   });
 });
 
