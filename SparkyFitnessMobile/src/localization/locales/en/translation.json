@@ -5953,6 +5953,16 @@
       "meal": "Meal",
       "itemCount_one": "{{count}} item",
       "itemCount_other": "{{count}} items"
+    },
+    "quickActions": {
+      "customFood": "Custom food",
+      "createMeal": "Create meal",
+      "describe": "Describe"
+    },
+    "macros": {
+      "proteinShort": "P {{value}}g",
+      "carbsShort": "C {{value}}g",
+      "fatShort": "F {{value}}g"
     }
   },
   "editBarcode": {

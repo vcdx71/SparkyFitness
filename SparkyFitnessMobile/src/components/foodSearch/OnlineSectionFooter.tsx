@@ -55,19 +55,21 @@ const OnlineSectionFooter: React.FC<OnlineSectionFooterProps> = ({
   }
   if (hasNextPage) {
     return (
-      <Button
-        variant="ghost"
-        onPress={() => onFetchNextPage()}
-        className="py-4 mb-4"
-        textClassName="text-sm"
-      >
-        {t('foodSearch.actions.loadMore', { defaultValue: 'Load More' })}
-      </Button>
+      <View className="mx-4 mt-1 mb-4">
+        <Button
+          variant="secondary"
+          onPress={() => onFetchNextPage()}
+          className="rounded-2xl border border-border-subtle py-3"
+          textClassName="text-sm font-semibold"
+        >
+          {t('foodSearch.actions.loadMore', { defaultValue: 'Load More' })}
+        </Button>
+      </View>
     );
   }
   if (visibleOnlineResultCount === 0 && !isOnlineSearching) {
     return (
-      <View className="px-4 py-4">
+      <View className="mx-4 my-2 px-5 py-5 rounded-2xl bg-surface border border-border-subtle">
         <Text className="text-text-secondary text-sm text-center">
           {t('foodSearch.states.noOnlineResultsFrom', {
             defaultValue: 'No online results from {{provider}}',

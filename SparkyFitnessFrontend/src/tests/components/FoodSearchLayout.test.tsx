@@ -218,6 +218,48 @@ describe('food search dialog layout (#2126)', () => {
     expectSharedDialogLayout(screen.getByRole('dialog'));
   });
 
+  it('delegates Add Food clicks to onAddFoodClick without opening a nested dialog', () => {
+    const totals = {
+      calories: 0,
+      protein: 0,
+      carbs: 0,
+      fat: 0,
+      dietary_fiber: 0,
+    };
+    const onAddFoodClick = jest.fn();
+    const props: ComponentProps<typeof MealCard> = {
+      meal: {
+        typeId: 'breakfast-id',
+        name: 'Breakfast',
+        type: 'breakfast',
+        entries: [],
+        selectedDate: '2026-11-06',
+      },
+      totals,
+      selectedDate: '2026-11-06',
+      onFoodSelect: jest.fn(),
+      onEditEntry: jest.fn(),
+      onRemoveEntry: jest.fn(),
+      getEntryNutrition: () => totals,
+      onCopyClick: jest.fn(),
+      onCopyFamilyClick: jest.fn(),
+      onConvertToMealClick: jest.fn(),
+      energyUnit: 'kcal',
+      convertEnergy: (value: number) => value,
+      onAddFoodClick,
+      embedded: true,
+    };
+    renderWithClient(<MealCard {...props} />);
+
+    fireEvent.click(screen.getByTitle('Add Food to'));
+    expect(onAddFoodClick).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    fireEvent.click(screen.getByText('Nothing logged yet, add food'));
+    expect(onAddFoodClick).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('scrolls both the results area and the dialog back to the top on "Show all"', async () => {
     // Whichever element scrolls (the results area on tall windows, the
     // dialog on short ones) must return to the top when a By Source group

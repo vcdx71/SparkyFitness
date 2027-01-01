@@ -23,8 +23,10 @@ export const SectionTitleHeader: React.FC<{
   title: string;
   action?: SectionTitleHeaderAction;
 }> = ({ title, action }) => (
-  <View className="px-4 py-1 bg-background flex-row items-center justify-between">
-    <Text className="text-text-muted text-xs font-bold uppercase">{title}</Text>
+  <View className="px-4 pt-3.5 pb-2 bg-background flex-row items-center justify-between">
+    <Text className="text-text-muted text-[11px] font-bold uppercase tracking-[0.8px]">
+      {title}
+    </Text>
     {action ? (
       <TouchableOpacity
         onPress={action.onPress}
@@ -96,13 +98,13 @@ const FoodSearchSectionHeader: React.FC<FoodSearchSectionHeaderProps> = ({
       : selectedProviderName;
     const loading = isAllProviders ? anyProviderLoading : isOnlineSearching;
     const header = (
-      <View className="px-4 py-1 bg-background flex-row items-center justify-between">
-        <Text className="text-text-muted text-xs font-bold uppercase">
+      <View className="px-4 pt-3.5 pb-2 bg-background flex-row items-center justify-between">
+        <Text className="text-text-muted text-[11px] font-bold uppercase tracking-[0.8px]">
           {label}
         </Text>
-        <View className="flex-row items-center gap-1">
+        <View className="flex-row items-center gap-1.5 rounded-full bg-surface border border-border-subtle px-2.5 py-1">
           <Text
-            className="text-sm font-bold"
+            className="text-xs font-semibold"
             style={{ color: canSwitch ? accentColor : textSecondary }}
           >
             {value}
@@ -110,7 +112,7 @@ const FoodSearchSectionHeader: React.FC<FoodSearchSectionHeaderProps> = ({
           {loading ? (
             <ActivityIndicator size="small" color={accentColor} />
           ) : canSwitch ? (
-            <Icon name="chevron-down" size={16} color={accentColor} />
+            <Icon name="chevron-down" size={14} color={accentColor} />
           ) : null}
         </View>
       </View>
@@ -165,7 +167,7 @@ const FoodSearchSectionHeader: React.FC<FoodSearchSectionHeaderProps> = ({
       <Pressable
         onPress={onPress}
         disabled={!onPress}
-        className="px-4 py-2.5 bg-background flex-row items-center justify-between border-t border-border-subtle"
+        className="mx-4 mb-2 px-4 py-3 rounded-2xl bg-surface border border-border-subtle flex-row items-center justify-between"
         accessibilityRole="button"
         accessibilityLabel={
           errored
@@ -191,17 +193,19 @@ const FoodSearchSectionHeader: React.FC<FoodSearchSectionHeaderProps> = ({
                 : provider.provider_name
         }
       >
-        <View className="flex-row items-center gap-2">
+        <View className="flex-row items-center gap-2.5">
           <View
-            className="w-2 h-2 rounded-full"
+            className="w-2.5 h-2.5 rounded-full"
             style={{ backgroundColor: color }}
           />
-          <Text className="text-text-primary text-base font-semibold">
+          <Text className="text-text-primary text-[15px] font-semibold">
             {provider.provider_name}
           </Text>
           {expandable ? (
-            <View className="px-1.5 py-0.5 rounded-full bg-surface">
-              <Text className="text-text-secondary text-xs">{count}</Text>
+            <View className="px-2 py-0.5 rounded-full bg-raised border border-border-subtle">
+              <Text className="text-text-secondary text-xs font-medium">
+                {count}
+              </Text>
             </View>
           ) : null}
         </View>

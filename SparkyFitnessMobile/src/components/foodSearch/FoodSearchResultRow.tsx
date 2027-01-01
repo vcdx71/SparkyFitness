@@ -2,7 +2,9 @@ import AllergenBadges from '../AllergenBadges';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { useCSSVariable } from 'uniwind';
 import Button from '../ui/Button';
+import Icon from '../Icon';
 import MealLibraryRow from '../MealLibraryRow';
 import VerifiedBadge from '../VerifiedBadge';
 import FoodResultRow from './FoodResultRow';
@@ -56,6 +58,11 @@ export const OnlineResultRow: React.FC<OnlineResultRowProps> = ({
   const { t } = useTranslation();
   const energyUnit = useEnergyUnit();
   const { stacked, onLayout } = useFoodResultLayout();
+  const [proteinColor, carbsColor, fatColor] = useCSSVariable([
+    '--color-macro-protein',
+    '--color-macro-carbs',
+    '--color-macro-fat',
+  ]) as [string, string, string];
   const { preferences } = usePreferences();
   const { carbDisplayBasis } = useFoodLoggingPreferences();
   const useNetCarbs =
@@ -67,22 +74,30 @@ export const OnlineResultRow: React.FC<OnlineResultRowProps> = ({
   // carries: a details call per row would spend the server's single shared
   // product read on rows nobody opens.
   const image = externalFoodImage(item);
+  const showCompactMacros =
+    !showMacros &&
+    item.recipe_has_nutrition !== false &&
+    item.has_core_nutrition !== false &&
+    (item.protein > 0 || item.carbs > 0 || item.fat > 0);
   // Sibling thumbnail, not nested in the row's pressable — see FoodResultRow.
   return (
-    <View className="border-b border-border-subtle" onLayout={onLayout}>
+    <View
+      className="mx-4 mb-2 rounded-2xl bg-surface border border-border-subtle overflow-hidden"
+      onLayout={onLayout}
+    >
       <View className="flex-row items-center">
-        <View className="pl-4 py-2">
+        <View className="pl-3 py-3">
           <FoodThumbnail
             image={image}
             getImageSource={getImageSource}
-            size={40}
+            size={44}
             onPress={
               image ? () => openLightbox([image], 0, item.name) : undefined
             }
           />
         </View>
         <TouchableOpacity
-          className="flex-1 pr-4 py-2 gap-y-1"
+          className="flex-1 pr-3.5 py-3 gap-y-1.5"
           style={{ flexDirection: stacked ? 'column' : 'row' }}
           activeOpacity={0.7}
           disabled={loadingFoodId !== null}
@@ -92,7 +107,7 @@ export const OnlineResultRow: React.FC<OnlineResultRowProps> = ({
         >
           <View className={stacked ? 'ml-3' : 'flex-1 mx-3 justify-center'}>
             <View className="flex-row flex-wrap items-start gap-1">
-              <Text className="text-text-primary text-base font-medium shrink">
+              <Text className="text-text-primary text-[15px] font-semibold shrink">
                 {item.name}
               </Text>
               {item.provider_verified ? (
@@ -102,7 +117,7 @@ export const OnlineResultRow: React.FC<OnlineResultRowProps> = ({
             {badge || item.brand ? (
               <View className="flex-row flex-wrap items-center gap-1.5 mt-0.5">
                 {badge ? (
-                  <View className="max-w-full px-1.5 py-0.5 rounded overflow-hidden">
+                  <View className="max-w-full px-2 py-0.5 rounded-full overflow-hidden">
                     <View
                       style={{
                         position: 'absolute',
@@ -111,11 +126,11 @@ export const OnlineResultRow: React.FC<OnlineResultRowProps> = ({
                         right: 0,
                         bottom: 0,
                         backgroundColor: getProviderColor(providerId),
-                        opacity: 0.07,
+                        opacity: 0.12,
                       }}
                     />
                     <Text
-                      className="text-xs font-semibold"
+                      className="text-[11px] font-semibold"
                       style={{ color: getProviderColor(providerId) }}
                     >
                       {badge}
@@ -123,10 +138,56 @@ export const OnlineResultRow: React.FC<OnlineResultRowProps> = ({
                   </View>
                 ) : null}
                 {item.brand ? (
-                  <Text className="text-text-secondary text-sm">
+                  <Text className="text-text-secondary text-xs">
                     {item.brand}
                   </Text>
                 ) : null}
+              </View>
+            ) : null}
+            {showCompactMacros ? (
+              <View className="flex-row flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-1">
+                <View className="flex-row items-center gap-1">
+                  <View
+                    className="w-1.5 h-1.5 rounded-full"
+                    style={{ backgroundColor: proteinColor }}
+                  />
+                  <Text className="text-text-muted text-[11px] font-medium">
+                    {t('foodSearch.macros.proteinShort', {
+                      defaultValue: 'P {{value}}g',
+                      value: formatLocalizedNumber(item.protein, {
+                        maximumFractionDigits: 1,
+                      }),
+                    })}
+                  </Text>
+                </View>
+                <View className="flex-row items-center gap-1">
+                  <View
+                    className="w-1.5 h-1.5 rounded-full"
+                    style={{ backgroundColor: carbsColor }}
+                  />
+                  <Text className="text-text-muted text-[11px] font-medium">
+                    {t('foodSearch.macros.carbsShort', {
+                      defaultValue: 'C {{value}}g',
+                      value: formatLocalizedNumber(item.carbs, {
+                        maximumFractionDigits: 1,
+                      }),
+                    })}
+                  </Text>
+                </View>
+                <View className="flex-row items-center gap-1">
+                  <View
+                    className="w-1.5 h-1.5 rounded-full"
+                    style={{ backgroundColor: fatColor }}
+                  />
+                  <Text className="text-text-muted text-[11px] font-medium">
+                    {t('foodSearch.macros.fatShort', {
+                      defaultValue: 'F {{value}}g',
+                      value: formatLocalizedNumber(item.fat, {
+                        maximumFractionDigits: 1,
+                      }),
+                    })}
+                  </Text>
+                </View>
               </View>
             ) : null}
             <AllergenBadges allergens={item.allergens} traces={item.traces} />
@@ -201,7 +262,7 @@ export const OnlineResultRow: React.FC<OnlineResultRowProps> = ({
               <ActivityIndicator size="small" color={accentColor} />
             ) : (
               <>
-                <Text className="text-text-primary text-base font-semibold">
+                <Text className="text-text-primary text-[15px] font-bold">
                   {item.recipe_has_nutrition === false
                     ? t('recipeImport.noDeclaredNutrition', {
                         defaultValue: 'No declared nutrition',
@@ -213,7 +274,7 @@ export const OnlineResultRow: React.FC<OnlineResultRowProps> = ({
                         })
                       : `${roundedEnergy(item.calories, energyUnit)} ${energyUnitLabel(energyUnit, t)}`}
                 </Text>
-                <Text className="text-text-secondary text-xs">
+                <Text className="text-text-muted text-xs mt-0.5">
                   {item.serving_description
                     ? formatServingDescription(item.serving_description)
                     : `${item.serving_size} ${formatServingUnit(item.serving_unit)}`}
@@ -225,7 +286,7 @@ export const OnlineResultRow: React.FC<OnlineResultRowProps> = ({
       </View>
       <FoodSourceCredit
         providerType={item.provider_type}
-        className="pl-[68px] pr-4 pb-2"
+        className="pl-[68px] pr-3.5 pb-2.5"
       />
     </View>
   );
@@ -249,17 +310,18 @@ const ShowAllProviderRow: React.FC<ShowAllProviderRowProps> = ({
   const { t } = useTranslation();
   return (
     <TouchableOpacity
-      className="px-4 py-3 border-b border-border-subtle"
+      className="mx-4 mb-2 px-4 py-3 rounded-2xl bg-surface border border-border-subtle flex-row items-center justify-between"
       activeOpacity={0.7}
       onPress={() => onSelectProvider(provider.id)}
     >
-      <Text className="text-sm font-medium" style={{ color: accentColor }}>
+      <Text className="text-sm font-semibold" style={{ color: accentColor }}>
         {t('foodSearch.actions.showAllProviderResults', {
           defaultValue: 'Show all {{count}} {{provider}} results',
           count,
           provider: provider.provider_name,
         })}
       </Text>
+      <Icon name="chevron-forward" size={16} color={accentColor} />
     </TouchableOpacity>
   );
 };
@@ -280,11 +342,11 @@ const ShowAllLocalRow: React.FC<ShowAllLocalRowProps> = ({
   const { t } = useTranslation();
   return (
     <TouchableOpacity
-      className="px-4 py-3 border-b border-border-subtle"
+      className="mx-4 mb-2 px-4 py-3 rounded-2xl bg-surface border border-border-subtle flex-row items-center justify-between"
       activeOpacity={0.7}
       onPress={() => onShowAll(section)}
     >
-      <Text className="text-sm font-medium" style={{ color: accentColor }}>
+      <Text className="text-sm font-semibold" style={{ color: accentColor }}>
         {t('foodSearch.actions.showAllLocalResults', {
           defaultValue: 'Show all {{count}} {{itemType}}',
           count,
@@ -294,6 +356,7 @@ const ShowAllLocalRow: React.FC<ShowAllLocalRowProps> = ({
               : t('foodSearch.labels.meals', { defaultValue: 'meals' }),
         })}
       </Text>
+      <Icon name="chevron-forward" size={16} color={accentColor} />
     </TouchableOpacity>
   );
 };
@@ -301,11 +364,11 @@ const ShowAllLocalRow: React.FC<ShowAllLocalRowProps> = ({
 const ProviderSkeletonRow: React.FC<{ textMuted: string }> = ({
   textMuted,
 }) => (
-  <View className="px-4 py-3 gap-2">
+  <View className="mx-4 mb-2 p-4 rounded-2xl bg-surface border border-border-subtle gap-2.5">
     {[0.8, 0.6, 0.7].map((w, i) => (
       <View
         key={i}
-        className="h-4 rounded"
+        className="h-3.5 rounded-full"
         style={{
           width: `${w * 100}%`,
           backgroundColor: textMuted,
@@ -356,7 +419,7 @@ const LocalStatusRow: React.FC<LocalStatusRowProps> = ({
       })
     : baseMessage;
   return (
-    <View className="px-4 py-6 items-center justify-center">
+    <View className="mx-4 my-2 px-5 py-6 rounded-2xl bg-surface border border-border-subtle items-center justify-center">
       <View
         className="items-center"
         style={{ opacity: pending ? 0 : 1 }}
@@ -457,7 +520,7 @@ const FoodSearchResultRow: React.FC<FoodSearchResultRowProps> = ({
       return (
         <MealLibraryRow
           meal={row.meal}
-          showDivider
+          card
           isFavorite={favoriteKeys.has(landingKey('meal', row.meal.id))}
           onPress={() => onSelectFood(mealToFoodInfo(row.meal))}
         />

@@ -272,6 +272,10 @@ interface MealCardProps {
   customNutrients?: UserCustomNutrient[]; // Add customNutrients prop
   shouldOpenFoodSearch?: boolean;
   onFoodSearchClose?: () => void;
+  /** When supplied (e.g. inside an outer Dialog modal), delegates opening food search to a sibling Dialog so Radix portals never nest. */
+  onAddFoodClick?: () => void;
+  /** Strips the outer Card frame when rendered inside an Overview modal Dialog. */
+  embedded?: boolean;
 }
 
 const MealCard = ({
@@ -293,6 +297,8 @@ const MealCard = ({
   convertEnergy,
   shouldOpenFoodSearch,
   onFoodSearchClose,
+  onAddFoodClick,
+  embedded = false,
   selectedDate,
   customNutrients = [], // Default to empty array
 }: MealCardProps) => {
@@ -474,8 +480,13 @@ const MealCard = ({
 
   return (
     <>
-      <Card className="relative">
-        <CardHeader>
+      <Card
+        className={cn(
+          'relative',
+          embedded && 'border-0 bg-transparent shadow-none'
+        )}
+      >
+        <CardHeader className={cn(embedded && 'px-1 pt-1 pr-8')}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
             <div className="flex items-center gap-3">
               <div
@@ -533,84 +544,100 @@ const MealCard = ({
                   {t('diarySelection.select', 'Select')}
                 </Button>
               )}
-              <Dialog
-                open={isFoodSearchOpen}
-                onOpenChange={handleFoodSearchOpenChange}
-              >
-                <DialogTrigger asChild>
-                  <Button
-                    size="default"
-                    onClick={() =>
-                      debug(
-                        loggingLevel,
-                        `MealCard: Add Food button clicked for ${meal.name}.`
-                      )
-                    }
-                    title={t('mealCard.addFoodTo', 'Add Food to')}
-                  >
-                    <Utensils className="w-4 h-4" />
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className={FOOD_SEARCH_DIALOG_CONTENT_CLASS}>
-                  <DialogHeader>
-                    <DialogTitle>
-                      {t('mealCard.addFoodToMeal', {
-                        mealName: t(`common.${meal.type}`, meal.name),
-                        defaultValue: `Add Food to ${t(
-                          `common.${meal.type}`,
-                          meal.name
-                        )}`,
-                      })}
-                    </DialogTitle>
-                    <DialogDescription>
-                      {t('mealCard.searchFoodsForMeal', {
-                        mealName: t(
-                          `common.${meal.type}`,
-                          meal.name
-                        ).toLowerCase(),
-                        defaultValue: `Search for foods to add to your ${t(
-                          `common.${meal.type}`,
-                          meal.name
-                        ).toLowerCase()}.`,
-                      })}
-                      <br />
-                      <span className="text-red-500">
-                        {(selectedDateRelation === 'past' &&
-                          t(
-                            'foodDiary.pastDateWarning',
-                            'Warning: You are adding food entries for a past date.'
-                          )) ||
-                          (selectedDateRelation === 'future' &&
-                            t(
-                              'foodDiary.futureDateWarning',
-                              'Warning: You are adding food entries for a future date.'
-                            )) ||
-                          ''}
-                      </span>
-                    </DialogDescription>
-                  </DialogHeader>
-                  <EnhancedFoodSearch
-                    mealType={meal.type}
-                    onFoodSelect={(item, type) => {
-                      if (type === 'food') {
+              {onAddFoodClick ? (
+                <Button
+                  size="default"
+                  onClick={() => {
+                    debug(
+                      loggingLevel,
+                      `MealCard: Add Food button clicked for ${meal.name}.`
+                    );
+                    onAddFoodClick();
+                  }}
+                  title={t('mealCard.addFoodTo', 'Add Food to')}
+                >
+                  <Utensils className="w-4 h-4" />
+                </Button>
+              ) : (
+                <Dialog
+                  open={isFoodSearchOpen}
+                  onOpenChange={handleFoodSearchOpenChange}
+                >
+                  <DialogTrigger asChild>
+                    <Button
+                      size="default"
+                      onClick={() =>
                         debug(
                           loggingLevel,
-                          'MealCard: Food selected in search:',
-                          item
-                        );
-                        onFoodSelect(item as Food, meal.type);
-                      } else {
-                        debug(
-                          loggingLevel,
-                          'MealCard: Meal selected in search:',
-                          item
-                        );
-                        onFoodSelect(item as Meal, meal.type);
+                          `MealCard: Add Food button clicked for ${meal.name}.`
+                        )
                       }
-                    }}
-                  />
-                </DialogContent>
-              </Dialog>
+                      title={t('mealCard.addFoodTo', 'Add Food to')}
+                    >
+                      <Utensils className="w-4 h-4" />
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className={FOOD_SEARCH_DIALOG_CONTENT_CLASS}>
+                    <DialogHeader>
+                      <DialogTitle>
+                        {t('mealCard.addFoodToMeal', {
+                          mealName: t(`common.${meal.type}`, meal.name),
+                          defaultValue: `Add Food to ${t(
+                            `common.${meal.type}`,
+                            meal.name
+                          )}`,
+                        })}
+                      </DialogTitle>
+                      <DialogDescription>
+                        {t('mealCard.searchFoodsForMeal', {
+                          mealName: t(
+                            `common.${meal.type}`,
+                            meal.name
+                          ).toLowerCase(),
+                          defaultValue: `Search for foods to add to your ${t(
+                            `common.${meal.type}`,
+                            meal.name
+                          ).toLowerCase()}.`,
+                        })}
+                        <br />
+                        <span className="text-red-500">
+                          {(selectedDateRelation === 'past' &&
+                            t(
+                              'foodDiary.pastDateWarning',
+                              'Warning: You are adding food entries for a past date.'
+                            )) ||
+                            (selectedDateRelation === 'future' &&
+                              t(
+                                'foodDiary.futureDateWarning',
+                                'Warning: You are adding food entries for a future date.'
+                              )) ||
+                            ''}
+                        </span>
+                      </DialogDescription>
+                    </DialogHeader>
+                    <EnhancedFoodSearch
+                      mealType={meal.type}
+                      onFoodSelect={(item, type) => {
+                        if (type === 'food') {
+                          debug(
+                            loggingLevel,
+                            'MealCard: Food selected in search:',
+                            item
+                          );
+                          onFoodSelect(item as Food, meal.type);
+                        } else {
+                          debug(
+                            loggingLevel,
+                            'MealCard: Meal selected in search:',
+                            item
+                          );
+                          onFoodSelect(item as Meal, meal.type);
+                        }
+                      }}
+                    />
+                  </DialogContent>
+                </Dialog>
+              )}
               {meal.entries.length > 0 && (
                 <Button
                   variant="outline"
@@ -663,13 +690,17 @@ const MealCard = ({
             </div>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className={cn(embedded && 'px-1 pb-1')}>
           {meal.entries.length === 0 ? (
             <div className="relative pl-12">
               <button
                 type="button"
                 className="w-full rounded-xl border border-dashed border-muted-foreground/40 py-6 text-center text-sm text-muted-foreground transition-colors hover:bg-muted/50"
-                onClick={() => handleFoodSearchOpenChange(true)}
+                onClick={() =>
+                  onAddFoodClick
+                    ? onAddFoodClick()
+                    : handleFoodSearchOpenChange(true)
+                }
               >
                 {t('mealCard.nothingLogged', 'Nothing logged yet, add food')}
               </button>

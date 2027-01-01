@@ -53,7 +53,11 @@ const FoodThumbnail: React.FC<FoodThumbnailProps> = ({
     return null;
   }
 
-  const box = { width: size, height: size, borderRadius: 8 };
+  const box = {
+    width: size,
+    height: size,
+    borderRadius: Math.min(12, Math.round(size * 0.24)),
+  };
 
   const Container = onPress ? Pressable : View;
 

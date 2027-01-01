@@ -18,6 +18,8 @@ import {
   Text,
   ActivityIndicator,
   SectionList,
+  ScrollView,
+  Pressable,
   TextInput,
   Platform,
   type ViewInstance,
@@ -137,14 +139,23 @@ const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
     ? pickerMode
     : undefined;
   const insets = useSafeAreaInsets();
-  const [accentColor, textMuted, textSecondary, favoriteGold] = useCSSVariable([
+  const [
+    accentColor,
+    textMuted,
+    textSecondary,
+    favoriteGold,
+    borderSubtle,
+    accentInverse,
+  ] = useCSSVariable([
     '--color-accent-primary',
     '--color-text-muted',
     '--color-text-secondary',
     // Gold row-star marker; kept distinct from accent so it reads as an
     // indicator, not a tap target. See MealLibraryRow for the rationale.
     '--color-cat-amber',
-  ]) as [string, string, string, string];
+    '--color-border-subtle',
+    '--color-on-accent',
+  ]) as [string, string, string, string, string, string];
   const { defaultColor: headerActionColor } = useHeaderActionColors();
   const usesNativeHeader = useNativeIOSHeadersActive();
 
@@ -1334,151 +1345,267 @@ const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
   // --- Header ---
 
   const renderHeaderBar = () => (
-    <View className="flex-row items-center px-4 py-2 gap-3">
-      {!usesNativeHeader && (
-        <Button
-          variant="ghost"
-          onPress={closeSearch}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          className="p-0"
-          accessibilityLabel={t('common.close', { defaultValue: 'Close' })}
-        >
-          <Icon name="close" size={22} color={headerActionColor} />
-        </Button>
-      )}
-
-      <View
-        className="flex-1 flex-row items-center bg-raised rounded-lg px-3 py-2.5"
-        style={{
-          borderWidth: 1,
-          borderColor: isSearchFocused ? accentColor : 'transparent',
-        }}
-      >
-        <View className="w-[20px] h-[20px] items-center justify-center">
-          {!!searchText.trim() &&
-          (isSearching || isMealSearching || isOnlineSearching) ? (
-            <ActivityIndicator size="small" color={textMuted} />
-          ) : (
-            <Icon name="search" size={18} color={textMuted} />
-          )}
-        </View>
-        <View className="flex-1 ml-2">
-          <TextInput
-            className="text-text-primary"
-            style={{ fontSize: 16, padding: 0, includeFontPadding: false }}
-            placeholder={t('foodSearch.search.placeholder', {
-              defaultValue: 'Search foods...',
-            })}
-            placeholderTextColor={textMuted}
-            value={searchText}
-            onChangeText={setSearchText}
-            onFocus={() => setIsSearchFocused(true)}
-            onBlur={() => setIsSearchFocused(false)}
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="search"
-            autoFocus
-          />
-        </View>
-        {searchText.length > 0 ? (
+    <View className="bg-background">
+      <View className="flex-row items-center px-4 pt-2.5 pb-2 gap-2.5">
+        {!usesNativeHeader && (
           <Button
-            variant="header"
-            onPress={() => setSearchText('')}
-            hitSlop={8}
-            className="ml-2"
-            accessibilityLabel={t('foodSearch.accessibility.clearSearch', {
-              defaultValue: 'Clear search',
-            })}
+            variant="ghost"
+            onPress={closeSearch}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            className="w-10 h-10 p-0 rounded-full bg-surface border border-border-subtle items-center justify-center"
+            accessibilityLabel={t('common.close', { defaultValue: 'Close' })}
           >
-            <Icon name="close" size={20} color={textMuted} />
+            <Icon name="close" size={20} color={headerActionColor} />
           </Button>
-        ) : (
-          <>
-            {describeMealAvailable && !selectionPickerMode ? (
-              <Button
-                variant="header"
-                onPress={openDescribeMeal}
-                hitSlop={8}
-                className="ml-2"
-                accessibilityLabel={t('foodSearch.accessibility.describeMeal', {
-                  defaultValue: 'Describe meal',
-                })}
-              >
-                <Icon name="microphone" size={20} color={headerActionColor} />
-              </Button>
-            ) : null}
+        )}
+
+        <View
+          className="flex-1 flex-row items-center bg-surface rounded-2xl px-3.5 py-2.5"
+          style={{
+            borderWidth: 1,
+            borderColor: isSearchFocused ? accentColor : borderSubtle,
+          }}
+        >
+          <View className="w-[20px] h-[20px] items-center justify-center">
+            {!!searchText.trim() &&
+            (isSearching || isMealSearching || isOnlineSearching) ? (
+              <ActivityIndicator size="small" color={accentColor} />
+            ) : (
+              <Icon
+                name="search"
+                size={18}
+                color={isSearchFocused ? accentColor : textMuted}
+              />
+            )}
+          </View>
+          <View className="flex-1 ml-2">
+            <TextInput
+              className="text-text-primary"
+              style={{ fontSize: 15, padding: 0, includeFontPadding: false }}
+              placeholder={t('foodSearch.search.placeholder', {
+                defaultValue: 'Search foods...',
+              })}
+              placeholderTextColor={textMuted}
+              value={searchText}
+              onChangeText={setSearchText}
+              onFocus={() => setIsSearchFocused(true)}
+              onBlur={() => setIsSearchFocused(false)}
+              autoCapitalize="none"
+              autoCorrect={false}
+              returnKeyType="search"
+              autoFocus
+            />
+          </View>
+          {searchText.length > 0 ? (
             <Button
               variant="header"
-              onPress={openFoodScan}
+              onPress={() => setSearchText('')}
               hitSlop={8}
               className="ml-2"
-              accessibilityLabel={t('foodSearch.accessibility.scanFood', {
-                defaultValue: 'Scan Food',
+              accessibilityLabel={t('foodSearch.accessibility.clearSearch', {
+                defaultValue: 'Clear search',
               })}
             >
-              <Icon name="scan" size={20} color={headerActionColor} />
+              <Icon name="close" size={18} color={textMuted} />
             </Button>
-          </>
+          ) : (
+            <>
+              {describeMealAvailable && !selectionPickerMode ? (
+                <Button
+                  variant="header"
+                  onPress={openDescribeMeal}
+                  hitSlop={8}
+                  className="ml-2"
+                  accessibilityLabel={t(
+                    'foodSearch.accessibility.describeMeal',
+                    {
+                      defaultValue: 'Describe meal',
+                    }
+                  )}
+                >
+                  <Icon name="microphone" size={19} color={headerActionColor} />
+                </Button>
+              ) : null}
+              <Button
+                variant="header"
+                onPress={openFoodScan}
+                hitSlop={8}
+                className="ml-2"
+                accessibilityLabel={t('foodSearch.accessibility.scanFood', {
+                  defaultValue: 'Scan Food',
+                })}
+              >
+                <Icon name="scan" size={19} color={headerActionColor} />
+              </Button>
+            </>
+          )}
+        </View>
+
+        {multiSelectAvailable && (
+          <Button
+            variant="ghost"
+            onPress={() => setIsSelectMode((prev) => !prev)}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            className="h-10 px-3 rounded-full bg-surface border border-border-subtle items-center justify-center"
+            style={
+              isSelectMode
+                ? {
+                    borderColor: accentColor,
+                    backgroundColor: `${accentColor}18`,
+                  }
+                : undefined
+            }
+            accessibilityLabel={
+              isSelectMode
+                ? t('foodSearch.multiSelect.cancel', { defaultValue: 'Cancel' })
+                : t('foodSearch.multiSelect.select', { defaultValue: 'Select' })
+            }
+          >
+            <Text
+              className="text-xs font-semibold"
+              style={{ color: isSelectMode ? accentColor : headerActionColor }}
+            >
+              {isSelectMode
+                ? t('foodSearch.multiSelect.cancel', { defaultValue: 'Cancel' })
+                : t('foodSearch.multiSelect.select', {
+                    defaultValue: 'Select',
+                  })}
+            </Text>
+          </Button>
+        )}
+
+        {!usesNativeHeader && (
+          <View ref={addButtonRef} collapsable={false}>
+            <Button
+              variant="ghost"
+              onPress={handleOverflowPress}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              className="w-10 h-10 p-0 rounded-full bg-surface border border-border-subtle items-center justify-center"
+              accessibilityLabel={
+                isOwnershipFiltered
+                  ? t('foodSearch.accessibility.moreFiltered', {
+                      defaultValue: 'More options, filtered to {{filter}}',
+                      filter: localizedFilterLabels[ownershipFilter],
+                    })
+                  : t('foodSearch.accessibility.moreOptions', {
+                      defaultValue: 'More options',
+                    })
+              }
+            >
+              <View>
+                <Icon
+                  name="ellipsis-horizontal"
+                  size={20}
+                  color={headerActionColor}
+                />
+                {isOwnershipFiltered && (
+                  <View
+                    className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full"
+                    style={{ backgroundColor: accentColor }}
+                  />
+                )}
+              </View>
+            </Button>
+          </View>
         )}
       </View>
 
-      {multiSelectAvailable && (
-        <Button
-          variant="ghost"
-          onPress={() => setIsSelectMode((prev) => !prev)}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          className="p-0"
-          accessibilityLabel={
-            isSelectMode
-              ? t('foodSearch.multiSelect.cancel', { defaultValue: 'Cancel' })
-              : t('foodSearch.multiSelect.select', { defaultValue: 'Select' })
-          }
+      {canReadSavedFoods ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{
+            paddingHorizontal: 16,
+            paddingBottom: 10,
+            gap: 8,
+            alignItems: 'center',
+          }}
         >
-          <Text
-            className="text-sm font-semibold"
-            style={{ color: headerActionColor }}
-          >
-            {isSelectMode
-              ? t('foodSearch.multiSelect.cancel', { defaultValue: 'Cancel' })
-              : t('foodSearch.multiSelect.select', { defaultValue: 'Select' })}
-          </Text>
-        </Button>
-      )}
-
-      {!usesNativeHeader && (
-        <View ref={addButtonRef} collapsable={false}>
-          <Button
-            variant="ghost"
-            onPress={handleOverflowPress}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            className="p-0"
-            accessibilityLabel={
-              isOwnershipFiltered
-                ? t('foodSearch.accessibility.moreFiltered', {
-                    defaultValue: 'More options, filtered to {{filter}}',
-                    filter: localizedFilterLabels[ownershipFilter],
-                  })
-                : t('foodSearch.accessibility.moreOptions', {
-                    defaultValue: 'More options',
-                  })
+          {(Object.keys(OWNERSHIP_FILTER_LABELS) as OwnershipFilter[]).map(
+            (filter) => {
+              const active = ownershipFilter === filter;
+              return (
+                <Pressable
+                  key={filter}
+                  onPress={() => setOwnershipFilter(filter)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  className="px-3 py-1.5 rounded-full border bg-surface"
+                  style={
+                    active
+                      ? {
+                          borderColor: accentColor,
+                          backgroundColor: `${accentColor}1c`,
+                        }
+                      : { borderColor: borderSubtle }
+                  }
+                >
+                  <Text
+                    className="text-xs font-semibold"
+                    style={{ color: active ? accentColor : textSecondary }}
+                  >
+                    {localizedFilterLabels[filter]}
+                  </Text>
+                </Pressable>
+              );
             }
-          >
-            <View>
-              <Icon
-                name="ellipsis-horizontal"
-                size={24}
-                color={headerActionColor}
-              />
-              {isOwnershipFiltered && (
-                <View
-                  className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full"
-                  style={{ backgroundColor: accentColor }}
-                />
-              )}
-            </View>
-          </Button>
-        </View>
-      )}
+          )}
+
+          {(!recipeImportTarget ||
+            (!selectionPickerMode && describeMealAvailable)) && (
+            <View className="w-px h-4 bg-border-subtle mx-0.5" />
+          )}
+
+          {!recipeImportTarget ? (
+            <Pressable
+              onPress={openCreateFood}
+              accessibilityRole="button"
+              className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-border-subtle"
+              style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
+            >
+              <Icon name="add-circle" size={14} color={accentColor} />
+              <Text className="text-xs font-semibold text-text-primary">
+                {t('foodSearch.quickActions.customFood', {
+                  defaultValue: 'Custom food',
+                })}
+              </Text>
+            </Pressable>
+          ) : null}
+
+          {!selectionPickerMode && !recipeImportTarget ? (
+            <Pressable
+              onPress={openMealAdd}
+              accessibilityRole="button"
+              className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-border-subtle"
+              style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
+            >
+              <Icon name="meal" size={14} color={accentColor} />
+              <Text className="text-xs font-semibold text-text-primary">
+                {t('foodSearch.quickActions.createMeal', {
+                  defaultValue: 'Create meal',
+                })}
+              </Text>
+            </Pressable>
+          ) : null}
+
+          {describeMealAvailable && !selectionPickerMode ? (
+            <Pressable
+              onPress={openDescribeMeal}
+              accessibilityRole="button"
+              className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-border-subtle"
+              style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
+            >
+              <Icon name="microphone" size={14} color={accentColor} />
+              <Text className="text-xs font-semibold text-text-primary">
+                {t('foodSearch.quickActions.describe', {
+                  defaultValue: 'Describe',
+                })}
+              </Text>
+            </Pressable>
+          ) : null}
+        </ScrollView>
+      ) : null}
     </View>
   );
 
@@ -1502,7 +1629,7 @@ const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
 
     if (inSearchMode) {
       return (
-        <View className="flex-1 bg-surface">
+        <View className="flex-1 bg-background">
           <SectionList
             sections={resultSections}
             keyExtractor={resultKeyExtractor}
@@ -1569,7 +1696,7 @@ const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
       );
     }
     return (
-      <View className="flex-1 bg-surface">
+      <View className="flex-1 bg-background">
         <SectionList
           sections={landingSections}
           keyExtractor={(item) => item.key}
@@ -1637,14 +1764,14 @@ const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
           entries. Same leak class FoodScanScreen guards for photo scans. */}
       {multiSelectAvailable && selectionCount > 0 && (
         <View
-          className="absolute left-4 right-4 rounded-xl bg-raised border border-border-subtle flex-row items-center justify-between px-4 py-3"
+          className="absolute left-4 right-4 rounded-2xl bg-surface border border-border-strong flex-row items-center justify-between px-4 py-3 shadow-lg"
           style={{ bottom: insets.bottom + 12 }}
           onLayout={(event) =>
             setBasketBarHeight(event.nativeEvent.layout.height)
           }
         >
           <Text
-            className="text-text-primary text-sm font-semibold"
+            className="text-text-primary text-sm font-bold"
             accessibilityLabel={t('foodSearch.multiSelect.selected', {
               defaultValue: '{{count}} selected',
               count: selectionCount,
@@ -1655,19 +1782,16 @@ const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
               count: selectionCount,
             })}
           </Text>
-          <View className="flex-row items-center gap-4">
+          <View className="flex-row items-center gap-3">
             <Button
               variant="ghost"
               onPress={clearSelection}
-              className="p-0"
+              className="px-2 py-1"
               accessibilityLabel={t('foodSearch.multiSelect.clear', {
                 defaultValue: 'Clear',
               })}
             >
-              <Text
-                className="text-sm font-semibold"
-                style={{ color: accentColor }}
-              >
+              <Text className="text-sm font-semibold text-text-secondary">
                 {t('foodSearch.multiSelect.clear', { defaultValue: 'Clear' })}
               </Text>
             </Button>
@@ -1675,14 +1799,18 @@ const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
               variant="ghost"
               onPress={openMultiAddReview}
               disabled={multiAddUnavailable}
-              className="p-0"
+              className="px-4 py-1.5 rounded-full"
+              style={{
+                backgroundColor: accentColor,
+                opacity: multiAddUnavailable ? 0.5 : 1,
+              }}
               accessibilityLabel={t('foodSearch.multiSelect.review', {
                 defaultValue: 'Review',
               })}
             >
               <Text
                 className="text-sm font-semibold"
-                style={{ color: accentColor }}
+                style={{ color: accentInverse }}
               >
                 {t('foodSearch.multiSelect.review', { defaultValue: 'Review' })}
               </Text>

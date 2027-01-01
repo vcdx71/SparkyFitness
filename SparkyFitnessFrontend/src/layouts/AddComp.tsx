@@ -42,36 +42,42 @@ const AddComp: React.FC<AddCompProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-40 bg-black bg-opacity-30 flex items-end justify-center animate-fade-in"
+      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end justify-center animate-fade-in"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-lg bg-background rounded-t-3xl max-h-[70vh] sm:max-h-[500px] overflow-y-auto shadow-2xl border-t-4 border-primary/50 dark:border-primary/70 backdrop-filter backdrop-blur-lg bg-opacity-70 dark:bg-opacity-70 pointer-events-auto p-6"
+        className="relative w-full max-w-lg rounded-t-3xl max-h-[75vh] sm:max-h-[500px] overflow-y-auto shadow-2xl border-t border-border/80 bg-card pointer-events-auto px-5 pt-2.5 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="flex justify-center pb-2">
+          <span
+            className="h-1 w-10 rounded-full bg-border"
+            aria-hidden="true"
+          />
+        </div>
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-foreground/70 hover:text-foreground text-xl font-bold p-2 rounded-full hover:bg-muted-foreground/10 transition-colors"
+          className="absolute top-4 right-4 grid h-8 w-8 place-items-center rounded-full bg-muted/70 text-muted-foreground hover:text-foreground transition-colors"
           aria-label={t('common.close', 'Close')}
         >
           &times;
         </button>
 
-        <h2 className="text-2xl font-bold text-foreground mb-4 text-center mt-2">
+        <h2 className="text-lg font-bold tracking-tight text-foreground mb-4 text-center">
           {title || t('addComp.addNew', 'Add New')}
         </h2>
 
         {/* Regular grid items */}
         {regularItems.length > 0 && (
-          <div className="grid grid-cols-2 gap-4 mt-4">
+          <div className="grid grid-cols-2 gap-3 mt-2">
             {regularItems.map((item) => (
               <Button
                 key={item.value}
                 variant="outline"
-                className="flex flex-col items-center justify-center h-24 text-center bg-card text-card-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-200"
+                className="flex flex-col items-center justify-center h-22 rounded-2xl border-border/80 bg-muted/35 text-center text-card-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-200"
                 onClick={() => handleItemClick(item.value)}
               >
-                <item.icon className="h-6 w-6 mb-1" />
+                <item.icon className="h-5 w-5 mb-1.5" />
                 <span className="text-sm font-semibold">{item.label}</span>
               </Button>
             ))}
@@ -80,16 +86,16 @@ const AddComp: React.FC<AddCompProps> = ({
 
         {/* Full-width items */}
         {fullWidthItems.length > 0 && (
-          <div className="flex flex-col gap-3 mt-4">
+          <div className="flex flex-col gap-3 mt-3">
             {fullWidthItems.map((item) => (
               <Button
                 key={item.value}
                 variant="outline"
-                className="flex items-center justify-center h-16 w-full text-center bg-card text-card-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-200"
+                className="flex items-center justify-center h-14 w-full rounded-2xl border-border/80 bg-muted/35 text-center text-card-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-200"
                 onClick={() => handleItemClick(item.value)}
               >
-                <item.icon className="h-6 w-6 mr-2" />
-                <span className="text-base font-semibold">{item.label}</span>
+                <item.icon className="h-5 w-5 mr-2" />
+                <span className="text-sm font-semibold">{item.label}</span>
               </Button>
             ))}
           </div>

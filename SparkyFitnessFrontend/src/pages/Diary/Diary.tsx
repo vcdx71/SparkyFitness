@@ -55,9 +55,12 @@ import OverviewTrendsCard from './OverviewTrendsCard';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import EnhancedFoodSearch from '@/components/FoodSearch/FoodSearch';
+import { FOOD_SEARCH_DIALOG_CONTENT_CLASS } from '@/components/FoodSearch/foodSearchDialogLayout';
 import { useMedicationEntries, useMedications } from '@/hooks/useMedications';
 import type { MedicationDetail } from '@/types/medications';
 import { YearInReviewCard } from '@/pages/Reports/YearInReview/YearInReviewCard';
@@ -276,14 +279,12 @@ const Diary = () => {
       : null;
   const requestedOverviewDialog = navState?.openOverviewDialog ?? null;
 
-  // Set which meal or quick-log dialog should open
+  // Set which meal or quick-log dialog should open. Quick-log food adds open
+  // the top-level Food Search dialog directly without stacking the meal detail
+  // dialog behind it.
   useOnChange([requestedMealType, requestedOverviewDialog], () => {
     if (requestedMealType) {
       setOpenFoodSearchForMealType(requestedMealType);
-      const matched = availableMealTypes?.find(
-        (mt) => mt.name.toLowerCase() === requestedMealType.toLowerCase()
-      );
-      if (matched) setActiveMealModalId(matched.id);
     }
     if (requestedOverviewDialog === 'water') setIsWaterDetailsOpen(true);
     if (requestedOverviewDialog === 'exercise') setIsExerciseDetailsOpen(true);
@@ -663,6 +664,17 @@ const Diary = () => {
     [activeMealModalId, visibleMealTypes]
   );
 
+  const foodSearchMealObj = useMemo(
+    () =>
+      openFoodSearchForMealType
+        ? ((availableMealTypes ?? []).find(
+            (m) =>
+              m.name.toLowerCase() === openFoodSearchForMealType.toLowerCase()
+          ) ?? null)
+        : null,
+    [openFoodSearchForMealType, availableMealTypes]
+  );
+
   // Build the ordered widget registry: energy, nutrition, water, one card per
   // visible meal type, then exercise. Keys match buildWidgetKeys() so the saved
   // grid layout reconciles cleanly against the user's current meal types.
@@ -695,8 +707,9 @@ const Diary = () => {
               const target = visibleMealTypes.find((m) => m.id === mealId);
               if (openSearch && target) {
                 setOpenFoodSearchForMealType(target.name);
+              } else {
+                setActiveMealModalId(mealId);
               }
-              setActiveMealModalId(mealId);
             }}
           />
         ),
@@ -844,11 +857,9 @@ const Diary = () => {
             energyUnit={energyUnit}
             convertEnergy={convertEnergy}
             customNutrients={customNutrients}
-            shouldOpenFoodSearch={
-              openFoodSearchForMealType?.toLowerCase() ===
-              mealTypeObj.name.toLowerCase()
+            onAddFoodClick={() =>
+              setOpenFoodSearchForMealType(mealTypeObj.name)
             }
-            onFoodSearchClose={() => setOpenFoodSearchForMealType(null)}
           />
         ),
       });
@@ -999,7 +1010,6 @@ const Diary = () => {
     energyUnit,
     customNutrients,
     exercisesToLogFromPreset,
-    openFoodSearchForMealType,
     todaysHealthMetrics,
     loadingHealthMetrics,
     isActingOnBehalf,
@@ -1128,7 +1138,7 @@ const Diary = () => {
             }
           }}
         >
-          <DialogContent className="dialog-viewport-fit flex flex-col w-[95vw] max-w-6xl max-h-[88vh] overflow-hidden p-0 gap-0">
+          <DialogContent className="dialog-viewport-fit flex flex-col w-[95vw] max-w-6xl max-h-[88dvh] overflow-hidden p-0 gap-0">
             <DialogHeader className="sr-only">
               <DialogTitle>
                 {mealLabels.get(activeMealObj.id) ?? activeMealObj.name}
@@ -1146,8 +1156,9 @@ const Diary = () => {
               );
               return (
                 <>
-                  <div className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6">
+                  <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
                     <MealCard
+                      embedded
                       selection={selection}
                       onSelectionChange={setSelection}
                       copyTimeChoice={copyTimeChoice}
@@ -1177,12 +1188,8 @@ const Diary = () => {
                       energyUnit={energyUnit}
                       convertEnergy={convertEnergy}
                       customNutrients={customNutrients}
-                      shouldOpenFoodSearch={
-                        openFoodSearchForMealType?.toLowerCase() ===
-                        activeMealObj.name.toLowerCase()
-                      }
-                      onFoodSearchClose={() =>
-                        setOpenFoodSearchForMealType(null)
+                      onAddFoodClick={() =>
+                        setOpenFoodSearchForMealType(activeMealObj.name)
                       }
                     />
                   </div>
@@ -1202,6 +1209,67 @@ const Diary = () => {
                 </>
               );
             })()}
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* Top-level Food Search Dialog (sibling of the Meal modal so Radix
+          portals stack cleanly without overlapping or blocking scroll/clicks). */}
+      {foodSearchMealObj && (
+        <Dialog
+          open={Boolean(foodSearchMealObj)}
+          onOpenChange={(open) => {
+            if (!open) setOpenFoodSearchForMealType(null);
+          }}
+        >
+          <DialogContent className={FOOD_SEARCH_DIALOG_CONTENT_CLASS}>
+            <DialogHeader>
+              <DialogTitle>
+                {t('mealCard.addFoodToMeal', {
+                  mealName:
+                    mealLabels.get(foodSearchMealObj.id) ??
+                    foodSearchMealObj.name,
+                  defaultValue: `Add Food to ${
+                    mealLabels.get(foodSearchMealObj.id) ??
+                    foodSearchMealObj.name
+                  }`,
+                })}
+              </DialogTitle>
+              <DialogDescription>
+                {t('mealCard.searchFoodsForMeal', {
+                  mealName: (
+                    mealLabels.get(foodSearchMealObj.id) ??
+                    foodSearchMealObj.name
+                  ).toLowerCase(),
+                  defaultValue: `Search for foods to add to your ${(
+                    mealLabels.get(foodSearchMealObj.id) ??
+                    foodSearchMealObj.name
+                  ).toLowerCase()}.`,
+                })}
+                {dateRelation !== 'today' && (
+                  <>
+                    <br />
+                    <span className="text-red-500">
+                      {dateRelation === 'past'
+                        ? t(
+                            'foodDiary.pastDateWarning',
+                            'Warning: You are adding food entries for a past date.'
+                          )
+                        : t(
+                            'foodDiary.futureDateWarning',
+                            'Warning: You are adding food entries for a future date.'
+                          )}
+                    </span>
+                  </>
+                )}
+              </DialogDescription>
+            </DialogHeader>
+            <EnhancedFoodSearch
+              mealType={foodSearchMealObj.name}
+              onFoodSelect={(item) => {
+                handleFoodSelect(item, foodSearchMealObj.name);
+              }}
+            />
           </DialogContent>
         </Dialog>
       )}

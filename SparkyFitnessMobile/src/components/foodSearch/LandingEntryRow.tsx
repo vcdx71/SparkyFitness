@@ -36,7 +36,7 @@ const LandingEntryRow: React.FC<LandingEntryRowProps> = ({
       <MealLibraryRow
         meal={entry.meal}
         showBadge
-        showDivider
+        card
         isFavorite={favoriteKeys.has(landingKey('meal', entry.meal.id))}
         onPress={() => onSelect(mealToFoodInfo(entry.meal))}
       />

@@ -1235,21 +1235,28 @@ const EnhancedFoodSearch = ({
   // results scroll; below it nothing shrinks and the dialog scrolls instead.
   return (
     <div className="flex flex-col space-y-4 [@media(min-height:37.5rem)]:min-h-0">
-      <div className="flex flex-col sm:flex-row flex-wrap gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-row sm:flex-wrap">
         <Button
           onClick={() => setShowAddFoodDialog(true)}
-          className="whitespace-nowrap"
+          className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm whitespace-nowrap"
         >
-          <Plus className="w-4 h-4 mr-2" />{' '}
-          {t('enhancedFoodSearch.customFood', 'Custom Food')}
+          <Plus className="w-4 h-4 mr-1.5 shrink-0" />
+          <span className="truncate">
+            {t('enhancedFoodSearch.customFood', 'Custom Food')}
+          </span>
         </Button>
         <Button
           variant="outline"
           onClick={() => setShowBarcodeScanner(true)}
-          className="whitespace-nowrap"
+          className="h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm whitespace-nowrap"
         >
-          <Camera className="w-4 h-4 mr-2" />{' '}
-          {t('enhancedFoodSearch.scanBarcodeOrLabel', 'Scan Barcode or Label')}
+          <Camera className="w-4 h-4 mr-1.5 shrink-0" />
+          <span className="truncate">
+            {t(
+              'enhancedFoodSearch.scanBarcodeOrLabel',
+              'Scan Barcode or Label'
+            )}
+          </span>
         </Button>
       </div>
 
