@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text, TouchableOpacity, Pressable } from 'react-native';
-import { useCSSVariable } from 'uniwind';
 import type { CompositeNavigationProp } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
+import DashboardCardHeader from './DashboardCardHeader';
 import Icon from './Icon';
 import { getAppLocale } from '../localization';
 import {
@@ -32,10 +32,6 @@ export default function SymptomsCard({ navigation, date }: SymptomsCardProps) {
   const { t } = useTranslation();
   const today = useToday();
   const selectedDate = date || today;
-
-  const [accentPrimary] = useCSSVariable(['--color-accent-primary']) as [
-    string,
-  ];
 
   const [now] = useState(() => Date.now());
 
@@ -139,21 +135,15 @@ export default function SymptomsCard({ navigation, date }: SymptomsCardProps) {
       accessibilityLabel={t('symptoms.title', { defaultValue: 'Symptoms' })}
     >
       {/* Header */}
-      <View className="flex-row items-center justify-between mb-3">
-        <View className="flex-row items-center">
-          <Icon name="symptoms" size={18} color={accentPrimary} />
-          <Text className="text-md font-bold text-text-secondary ml-2">
-            {t('symptoms.title', { defaultValue: 'Symptoms' })}
-          </Text>
-        </View>
-
-        <View className="flex-row items-center">
-          <Text className="text-xs font-semibold text-accent-primary mr-1">
-            {t('symptoms.history', { defaultValue: 'History' })}
-          </Text>
-          <Icon name="chevron-forward" size={14} color={accentPrimary} />
-        </View>
-      </View>
+      <DashboardCardHeader
+        icon="symptoms"
+        tint="#ef4444"
+        eyebrow={t('dashboard.healthLogEyebrow', {
+          defaultValue: 'Health Log',
+        })}
+        title={t('symptoms.title', { defaultValue: 'Symptoms' })}
+        actionLabel={t('symptoms.history', { defaultValue: 'History' })}
+      />
 
       {/* Active Ongoing Episode Banner */}
       {activeOngoing && (
@@ -270,7 +260,7 @@ export default function SymptomsCard({ navigation, date }: SymptomsCardProps) {
           <View className="flex-row items-center space-x-1.5">
             <TouchableOpacity
               onPress={() => markFree.mutate(selectedDate)}
-              className="px-2.5 py-1.5 rounded-lg bg-raised border border-border"
+              className="px-3 py-1.5 rounded-full bg-raised border border-border-subtle"
             >
               <Text className="text-xs font-semibold text-text-secondary">
                 {t('symptoms.markFree', { defaultValue: 'Mark Free' })}
@@ -280,7 +270,7 @@ export default function SymptomsCard({ navigation, date }: SymptomsCardProps) {
               onPress={() =>
                 navigation.navigate('SymptomLog', { date: selectedDate })
               }
-              className="px-2.5 py-1.5 rounded-lg bg-accent-fill ml-1.5"
+              className="px-3 py-1.5 rounded-full bg-accent-fill ml-1.5"
             >
               <Text className="text-xs font-semibold text-white">
                 {t('symptoms.logShort', { defaultValue: '+ Log' })}

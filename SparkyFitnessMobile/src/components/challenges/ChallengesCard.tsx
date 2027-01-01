@@ -1,11 +1,10 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
-import { useCSSVariable } from 'uniwind';
 import type { CompositeNavigationProp } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import Icon from '../Icon';
+import DashboardCardHeader from '../DashboardCardHeader';
 import {
   useChallenges,
   useChallengesStandings,
@@ -47,9 +46,6 @@ export const CHALLENGES_CARD_LIMIT = 3;
  */
 const ChallengesCard: React.FC<ChallengesCardProps> = ({ navigation }) => {
   const { t } = useTranslation();
-  const [accentPrimary] = useCSSVariable(['--color-accent-primary']) as [
-    string,
-  ];
   const { challenges } = useChallenges();
   // One clock for the list, the states and the day counts.
   const now = new Date();
@@ -81,12 +77,16 @@ const ChallengesCard: React.FC<ChallengesCardProps> = ({ navigation }) => {
         defaultValue: 'Challenges',
       })}
     >
-      <View className="flex-row items-center justify-between mb-2">
-        <Text className="text-md font-bold text-text-secondary">
-          {t('challenges.title', { defaultValue: 'Challenges' })}
-        </Text>
-        <Icon name="chevron-forward" size={14} color={accentPrimary} />
-      </View>
+      <DashboardCardHeader
+        icon="trophy"
+        tint="#f59e0b"
+        eyebrow={t('dashboard.communityEyebrow', {
+          defaultValue: 'Community',
+        })}
+        title={t('challenges.title', { defaultValue: 'Challenges' })}
+        showChevron
+        className="mb-2"
+      />
       {shown.map((challenge, index) => {
         const state = challengeStateNow(challenge, now);
         const period = standings.byId.get(challenge.id);

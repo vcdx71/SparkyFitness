@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { View, Text, Pressable } from 'react-native';
 import { useCSSVariable } from 'uniwind';
+import DashboardCardHeader from './DashboardCardHeader';
 import Icon from './Icon';
 import { useCycleSettings } from '../hooks/useCycleSettings';
 import { useMobileFeatures } from '../hooks/useMobileFeatures';
@@ -121,7 +122,13 @@ export const CycleCardRingContent: React.FC<{
       {/* Details on Left: stretched to the ring's height so the title sits
           at the card top; the phase block centers in the space below it */}
       <View className="flex-1 self-stretch">
-        <Text className="text-md font-bold text-text-secondary">{title}</Text>
+        <DashboardCardHeader
+          icon="wellness"
+          tint="#ec4899"
+          eyebrow={t('dashboard.wellnessEyebrow', { defaultValue: 'Wellness' })}
+          title={title}
+          className="mb-1.5"
+        />
 
         <View className="flex-1 justify-center">
           <Text
@@ -178,9 +185,6 @@ const CycleCard: React.FC<CycleCardProps> = ({ navigation }) => {
   const { t } = useTranslation();
   const { discreetMode } = useDiscreetMode();
   const tokens = useWellnessTokens();
-  const [accentPrimary] = useCSSVariable(['--color-accent-primary']) as [
-    string,
-  ];
 
   // Pregnancy details (unconditional hook calls)
   const isPregnant = settings?.mode === 'pregnant';
@@ -205,6 +209,8 @@ const CycleCard: React.FC<CycleCardProps> = ({ navigation }) => {
 
   const isSetup = !!settings.onboarded_at;
   const title = getModeTitle(t, settings.mode, discreetMode);
+  // Neutral teal tint when discreet mode is on so nothing hints at cycle tracking.
+  const cardTint = discreetMode ? '#14b8a6' : '#ec4899';
   // The cycle-ring state renders its own title so the ring can span the full
   // card height; every other state keeps the shared header row.
   const showsRingLayout = !discreetMode && !isPregnant && !!cycleInfo;
@@ -219,20 +225,14 @@ const CycleCard: React.FC<CycleCardProps> = ({ navigation }) => {
           defaultValue: 'Set up cycle and pregnancy tracking',
         })}
       >
-        <View className="flex-row items-center justify-between mb-2">
-          <Text className="text-md font-bold text-text-secondary">{title}</Text>
-          <View className="flex-row items-center">
-            <Text className="text-md text-accent-primary font-medium">
-              {t('cycleCard.setUp', { defaultValue: 'Set Up' })}
-            </Text>
-            <Icon
-              name="chevron-forward"
-              size={14}
-              color={accentPrimary}
-              style={{ marginLeft: 2 }}
-            />
-          </View>
-        </View>
+        <DashboardCardHeader
+          icon="wellness"
+          tint={cardTint}
+          eyebrow={t('dashboard.wellnessEyebrow', { defaultValue: 'Wellness' })}
+          title={title}
+          actionLabel={t('cycleCard.setUp', { defaultValue: 'Set Up' })}
+          className="mb-2"
+        />
 
         <Text className="text-sm text-text-secondary mt-1">
           {discreetMode
@@ -374,21 +374,14 @@ const CycleCard: React.FC<CycleCardProps> = ({ navigation }) => {
       })}
     >
       {!showsRingLayout && (
-        <View className="flex-row items-center justify-between mb-2">
-          <Text className="text-md font-bold text-text-secondary">{title}</Text>
-
-          <View className="flex-row items-center">
-            <Text className="text-md text-accent-primary font-medium">
-              {t('cycleCard.hub', { defaultValue: 'Hub' })}
-            </Text>
-            <Icon
-              name="chevron-forward"
-              size={14}
-              color={accentPrimary}
-              style={{ marginLeft: 2 }}
-            />
-          </View>
-        </View>
+        <DashboardCardHeader
+          icon="wellness"
+          tint={cardTint}
+          eyebrow={t('dashboard.wellnessEyebrow', { defaultValue: 'Wellness' })}
+          title={title}
+          actionLabel={t('cycleCard.hub', { defaultValue: 'Hub' })}
+          className="mb-2"
+        />
       )}
 
       {renderCardContent()}

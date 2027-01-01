@@ -5,6 +5,7 @@ import { useCSSVariable } from 'uniwind';
 import type { CompositeNavigationProp } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import DashboardCardHeader from '../DashboardCardHeader';
 import Icon from '../Icon';
 import { useOralCareDay } from '../../hooks/useOralCare';
 import { formatOralCareClock } from '../../utils/oralCare';
@@ -44,26 +45,35 @@ const OralCareCard: React.FC<OralCareCardProps> = ({
         target,
       })}
     >
-      <View className="flex-row items-center justify-between mb-2">
-        <Text className="text-md font-bold text-text-secondary">
-          {t('oralCare.title', { defaultValue: 'Oral care' })}
-        </Text>
-        <View className="flex-row items-center gap-3">
-          <Pressable
-            onPress={() =>
-              navigation.navigate('OralCareLog', { date: selectedDate })
-            }
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={t('oralCare.actions.log', {
-              defaultValue: 'Log',
-            })}
-          >
-            <Icon name="add" size={18} color={accentPrimary} />
-          </Pressable>
-          <Icon name="chevron-forward" size={14} color={accentPrimary} />
-        </View>
-      </View>
+      <DashboardCardHeader
+        icon="oral-care"
+        tint="#0ea5e9"
+        eyebrow={t('dashboard.dailyCareEyebrow', {
+          defaultValue: 'Daily Care',
+        })}
+        title={t('oralCare.title', { defaultValue: 'Oral care' })}
+        right={
+          <View className="flex-row items-center gap-2">
+            <Pressable
+              onPress={(e) => {
+                e?.stopPropagation?.();
+                navigation.navigate('OralCareLog', { date: selectedDate });
+              }}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t('oralCare.actions.log', {
+                defaultValue: 'Log',
+              })}
+              className="h-7 w-7 rounded-full bg-raised border border-border-subtle items-center justify-center"
+            >
+              <Icon name="add" size={16} color={accentPrimary} />
+            </Pressable>
+            <View className="h-7 w-7 rounded-full bg-raised border border-border-subtle items-center justify-center">
+              <Icon name="chevron-forward" size={13} color={accentPrimary} />
+            </View>
+          </View>
+        }
+      />
       <View className="flex-row items-end justify-between">
         <View className="flex-row gap-1.5">
           {Array.from({ length: Math.max(target, day.brushing_count) }).map(

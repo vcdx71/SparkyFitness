@@ -12,6 +12,7 @@ import type { CompositeNavigationProp } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
+import DashboardCardHeader from './DashboardCardHeader';
 import Icon from './Icon';
 import FastingProtocolSheet, {
   type FastingProtocolSheetRef,
@@ -99,12 +100,16 @@ const FastingCard: React.FC<FastingCardProps> = ({ navigation }) => {
   if (isLoading && !currentFast) {
     return (
       <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
-        <View className="flex-row items-center justify-between">
-          <Text className="text-md font-bold text-text-secondary">
-            {t('fastingCard.title', { defaultValue: 'Fasting' })}
-          </Text>
-          <ActivityIndicator size="small" color={accentPrimary} />
-        </View>
+        <DashboardCardHeader
+          icon="timer"
+          tint="#f59e0b"
+          eyebrow={t('dashboard.metabolicEyebrow', {
+            defaultValue: 'Metabolic',
+          })}
+          title={t('fastingCard.title', { defaultValue: 'Fasting' })}
+          right={<ActivityIndicator size="small" color={accentPrimary} />}
+          className="mb-0"
+        />
       </View>
     );
   }
@@ -112,6 +117,33 @@ const FastingCard: React.FC<FastingCardProps> = ({ navigation }) => {
   // ----- Active state -----
   if (isActive && currentFast) {
     const badge = localizeProtocolBadge(t, currentFast.fasting_type);
+    const statusBadge = currentFast.is_eating_window ? (
+      <View className="px-2 py-0.5 rounded-full bg-emerald-500/15">
+        <Text className="text-[11px] font-semibold text-emerald-500">
+          {currentFast.is_auto_calculated
+            ? currentFast.start_meal_name
+              ? t('fastingCard.autoFromMeal', {
+                  meal: currentFast.start_meal_name,
+                  defaultValue: 'Auto · {{meal}}',
+                })
+              : t('fastingCard.auto', { defaultValue: 'Auto' })
+            : t('fastingCard.eatingWindow', {
+                defaultValue: 'Eating Window',
+              })}
+        </Text>
+      </View>
+    ) : currentFast.is_auto_calculated ? (
+      <View className="px-2 py-0.5 rounded-full bg-accent-primary/15">
+        <Text className="text-[11px] font-semibold text-accent-primary">
+          {currentFast.start_meal_name
+            ? t('fastingCard.autoFromMeal', {
+                meal: currentFast.start_meal_name,
+                defaultValue: 'Auto · {{meal}}',
+              })
+            : t('fastingCard.auto', { defaultValue: 'Auto' })}
+        </Text>
+      </View>
+    ) : undefined;
     return (
       <>
         <Pressable
@@ -122,51 +154,16 @@ const FastingCard: React.FC<FastingCardProps> = ({ navigation }) => {
             defaultValue: 'Open fasting details',
           })}
         >
-          <View className="flex-row items-center justify-between mb-2">
-            <View className="flex-row items-center">
-              <Text className="text-md font-bold text-text-secondary">
-                {t('fastingCard.title', { defaultValue: 'Fasting' })}
-              </Text>
-              {currentFast.is_eating_window ? (
-                <View className="ml-2 px-2 py-0.5 rounded-full bg-emerald-500/10">
-                  <Text className="text-xs font-semibold text-emerald-600">
-                    {currentFast.is_auto_calculated
-                      ? currentFast.start_meal_name
-                        ? t('fastingCard.autoFromMeal', {
-                            meal: currentFast.start_meal_name,
-                            defaultValue: 'Auto · {{meal}}',
-                          })
-                        : t('fastingCard.auto', { defaultValue: 'Auto' })
-                      : t('fastingCard.eatingWindow', {
-                          defaultValue: 'Eating Window',
-                        })}
-                  </Text>
-                </View>
-              ) : currentFast.is_auto_calculated ? (
-                <View className="ml-2 px-2 py-0.5 rounded-full bg-accent-primary/10">
-                  <Text className="text-xs font-semibold text-accent-primary">
-                    {currentFast.start_meal_name
-                      ? t('fastingCard.autoFromMeal', {
-                          meal: currentFast.start_meal_name,
-                          defaultValue: 'Auto · {{meal}}',
-                        })
-                      : t('fastingCard.auto', { defaultValue: 'Auto' })}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
-            <View className="flex-row items-center">
-              <Text className="text-md text-accent-primary font-medium">
-                {t('fastingCard.details', { defaultValue: 'Details' })}
-              </Text>
-              <Icon
-                name="chevron-forward"
-                size={14}
-                color={accentPrimary}
-                style={{ marginLeft: 2 }}
-              />
-            </View>
-          </View>
+          <DashboardCardHeader
+            icon="timer"
+            tint="#f59e0b"
+            eyebrow={t('dashboard.metabolicEyebrow', {
+              defaultValue: 'Metabolic',
+            })}
+            title={t('fastingCard.title', { defaultValue: 'Fasting' })}
+            badge={statusBadge}
+            actionLabel={t('fastingCard.details', { defaultValue: 'Details' })}
+          />
 
           <View className="flex-row items-center justify-between mb-2">
             <Text
@@ -303,30 +300,30 @@ const FastingCard: React.FC<FastingCardProps> = ({ navigation }) => {
           defaultValue: 'Start a fast',
         })}
       >
-        <View className="flex-row items-center justify-between mb-2">
-          <Text className="text-md font-bold text-text-secondary">
-            {t('fastingCard.title', { defaultValue: 'Fasting' })}
-          </Text>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('FastingDetail')}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            accessibilityRole="button"
-            accessibilityLabel={t('fastingCard.details', {
-              defaultValue: 'Details',
-            })}
-            className="flex-row items-center"
-          >
-            <Text className="text-md text-accent-primary font-medium">
-              {t('fastingCard.details', { defaultValue: 'Details' })}
-            </Text>
-            <Icon
-              name="chevron-forward"
-              size={14}
-              color={accentPrimary}
-              style={{ marginLeft: 2 }}
-            />
-          </TouchableOpacity>
-        </View>
+        <DashboardCardHeader
+          icon="timer"
+          tint="#f59e0b"
+          eyebrow={t('dashboard.metabolicEyebrow', {
+            defaultValue: 'Metabolic',
+          })}
+          title={t('fastingCard.title', { defaultValue: 'Fasting' })}
+          right={
+            <TouchableOpacity
+              onPress={() => navigation.navigate('FastingDetail')}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel={t('fastingCard.details', {
+                defaultValue: 'Details',
+              })}
+              className="rounded-full bg-raised border border-border-subtle px-2.5 py-1 flex-row items-center gap-0.5"
+            >
+              <Text className="text-xs font-semibold text-accent-primary">
+                {t('fastingCard.details', { defaultValue: 'Details' })}
+              </Text>
+              <Icon name="chevron-forward" size={13} color={accentPrimary} />
+            </TouchableOpacity>
+          }
+        />
 
         <View className="flex-row items-center justify-between">
           <View className="flex-1 pr-3">

@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text, TouchableOpacity, Pressable } from 'react-native';
-import { useCSSVariable } from 'uniwind';
 import type { CompositeNavigationProp } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -11,7 +10,7 @@ import {
   moodTagForValue,
 } from '@workspace/shared';
 
-import Icon from '../Icon';
+import DashboardCardHeader from '../DashboardCardHeader';
 import { getAppLocale } from '../../localization';
 import { useMoodEntriesBetween } from '../../hooks/useMood';
 import { useMoodCheckinsSupport } from '../../hooks/useMoodCheckinsSupport';
@@ -32,9 +31,6 @@ interface MoodCardProps {
 export default function MoodCard({ navigation, date }: MoodCardProps) {
   const { t } = useTranslation();
   const selectedDate = date || getTodayDate();
-  const [accentPrimary] = useCSSVariable(['--color-accent-primary']) as [
-    string,
-  ];
   const labels = useMemo(() => getBuiltInMoodLabels(t), [t]);
 
   const weekStart = addDays(selectedDate, -6);
@@ -98,15 +94,13 @@ export default function MoodCard({ navigation, date }: MoodCardProps) {
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
     >
-      <View className="flex-row items-center justify-between mb-3">
-        <View className="flex-row items-center">
-          <Icon name="mood" size={18} color={accentPrimary} />
-          <Text className="text-md font-bold text-text-secondary ml-2">
-            {t('mood.logTitle', { defaultValue: 'Mood' })}
-          </Text>
-        </View>
-        <Icon name="chevron-forward" size={14} color={accentPrimary} />
-      </View>
+      <DashboardCardHeader
+        icon="mood"
+        tint="#8b5cf6"
+        eyebrow={t('dashboard.wellbeingEyebrow', { defaultValue: 'Wellbeing' })}
+        title={t('mood.logTitle', { defaultValue: 'Mood' })}
+        showChevron
+      />
 
       {todayMood ? (
         <Text className="text-sm font-medium text-text-primary mb-3">
@@ -121,7 +115,7 @@ export default function MoodCard({ navigation, date }: MoodCardProps) {
           </Text>
           <TouchableOpacity
             onPress={openNewCheckin}
-            className="px-2.5 py-1.5 rounded-lg bg-accent-fill"
+            className="px-3 py-1.5 rounded-full bg-accent-fill"
           >
             <Text className="text-xs font-semibold text-white">
               {t('mood.card.log', { defaultValue: '+ Log' })}

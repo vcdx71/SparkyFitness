@@ -1,7 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
-import { useCSSVariable } from 'uniwind';
 import type { CompositeNavigationProp } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -12,7 +11,7 @@ import {
 } from '../../hooks/useAchievements';
 import type { RootStackParamList, TabParamList } from '../../types/navigation';
 import { rankName } from '../../utils/achievementCopy';
-import Icon from '../Icon';
+import DashboardCardHeader from '../DashboardCardHeader';
 import LevelRing from './LevelRing';
 
 interface AchievementsCardProps {
@@ -26,7 +25,6 @@ interface AchievementsCardProps {
 const AchievementsCard: React.FC<AchievementsCardProps> = ({ navigation }) => {
   const { t } = useTranslation();
   const format = useAchievementFormat();
-  const [accent] = useCSSVariable(['--color-accent-primary']) as [string];
   const { isAvailable } = useAchievementsStatus();
   const { data } = useAchievements({ enabled: isAvailable, poll: true });
   if (!isAvailable || !data) return null;
@@ -34,18 +32,19 @@ const AchievementsCard: React.FC<AchievementsCardProps> = ({ navigation }) => {
   const { level, today, week, streak } = data;
   return (
     <Pressable
-      className="mb-3 rounded-xl bg-surface p-4 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
       style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
       onPress={() => navigation.navigate('Achievements')}
       accessibilityRole="button"
       testID="achievements-card"
     >
-      <View className="mb-2 flex-row items-center justify-between">
-        <Text className="text-md font-bold text-text-secondary">
-          {t('achievements.title', { defaultValue: 'Achievements' })}
-        </Text>
-        <Icon name="chevron-forward" size={14} color={accent} />
-      </View>
+      <DashboardCardHeader
+        icon="medal"
+        tint="#f59e0b"
+        eyebrow={t('dashboard.progressEyebrow', { defaultValue: 'Progress' })}
+        title={t('achievements.title', { defaultValue: 'Achievements' })}
+        showChevron
+      />
       <View className="flex-row items-center gap-4">
         <LevelRing overview={data} size={72} />
         <View className="flex-1">

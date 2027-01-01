@@ -1,11 +1,10 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
-import { useCSSVariable } from 'uniwind';
 import type { CompositeNavigationProp } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import Icon from '../Icon';
+import DashboardCardHeader from '../DashboardCardHeader';
 import LabStatusBadge from './LabStatusBadge';
 import { useLabMarkers } from '../../hooks/useLabResults';
 import { formatDateLabel } from '../../utils/dateUtils';
@@ -27,9 +26,6 @@ const LabResultsCard: React.FC<{ navigation: LabResultsCardNavigation }> = ({
   navigation,
 }) => {
   const { t, i18n } = useTranslation();
-  const [accentPrimary] = useCSSVariable(['--color-accent-primary']) as [
-    string,
-  ];
   const dateLocale = i18n.language.startsWith('pl') ? 'pl-PL' : 'en-US';
   const { markers } = useLabMarkers();
 
@@ -64,14 +60,15 @@ const LabResultsCard: React.FC<{ navigation: LabResultsCardNavigation }> = ({
         defaultValue: 'Lab results',
       })}
     >
-      <View className="flex-row items-center justify-between mb-2">
-        <View className="flex-row items-center">
-          <Text className="text-md font-bold text-text-secondary">
-            {t('labs.card.title', { defaultValue: 'Lab results' })}
-          </Text>
-        </View>
-        <Icon name="chevron-forward" size={14} color={accentPrimary} />
-      </View>
+      <DashboardCardHeader
+        icon="lab-results"
+        tint="#6366f1"
+        eyebrow={t('dashboard.biomarkersEyebrow', {
+          defaultValue: 'Biomarkers',
+        })}
+        title={t('labs.card.title', { defaultValue: 'Lab results' })}
+        showChevron
+      />
 
       {rows.length === 0 ? (
         <Text className="text-sm text-text-muted py-1">

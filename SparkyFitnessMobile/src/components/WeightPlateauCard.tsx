@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
+import DashboardCardHeader from './DashboardCardHeader';
 import Icon from './Icon';
 import { useWeightPlateau } from '../hooks/useWeightPlateau';
 
@@ -43,24 +44,30 @@ const WeightPlateauCard: React.FC<{ enabled?: boolean }> = ({
       className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
       testID="weight-plateau-card"
     >
-      <View className="flex-row items-start justify-between mb-2">
-        <Text className="flex-1 text-md font-bold text-text-secondary mr-2">
-          {t('weightPlateau.title', {
-            defaultValue: 'Your weight trend has levelled off',
-          })}
-        </Text>
-        <Pressable
-          testID="weight-plateau-dismiss"
-          accessibilityRole="button"
-          accessibilityLabel={t('weightPlateau.dismiss', {
-            defaultValue: 'Dismiss',
-          })}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          onPress={dismiss}
-        >
-          <Icon name="close" size={16} color={textMuted} />
-        </Pressable>
-      </View>
+      <DashboardCardHeader
+        icon="scale"
+        tint="#d95d39"
+        eyebrow={t('dashboard.weightTrendEyebrow', {
+          defaultValue: 'Weight Trend',
+        })}
+        title={t('weightPlateau.title', {
+          defaultValue: 'Your weight trend has levelled off',
+        })}
+        right={
+          <Pressable
+            testID="weight-plateau-dismiss"
+            accessibilityRole="button"
+            accessibilityLabel={t('weightPlateau.dismiss', {
+              defaultValue: 'Dismiss',
+            })}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            onPress={dismiss}
+            className="h-7 w-7 rounded-full bg-raised border border-border-subtle items-center justify-center"
+          >
+            <Icon name="close" size={14} color={textMuted} />
+          </Pressable>
+        }
+      />
       <Text className="text-sm text-text-primary mb-2">
         {t('weightPlateau.summary', {
           count: plateau.days,

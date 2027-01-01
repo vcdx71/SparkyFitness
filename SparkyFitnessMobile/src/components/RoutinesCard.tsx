@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useCSSVariable } from 'uniwind';
 import type { RoutineItem } from '@workspace/shared';
+import DashboardCardHeader from './DashboardCardHeader';
 import Icon from './Icon';
 import { useRoutinesForDay, useSetRoutineDone } from '../hooks/useRoutines';
 import { useMobileFeatures } from '../hooks/useMobileFeatures';
@@ -161,10 +162,14 @@ const RoutinesCard: React.FC<RoutinesCardProps> = ({
         testID="routines-setup-card"
         className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
       >
-        <Text className="text-md font-bold text-text-secondary">
-          {t('routines.title', { defaultValue: 'Routines' })}
-        </Text>
-        <Text className="text-sm text-text-muted mt-2">
+        <DashboardCardHeader
+          icon="check-in"
+          tint="#10b981"
+          eyebrow={t('dashboard.habitsEyebrow', { defaultValue: 'Habits' })}
+          title={t('routines.title', { defaultValue: 'Routines' })}
+          className="mb-2"
+        />
+        <Text className="text-sm text-text-muted">
           {t('routines.none', {
             defaultValue:
               'No routines yet. Routines are Yes / No custom measurements.',
@@ -174,9 +179,9 @@ const RoutinesCard: React.FC<RoutinesCardProps> = ({
           accessibilityRole="button"
           onPress={onSetUp}
           testID="routines-setup-action"
-          className="py-1 mt-1"
+          className="self-start mt-3 rounded-full bg-raised border border-border-subtle px-3 py-1.5"
         >
-          <Text className="text-sm font-semibold text-accent-primary">
+          <Text className="text-xs font-semibold text-accent-primary">
             {t('routines.setupAction', { defaultValue: 'Add a routine' })}
           </Text>
         </Pressable>
@@ -245,33 +250,40 @@ const RoutinesCard: React.FC<RoutinesCardProps> = ({
       testID={variant === 'card' ? 'routines-card' : 'routines-section'}
       className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
     >
-      <View className="flex-row items-center justify-between">
-        <View className="flex-row items-center gap-2">
-          <Text className="text-md font-bold text-text-secondary">
-            {t('routines.title', { defaultValue: 'Routines' })}
-          </Text>
-          {onEdit ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('routines.editLink', {
-                defaultValue: 'Edit in Custom Measurements',
-              })}
-              onPress={onEdit}
-              hitSlop={12}
-              testID="routines-edit-action"
-            >
-              <Icon name="pencil" size={16} color={textSecondary} />
-            </Pressable>
-          ) : null}
-        </View>
-        <Text className="text-xs text-text-muted">
-          {t('routines.doneCount', {
-            defaultValue: '{{done}} of {{total}} done',
-            done: due.filter((routine) => routine.done === true).length,
-            total: due.length,
-          })}
-        </Text>
-      </View>
+      <DashboardCardHeader
+        icon="check-in"
+        tint="#10b981"
+        eyebrow={t('dashboard.habitsEyebrow', { defaultValue: 'Habits' })}
+        title={t('routines.title', { defaultValue: 'Routines' })}
+        className="mb-2"
+        right={
+          <View className="flex-row items-center gap-1.5">
+            <View className="rounded-full bg-raised border border-border-subtle px-2.5 py-1">
+              <Text className="text-xs font-semibold text-text-secondary">
+                {t('routines.doneCount', {
+                  defaultValue: '{{done}} of {{total}} done',
+                  done: due.filter((routine) => routine.done === true).length,
+                  total: due.length,
+                })}
+              </Text>
+            </View>
+            {onEdit ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('routines.editLink', {
+                  defaultValue: 'Edit in Custom Measurements',
+                })}
+                onPress={onEdit}
+                hitSlop={12}
+                testID="routines-edit-action"
+                className="h-7 w-7 rounded-full bg-raised border border-border-subtle items-center justify-center"
+              >
+                <Icon name="pencil" size={14} color={textSecondary} />
+              </Pressable>
+            ) : null}
+          </View>
+        }
+      />
       {due.length === 0 ? (
         <Text className="text-sm text-text-muted mt-2">
           {t('routines.nothingDue', {

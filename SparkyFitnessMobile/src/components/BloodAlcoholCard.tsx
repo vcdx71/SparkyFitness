@@ -16,6 +16,7 @@ import type {
   BacDisplayUnit,
   BloodAlcoholResponse,
 } from '@workspace/shared';
+import DashboardCardHeader from './DashboardCardHeader';
 import KineticsCurveChart from './charts/KineticsCurveChart';
 import { usePreferences } from '../hooks/usePreferences';
 import { formatLocalizedNumber } from '../localization';
@@ -145,10 +146,15 @@ const BloodAlcoholCard: React.FC<BloodAlcoholCardProps> = ({
   const showNow = estimate.estimated_now_permille !== null;
 
   return (
-    <View className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm">
-      <Text className="text-text-primary text-lg font-semibold mb-2">
-        {t('bloodAlcohol.title', { defaultValue: 'Estimated Blood Alcohol' })}
-      </Text>
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
+      <DashboardCardHeader
+        icon="wine"
+        tint="#f43f5e"
+        eyebrow={t('dashboard.kineticsEyebrow', { defaultValue: 'Kinetics' })}
+        title={t('bloodAlcohol.title', {
+          defaultValue: 'Estimated Blood Alcohol',
+        })}
+      />
 
       {estimate.status === 'missing_inputs' ? (
         <View testID="blood-alcohol-missing-inputs">

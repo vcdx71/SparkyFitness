@@ -7,6 +7,7 @@ import {
   thresholdCrossingTime,
 } from '@workspace/shared';
 import type { CaffeineActiveResponse } from '@workspace/shared';
+import DashboardCardHeader from './DashboardCardHeader';
 import KineticsCurveChart from './charts/KineticsCurveChart';
 import { usePreferences } from '../hooks/usePreferences';
 import {
@@ -156,10 +157,13 @@ const CaffeineCard: React.FC<CaffeineCardProps> = ({
           : t('caffeine.anytimeSafe', { defaultValue: 'Any time' });
 
   return (
-    <View className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm">
-      <Text className="text-text-primary text-lg font-semibold mb-2">
-        {t('caffeine.title', { defaultValue: 'Active Caffeine' })}
-      </Text>
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
+      <DashboardCardHeader
+        icon="coffee"
+        tint="#d97706"
+        eyebrow={t('dashboard.kineticsEyebrow', { defaultValue: 'Kinetics' })}
+        title={t('caffeine.title', { defaultValue: 'Active Caffeine' })}
+      />
 
       <View className="flex-row justify-between mb-3">
         <View>

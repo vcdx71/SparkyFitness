@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useCSSVariable } from 'uniwind';
+import DashboardCardHeader from '../DashboardCardHeader';
 import Icon from '../Icon';
 import {
   mindfulnessSessionTypeEmoji,
@@ -42,9 +42,6 @@ export const MindfulnessCard: React.FC<MindfulnessCardProps> = ({
   onPressDetails,
 }) => {
   const { t, i18n } = useTranslation();
-  const [accentPrimary] = useCSSVariable(['--color-accent-primary']) as [
-    string,
-  ];
   const [breathworkVisible, setBreathworkVisible] = useState(false);
   const [timerVisible, setTimerVisible] = useState(false);
 
@@ -134,26 +131,17 @@ export const MindfulnessCard: React.FC<MindfulnessCardProps> = ({
         })}
       >
         {/* Header */}
-        <View className="flex-row items-center justify-between mb-2">
-          <View className="flex-row items-center">
-            <Text className="text-base mr-1.5">🧘</Text>
-            <Text className="text-md font-bold text-text-secondary">
-              {t('mindfulness.card.title', { defaultValue: 'Mindfulness' })}
-            </Text>
-          </View>
-
-          <View className="flex-row items-center">
-            <Text className="text-md text-accent-primary font-medium">
-              {t('mindfulness.card.details', { defaultValue: 'Details' })}
-            </Text>
-            <Icon
-              name="chevron-forward"
-              size={14}
-              color={accentPrimary}
-              style={{ marginLeft: 2 }}
-            />
-          </View>
-        </View>
+        <DashboardCardHeader
+          icon="sparkles"
+          tint="#14b8a6"
+          eyebrow={t('dashboard.mindfulnessEyebrow', {
+            defaultValue: 'Mindfulness',
+          })}
+          title={t('mindfulness.card.title', { defaultValue: 'Mindfulness' })}
+          actionLabel={t('mindfulness.card.details', {
+            defaultValue: 'Details',
+          })}
+        />
 
         {/* Primary Metric & Badge Row */}
         <View className="flex-row items-center justify-between mb-2">

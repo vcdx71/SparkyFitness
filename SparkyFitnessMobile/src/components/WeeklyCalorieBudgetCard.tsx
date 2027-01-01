@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
+import { useCSSVariable } from 'uniwind';
 import type { WeeklyCalorieBudgetDay } from '@workspace/shared';
+import DashboardCardHeader from './DashboardCardHeader';
 import { useEnergyUnit } from '../hooks/useEnergyUnit';
 import { energyUnitLabel, formatEnergyNumber } from '../utils/energyUnit';
 
@@ -19,6 +21,9 @@ export default function WeeklyCalorieBudgetCard({
   eatenToday,
 }: WeeklyCalorieBudgetCardProps) {
   const { t } = useTranslation();
+  const [accentPrimary] = useCSSVariable(['--color-accent-primary']) as [
+    string,
+  ];
   const energyUnit = useEnergyUnit();
   const unit = energyUnitLabel(energyUnit, t);
   const show = (kcal: number) => formatEnergyNumber(kcal, energyUnit);
@@ -94,7 +99,11 @@ export default function WeeklyCalorieBudgetCard({
 
   const stat = (value: string, label: string, testID: string) => (
     <View className="flex-1 items-center">
-      <Text className="text-lg font-bold text-text-primary" testID={testID}>
+      <Text
+        className="text-lg font-bold text-text-primary"
+        style={{ fontVariant: ['tabular-nums'] }}
+        testID={testID}
+      >
         {value}
       </Text>
       <Text className="text-xs text-text-secondary text-center">{label}</Text>
@@ -103,20 +112,27 @@ export default function WeeklyCalorieBudgetCard({
 
   return (
     <View
-      className="bg-surface rounded-lg px-4 py-3 mb-3 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
       testID="weekly-calorie-budget-card"
     >
-      <View className="flex-row items-center justify-between mb-2">
-        <Text className="text-md font-bold text-text-secondary">
-          {t('weeklyBudget.title', { defaultValue: 'Weekly budget' })}
-        </Text>
-        <Text
-          className="text-xs text-text-secondary"
-          testID="weekly-budget-unit"
-        >
-          {unit}
-        </Text>
-      </View>
+      <DashboardCardHeader
+        icon="calendar"
+        tint={accentPrimary || '#3b82f6'}
+        eyebrow={t('dashboard.calorieBudgetEyebrow', {
+          defaultValue: 'Calorie Budget',
+        })}
+        title={t('weeklyBudget.title', { defaultValue: 'Weekly budget' })}
+        right={
+          <View className="rounded-full bg-raised border border-border-subtle px-2.5 py-1">
+            <Text
+              className="text-xs font-semibold text-text-secondary"
+              testID="weekly-budget-unit"
+            >
+              {unit}
+            </Text>
+          </View>
+        }
+      />
       <View className="flex-row">
         {stat(
           show(used),

@@ -6,6 +6,7 @@ import type { CompositeNavigationProp } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
+import DashboardCardHeader from './DashboardCardHeader';
 import Icon from './Icon';
 import SafeImage from './SafeImage';
 import i18n from '../localization/i18n';
@@ -52,10 +53,7 @@ const ProgressPhotosCard: React.FC<ProgressPhotosCardProps> = ({
 }) => {
   const { t } = useTranslation();
   const dateLocale = i18n.language;
-  const [accentPrimary, mutedColor] = useCSSVariable([
-    '--color-accent-primary',
-    '--color-icon-decorative',
-  ]) as [string, string];
+  const [mutedColor] = useCSSVariable(['--color-icon-decorative']) as [string];
 
   const visible = useAppPreferencesStore((s) => s.progressPhotosCardVisible);
   const { days, isLoading } = useCheckInPhotoGallery(visible);
@@ -91,10 +89,14 @@ const ProgressPhotosCard: React.FC<ProgressPhotosCardProps> = ({
         })}
         className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
       >
-        <Text className="text-md font-bold text-text-primary mb-4">
-          {t('progressPhotos.card.title', { defaultValue: 'Progress' })}
-        </Text>
-        <Text className="text-text-muted text-sm text-center mb-4">
+        <DashboardCardHeader
+          icon="camera"
+          tint="#06b6d4"
+          eyebrow={t('dashboard.checkInEyebrow', { defaultValue: 'Check-In' })}
+          title={t('progressPhotos.card.title', { defaultValue: 'Progress' })}
+          showChevron
+        />
+        <Text className="text-text-muted text-sm text-center py-2">
           {t('progressPhotos.tapToAdd', { defaultValue: 'Tap to add photos' })}
         </Text>
       </TouchableOpacity>
@@ -113,22 +115,15 @@ const ProgressPhotosCard: React.FC<ProgressPhotosCardProps> = ({
       })}
       className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
     >
-      <View className="flex-row items-center justify-between mb-2">
-        <Text className="font-bold text-text-secondary">
-          {t('progressPhotos.card.title', { defaultValue: 'Progress' })}
-        </Text>
-        <View className="flex-row items-center">
-          <Text className="text-accent-primary font-medium">
-            {t('progressPhotos.card.viewAll', { defaultValue: 'View all' })}
-          </Text>
-          <Icon
-            name="chevron-forward"
-            size={14}
-            color={accentPrimary}
-            style={{ marginLeft: 2 }}
-          />
-        </View>
-      </View>
+      <DashboardCardHeader
+        icon="camera"
+        tint="#06b6d4"
+        eyebrow={t('dashboard.checkInEyebrow', { defaultValue: 'Check-In' })}
+        title={t('progressPhotos.card.title', { defaultValue: 'Progress' })}
+        actionLabel={t('progressPhotos.card.viewAll', {
+          defaultValue: 'View all',
+        })}
+      />
 
       <View className="flex-row items-center">
         <SafeImage
