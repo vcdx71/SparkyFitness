@@ -9,7 +9,7 @@ import {
   type StressBand,
 } from '@workspace/shared';
 import type { TFunction } from 'i18next';
-import { BatteryCharging } from 'lucide-react';
+import { Activity, BatteryCharging } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -85,7 +85,7 @@ interface BodyBatteryStressCardProps {
 const BodyBatteryStressCard = ({ day }: BodyBatteryStressCardProps) => {
   const { t } = useTranslation();
   const clock = useKineticsClock();
-  const { bodyBattery, stress, points, events } = day;
+  const { bodyBattery, stress, points, events, estimated } = day;
   const factors = events.filter((event) => !event.endsLater);
   const sources = [
     ...new Set(
@@ -94,10 +94,24 @@ const BodyBatteryStressCard = ({ day }: BodyBatteryStressCardProps) => {
         .map(sourceDisplayName)
     ),
   ];
+  const sourceLabel = sources.join(' · ');
   // Without readings through the day there is no latest level, only the peak.
   const batteryValue = bodyBattery?.latest?.value ?? bodyBattery?.highest;
-  const batteryName = t('bodyBatteryStress.bodyBattery', 'Body Battery');
-  const stressName = t('bodyBatteryStress.stress', 'Stress');
+  const batteryName = estimated
+    ? t('bodyBatteryStress.energyReserve', 'Energy Reserve')
+    : t('bodyBatteryStress.bodyBattery', 'Body Battery');
+  const stressName = estimated
+    ? t('bodyBatteryStress.stressHr', 'Stress (HR)')
+    : t('bodyBatteryStress.stress', 'Stress');
+  const cardTitle = estimated
+    ? t('bodyBatteryStress.estimatedTitle', 'Energy & Stress')
+    : t('bodyBatteryStress.title', 'Body Battery & Stress');
+  const badgeText =
+    estimated && sourceLabel
+      ? t('bodyBatteryStress.estimatedSource', 'Estimated · {{source}}', {
+          source: sourceLabel,
+        })
+      : sourceLabel;
 
   const duration = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
@@ -122,16 +136,34 @@ const BodyBatteryStressCard = ({ day }: BodyBatteryStressCardProps) => {
   };
 
   return (
-    <Card className="w-full overflow-hidden">
+    <Card className="sf-card w-full overflow-hidden rounded-2xl border-border/80">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <BatteryCharging className="h-5 w-5 shrink-0 text-emerald-500" />
-            <CardTitle className="text-base font-bold">
-              {t('bodyBatteryStress.title', 'Body Battery & Stress')}
-            </CardTitle>
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+              {estimated ? (
+                <Activity className="h-4 w-4" />
+              ) : (
+                <BatteryCharging className="h-4 w-4" />
+              )}
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-[0.11em] text-muted-foreground">
+                {t('bodyBatteryStress.eyebrow', 'Daily Vitality')}
+              </p>
+              <CardTitle className="truncate text-base font-bold leading-tight">
+                {cardTitle}
+              </CardTitle>
+            </div>
           </div>
-          <Badge variant="secondary">{sources.join(' · ')}</Badge>
+          {badgeText && (
+            <Badge
+              variant="secondary"
+              className="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+            >
+              {badgeText}
+            </Badge>
+          )}
         </div>
       </CardHeader>
       <CardContent className="space-y-4 pt-0">
@@ -241,6 +273,14 @@ const BodyBatteryStressCard = ({ day }: BodyBatteryStressCardProps) => {
               </li>
             ))}
           </ul>
+        )}
+        {estimated && (
+          <p className="text-[11px] text-muted-foreground">
+            {t(
+              'bodyBatteryStress.estimatedNote',
+              'Estimated from your all-day heart rate, sleep, and workouts.'
+            )}
+          </p>
         )}
       </CardContent>
     </Card>

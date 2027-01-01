@@ -14,9 +14,15 @@ interface SideStatProps {
   label: string;
   value: number;
   stacked: boolean;
+  valueClassName?: string;
 }
 
-const SideStat: React.FC<SideStatProps> = ({ label, value, stacked }) => (
+const SideStat: React.FC<SideStatProps> = ({
+  label,
+  value,
+  stacked,
+  valueClassName = 'text-text-primary',
+}) => (
   <View
     className={
       stacked
@@ -27,8 +33,8 @@ const SideStat: React.FC<SideStatProps> = ({ label, value, stacked }) => (
     <Text
       className={
         stacked
-          ? 'max-w-full text-base font-semibold text-text-primary'
-          : 'max-w-full text-xl font-bold text-text-primary'
+          ? `max-w-full text-base font-semibold tabular-nums ${valueClassName}`
+          : `max-w-full text-xl font-bold tabular-nums ${valueClassName}`
       }
     >
       {formatLocalizedNumber(Math.round(value))}
@@ -43,6 +49,8 @@ interface CalorieRingCardProps {
   calorieGoal: number;
   remainingCalories: number;
   progressPercent: number;
+  /** Optional macro totals (grams) to show the P / C / F percentage footer. */
+  macroSplit?: { protein: number; carbs: number; fat: number };
   /** A short line under the ring, such as the breastfeeding extra. */
   note?: string | null;
 }
@@ -53,6 +61,7 @@ const CalorieRingCard: React.FC<CalorieRingCardProps> = ({
   calorieGoal,
   remainingCalories,
   progressPercent,
+  macroSplit,
   note,
 }) => {
   const { t } = useTranslation();
@@ -81,8 +90,25 @@ const CalorieRingCard: React.FC<CalorieRingCardProps> = ({
       label={t('dashboard.burned', { defaultValue: 'Burned' })}
       value={energyFromKcal(caloriesBurned, energyUnit)}
       stacked={stacked}
+      valueClassName={
+        caloriesBurned > 0 ? 'text-exercise' : 'text-text-primary'
+      }
     />
   );
+
+  const macroPercents = (() => {
+    if (!macroSplit) return null;
+    const pKcal = Math.max(0, macroSplit.protein) * 4;
+    const cKcal = Math.max(0, macroSplit.carbs) * 4;
+    const fKcal = Math.max(0, macroSplit.fat) * 9;
+    const total = pKcal + cKcal + fKcal;
+    if (total <= 0) return null;
+    const p = Math.round((pKcal / total) * 100);
+    const c = Math.round((cKcal / total) * 100);
+    const f = Math.max(0, 100 - p - c);
+    return { p, c, f };
+  })();
+  const netCalories = caloriesConsumed - caloriesBurned;
 
   return (
     <View
@@ -160,6 +186,30 @@ const CalorieRingCard: React.FC<CalorieRingCardProps> = ({
       </View>
       {note ? (
         <Text className="text-text-muted text-xs text-center mt-2">{note}</Text>
+      ) : null}
+      {macroSplit ? (
+        <View
+          testID="calorie-ring-footer"
+          className="mt-3.5 pt-3 border-t border-border-subtle flex-row flex-wrap items-center justify-between gap-2"
+        >
+          <Text className="text-xs text-text-secondary tabular-nums">
+            {t('dashboard.netShort', {
+              defaultValue: 'Net: {{value}} {{unit}}',
+              value: formatEnergyNumber(netCalories, energyUnit),
+              unit: energyUnitLabel(energyUnit, t),
+            })}
+          </Text>
+          {macroPercents ? (
+            <Text className="text-xs text-text-secondary tabular-nums">
+              {t('dashboard.macroSplit', {
+                defaultValue: 'P {{p}}% · C {{c}}% · F {{f}}%',
+                p: macroPercents.p,
+                c: macroPercents.c,
+                f: macroPercents.f,
+              })}
+            </Text>
+          ) : null}
+        </View>
       ) : null}
     </View>
   );

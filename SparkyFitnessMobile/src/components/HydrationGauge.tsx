@@ -10,6 +10,7 @@ import {
 } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 import { formatLocalizedNumber } from '../localization';
+import { withAlpha } from '../utils/colors';
 import {
   WATER_UNIT_LABELS,
   formatVolumeForUnit,
@@ -182,24 +183,42 @@ const HydrationGauge: React.FC<HydrationGaugeProps> = ({
 
   return (
     <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
-      <View className="flex-row items-center justify-between mb-3">
-        <Text className="text-md font-bold text-text-secondary">
-          {t('dashboard.hydration', { defaultValue: 'Hydration' })}
-        </Text>
+      <View className="flex-row items-center justify-between gap-2 mb-3.5">
+        <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
+          <View
+            className="h-8 w-8 rounded-xl items-center justify-center"
+            style={{
+              backgroundColor: withAlpha(hydrationColor || '#38bdf8', 0.14),
+            }}
+          >
+            <Icon name="water" size={16} color={hydrationColor || '#38bdf8'} />
+          </View>
+          <View className="min-w-0 flex-1">
+            <Text className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+              {t('dashboard.hydrationEyebrow', { defaultValue: 'Hydration' })}
+            </Text>
+            <Text
+              className="text-base font-bold text-text-primary leading-tight"
+              numberOfLines={1}
+            >
+              {t('dashboard.hydration', { defaultValue: 'Hydration' })}
+            </Text>
+          </View>
+        </View>
         {onPressHistory ? (
           <Pressable
             onPress={onPressHistory}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            className="flex-row items-center"
+            className="rounded-full bg-raised border border-border-subtle px-2.5 py-1 flex-row items-center gap-0.5"
             accessibilityRole="button"
             accessibilityLabel={t('waterLog.open', {
               defaultValue: 'Drink history',
             })}
           >
-            <Text className="text-xs font-semibold text-accent-primary mr-1">
+            <Text className="text-xs font-semibold text-accent-primary">
               {t('waterLog.history', { defaultValue: 'History' })}
             </Text>
-            <Icon name="chevron-forward" size={14} color={accentPrimary} />
+            <Icon name="chevron-forward" size={13} color={accentPrimary} />
           </Pressable>
         ) : null}
       </View>
@@ -273,16 +292,16 @@ const HydrationGauge: React.FC<HydrationGaugeProps> = ({
               accessibilityLabel={t('dashboard.customAmount', {
                 defaultValue: 'Custom amount',
               })}
-              className="rounded-full border border-border-subtle px-3 py-1 mt-2"
+              className="rounded-full bg-raised border border-border-subtle px-3 py-1 mt-2"
             >
-              <Text className="text-sm font-semibold text-accent-primary">
+              <Text className="text-xs font-semibold tabular-nums text-accent-primary">
                 {pressLabel}
               </Text>
             </Pressable>
           ) : null}
         </View>
         <View className="flex-1 items-center mr-2">
-          <Text className="text-2xl font-bold text-text-primary">
+          <Text className="text-2xl font-bold tabular-nums text-text-primary">
             {displayConsumed} {unitLabel}
           </Text>
           <Text className="text-sm text-text-secondary mt-0.5">

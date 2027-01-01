@@ -4,6 +4,7 @@ import type {
   HealthMetric,
   HealthMetricSamples,
 } from '../schemas/database/HealthMetricSamples.zod.ts';
+import { isUserOriginatedSource } from '../constants/exercise.ts';
 import { localDateTimeToUtc } from './timezone.ts';
 
 /**
@@ -85,6 +86,8 @@ export interface BodyBatteryStressDay {
   points: BodyBatteryStressPoint[];
   /** In the order they started; one may begin before the day or end after it. */
   events: BodyBatteryEvent[];
+  /** True when estimated from generic heart-rate samples rather than native watch levels. */
+  estimated?: boolean;
 }
 
 /** The fields of a sleep entry the card reads. */
@@ -123,6 +126,401 @@ const DEFAULT_SPACING_MS = 3 * 60_000;
 const NEAR_READING_MS = 15 * 60_000;
 /** The day's longest sleep, when shorter than this, is only a nap. */
 const SHORTEST_SLEEP_SECONDS = 3 * 3600;
+/** Minimum HR samples and elapsed span needed to estimate an all-day curve. */
+const MIN_ESTIMATE_HR_SAMPLES = 12;
+const MIN_ESTIMATE_SPAN_MS = 30 * 60_000;
+const MIN_VALID_BPM = 30;
+const MAX_VALID_BPM = 240;
+const MIN_VALID_RHR = 35;
+const MAX_VALID_RHR = 110;
+
+const clamp = (value: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, value));
+
+interface HeartRateReading {
+  ms: number;
+  bpm: number;
+}
+
+/**
+ * Extracts the day's heart-rate samples from the source with the broadest
+ * coverage for `day`. Used as a generic fallback for Health Connect / Apple
+ * Health accounts that do not report native Body Battery or stress levels.
+ */
+function dayHeartRateReadings(
+  rows: readonly HealthMetricSamples[] | null | undefined,
+  window: LevelDayWindow
+): { source: string; readings: HeartRateReading[] } | null {
+  const bySource = new Map<string, HeartRateReading[]>();
+  for (const row of rows ?? []) {
+    if (row.metric !== 'heart_rate' || dayOf(row.entry_date) !== window.day) {
+      continue;
+    }
+    const readings = bySource.get(row.source_provider) ?? [];
+    for (const sample of row.samples ?? []) {
+      const { t, bpm } = sample as { t?: unknown; bpm?: unknown };
+      if (
+        typeof t !== 'string' ||
+        typeof bpm !== 'number' ||
+        !Number.isFinite(bpm) ||
+        bpm < MIN_VALID_BPM ||
+        bpm > MAX_VALID_BPM
+      ) {
+        continue;
+      }
+      const ms = Date.parse(t);
+      if (Number.isFinite(ms) && ms >= window.startMs && ms < window.endMs) {
+        readings.push({ ms, bpm });
+      }
+    }
+    bySource.set(row.source_provider, readings);
+  }
+  let best: { source: string; readings: HeartRateReading[] } | null = null;
+  for (const [source, readings] of bySource) {
+    if (readings.length > (best?.readings.length ?? 0)) {
+      best = { source, readings };
+    }
+  }
+  if (!best || best.readings.length < MIN_ESTIMATE_HR_SAMPLES) return null;
+  best.readings.sort((a, b) => a.ms - b.ms);
+  const first = best.readings[0];
+  const last = best.readings[best.readings.length - 1];
+  if (!first || !last || last.ms - first.ms < MIN_ESTIMATE_SPAN_MS) {
+    return null;
+  }
+  return best;
+}
+
+/**
+ * True for user-created or mobile-relay tags (`SparkyFitness Mobile`, etc.)
+ * that wrap readings synced from Health Connect or Apple Health.
+ */
+function isGenericAppSource(source: string): boolean {
+  if (isUserOriginatedSource(source)) return true;
+  const normalized = source.trim().toLowerCase();
+  return (
+    normalized === 'sparkyfitness' || normalized.startsWith('sparkyfitness ')
+  );
+}
+
+/**
+ * When the all-day HR stream was uploaded under the mobile app's own source tag,
+ * prefer a platform wearable source (Health Connect / Apple Health) present on
+ * the same day's metrics or sleep so the card names the underlying platform.
+ */
+function resolveEstimatedSource(
+  hrSource: string,
+  metrics: readonly DailyHealthMetrics[] | null | undefined,
+  sleep: readonly BodyBatterySleep[] | null | undefined,
+  window: LevelDayWindow
+): string {
+  if (!isGenericAppSource(hrSource)) return hrSource;
+  const metricSource = (metrics ?? []).find(
+    (row) =>
+      dayOf(row.entry_date) === window.day &&
+      row.source_provider &&
+      !isGenericAppSource(row.source_provider)
+  )?.source_provider;
+  if (metricSource) return metricSource;
+  const sleepSource = (sleep ?? []).find(
+    (entry) =>
+      entry.source &&
+      !isGenericAppSource(entry.source) &&
+      overlaps(
+        {
+          startMs: Date.parse(entry.bedtime),
+          endMs: Date.parse(entry.wake_time),
+        },
+        window
+      )
+  )?.source;
+  return sleepSource ?? hrSource;
+}
+
+function resolveRestingHr(
+  readings: readonly HeartRateReading[],
+  metrics: readonly DailyHealthMetrics[] | null | undefined,
+  day: string
+): number {
+  const fromMetrics = (metrics ?? []).find(
+    (row) =>
+      dayOf(row.entry_date) === day &&
+      typeof row.resting_heart_rate === 'number' &&
+      row.resting_heart_rate >= MIN_VALID_RHR &&
+      row.resting_heart_rate <= MAX_VALID_RHR
+  )?.resting_heart_rate;
+  if (fromMetrics != null) return fromMetrics;
+  const sorted = readings.map((r) => r.bpm).sort((a, b) => a - b);
+  const p10 = sorted[Math.floor(sorted.length * 0.1)] ?? 65;
+  return clamp(Math.round(p10), 42, 95);
+}
+
+function allSourceSleepSpans(
+  sleep: readonly BodyBatterySleep[] | null | undefined,
+  window: LevelDayWindow
+): Array<{
+  entry: BodyBatterySleep;
+  startMs: number;
+  endMs: number;
+  kind: 'sleep' | 'nap';
+}> {
+  const spans = (sleep ?? [])
+    .map((entry) => ({
+      entry,
+      startMs: Date.parse(entry.bedtime),
+      endMs: Date.parse(entry.wake_time),
+    }))
+    .filter((span) => span.endMs > span.startMs && overlaps(span, window))
+    .sort((a, b) => b.entry.duration_in_seconds - a.entry.duration_in_seconds);
+
+  const deduped: typeof spans = [];
+  for (const span of spans) {
+    const duplicate = deduped.some((existing) => {
+      const overlapMs =
+        Math.min(existing.endMs, span.endMs) -
+        Math.max(existing.startMs, span.startMs);
+      const shorter = Math.min(
+        existing.endMs - existing.startMs,
+        span.endMs - span.startMs
+      );
+      return shorter > 0 && overlapMs >= shorter * 0.5;
+    });
+    if (!duplicate) deduped.push(span);
+  }
+
+  return deduped.map((span) => {
+    const nap =
+      span.entry.duration_in_seconds < SHORTEST_SLEEP_SECONDS ||
+      deduped.some(
+        (other) =>
+          other !== span &&
+          dayIndex(other.endMs, window) === dayIndex(span.endMs, window) &&
+          other.entry.duration_in_seconds > span.entry.duration_in_seconds
+      );
+    return { ...span, kind: nap ? 'nap' : 'sleep' };
+  });
+}
+
+function estimateStressFromBpm(
+  bpm: number,
+  rhr: number,
+  inSleep: boolean
+): number {
+  const delta = bpm - rhr;
+  if (inSleep) {
+    return clamp(Math.round(12 + Math.max(-6, delta) * 1.4), 5, 30);
+  }
+  if (delta <= 4) {
+    return clamp(Math.round(14 + delta * 2.5), 8, 25);
+  }
+  if (delta <= 18) {
+    return clamp(Math.round(25 + ((delta - 4) / 14) * 25), 26, 50);
+  }
+  if (delta <= 36) {
+    return clamp(Math.round(50 + ((delta - 18) / 18) * 25), 51, 75);
+  }
+  return clamp(Math.round(75 + ((delta - 36) / 34) * 25), 76, 100);
+}
+
+function estimateEnergyDeltaPerBucket(
+  stress: number,
+  inSleep: boolean,
+  inWorkout: boolean
+): number {
+  const dtHours = BUCKET_MS / 3_600_000;
+  if (inSleep) {
+    return Math.max(2, 10.5 - Math.max(0, stress - 12) * 0.16) * dtHours;
+  }
+  if (inWorkout) {
+    return -(8 + Math.max(0, stress - 50) * 0.18) * dtHours;
+  }
+  if (stress <= 25) {
+    return 1.8 * dtHours;
+  }
+  if (stress <= 50) {
+    return -(1.6 + (stress - 25) * 0.08) * dtHours;
+  }
+  if (stress <= 75) {
+    return -(3.6 + (stress - 50) * 0.14) * dtHours;
+  }
+  return -(7.1 + (stress - 75) * 0.22) * dtHours;
+}
+
+function buildEstimatedFromHeartRate(
+  input: {
+    heartRateRows?: readonly HealthMetricSamples[] | null;
+    metrics: readonly DailyHealthMetrics[] | null | undefined;
+    sleep?: readonly BodyBatterySleep[] | null;
+    sessions?: readonly ExerciseSessionResponse[] | null;
+  },
+  window: LevelDayWindow
+): BodyBatteryStressDay | null {
+  const hrSeries = dayHeartRateReadings(input.heartRateRows, window);
+  if (!hrSeries) return null;
+
+  const source = resolveEstimatedSource(
+    hrSeries.source,
+    input.metrics,
+    input.sleep,
+    window
+  );
+  const rhr = resolveRestingHr(hrSeries.readings, input.metrics, window.day);
+  const sleepSpans = allSourceSleepSpans(input.sleep, window);
+
+  const count = Math.max(
+    0,
+    Math.ceil((window.endMs - window.startMs) / BUCKET_MS)
+  );
+  const bpmSums = Array.from({ length: count }, () => ({ total: 0, n: 0 }));
+  for (const { ms, bpm } of hrSeries.readings) {
+    const idx = Math.floor((ms - window.startMs) / BUCKET_MS);
+    const slot = bpmSums[idx];
+    if (!slot) continue;
+    slot.total += bpm;
+    slot.n += 1;
+  }
+
+  const provisionalWorkouts = workoutEvents(input.sessions, source, [], window);
+
+  const stressBuckets: (number | null)[] = Array.from(
+    { length: count },
+    () => null
+  );
+  const stressReadings: LevelReading[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const slot = bpmSums[i];
+    if (!slot || slot.n === 0) continue;
+    const bucketStart = window.startMs + i * BUCKET_MS;
+    const bucketMid = bucketStart + BUCKET_MS / 2;
+    const inSleep = sleepSpans.some(
+      (span) => bucketMid >= span.startMs && bucketMid <= span.endMs
+    );
+    const meanBpm = slot.total / slot.n;
+    const stress = estimateStressFromBpm(meanBpm, rhr, inSleep);
+    stressBuckets[i] = stress;
+    stressReadings.push({ ms: bucketStart, level: stress });
+  }
+  if (stressReadings.length === 0) return null;
+
+  const morningSleep = sleepSpans.find(
+    (span) =>
+      span.kind === 'sleep' &&
+      span.endMs > window.startMs &&
+      span.endMs <= window.startMs + 16 * 3_600_000
+  );
+  let preWakeGain = 0;
+  if (morningSleep) {
+    for (let i = 0; i < count; i += 1) {
+      const bucketMid = window.startMs + i * BUCKET_MS + BUCKET_MS / 2;
+      if (bucketMid > morningSleep.endMs) break;
+      const stress = stressBuckets[i];
+      if (stress == null) continue;
+      const inSleep = sleepSpans.some(
+        (span) => bucketMid >= span.startMs && bucketMid <= span.endMs
+      );
+      if (inSleep) {
+        preWakeGain += estimateEnergyDeltaPerBucket(stress, true, false);
+      }
+    }
+  }
+  let energy = morningSleep ? clamp(Math.round(88 - preWakeGain), 20, 70) : 75;
+
+  const batteryBuckets: (number | null)[] = Array.from(
+    { length: count },
+    () => null
+  );
+  const batteryReadings: LevelReading[] = [];
+  let totalCharged = 0;
+  let totalDrained = 0;
+
+  for (let i = 0; i < count; i += 1) {
+    const stress = stressBuckets[i];
+    if (stress == null) continue;
+    const bucketStart = window.startMs + i * BUCKET_MS;
+    const bucketMid = bucketStart + BUCKET_MS / 2;
+    const inSleep = sleepSpans.some(
+      (span) => bucketMid >= span.startMs && bucketMid <= span.endMs
+    );
+    const inWorkout = provisionalWorkouts.some(
+      (w) => bucketMid >= w.startMs && bucketMid <= w.endMs
+    );
+    const prev = energy;
+    const delta = estimateEnergyDeltaPerBucket(stress, inSleep, inWorkout);
+    energy = clamp(energy + delta, 5, 100);
+    const diff = energy - prev;
+    if (diff > 0) totalCharged += diff;
+    else if (diff < 0) totalDrained += -diff;
+
+    const rounded = Math.round(energy);
+    batteryBuckets[i] = rounded;
+    batteryReadings.push({ ms: bucketStart, level: rounded });
+  }
+
+  const lastBattery = batteryReadings[batteryReadings.length - 1];
+  const batteryLevels = batteryReadings.map((r) => r.level);
+  const stressValues = stressReadings.map((r) => r.level);
+  const avgStress = Math.round(
+    stressValues.reduce((sum, v) => sum + v, 0) / stressValues.length
+  );
+
+  const sleepEventList: BodyBatteryEvent[] = sleepSpans.map((span) => {
+    const startClamped = Math.max(span.startMs, window.startMs);
+    const endClamped = Math.min(span.endMs, window.endMs);
+    const startReading =
+      batteryReadings.find((r) => r.ms >= startClamped) ?? null;
+    const endReading =
+      [...batteryReadings].reverse().find((r) => r.ms <= endClamped) ?? null;
+    const change =
+      startReading && endReading && endReading.ms > startReading.ms
+        ? endReading.level - startReading.level
+        : null;
+    return {
+      id: span.entry.id,
+      kind: span.kind,
+      name: null,
+      startMs: span.startMs,
+      endMs: span.endMs,
+      seconds: span.entry.duration_in_seconds,
+      change,
+      endsLater: span.endMs > window.endMs,
+    };
+  });
+
+  const workoutEventList = workoutEvents(
+    input.sessions,
+    source,
+    batteryReadings,
+    window
+  );
+
+  return {
+    estimated: true,
+    bodyBattery: lastBattery
+      ? {
+          source,
+          latest: { value: lastBattery.level, atMs: lastBattery.ms },
+          highest: Math.max(...batteryLevels),
+          lowest: Math.min(...batteryLevels),
+          charged: Math.round(totalCharged),
+          drained: Math.round(totalDrained),
+        }
+      : null,
+    stress: {
+      source,
+      average: avgStress,
+      highest: Math.max(...stressValues),
+      bandSeconds: secondsInBands(stressReadings, window),
+    },
+    points: batteryBuckets.map((value, index) => ({
+      startMs: window.startMs + index * BUCKET_MS,
+      bodyBattery: value,
+      stress: stressBuckets[index] ?? null,
+    })),
+    events: [...sleepEventList, ...workoutEventList].sort(
+      (a, b) => a.startMs - b.startMs
+    ),
+  };
+}
 
 const isLevel = (value: unknown): value is number =>
   typeof value === 'number' && value >= 0 && value <= 100;
@@ -438,11 +836,16 @@ function stressOf(
   };
 }
 
-/** The day's Body Battery and stress, or null when no source reported either. */
+/**
+ * The day's Body Battery and stress from a watch, or an all-day Energy & Stress
+ * estimate derived from generic heart-rate samples (Health Connect / Apple
+ * Health) when no native watch series exists. Returns null when neither exists.
+ */
 export function buildBodyBatteryStressDay(
   input: {
     bodyBatteryRows: readonly HealthMetricSamples[] | null | undefined;
     stressRows: readonly HealthMetricSamples[] | null | undefined;
+    heartRateRows?: readonly HealthMetricSamples[] | null;
     metrics: readonly DailyHealthMetrics[] | null | undefined;
     /** The day's sleep and the next day's, which can start before midnight. */
     sleep?: readonly BodyBatterySleep[] | null;
@@ -458,7 +861,9 @@ export function buildBodyBatteryStressDay(
   const stressSeries = dayReadings(input.stressRows, 'stress', window.day);
   const bodyBattery = bodyBatteryOf(batterySeries, input.metrics, window.day);
   const stress = stressOf(stressSeries, input.metrics, window);
-  if (!bodyBattery && !stress) return null;
+  if (!bodyBattery && !stress) {
+    return buildEstimatedFromHeartRate(input, window);
+  }
 
   const battery = bucketLevels(batterySeries?.readings ?? [], window);
   const stressLevels = bucketStress(stressSeries?.readings ?? [], window);

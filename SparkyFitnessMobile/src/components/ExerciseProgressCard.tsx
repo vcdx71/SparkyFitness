@@ -13,6 +13,7 @@ import { useCSSVariable } from 'uniwind';
 import Icon from './Icon';
 import { energyFromKcal } from '@workspace/shared';
 import { useEnergyUnit } from '../hooks/useEnergyUnit';
+import { withAlpha } from '../utils/colors';
 import { energyUnitLabel } from '../utils/energyUnit';
 
 interface ProgressBarProps {
@@ -22,7 +23,6 @@ interface ProgressBarProps {
   unit: string;
   color: string;
   trackColor: string;
-  opacity?: number;
 }
 
 const ProgressBar: React.FC<ProgressBarProps> = ({
@@ -32,11 +32,10 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
   unit,
   color,
   trackColor,
-  opacity = 1,
 }) => {
   const [barWidth, setBarWidth] = useState(0);
-  const barHeight = 8;
-  const borderRadius = 4;
+  const barHeight = 6;
+  const borderRadius = 3;
   const progress = goal > 0 ? current / goal : current > 0 ? 1 : 0;
   const showBar = goal > 0 || current > 0;
 
@@ -86,9 +85,9 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
 
   return (
     <View>
-      <View className="flex-row justify-between items-center mb-2">
-        <Text className="text-sm font-semibold text-text-primary">{label}</Text>
-        <Text className="text-sm text-text-primary">
+      <View className="flex-row justify-between items-center mb-1.5">
+        <Text className="text-sm font-medium text-text-secondary">{label}</Text>
+        <Text className="text-sm font-semibold tabular-nums text-text-primary">
           {goal > 0
             ? `${Math.round(current)} / ${Math.round(goal)} ${unit}`
             : `${Math.round(current)} ${unit}`}
@@ -96,7 +95,7 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
       </View>
       {showBar && (
         <View
-          className="h-3"
+          className="h-1.5"
           onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
         >
           {barWidth > 0 && (
@@ -107,7 +106,6 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
                 borderRadius,
                 overflow: 'hidden',
                 backgroundColor: trackColor,
-                opacity,
               }}
             >
               <Animated.View
@@ -161,7 +159,7 @@ const ExerciseProgressCard: React.FC<ExerciseProgressCardProps> = ({
   const { t } = useTranslation();
   const energyUnit = useEnergyUnit();
   const [exerciseColor, trackColor, accentColor] = useCSSVariable([
-    '--color-calories',
+    '--color-exercise',
     '--color-progress-track',
     '--color-accent-primary',
   ]) as [string, string, string];
@@ -174,19 +172,41 @@ const ExerciseProgressCard: React.FC<ExerciseProgressCardProps> = ({
         onPress={onPressDetails}
         disabled={!onPressDetails}
         accessibilityRole={onPressDetails ? 'button' : undefined}
-        className="flex-row justify-between items-center mb-4"
+        className="flex-row justify-between items-center gap-2 mb-3.5"
       >
-        <Text className="text-md font-bold text-text-secondary">
-          {t('dashboard.exercise', { defaultValue: 'Exercise' })}
-        </Text>
+        <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
+          <View
+            className="h-8 w-8 rounded-xl items-center justify-center"
+            style={{
+              backgroundColor: withAlpha(exerciseColor || '#10b981', 0.14),
+            }}
+          >
+            <Icon
+              name="exercise"
+              size={16}
+              color={exerciseColor || '#10b981'}
+            />
+          </View>
+          <View className="min-w-0 flex-1">
+            <Text className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+              {t('dashboard.activityEyebrow', { defaultValue: 'Activity' })}
+            </Text>
+            <Text
+              className="text-base font-bold text-text-primary leading-tight"
+              numberOfLines={1}
+            >
+              {t('dashboard.exercise', { defaultValue: 'Exercise' })}
+            </Text>
+          </View>
+        </View>
         {onPressDetails ? (
-          <View className="flex-row items-center">
-            <Text className="text-xs font-semibold text-accent-primary mr-1">
+          <View className="rounded-full bg-raised border border-border-subtle px-2.5 py-1 flex-row items-center gap-0.5">
+            <Text className="text-xs font-semibold text-accent-primary">
               {t('dashboard.exerciseStatistics', {
                 defaultValue: 'Statistics',
               })}
             </Text>
-            <Icon name="chevron-forward" size={14} color={accentColor} />
+            <Icon name="chevron-forward" size={13} color={accentColor} />
           </View>
         ) : null}
       </Pressable>
@@ -197,19 +217,17 @@ const ExerciseProgressCard: React.FC<ExerciseProgressCardProps> = ({
             current={exerciseMinutes}
             goal={exerciseMinutesGoal}
             unit="min"
-            color={exerciseColor}
+            color={exerciseColor || '#10b981'}
             trackColor={trackColor}
-            opacity={0.8}
           />
-          <View className="h-3" />
+          <View className="h-3.5" />
           <ProgressBar
             label={t('dashboard.calories', { defaultValue: 'Calories' })}
             current={energyFromKcal(exerciseCalories, energyUnit)}
             goal={energyFromKcal(exerciseCaloriesGoal, energyUnit)}
             unit={energyUnitLabel(energyUnit, t)}
-            color={exerciseColor}
+            color={accentColor || '#3b82f6'}
             trackColor={trackColor}
-            opacity={0.5}
           />
         </>
       ) : (

@@ -21,6 +21,7 @@ export const useBodyBatteryStress = (date: string) => {
     date
   );
   const { data: stressRows } = useHealthMetricSamples('stress', date);
+  const { data: heartRateRows } = useHealthMetricSamples('heart_rate', date);
   const { data: metrics } = useDailyHealthMetrics(date);
   // The night that starts this evening is filed under tomorrow.
   const { data: sleep } = useSleepEntriesQuery(date, addDays(date, 1));
@@ -31,8 +32,17 @@ export const useBodyBatteryStress = (date: string) => {
     const bounds = zonedDayBounds(date, timeZone);
     if (!bounds) return null;
     return buildBodyBatteryStressDay(
-      { bodyBatteryRows, stressRows, metrics, sleep, sessions },
+      { bodyBatteryRows, stressRows, heartRateRows, metrics, sleep, sessions },
       { day: date, timeZone, ...bounds }
     );
-  }, [bodyBatteryRows, stressRows, metrics, sleep, sessions, date, timeZone]);
+  }, [
+    bodyBatteryRows,
+    stressRows,
+    heartRateRows,
+    metrics,
+    sleep,
+    sessions,
+    date,
+    timeZone,
+  ]);
 };

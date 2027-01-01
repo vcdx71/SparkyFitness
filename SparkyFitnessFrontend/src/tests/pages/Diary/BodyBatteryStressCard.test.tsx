@@ -114,4 +114,29 @@ describe('BodyBatteryStressCard', () => {
     expect(screen.queryByText('Body Battery')).not.toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
+
+  it('labels heart-rate estimated days generically without Garmin branding', () => {
+    render(
+      <BodyBatteryStressCard
+        day={{
+          ...DAY,
+          estimated: true,
+          bodyBattery: { ...DAY.bodyBattery!, source: 'health_connect' },
+          stress: { ...DAY.stress!, source: 'health_connect' },
+        }}
+      />
+    );
+    expect(screen.getByText('Energy & Stress')).toBeInTheDocument();
+    expect(screen.getByText('Estimated · Health Connect')).toBeInTheDocument();
+    expect(screen.getAllByText('Energy Reserve').length).toBeGreaterThanOrEqual(
+      1
+    );
+    expect(screen.getByText('Stress (HR)')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Estimated from your all-day heart rate, sleep, and workouts.'
+      )
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Body Battery')).not.toBeInTheDocument();
+  });
 });

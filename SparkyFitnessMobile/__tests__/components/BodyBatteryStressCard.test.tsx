@@ -166,4 +166,24 @@ describe('BodyBatteryStressCard', () => {
     render(<BodyBatteryStressCard />);
     expect(screen.queryByTestId('body-battery-stress-card')).toBeNull();
   });
+
+  it('labels heart-rate estimated days generically for Health Connect / Apple Health', () => {
+    view(
+      day({
+        estimated: true,
+        bodyBattery: { ...day().bodyBattery!, source: 'health_connect' },
+        stress: { ...day().stress!, source: 'health_connect' },
+      })
+    );
+    expect(screen.getByText('Energy & Stress')).toBeTruthy();
+    expect(screen.getByText('Estimated · Health Connect')).toBeTruthy();
+    expect(screen.getByLabelText('Energy Reserve: 13, Low')).toBeTruthy();
+    expect(screen.getByLabelText('Stress (HR): 46, Low')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Estimated from your all-day heart rate, sleep, and workouts.'
+      )
+    ).toBeTruthy();
+    expect(screen.queryByText('Body Battery')).toBeNull();
+  });
 });

@@ -58,25 +58,27 @@ export async function fetchGlucoseSamples(startDate: string, endDate: string) {
 export interface BodyBatteryStressRows {
   bodyBatteryRows: HealthMetricSamples[];
   stressRows: HealthMetricSamples[];
+  heartRateRows: HealthMetricSamples[];
   metrics: DailyHealthMetrics[];
   /** The day's sleep and the next day's, which can start before midnight. */
   sleep: SleepEntry[];
 }
 
-/** One day's Body Battery and stress readings with the device's own totals. */
+/** One day's Body Battery, stress, and fallback heart-rate readings with daily totals. */
 export async function fetchBodyBatteryStress(
   date: string
 ): Promise<BodyBatteryStressRows> {
   const range = { startDate: date, endDate: date };
-  const samples = (metric: 'body_battery' | 'stress') =>
+  const samples = (metric: 'body_battery' | 'stress' | 'heart_rate') =>
     apiFetch<{ data?: HealthMetricSamples[] }>({
       endpoint: `/api/generic-health/samples?${new URLSearchParams({ metric, ...range })}`,
       serviceName: 'Health Samples API',
       operation: `fetch ${metric} samples`,
     });
-  const [bodyBattery, stress, metrics, sleep] = await Promise.all([
+  const [bodyBattery, stress, heartRate, metrics, sleep] = await Promise.all([
     samples('body_battery'),
     samples('stress'),
+    samples('heart_rate').catch(() => ({ data: [] })),
     apiFetch<{ data?: DailyHealthMetrics[] }>({
       endpoint: `/api/generic-health/metrics?${new URLSearchParams(range)}`,
       serviceName: 'Health Samples API',
@@ -88,6 +90,7 @@ export async function fetchBodyBatteryStress(
   return {
     bodyBatteryRows: bodyBattery?.data ?? [],
     stressRows: stress?.data ?? [],
+    heartRateRows: heartRate?.data ?? [],
     metrics: metrics?.data ?? [],
     sleep: sleep ?? [],
   };

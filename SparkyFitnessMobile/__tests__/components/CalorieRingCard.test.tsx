@@ -89,3 +89,20 @@ it.each([
     expect(screen.getByText('105')).toBeOnTheScreen();
   }
 );
+
+it('renders the Net and P/C/F macro split footer when macroSplit is passed', () => {
+  render(
+    <CalorieRingCard
+      caloriesConsumed={1850}
+      caloriesBurned={236}
+      calorieGoal={2090}
+      remainingCalories={476}
+      progressPercent={0.88}
+      macroSplit={{ protein: 154.6, carbs: 190.4, fat: 55.4 }}
+    />
+  );
+
+  expect(screen.getByTestId('calorie-ring-footer')).toBeOnTheScreen();
+  expect(screen.getByText('Net: 6,753 kJ')).toBeOnTheScreen();
+  expect(screen.getByText('P 33% · C 41% · F 26%')).toBeOnTheScreen();
+});

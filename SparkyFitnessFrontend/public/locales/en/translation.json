@@ -12512,12 +12512,18 @@
     }
   },
   "bodyBatteryStress": {
+    "eyebrow": "Daily Vitality",
     "title": "Body Battery & Stress",
+    "estimatedTitle": "Energy & Stress",
     "chart": "Body Battery and stress through the day",
     "hoursMinutes": "{{hours}}h {{minutes}}m",
     "minutes": "{{minutes}}m",
     "bodyBattery": "Body Battery",
+    "energyReserve": "Energy Reserve",
     "stress": "Stress",
+    "stressHr": "Stress (HR)",
+    "estimatedSource": "Estimated · {{source}}",
+    "estimatedNote": "Estimated from your all-day heart rate, sleep, and workouts.",
     "asOf": "At {{time}}",
     "dayPeak": "The day's peak",
     "chargedDrained": "+{{charged}} / -{{drained}}",

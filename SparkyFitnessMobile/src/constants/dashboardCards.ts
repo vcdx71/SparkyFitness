@@ -203,6 +203,7 @@ export const DASHBOARD_CARD_SUBTITLES: Record<
     }),
   bodyBatteryStress: (t) =>
     t('dashboardSettings.bodyBatteryStressSubtitle', {
-      defaultValue: "Show your watch's Body Battery over the day's stress",
+      defaultValue:
+        "Show your watch's Body Battery or heart-rate Energy & Stress curve",
     }),
 };

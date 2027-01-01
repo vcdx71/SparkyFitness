@@ -349,6 +349,96 @@ describe('sleep and workouts', () => {
     );
     expect(events.map((e) => e.id)).toEqual(['watch', 'lift']);
   });
+
+  it('estimates Energy & Stress from generic Health Connect / Apple Health heart rate when no native watch series exists', () => {
+    // 18 hours of 5-min HR samples: calm overnight (62 bpm), active day (80-115 bpm)
+    const hrSamples: { t: string; bpm: number }[] = [];
+    for (let m = 0; m < 18 * 60; m += 5) {
+      const bpm =
+        m < 7 * 60
+          ? 62
+          : m >= 12 * 60 && m < 12 * 60 + 45
+            ? 142
+            : 78 + ((m / 5) % 15);
+      hrSamples.push({ t: at(m), bpm });
+    }
+    const result = buildBodyBatteryStressDay(
+      {
+        bodyBatteryRows: [],
+        stressRows: [],
+        heartRateRows: [
+          {
+            metric: 'heart_rate',
+            entry_date: DAY,
+            source_provider: 'SparkyFitness Mobile',
+            samples: hrSamples,
+          } as unknown as HealthMetricSamples,
+        ],
+        metrics: [
+          {
+            entry_date: DAY,
+            source_provider: 'health_connect',
+            resting_heart_rate: 64,
+          } as unknown as DailyHealthMetrics,
+        ],
+        sleep: [
+          {
+            id: 'hc-sleep',
+            bedtime: at(0),
+            wake_time: at(7 * 60),
+            duration_in_seconds: 7 * 3600,
+            source: 'health_connect',
+          },
+        ],
+        sessions: [
+          {
+            id: 'hc-run',
+            type: 'standalone',
+            name: 'Lunch Run',
+            entry_time: '12:00:00',
+            duration_minutes: 45,
+            source: 'health_connect',
+          } as unknown as ExerciseSessionResponse,
+        ],
+      },
+      { ...WINDOW, timeZone: 'America/New_York' }
+    );
+
+    expect(result).not.toBeNull();
+    expect(result?.estimated).toBe(true);
+    expect(result?.bodyBattery?.source).toBe('health_connect');
+    expect(result?.bodyBattery?.charged).toBeGreaterThan(20);
+    expect(result?.bodyBattery?.drained).toBeGreaterThan(10);
+    expect(result?.stress?.average).toBeGreaterThan(0);
+    expect(result?.stress?.bandSeconds?.rest).toBeGreaterThan(0);
+    expect(result?.points).toHaveLength(288);
+    expect(result?.events.map((e) => e.id)).toEqual(['hc-sleep', 'hc-run']);
+    expect(result?.events[0]?.change).toBeGreaterThan(0);
+    expect(result?.events[1]?.change).toBeLessThan(0);
+  });
+
+  it('ignores sparse heart-rate samples under the minimum span/count threshold', () => {
+    const result = buildBodyBatteryStressDay(
+      {
+        bodyBatteryRows: [],
+        stressRows: [],
+        heartRateRows: [
+          {
+            metric: 'heart_rate',
+            entry_date: DAY,
+            source_provider: 'healthkit',
+            samples: [
+              { t: at(10), bpm: 72 },
+              { t: at(15), bpm: 74 },
+            ],
+          } as unknown as HealthMetricSamples,
+        ],
+        metrics: [],
+      },
+      WINDOW
+    );
+    expect(result).toBeNull();
+  });
 });
 
 describe('bodyBatteryStressPaths', () => {

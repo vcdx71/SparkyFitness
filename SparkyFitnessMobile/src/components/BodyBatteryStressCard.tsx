@@ -112,6 +112,8 @@ const eventLabel = (t: TFunction, event: BodyBatteryEvent): string => {
 interface ChartProps {
   day: BodyBatteryStressDay;
   formatClock: (ms: number) => string;
+  batteryLabel: string;
+  stressLabel: string;
 }
 
 interface ReadingProps {
@@ -120,20 +122,26 @@ interface ReadingProps {
   x: number;
   width: number;
   time: string;
+  batteryLabel: string;
+  stressLabel: string;
 }
 
 /** The moment under the finger: a line, a dot on the curve and both values. */
-const Reading: React.FC<ReadingProps> = ({ point, x, width, time }) => {
-  const { t } = useTranslation();
+const Reading: React.FC<ReadingProps> = ({
+  point,
+  x,
+  width,
+  time,
+  batteryLabel,
+  stressLabel,
+}) => {
   const rows = [
     {
-      label: t('bodyBatteryStress.bodyBattery', {
-        defaultValue: 'Body Battery',
-      }),
+      label: batteryLabel,
       value: point.bodyBattery,
     },
     {
-      label: t('bodyBatteryStress.stress', { defaultValue: 'Stress' }),
+      label: stressLabel,
       value: point.stress,
     },
   ];
@@ -185,7 +193,12 @@ const Reading: React.FC<ReadingProps> = ({ point, x, width, time }) => {
 };
 
 /** The Body Battery curve over the day's stress, with sleep and workouts below. */
-const LevelsChart: React.FC<ChartProps> = ({ day, formatClock }) => {
+const LevelsChart: React.FC<ChartProps> = ({
+  day,
+  formatClock,
+  batteryLabel,
+  stressLabel,
+}) => {
   const { t } = useTranslation();
   const { points, events } = day;
   const [width, setWidth] = useState(0);
@@ -287,6 +300,8 @@ const LevelsChart: React.FC<ChartProps> = ({ day, formatClock }) => {
             x={selectedX}
             width={width}
             time={formatClock(point.startMs)}
+            batteryLabel={batteryLabel}
+            stressLabel={stressLabel}
           />
         ) : null}
         {/* Hold, then slide; a plain swipe still scrolls the Dashboard. */}
@@ -441,7 +456,7 @@ export const BodyBatteryStressView: React.FC<BodyBatteryStressViewProps> = ({
   formatClock,
 }) => {
   const { t } = useTranslation();
-  const { bodyBattery, stress, points, events } = day;
+  const { bodyBattery, stress, points, events, estimated } = day;
   const factors = events.filter((event) => !event.endsLater);
   const sources = [
     ...new Set(
@@ -450,6 +465,27 @@ export const BodyBatteryStressView: React.FC<BodyBatteryStressViewProps> = ({
         .map(sourceDisplayName)
     ),
   ];
+  const sourceLabel = sources.join(' · ');
+  const badgeText =
+    estimated && sourceLabel
+      ? t('bodyBatteryStress.estimatedSource', {
+          defaultValue: 'Estimated · {{source}}',
+          source: sourceLabel,
+        })
+      : sourceLabel;
+  const batteryTitle = estimated
+    ? t('bodyBatteryStress.energyReserve', { defaultValue: 'Energy Reserve' })
+    : t('bodyBatteryStress.bodyBattery', { defaultValue: 'Body Battery' });
+  const stressTitle = estimated
+    ? t('bodyBatteryStress.stressHr', { defaultValue: 'Stress (HR)' })
+    : t('bodyBatteryStress.stress', { defaultValue: 'Stress' });
+  const cardTitle = estimated
+    ? t('bodyBatteryStress.estimatedTitle', {
+        defaultValue: 'Energy & Stress',
+      })
+    : t('bodyBatteryStress.title', {
+        defaultValue: 'Body Battery & Stress',
+      });
   // Without readings through the day there is no latest level, only the peak.
   const batteryValue = bodyBattery?.latest?.value ?? bodyBattery?.highest;
 
@@ -458,21 +494,41 @@ export const BodyBatteryStressView: React.FC<BodyBatteryStressViewProps> = ({
       testID="body-battery-stress-card"
       className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
     >
-      <View className="flex-row items-center justify-between mb-3">
-        <Text className="font-bold text-text-secondary">
-          {t('bodyBatteryStress.title', {
-            defaultValue: 'Body Battery & Stress',
-          })}
-        </Text>
-        <Text className="text-text-muted text-xs">{sources.join(' · ')}</Text>
+      <View className="flex-row items-center justify-between gap-2 mb-3">
+        <View className="flex-row items-center gap-2.5 flex-1">
+          <View
+            className="h-8 w-8 rounded-xl items-center justify-center"
+            style={{ backgroundColor: withAlpha('#10b981', 0.14) }}
+          >
+            <Icon name="heart-variability" size={16} color="#10b981" />
+          </View>
+          <View className="flex-1">
+            <Text className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+              {t('bodyBatteryStress.eyebrow', {
+                defaultValue: 'Daily Vitality',
+              })}
+            </Text>
+            <Text
+              className="text-base font-bold text-text-primary leading-tight"
+              numberOfLines={1}
+            >
+              {cardTitle}
+            </Text>
+          </View>
+        </View>
+        {badgeText ? (
+          <View className="rounded-full bg-raised border border-border-subtle px-2.5 py-1">
+            <Text className="text-text-secondary text-[11px] font-medium">
+              {badgeText}
+            </Text>
+          </View>
+        ) : null}
       </View>
 
       <View className="flex-row gap-3">
         {bodyBattery && batteryValue != null ? (
           <Stat
-            title={t('bodyBatteryStress.bodyBattery', {
-              defaultValue: 'Body Battery',
-            })}
+            title={batteryTitle}
             value={batteryValue}
             color={LEVEL_COLORS[bodyBatteryLevel(batteryValue)]}
             word={levelLabel(t, bodyBatteryLevel(batteryValue))}
@@ -497,7 +553,7 @@ export const BodyBatteryStressView: React.FC<BodyBatteryStressViewProps> = ({
         ) : null}
         {stress ? (
           <Stat
-            title={t('bodyBatteryStress.stress', { defaultValue: 'Stress' })}
+            title={stressTitle}
             value={stress.average}
             color={BAND_COLORS[stressBand(stress.average)]}
             word={bandLabel(t, stressBand(stress.average))}
@@ -518,7 +574,12 @@ export const BodyBatteryStressView: React.FC<BodyBatteryStressViewProps> = ({
 
       {points.length > 0 ? (
         <View className="mt-3">
-          <LevelsChart day={day} formatClock={formatClock} />
+          <LevelsChart
+            day={day}
+            formatClock={formatClock}
+            batteryLabel={batteryTitle}
+            stressLabel={stressTitle}
+          />
           <View className="flex-row flex-wrap justify-center gap-x-3 gap-y-1 mt-2">
             {bodyBattery?.latest ? (
               <View className="flex-row items-center gap-1.5">
@@ -527,9 +588,7 @@ export const BodyBatteryStressView: React.FC<BodyBatteryStressViewProps> = ({
                   style={{ width: 14, height: 3 }}
                 />
                 <Text className="text-text-secondary text-xs">
-                  {t('bodyBatteryStress.bodyBattery', {
-                    defaultValue: 'Body Battery',
-                  })}
+                  {batteryTitle}
                 </Text>
               </View>
             ) : null}
@@ -561,6 +620,15 @@ export const BodyBatteryStressView: React.FC<BodyBatteryStressViewProps> = ({
             <FactorRow key={event.id} event={event} />
           ))}
         </View>
+      ) : null}
+
+      {estimated ? (
+        <Text className="text-text-muted text-[11px] mt-3">
+          {t('bodyBatteryStress.estimatedNote', {
+            defaultValue:
+              'Estimated from your all-day heart rate, sleep, and workouts.',
+          })}
+        </Text>
       ) : null}
     </View>
   );

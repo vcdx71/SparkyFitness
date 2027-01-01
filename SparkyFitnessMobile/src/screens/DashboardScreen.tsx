@@ -1105,6 +1105,11 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
                       calorieGoal={eaten + remaining}
                       remainingCalories={remaining}
                       progressPercent={progress / 100}
+                      macroSplit={{
+                        protein: summary.protein.consumed,
+                        carbs: summary.carbs.consumed,
+                        fat: summary.fat.consumed,
+                      }}
                       note={ringNote(summary)}
                     />
                     {summary.weeklyCalorieBudget && (
@@ -1127,18 +1132,18 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
                     }
                     className="flex-row items-center bg-surface border border-border-subtle rounded-2xl px-4 py-3.5 mb-3 shadow-sm"
                   >
-                    <View className="h-8 w-8 rounded-full bg-accent-primary/15 items-center justify-center">
+                    <View className="h-8 w-8 rounded-xl bg-accent-primary/15 items-center justify-center">
                       <Icon name="sparkles" size={16} color={accentColor} />
                     </View>
-                    <Text className="text-text-secondary text-base font-medium ml-3">
+                    <Text className="text-text-secondary text-base font-medium ml-3 flex-1">
                       {t('dashboard.askSparky', {
                         defaultValue: 'Ask Sparky…',
                       })}
                     </Text>
-                    {coachUnreadTotal > 0 && (
+                    {coachUnreadTotal > 0 ? (
                       <View
                         testID="ask-sparky-unread"
-                        className="ml-auto h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1"
+                        className="ml-2 h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1"
                         accessibilityLabel={t('coaches.thread.unread', {
                           defaultValue: '{{count}} unread',
                           defaultValue_one: '{{count}} unread',
@@ -1149,6 +1154,12 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
                           {coachUnreadTotal > 9 ? '9+' : coachUnreadTotal}
                         </Text>
                       </View>
+                    ) : (
+                      <Icon
+                        name="chevron-forward"
+                        size={16}
+                        color={accentColor}
+                      />
                     )}
                   </Pressable>
                 ) : null;
@@ -1181,7 +1192,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
                   return (
                     <Pressable
                       key="macros-empty"
-                      className="bg-surface rounded-xl p-4 mb-3 shadow-sm"
+                      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
                       onPress={() =>
                         navigation.navigate('FoodSearch', {
                           date: selectedDate,

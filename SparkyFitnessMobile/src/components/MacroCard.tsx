@@ -50,8 +50,8 @@ const MacroCard: React.FC<MacroCardProps> = ({
   const [barWidth, setBarWidth] = useState(0);
   const hasGoal = goal != null && goal > 0;
   const progress = hasGoal ? consumed / goal : 0;
-  const barHeight = compact ? 6 : 8;
-  const borderRadius = compact ? 3 : 4;
+  const barHeight = compact ? 5 : 6;
+  const borderRadius = 3;
   const [trackColor] = useCSSVariable(['--color-progress-track']) as [string];
 
   const animatedProgress = useSharedValue(0);
@@ -101,15 +101,15 @@ const MacroCard: React.FC<MacroCardProps> = ({
   const content = (
     <>
       <Text
-        className={`mb-1 font-medium text-text-primary ${
+        className={`mb-1 font-semibold text-text-primary ${
           compact ? 'text-xs' : 'text-sm'
         }`}
       >
         {label}
       </Text>
-      <View className="flex-row flex-wrap items-baseline gap-x-1 gap-y-0.5 mb-1">
+      <View className="flex-row flex-wrap items-baseline gap-x-1 gap-y-0.5 mb-1.5">
         <Text
-          className={`max-w-full text-text-secondary ${
+          className={`max-w-full font-medium tabular-nums text-text-secondary ${
             compact ? 'text-[11px]' : 'text-xs'
           }`}
         >
@@ -119,7 +119,7 @@ const MacroCard: React.FC<MacroCardProps> = ({
         </Text>
         {hasGoal && (
           <Text
-            className="max-w-full text-right text-[10px] text-text-muted"
+            className="max-w-full text-right text-[10px] tabular-nums text-text-muted"
             style={{ marginStart: 'auto' }}
           >
             {formatNutrientGoalProgress(t, consumed, goal, unit)}
@@ -132,7 +132,7 @@ const MacroCard: React.FC<MacroCardProps> = ({
       {hasGoal && (
         // Stretching grid siblings share a bottom edge even when text wraps.
         <View
-          className="h-2"
+          className="h-1.5"
           style={{ marginTop: 'auto' }}
           testID="macro-progress-track"
           onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
@@ -179,12 +179,12 @@ const MacroCard: React.FC<MacroCardProps> = ({
   );
 
   if (!onPress) {
-    return <View className={`${widthClassName} p-1`}>{content}</View>;
+    return <View className={`${widthClassName} px-1 py-1.5`}>{content}</View>;
   }
 
   return (
     <Pressable
-      className={`${widthClassName} p-1`}
+      className={`${widthClassName} px-1 py-1.5`}
       onPress={onPress}
       accessibilityRole="button"
       testID={testID}

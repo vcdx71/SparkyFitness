@@ -24,6 +24,7 @@ import { useDailyScores } from '../hooks/useDailyScores';
 import { useMorningRecovery } from '../hooks/useMorningRecovery';
 import { useAppPreferencesStore } from '../stores/appPreferencesStore';
 import { useDiaryDateStore } from '../stores/diaryDateStore';
+import { withAlpha } from '../utils/colors';
 import {
   DAILY_SCORE_COLOR_VARS,
   morningRecoveryScore,
@@ -133,19 +134,33 @@ export const DailyScoresView: React.FC<DailyScoresViewProps> = ({
       }
       className="mb-3 rounded-2xl border border-border-subtle bg-surface px-3.5 py-3 shadow-sm"
     >
-      <View className="flex-row items-center justify-between gap-2 mb-1">
-        <View className="min-w-0 flex-1">
-          <Text className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
-            {t('dashboard.scoresEyebrow', {
-              defaultValue: 'Recovery · Activity · Sleep',
-            })}
-          </Text>
-          <Text
-            className="text-base font-bold text-text-primary"
-            accessibilityRole="header"
+      <View className="flex-row items-center justify-between gap-2 mb-2">
+        <View className="flex-row items-center gap-2.5 min-w-0 flex-1">
+          <View
+            className="h-8 w-8 rounded-xl items-center justify-center"
+            style={{
+              backgroundColor: withAlpha(recoveryColor || '#22c55e', 0.14),
+            }}
           >
-            {t('dailyScores.title', { defaultValue: 'Daily Scores' })}
-          </Text>
+            <Icon
+              name="sparkles"
+              size={16}
+              color={recoveryColor || '#22c55e'}
+            />
+          </View>
+          <View className="min-w-0 flex-1">
+            <Text className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+              {t('dashboard.scoresEyebrow', {
+                defaultValue: 'Recovery · Activity · Sleep',
+              })}
+            </Text>
+            <Text
+              className="text-base font-bold text-text-primary leading-tight"
+              accessibilityRole="header"
+            >
+              {t('dailyScores.title', { defaultValue: 'Daily Scores' })}
+            </Text>
+          </View>
         </View>
         <TouchableOpacity
           testID="daily-scores-open-details"
@@ -156,12 +171,14 @@ export const DailyScoresView: React.FC<DailyScoresViewProps> = ({
           accessibilityLabel={t('dailyScores.openA11y', {
             defaultValue: 'Open daily scores',
           })}
-          className="min-h-11 flex-row items-center gap-1 px-2"
+          className="min-h-11 justify-center"
         >
-          <Text className="font-medium text-accent-primary">
-            {t('trainingLoadCard.details', { defaultValue: 'Details' })}
-          </Text>
-          <Icon name="chevron-forward" size={14} color={accentPrimary} />
+          <View className="rounded-full bg-raised border border-border-subtle px-2.5 py-1 flex-row items-center gap-0.5">
+            <Text className="text-xs font-semibold text-accent-primary">
+              {t('trainingLoadCard.details', { defaultValue: 'Details' })}
+            </Text>
+            <Icon name="chevron-forward" size={13} color={accentPrimary} />
+          </View>
         </TouchableOpacity>
       </View>
 

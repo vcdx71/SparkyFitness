@@ -36,7 +36,6 @@ const HIDDEN_BY_DEFAULT = [
   'water',
   'exercise',
   'healthMetrics',
-  'bodyBatteryStress',
   'weight',
   'challenges',
   'achievements',
