@@ -870,11 +870,14 @@ const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
               <Pressable
                 accessibilityRole="button"
                 onPress={() => goRoute('WhatsNew')}
-                className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
+                className="flex-row items-center gap-1.5 rounded-full px-3 py-1 shrink-0"
                 style={{ backgroundColor: raisedColor }}
               >
                 <Icon name="whats-new" size={12} color={textMuted} />
-                <Text className="text-xs font-medium text-text-secondary">
+                <Text
+                  className="text-xs font-medium text-text-secondary"
+                  numberOfLines={1}
+                >
                   {t('settings.rows.whatsNew', { defaultValue: "What's New" })}
                 </Text>
               </Pressable>
@@ -1133,11 +1136,14 @@ const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
             <Pressable
               accessibilityRole="button"
               onPress={() => goRoute('WhatsNew')}
-              className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
+              className="flex-row items-center gap-1.5 rounded-full px-3 py-1 shrink-0"
               style={{ backgroundColor: raisedColor }}
             >
               <Icon name="whats-new" size={12} color={textMuted} />
-              <Text className="text-xs font-medium text-text-secondary">
+              <Text
+                className="text-xs font-medium text-text-secondary"
+                numberOfLines={1}
+              >
                 {t('settings.rows.whatsNew', { defaultValue: "What's New" })}
               </Text>
             </Pressable>

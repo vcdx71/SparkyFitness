@@ -208,7 +208,7 @@ export default function MovementReviewScreen({ navigation, route }: Props) {
       <View className="flex-row items-center gap-3">
         <Button
           variant="secondary"
-          className="w-11 h-11"
+          className="w-11 h-11 p-0"
           accessibilityLabel={t('repCounting.confirm.less', {
             defaultValue: 'One rep less',
           })}
@@ -219,7 +219,7 @@ export default function MovementReviewScreen({ navigation, route }: Props) {
         <Text className="text-text-primary text-2xl font-bold">{value}</Text>
         <Button
           variant="secondary"
-          className="w-11 h-11"
+          className="w-11 h-11 p-0"
           accessibilityLabel={t('repCounting.confirm.more', {
             defaultValue: 'One rep more',
           })}

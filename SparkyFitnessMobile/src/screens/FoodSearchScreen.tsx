@@ -1447,7 +1447,7 @@ const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
             variant="ghost"
             onPress={() => setIsSelectMode((prev) => !prev)}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            className="h-10 px-3 rounded-full bg-surface border border-border-subtle items-center justify-center"
+            className="h-10 px-3 py-0 rounded-full bg-surface border border-border-subtle items-center justify-center"
             style={
               isSelectMode
                 ? {

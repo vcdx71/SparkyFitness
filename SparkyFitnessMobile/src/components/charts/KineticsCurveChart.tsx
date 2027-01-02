@@ -39,11 +39,14 @@ const KineticsCurveChart: React.FC<KineticsCurveChartProps> = ({
 }) => {
   const font = useChartFont(CHART_LABEL_FONT_SIZE);
   const { preferences } = usePreferences();
-  const [accentColor, dangerColor, textMuted] = useCSSVariable([
-    '--color-accent-primary',
-    '--color-icon-danger',
-    '--color-text-muted',
-  ]) as [string, string, string];
+  const accentColor =
+    (useCSSVariable('--color-accent-primary') as string) || '#f97316';
+  const dangerColor =
+    (useCSSVariable('--color-icon-danger') as string) || '#ef4444';
+  const textMuted =
+    (useCSSVariable('--color-text-muted') as string) || '#94a3b8';
+  const borderSubtle =
+    (useCSSVariable('--color-border-subtle') as string) || '#334155';
 
   // victory-native has no reference-line primitive, so the threshold is drawn
   // as a constant series.
@@ -63,8 +66,9 @@ const KineticsCurveChart: React.FC<KineticsCurveChartProps> = ({
           domainPadding={{ left: 10, right: 10, top: 12 }}
           xAxis={{
             font,
-            tickCount: 4,
+            tickCount: 3,
             labelColor: textMuted,
+            lineColor: borderSubtle,
             formatXLabel: (value: number) =>
               formatDateToTimeLabel(
                 new Date(value),
@@ -78,6 +82,7 @@ const KineticsCurveChart: React.FC<KineticsCurveChartProps> = ({
               font,
               tickCount: 4,
               labelColor: textMuted,
+              lineColor: borderSubtle,
               ...(formatYLabel && {
                 formatYLabel: (value: number | undefined) =>
                   value === undefined ? '' : formatYLabel(value),
