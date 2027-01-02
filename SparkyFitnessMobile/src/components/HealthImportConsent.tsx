@@ -197,6 +197,8 @@ export default function HealthImportConsent() {
               })}
             </Text>
           </ScrollView>
+          {/* Outside the list: with many metrics the buttons were below the
+              fold, and closing the dialog without an answer asks again. */}
           <View className="px-5 pt-3 pb-5 gap-2.5 border-t border-border-subtle">
             {failed && (
               <Text accessibilityRole="alert" className="text-icon-danger">

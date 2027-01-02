@@ -18,8 +18,8 @@ interface SafeAreaModalBackdropProps {
  * window runs under it. Insets are read live, never cached, because the strip
  * swaps edge between poses.
  *
- * The dismiss Pressable sits behind `children` rather than wrapping them so it
- * never steals scroll gestures from ScrollViews inside tall modals.
+ * The tap layer sits behind `children`, not around them: on iOS and Android a
+ * ScrollView inside a pressed Pressable cannot scroll cleanly.
  */
 export default function SafeAreaModalBackdrop({
   onPress,
