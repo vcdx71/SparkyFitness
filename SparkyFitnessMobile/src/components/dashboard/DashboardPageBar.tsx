@@ -113,7 +113,7 @@ export default function DashboardPageBar({
   return (
     <View
       testID="dashboard-page-bar"
-      className="mx-4 mb-1.5 rounded-full bg-surface border border-border-subtle p-1 shadow-sm overflow-hidden"
+      className="mx-4 mb-1.5 rounded-full bg-surface border border-border-subtle px-1.5 py-1 shadow-sm overflow-hidden"
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
     >
       <ScrollView
@@ -163,31 +163,44 @@ export default function DashboardPageBar({
                   onEdit(page.id);
               }}
             >
-              <View
-                className={`flex-row items-center justify-center gap-1.5 rounded-full px-3 py-1 ${
-                  selected ? 'bg-accent-primary/15' : ''
-                }`}
-              >
-                {showIcon ? (
-                  <DashboardIcon
-                    icon={page.icon}
-                    size={iconSize}
-                    color={selected ? selectedColor : secondaryColor}
-                  />
-                ) : null}
-                {showText ? (
-                  <Text
-                    numberOfLines={1}
-                    className={`text-xs ${
-                      selected ? 'font-bold' : 'font-medium'
-                    }`}
-                    style={{
-                      color: selected ? selectedColor : secondaryColor,
-                    }}
-                  >
-                    {name}
-                  </Text>
-                ) : null}
+              <View className="items-center justify-center px-2.5 pt-0.5">
+                <View
+                  className="flex-row items-center justify-center gap-1.5"
+                  style={{ opacity: selected ? 1 : 0.45 }}
+                >
+                  {showIcon ? (
+                    <DashboardIcon
+                      icon={page.icon}
+                      size={iconSize}
+                      color={selected ? selectedColor : secondaryColor}
+                    />
+                  ) : null}
+                  {showText ? (
+                    <Text
+                      numberOfLines={1}
+                      className={`text-xs ${
+                        selected ? 'font-bold' : 'font-medium'
+                      }`}
+                      style={{
+                        color: selected ? selectedColor : secondaryColor,
+                      }}
+                    >
+                      {name}
+                    </Text>
+                  ) : null}
+                </View>
+                <View
+                  testID={
+                    selected ? `page-bar-indicator-${page.id}` : undefined
+                  }
+                  style={{
+                    marginTop: 4,
+                    height: 2.5,
+                    width: display === 'icon' ? 24 : 34,
+                    borderRadius: 999,
+                    backgroundColor: selected ? selectedColor : 'transparent',
+                  }}
+                />
               </View>
             </Pressable>
           );

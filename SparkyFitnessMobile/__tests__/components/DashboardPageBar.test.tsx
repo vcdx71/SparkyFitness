@@ -30,6 +30,8 @@ describe('DashboardPageBar', () => {
 
     expect(screen.getByText('🏠')).toBeOnTheScreen();
     expect(screen.getByText('🏃')).toBeOnTheScreen();
+    expect(screen.getByTestId('page-bar-indicator-home')).toBeOnTheScreen();
+    expect(screen.queryByTestId('page-bar-indicator-training')).toBeNull();
     expect(screen.queryByText('Home')).toBeNull();
     expect(screen.queryByText('Training')).toBeNull();
   });
