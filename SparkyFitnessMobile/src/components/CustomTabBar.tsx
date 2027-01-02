@@ -140,6 +140,8 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
   if (isFloating) {
     const addRoute = state.routes.find((route) => route.name === 'Add');
     const navRoutes = state.routes.filter((route) => route.name !== 'Add');
+    const floatingScrollable = scrollable || fontScale > 1.25;
+    const floatingSlotWidth = Math.max(72, Math.round(58 * fontScale));
 
     const renderFloatingTab = (route: (typeof state.routes)[number]) => {
       const routeIndex = state.routes.findIndex((r) => r.key === route.key);
@@ -205,7 +207,14 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
           onPress={onPress}
           onLongPress={onLongPress}
           activeOpacity={0.75}
-          className="flex-1 items-center justify-center py-2.5 gap-1"
+          className={
+            floatingScrollable
+              ? 'items-center justify-center py-2.5 px-2 gap-1'
+              : 'flex-1 items-center justify-center py-2.5 gap-1'
+          }
+          style={
+            floatingScrollable ? { minWidth: floatingSlotWidth } : undefined
+          }
         >
           {iconName && (
             <Icon
@@ -253,7 +262,7 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
         }}
       >
         <View
-          className="flex-1 flex-row items-center rounded-full px-1.5"
+          className="flex-1 rounded-full overflow-hidden"
           style={{
             backgroundColor: chrome,
             borderColor: chromeBorder,
@@ -271,7 +280,24 @@ const CustomTabBar: React.FC<CustomTabBarProps> = ({
             }),
           }}
         >
-          {navRoutes.map(renderFloatingTab)}
+          {floatingScrollable ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                paddingHorizontal: 6,
+                flexGrow: 1,
+              }}
+            >
+              {navRoutes.map(renderFloatingTab)}
+            </ScrollView>
+          ) : (
+            <View className="flex-row items-center px-1.5">
+              {navRoutes.map(renderFloatingTab)}
+            </View>
+          )}
         </View>
 
         {addRoute || floatingSparky ? (

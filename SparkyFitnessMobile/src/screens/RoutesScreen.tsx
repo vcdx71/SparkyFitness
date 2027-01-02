@@ -36,7 +36,10 @@ type Props = RootStackScreenProps<'Routes'>;
 const RoutesScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const [chevronColor] = useCSSVariable(['--color-text-muted']) as [string];
+  const [chevronColor, accentColor] = useCSSVariable([
+    '--color-text-muted',
+    '--color-accent-primary',
+  ]) as [string, string];
   const { routes, isLoading, isError, refetch } = useRoutes();
   const { preferences } = usePreferences();
   const unit = preferences?.default_distance_unit ?? 'km';
@@ -131,11 +134,17 @@ const RoutesScreen: React.FC<Props> = ({ navigation }) => {
       >
         {canShowRouteMap() ? (
           <Pressable
-            className="bg-surface rounded-xl px-4 py-4 mb-4 flex-row items-center"
+            className="bg-surface border border-border-subtle rounded-2xl px-4 py-4 mb-4 flex-row items-center"
             onPress={() => navigation.navigate('ActivityMap')}
             style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
             accessibilityRole="button"
           >
+            <View
+              className="w-10 h-10 rounded-xl items-center justify-center mr-3"
+              style={{ backgroundColor: `${accentColor}1F` }}
+            >
+              <Icon name="location" size={20} color={accentColor} />
+            </View>
             <View className="flex-1 mr-3">
               <Text className="text-base font-semibold text-text-primary">
                 {t('screens.activityMap', { defaultValue: 'My map' })}
@@ -170,7 +179,7 @@ const RoutesScreen: React.FC<Props> = ({ navigation }) => {
             })}
           </Text>
         ) : (
-          <View className="bg-surface rounded-xl overflow-hidden">
+          <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden">
             {routes.map((route) => (
               <Pressable
                 key={route.id}

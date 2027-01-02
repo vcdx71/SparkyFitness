@@ -28,19 +28,17 @@ const PAGE_KEY = 'diary';
 
 // Shown in the default Overview: Daily Scores, unified Calories & Meals row,
 // Hydration / Medications / Sessions row, 4-card 14-Day Trends strip, plus
-// active Routines/Injuries. Classic granular cards remain 1-click accessible
-// inside Overview dialogs or can be unhidden via Customize.
+// active conditional cards (Routines, Injuries, Caffeine, Blood Alcohol,
+// Wearable Summary). Classic granular cards remain 1-click accessible inside
+// Overview dialogs or can be unhidden via Customize.
 const HIDDEN_BY_DEFAULT = [
   'energy',
   'nutrition',
   'water',
   'exercise',
-  'healthMetrics',
   'weight',
   'challenges',
   'achievements',
-  'caffeine',
-  'bloodAlcohol',
 ];
 
 const diaryDefaultLayouts = (widgetKeys: string[]): DashboardLayouts =>

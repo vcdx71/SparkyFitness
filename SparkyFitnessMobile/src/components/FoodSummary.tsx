@@ -476,20 +476,26 @@ const FoodSummary: React.FC<FoodSummaryProps> = ({
   }
 
   return (
-    <View className="gap-2">
+    <View className="gap-2 mb-2">
       {groups.map((group, index) => (
         <MealSection
-          key={group.mealTypeId ?? group.name}
+          key={
+            group.mealTypeId
+              ? `meal:${group.mealTypeId}`
+              : `historical:${group.name.toLowerCase()}`
+          }
           group={group}
           goals={goals}
           calorieGoal={calorieGoal}
           quickInfoNutrients={quickInfoNutrients}
           customNutrients={customNutrients}
           onAdjustServing={onAdjustServing}
-          onPressMealType={onPressMealType}
+          onPressMealType={group.entries.length ? onPressMealType : undefined}
           getRowSelection={getRowSelection}
           onAdd={
-            onAddToMeal && group.mealTypeId
+            onAddToMeal &&
+            group.mealTypeId &&
+            mealTypes.some((meal) => meal.id === group.mealTypeId)
               ? () => onAddToMeal(group.mealTypeId!)
               : undefined
           }

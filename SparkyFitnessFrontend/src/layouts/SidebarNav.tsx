@@ -4,9 +4,11 @@ import {
   BookOpen,
   Flame,
   Heart,
+  Info,
   Languages,
   PanelLeftClose,
   PanelLeftOpen,
+  Sparkles,
   Star,
   type LucideIcon,
 } from 'lucide-react';
@@ -300,21 +302,119 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         ))}
 
         {collapsed ? (
-          <Tooltip delayDuration={150}>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={onToggleCollapse}
-                aria-label={t('nav.expandSidebar', 'Expand sidebar')}
-                className="mt-1 grid h-9 w-10 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
-              >
-                <PanelLeftOpen className="h-4 w-4" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              {t('nav.expandSidebar', 'Expand sidebar')}
-            </TooltipContent>
-          </Tooltip>
+          <div className="mt-1 flex flex-col items-center gap-0.5 border-t border-sidebar-border/70 pt-1.5">
+            <Tooltip delayDuration={150}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={onShowNewReleaseDialog}
+                  aria-label={t('release.whatsNew', "What's New")}
+                  className="grid h-8 w-10 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                {t('release.whatsNew', "What's New")}
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip delayDuration={150}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={onShowAboutDialog}
+                  aria-label={t(
+                    'nav.sparkyFitnessV',
+                    'SparkyFitness v{{version}}',
+                    { version: appVersion ?? '' }
+                  )}
+                  className="grid h-8 w-10 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+                >
+                  <Info className="h-3.5 w-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right">v{appVersion ?? '—'}</TooltipContent>
+            </Tooltip>
+            <Tooltip delayDuration={150}>
+              <TooltipTrigger asChild>
+                <a
+                  href="https://codewithcj.github.io/SparkyFitness/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t('layout.docs', 'Docs')}
+                  className="grid h-8 w-10 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                </a>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                {t('layout.docs', 'Docs')}
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip delayDuration={150}>
+              <TooltipTrigger asChild>
+                <a
+                  href="https://weblate.sparkyfitness.com/engage/sparkyfitness/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t('layout.translate', 'Translate')}
+                  className="grid h-8 w-10 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+                >
+                  <Languages className="h-3.5 w-3.5" />
+                </a>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                {t('layout.translate', 'Translate')}
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip delayDuration={150}>
+              <TooltipTrigger asChild>
+                <a
+                  href="https://github.com/CodeWithCJ/SparkyFitness"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub"
+                  className="grid h-8 w-10 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+                >
+                  <Star className="h-3.5 w-3.5" />
+                </a>
+              </TooltipTrigger>
+              <TooltipContent side="right">GitHub</TooltipContent>
+            </Tooltip>
+            {showSponsorButton && (
+              <Tooltip delayDuration={150}>
+                <TooltipTrigger asChild>
+                  <a
+                    href="https://github.com/sponsors/CodeWithCJ"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={t('layout.sponsor', 'Sponsor')}
+                    className="grid h-8 w-10 place-items-center rounded-xl text-rose-500 transition-colors hover:bg-rose-500/10"
+                  >
+                    <Heart className="h-3.5 w-3.5" />
+                  </a>
+                </TooltipTrigger>
+                <TooltipContent side="right">
+                  {t('layout.sponsor', 'Sponsor')}
+                </TooltipContent>
+              </Tooltip>
+            )}
+            <Tooltip delayDuration={150}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={onToggleCollapse}
+                  aria-label={t('nav.expandSidebar', 'Expand sidebar')}
+                  className="grid h-9 w-10 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+                >
+                  <PanelLeftOpen className="h-4 w-4" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                {t('nav.expandSidebar', 'Expand sidebar')}
+              </TooltipContent>
+            </Tooltip>
+          </div>
         ) : (
           <div className="mt-1.5 space-y-1.5 border-t border-sidebar-border/70 px-2 pt-2 text-[11px] text-muted-foreground">
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">

@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -228,12 +229,25 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     [updateAppearance]
   );
 
+  const previousDarkPresetRef = useRef<WebThemePreset | null>(null);
+
   const setThemeMode = useCallback(
     (themeMode: WebThemeMode) => {
       const current = appearanceRef.current;
-      // Switching to light or system mode while on dark-only Carbon moves to Warm Compass
+      // Switching to light or system mode while on dark-only Carbon moves to Warm Compass,
+      // remembering Carbon so toggling back to dark restores it cleanly.
       if (themeMode !== 'dark' && current.themePreset === 'carbon') {
+        previousDarkPresetRef.current = 'carbon';
         updateAppearance({ themeMode, themePreset: 'compass' });
+        return;
+      }
+      if (
+        themeMode === 'dark' &&
+        previousDarkPresetRef.current === 'carbon' &&
+        current.themePreset === 'compass'
+      ) {
+        previousDarkPresetRef.current = null;
+        updateAppearance({ themeMode: 'dark', themePreset: 'carbon' });
         return;
       }
       updateAppearance({ themeMode });
@@ -243,6 +257,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const setThemePreset = useCallback(
     (themePreset: WebThemePreset) => {
+      previousDarkPresetRef.current = null;
       const meta = presetMeta(themePreset);
       const patch: Partial<WebAppearance> = {
         themePreset,

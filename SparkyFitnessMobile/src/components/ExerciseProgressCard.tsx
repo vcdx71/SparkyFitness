@@ -172,8 +172,10 @@ const ExerciseProgressCard: React.FC<ExerciseProgressCardProps> = ({
     '--color-accent-primary',
   ]) as [string, string, string];
 
-  const loggedSessions = useMemo(() => {
-    if (!sessions || sessions.length === 0) return [];
+  const { loggedSessions, hiddenSessionsCount } = useMemo(() => {
+    if (!sessions || sessions.length === 0) {
+      return { loggedSessions: [], hiddenSessionsCount: 0 };
+    }
     const list: {
       id: string;
       title: string;
@@ -216,13 +218,16 @@ const ExerciseProgressCard: React.FC<ExerciseProgressCardProps> = ({
         });
       }
     }
-    return list.slice(0, 3);
+    return {
+      loggedSessions: list.slice(0, 3),
+      hiddenSessionsCount: Math.max(0, list.length - 3),
+    };
   }, [sessions, t]);
 
   const hasGoals = exerciseMinutesGoal > 0 || exerciseCaloriesGoal > 0;
   const hasEntries =
     exerciseMinutes > 0 || exerciseCalories > 0 || loggedSessions.length > 0;
-  const showBars = hasEntries && (hasGoals || loggedSessions.length === 0);
+  const showBars = hasGoals || exerciseMinutes > 0 || exerciseCalories > 0;
   const unitLabel = energyUnitLabel(energyUnit, t);
   const roseTint = '#f43f5e';
 
@@ -318,6 +323,22 @@ const ExerciseProgressCard: React.FC<ExerciseProgressCardProps> = ({
               ) : null}
             </Pressable>
           ))}
+          {hiddenSessionsCount > 0 ? (
+            <Pressable
+              onPress={onPressDetails}
+              disabled={!onPressDetails}
+              className="self-end px-2 py-0.5"
+            >
+              <Text className="text-xs font-semibold text-accent-primary">
+                {t('dashboard.moreSessions', {
+                  defaultValue: '+{{count}} more',
+                  defaultValue_one: '+{{count}} more',
+                  defaultValue_other: '+{{count}} more',
+                  count: hiddenSessionsCount,
+                })}
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
 

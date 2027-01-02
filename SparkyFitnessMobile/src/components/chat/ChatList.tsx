@@ -103,11 +103,11 @@ export default function ChatList({
           Keyboard.dismiss();
           sheetRef.current?.present();
         }}
-        className="min-h-11 min-w-0 flex-1 flex-row items-center gap-2 rounded-lg border border-border-subtle bg-surface px-3 active:opacity-70"
+        className="min-h-11 min-w-0 flex-1 flex-row items-center gap-2 rounded-full border border-border-subtle bg-surface px-3.5 active:opacity-70"
       >
         <Text
           numberOfLines={1}
-          className="min-w-0 flex-1 text-base text-text-primary"
+          className="min-w-0 flex-1 text-sm font-medium text-text-primary"
         >
           {openName}
         </Text>
@@ -118,10 +118,10 @@ export default function ChatList({
         accessibilityRole="button"
         accessibilityLabel={newChat}
         onPress={onNew}
-        className="min-h-11 flex-row items-center gap-1 rounded-lg border border-border-subtle bg-surface px-3 active:opacity-70"
+        className="min-h-11 flex-row items-center gap-1 rounded-full border border-border-subtle bg-surface px-3.5 active:opacity-70"
       >
         <Icon name="add" size={16} color={primary} />
-        <Text className="text-base text-text-primary">
+        <Text className="text-sm font-medium text-text-primary">
           {t('chat.list.new', { defaultValue: 'New' })}
         </Text>
       </Pressable>
@@ -180,7 +180,7 @@ export default function ChatList({
               return (
                 <View
                   key={chat.id ?? 'original'}
-                  className={`flex-row items-center rounded-lg ${isOpen ? 'bg-raised' : ''}`}
+                  className={`flex-row items-center rounded-xl my-0.5 ${isOpen ? 'bg-raised border border-border-subtle' : ''}`}
                 >
                   <Pressable
                     testID={`chat-row-${chat.id ?? 'original'}`}
@@ -272,7 +272,7 @@ export default function ChatList({
                 accessibilityLabel={t('chat.list.name', {
                   defaultValue: 'Chat name',
                 })}
-                className="rounded-lg bg-raised px-3 py-2.5 text-base text-text-primary"
+                className="rounded-xl border border-border-subtle bg-raised px-3.5 py-2.5 text-base text-text-primary"
                 style={{ lineHeight: 20 }}
               />
               <Button variant="primary" disabled={!title} onPress={save}>

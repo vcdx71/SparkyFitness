@@ -679,9 +679,7 @@ const OverviewNutritionRow = ({
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() =>
-                        onOpenMeal(meal.id, meal.entries.length === 0)
-                      }
+                      onClick={() => onOpenMeal(meal.id, false)}
                       className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1 py-1 text-left transition-colors hover:bg-muted/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {/* Meal type icon badge — always preserved (never replaced by an entry photo) */}

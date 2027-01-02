@@ -96,7 +96,7 @@ const ReportsControls = ({
     },
     {
       id: 'heart-rate',
-      label: t('reports.tabs.heartRate', 'Heart Rate'),
+      label: t('reports.heartRateTab', 'Heart Rate Analytics'),
       icon: Heart,
       group: 'trainingRecovery',
     },
@@ -123,7 +123,7 @@ const ReportsControls = ({
     },
     {
       id: 'exercise-charts',
-      label: t('reports.tabs.exercise', 'Exercise'),
+      label: t('reports.exerciseProgressTab', 'Exercise Progress'),
       icon: Dumbbell,
       group: 'trainingRecovery',
     },
@@ -155,7 +155,7 @@ const ReportsControls = ({
     },
     {
       id: 'table',
-      label: t('reports.tabs.table', 'Table'),
+      label: t('reports.tableTab', 'Table View'),
       icon: TableIcon,
       group: 'tools',
     },

@@ -457,7 +457,8 @@ export function useDashboardCards({
           <>
             <OverviewNutritionCard
               summary={summary}
-              nutrientKeys={hasCard('macros') ? summaryNutrients : []}
+              nutrientKeys={summaryNutrients}
+              showMacros={hasCard('macros')}
               customNutrients={customNutrients}
               showNetCarbs={showNetCarbs}
               note={calorieGoalNote(summary)}
@@ -465,6 +466,9 @@ export function useDashboardCards({
                 navigation.navigate('DailyNutritionDetails', {
                   date: summary.date,
                 })
+              }
+              onOpenNutrient={(params) =>
+                navigation.navigate('NutrientTrends', params)
               }
             />
             {summary.weeklyCalorieBudget && (
@@ -524,32 +528,57 @@ export function useDashboardCards({
             summary.exerciseEntries.length > 0 ||
             summary.calorieBalance.goal > 0)
         ) {
-          return summary.foodEntries.length > 0 ? (
-            <OverviewMealsCard
-              key="meals-summary"
-              entries={summary.foodEntries}
-              onOpenDiary={() =>
-                navigation.navigate('Tabs', {
-                  screen: 'Diary',
-                  params: { selectedDate: summary.date },
-                })
-              }
-              onOpenMeal={({ mealTypeId, mealType, mealLabel }) =>
-                navigation.navigate('MealTypeDetail', {
-                  date: summary.date,
-                  mealTypeId,
-                  mealType,
-                  mealLabel,
-                })
-              }
-              onAddFood={(mealTypeId) =>
-                navigation.navigate('FoodSearch', {
-                  date: summary.date,
-                  mealTypeId,
-                })
-              }
-            />
-          ) : null;
+          if (summary.foodEntries.length > 0) {
+            return (
+              <OverviewMealsCard
+                key="meals-summary"
+                entries={summary.foodEntries}
+                onOpenDiary={() =>
+                  navigation.navigate('Tabs', {
+                    screen: 'Diary',
+                    params: { selectedDate: summary.date },
+                  })
+                }
+                onOpenMeal={({ mealTypeId, mealType, mealLabel }) =>
+                  navigation.navigate('MealTypeDetail', {
+                    date: summary.date,
+                    mealTypeId,
+                    mealType,
+                    mealLabel,
+                  })
+                }
+                onAddFood={(mealTypeId) =>
+                  navigation.navigate('FoodSearch', {
+                    date: summary.date,
+                    mealTypeId,
+                  })
+                }
+              />
+            );
+          }
+          if (!hasSupplementNutrition(summary.supplementTotals)) {
+            return (
+              <Pressable
+                key="macros-empty"
+                className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
+                onPress={() =>
+                  navigation.navigate('FoodSearch', {
+                    date: selectedDate,
+                  })
+                }
+              >
+                <Text className="text-md font-bold text-text-primary mb-4">
+                  {t('dashboard.food', { defaultValue: 'Food' })}
+                </Text>
+                <Text className="text-text-muted text-sm text-center mb-4">
+                  {t('dashboard.tapToAddFood', {
+                    defaultValue: 'Tap to add food',
+                  })}
+                </Text>
+              </Pressable>
+            );
+          }
+          return null;
         }
         if (
           (summary.foodEntries.length > 0 ||
@@ -742,11 +771,12 @@ export function useDashboardCards({
               heartRate={trends.heartRate}
               weightUnit={weightUnit}
               showFasting={isFeatureOn('fasting')}
+              visibleTrends={visibleTrends}
               onPressSleep={() => navigation.navigate('SleepAnalytics')}
-              onPressSteps={() => navigation.navigate('Reports')}
+              onPressSteps={() => navigation.navigate('MeasurementsReport')}
               onPressWeight={() => navigation.navigate('MeasurementsReport')}
               onPressFasting={() => navigation.navigate('FastingDetail')}
-              onPressHeartRate={() => navigation.navigate('Reports')}
+              onPressHeartRate={() => navigation.navigate('HeartRateReport')}
             />
             {(visibleTrends.length > 0 || pinnedCustomReports.length > 0) && (
               <SegmentedControl

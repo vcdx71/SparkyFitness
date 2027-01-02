@@ -73,13 +73,17 @@ const NutritionMacroCard: React.FC<NutritionMacroCardProps> = ({
     calorieGoalKcal == null
       ? calorieGoalKcal
       : energyFromKcal(calorieGoalKcal, energyUnit);
-  const [trackColor, accentColor] = useCSSVariable([
-    '--color-progress-track',
-    '--color-accent-primary',
-  ]) as [string, string];
-  const proteinColor = accentColor || '#3b82f6';
-  const carbsColor = '#f59e0b';
-  const fatColor = '#8b5cf6';
+  const [trackColor, accentColor, proteinToken, carbsToken, fatToken] =
+    useCSSVariable([
+      '--color-progress-track',
+      '--color-accent-primary',
+      '--color-macro-protein',
+      '--color-macro-carbs',
+      '--color-macro-fat',
+    ]) as [string, string, string, string, string];
+  const proteinColor = proteinToken || '#3b82f6';
+  const carbsColor = carbsToken || '#f59e0b';
+  const fatColor = fatToken || '#8b5cf6';
 
   const { t } = useTranslation();
   const useNetCarbs = showNetCarbs && fiber !== undefined;

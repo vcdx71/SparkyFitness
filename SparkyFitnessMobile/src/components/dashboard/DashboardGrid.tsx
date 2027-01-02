@@ -83,22 +83,42 @@ export default function DashboardGrid({
   const sorted = [...cards].sort(
     (a, b) => a.row - b.row || a.column - b.column
   );
+  const preserveGaps = Boolean(onBandLayout);
   const blocks: ReactNode[] = [];
   let content = false;
+  let cursor = 0;
   let index = 0;
   while (index < sorted.length) {
     const card = sorted[index];
+    if (preserveGaps && card.row > cursor) {
+      blocks.push(
+        <GridBand
+          key={`${card.id}-gap`}
+          start={cursor}
+          end={card.row}
+          onBandLayout={onBandLayout}
+          style={{ height: (card.row - cursor) * DASHBOARD_ROW_HEIGHT }}
+        />
+      );
+      cursor = card.row;
+    }
     if (usesIntrinsicDashboardHeight(card)) {
       const row: { card: DashboardCardInstance; node: ReactNode }[] = [];
+      let nextRow = card.row;
       while (index < sorted.length) {
         const item = sorted[index];
         if (!usesIntrinsicDashboardHeight(item)) break;
+        if (preserveGaps && item.row !== nextRow) break;
         const node = renderCard(item);
         if (node != null) {
           content = true;
           row.push({ card: item, node });
         }
+        nextRow = item.row + 1;
         index++;
+      }
+      if (preserveGaps) {
+        cursor = nextRow;
       }
       const columns = wide ? 2 : 1;
       for (let offset = 0; offset < row.length; offset += columns) {
@@ -137,11 +157,16 @@ export default function DashboardGrid({
       }
       index++;
     }
+    if (preserveGaps) {
+      cursor = end;
+    }
     if (bandEntries.length > 0) {
-      const bandStart = Math.min(...bandEntries.map(({ item }) => item.row));
-      const bandEnd = Math.max(
-        ...bandEntries.map(({ item }) => item.row + item.rowSpan)
-      );
+      const bandStart = preserveGaps
+        ? start
+        : Math.min(...bandEntries.map(({ item }) => item.row));
+      const bandEnd = preserveGaps
+        ? end
+        : Math.max(...bandEntries.map(({ item }) => item.row + item.rowSpan));
       blocks.push(
         <GridBand
           key={card.id}

@@ -241,7 +241,7 @@ const HydrationGauge: React.FC<HydrationGaugeProps> = ({
                 <LinearGradient
                   start={vec(0, CAPSULE_HEIGHT)}
                   end={vec(0, 0)}
-                  colors={['#0ea5e9', '#7dd3fc']}
+                  colors={[skyTint, withAlpha(skyTint, 0.58)]}
                 />
               </Path>
             </Group>
@@ -404,14 +404,14 @@ const HydrationGauge: React.FC<HydrationGaugeProps> = ({
                 <View className="min-w-0 flex-1">
                   <Text
                     className="text-xs font-semibold text-text-primary"
-                    numberOfLines={1}
+                    numberOfLines={2}
                   >
                     {preset.name}
                   </Text>
                   {preset.pressLabel ? (
                     <Text
                       className="text-[11px] text-text-muted tabular-nums"
-                      numberOfLines={1}
+                      numberOfLines={2}
                     >
                       {preset.pressLabel}
                     </Text>

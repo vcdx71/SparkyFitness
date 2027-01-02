@@ -41,7 +41,7 @@ export function LabUnitNotice({
   return (
     <p
       role="status"
-      className="text-sm break-words text-amber-800 dark:text-amber-300"
+      className="rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-xs break-words text-amber-800 dark:text-amber-300"
     >
       {unit.trim()
         ? t(

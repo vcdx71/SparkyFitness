@@ -163,7 +163,12 @@ const MedicationsCard: React.FC<MedicationsCardProps> = ({ navigation }) => {
           const groupTakenCount = group.dues.filter(
             (due) => doseSlotStatus(entryForDue(due)) === 'taken'
           ).length;
-          const allDone = pendingCount === 0 && totalCount > 0;
+          const groupSkippedCount = group.dues.filter(
+            (due) => doseSlotStatus(entryForDue(due)) === 'skipped'
+          ).length;
+          const allTaken = groupTakenCount === totalCount && totalCount > 0;
+          const allSettledWithSkips =
+            !allTaken && pendingCount === 0 && groupSkippedCount > 0;
           const timeLabel =
             group.time != null
               ? formatLocalizedTimeOfDay(
@@ -202,15 +207,22 @@ const MedicationsCard: React.FC<MedicationsCardProps> = ({ navigation }) => {
                 }
                 testID={`dashboard-time-group-toggle-${groupKey}`}
                 className={`flex-row items-center justify-between gap-2 rounded-xl border px-3 py-2.5 ${
-                  allDone ? '' : 'bg-raised border-border-subtle'
+                  allTaken || allSettledWithSkips
+                    ? ''
+                    : 'bg-raised border-border-subtle'
                 }`}
                 style={
-                  allDone
+                  allTaken
                     ? {
                         backgroundColor: withAlpha('#10b981', 0.08),
                         borderColor: withAlpha('#10b981', 0.3),
                       }
-                    : undefined
+                    : allSettledWithSkips
+                      ? {
+                          backgroundColor: withAlpha('#f59e0b', 0.08),
+                          borderColor: withAlpha('#f59e0b', 0.3),
+                        }
+                      : undefined
                 }
               >
                 <View className="flex-1 min-w-0">
@@ -221,7 +233,7 @@ const MedicationsCard: React.FC<MedicationsCardProps> = ({ navigation }) => {
                     >
                       {timeLabel}
                     </Text>
-                    {allDone ? (
+                    {allTaken ? (
                       <View
                         className="flex-row items-center gap-1 rounded-full px-2 py-0.5"
                         style={{
@@ -240,13 +252,41 @@ const MedicationsCard: React.FC<MedicationsCardProps> = ({ navigation }) => {
                           })}
                         </Text>
                       </View>
-                    ) : groupTakenCount > 0 ? (
+                    ) : allSettledWithSkips ? (
+                      <View
+                        className="flex-row items-center gap-1 rounded-full px-2 py-0.5"
+                        style={{
+                          backgroundColor: withAlpha('#f59e0b', 0.16),
+                        }}
+                      >
+                        <Text
+                          className="text-[11px] font-semibold tabular-nums"
+                          style={{ color: '#d97706' }}
+                        >
+                          {t('medications.timeGroups.takenAndSkippedRatio', {
+                            defaultValue:
+                              '{{taken}}/{{total}} taken · {{skipped}} skipped',
+                            taken: groupTakenCount,
+                            total: totalCount,
+                            skipped: groupSkippedCount,
+                          })}
+                        </Text>
+                      </View>
+                    ) : groupTakenCount > 0 || groupSkippedCount > 0 ? (
                       <Text className="text-[11px] font-medium text-text-muted tabular-nums">
-                        {t('medications.timeGroups.takenRatio', {
-                          defaultValue: '{{taken}}/{{total}} taken',
-                          taken: groupTakenCount,
-                          total: totalCount,
-                        })}
+                        {groupSkippedCount > 0
+                          ? t('medications.timeGroups.takenAndSkippedRatio', {
+                              defaultValue:
+                                '{{taken}}/{{total}} taken · {{skipped}} skipped',
+                              taken: groupTakenCount,
+                              total: totalCount,
+                              skipped: groupSkippedCount,
+                            })
+                          : t('medications.timeGroups.takenRatio', {
+                              defaultValue: '{{taken}}/{{total}} taken',
+                              taken: groupTakenCount,
+                              total: totalCount,
+                            })}
                       </Text>
                     ) : null}
                   </View>
@@ -311,7 +351,13 @@ const MedicationsCard: React.FC<MedicationsCardProps> = ({ navigation }) => {
                   <Icon
                     name={isExpanded ? 'chevron-up' : 'chevron-down'}
                     size={16}
-                    color={allDone ? '#10b981' : textMuted || '#94a3b8'}
+                    color={
+                      allTaken
+                        ? '#10b981'
+                        : allSettledWithSkips
+                          ? '#d97706'
+                          : textMuted || '#94a3b8'
+                    }
                   />
                 </View>
               </Pressable>
@@ -360,6 +406,11 @@ const MedicationsCard: React.FC<MedicationsCardProps> = ({ navigation }) => {
               const prnLabel = t('medications.today.asNeeded', {
                 defaultValue: 'As needed',
               });
+              const prnLoggedToday =
+                entries?.filter(
+                  (e) =>
+                    e.status === 'prn_taken' && e.entry_date === selectedDate
+                ).length ?? 0;
               return (
                 <View>
                   <Pressable
@@ -385,7 +436,13 @@ const MedicationsCard: React.FC<MedicationsCardProps> = ({ navigation }) => {
                         {prnLabel}
                       </Text>
                       <Text className="text-[11px] font-medium text-text-muted tabular-nums">
-                        {prnMeds.length}
+                        {prnLoggedToday > 0
+                          ? t('medications.timeGroups.prnLoggedSummary', {
+                              defaultValue: '{{logged}} logged · {{total}}',
+                              logged: prnLoggedToday,
+                              total: prnMeds.length,
+                            })
+                          : prnMeds.length}
                       </Text>
                     </View>
                     <Icon

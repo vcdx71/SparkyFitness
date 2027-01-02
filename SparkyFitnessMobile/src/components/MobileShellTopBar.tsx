@@ -123,6 +123,7 @@ const MobileShellTopBar: React.FC<MobileShellTopBarProps> = ({
           };
 
   const compactLabel = fontScale > 1.3;
+  const stackHeader = Boolean(title && dateNav && fontScale > 1.15);
   const paddingTop = skipTopInset ? 10 : insets.top + 10;
 
   const dateControl = dateNav ? (
@@ -132,6 +133,7 @@ const MobileShellTopBar: React.FC<MobileShellTopBarProps> = ({
     >
       <TouchableOpacity
         onPress={dateNav.onPreviousDay}
+        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
         accessibilityRole="button"
         accessibilityLabel={t('familyDiary.previousDay', {
           defaultValue: 'Previous day',
@@ -145,6 +147,7 @@ const MobileShellTopBar: React.FC<MobileShellTopBarProps> = ({
       </TouchableOpacity>
       <TouchableOpacity
         onPress={dateNav.onDatePress ?? dateNav.onToday}
+        hitSlop={{ top: 5, bottom: 5, left: 4, right: 4 }}
         accessibilityRole="button"
         accessibilityLabel={
           dateNav.onDatePress
@@ -185,6 +188,7 @@ const MobileShellTopBar: React.FC<MobileShellTopBarProps> = ({
       </TouchableOpacity>
       <TouchableOpacity
         onPress={dateNav.onNextDay}
+        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
         accessibilityRole="button"
         accessibilityLabel={t('familyDiary.nextDay', {
           defaultValue: 'Next day',
@@ -202,27 +206,67 @@ const MobileShellTopBar: React.FC<MobileShellTopBarProps> = ({
   if (!isTopDrawerMode) {
     return (
       <View
-        className="bg-background px-4 pb-3 flex-row items-center justify-between gap-2"
+        className={`bg-background px-4 pb-3 ${
+          stackHeader ? 'gap-2' : 'flex-row items-center justify-between gap-2'
+        }`}
         style={{ paddingTop }}
       >
-        {title ? (
-          <Text
-            numberOfLines={1}
-            className="text-2xl font-bold text-text-primary shrink"
-          >
-            {title}
-          </Text>
-        ) : (
-          <View />
-        )}
-
-        <View className="flex-row items-center gap-1.5 shrink-0">
-          {dateControl}
-          {secondaryAction ? (
+        <View
+          className={
+            stackHeader
+              ? 'flex-row items-center justify-between gap-2'
+              : 'shrink'
+          }
+        >
+          {title ? (
+            <Text
+              numberOfLines={1}
+              className="text-2xl font-bold text-text-primary shrink"
+            >
+              {title}
+            </Text>
+          ) : (
+            <View />
+          )}
+          {stackHeader && secondaryAction ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={secondaryAction.accessibilityLabel}
               onPress={secondaryAction.onPress}
+              hitSlop={6}
+              className="h-9 w-9 rounded-full items-center justify-center"
+              style={({ pressed }) => ({
+                backgroundColor: secondaryAction.active
+                  ? withAlpha(accentPrimary, 0.14)
+                  : surfaceColor,
+                borderWidth: 1,
+                borderColor: secondaryAction.active
+                  ? accentPrimary
+                  : borderSubtle,
+                opacity: pressed ? 0.72 : 1,
+              })}
+            >
+              <Icon
+                name={secondaryAction.icon}
+                size={18}
+                color={secondaryAction.active ? accentPrimary : textPrimary}
+              />
+            </Pressable>
+          ) : null}
+        </View>
+
+        <View
+          className={`flex-row items-center gap-1.5 ${
+            stackHeader ? 'justify-center' : 'shrink-0'
+          }`}
+        >
+          {dateControl}
+          {!stackHeader && secondaryAction ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={secondaryAction.accessibilityLabel}
+              onPress={secondaryAction.onPress}
+              hitSlop={6}
               className="h-9 w-9 rounded-full items-center justify-center"
               style={({ pressed }) => ({
                 backgroundColor: secondaryAction.active
@@ -248,93 +292,100 @@ const MobileShellTopBar: React.FC<MobileShellTopBarProps> = ({
   }
 
   return (
-    <View
-      className="bg-background px-4 pb-3 flex-row items-center justify-between gap-2"
-      style={{ paddingTop }}
-    >
-      {/* Left: Drawer menu trigger + either Date Switcher or Screen Title */}
-      <View className="flex-row items-center gap-2 flex-1 min-w-0">
-        <Pressable
-          testID="mobile-nav-drawer-button"
-          accessibilityRole="button"
-          accessibilityLabel={t('navigation.openMenu', {
-            defaultValue: 'Open navigation menu',
-          })}
-          onPress={openDrawer}
-          className="h-10 w-10 rounded-full items-center justify-center shrink-0"
-          style={({ pressed }) => ({
-            backgroundColor: surfaceColor,
-            borderWidth: 1,
-            borderColor: borderSubtle,
-            opacity: pressed ? 0.72 : 1,
-          })}
-        >
-          <Icon name="menu" size={20} color={textPrimary} />
-        </Pressable>
+    <View className="bg-background px-4 pb-3 gap-2" style={{ paddingTop }}>
+      <View className="flex-row items-center justify-between gap-2">
+        {/* Left: Drawer menu trigger + Screen Title or Date Switcher */}
+        <View className="flex-row items-center gap-2 flex-1 min-w-0">
+          <Pressable
+            testID="mobile-nav-drawer-button"
+            accessibilityRole="button"
+            accessibilityLabel={t('navigation.openMenu', {
+              defaultValue: 'Open navigation menu',
+            })}
+            onPress={openDrawer}
+            hitSlop={4}
+            className="h-10 w-10 rounded-full items-center justify-center shrink-0"
+            style={({ pressed }) => ({
+              backgroundColor: surfaceColor,
+              borderWidth: 1,
+              borderColor: borderSubtle,
+              opacity: pressed ? 0.72 : 1,
+            })}
+          >
+            <Icon name="menu" size={20} color={textPrimary} />
+          </Pressable>
 
-        {dateControl ??
-          (title ? (
+          {title ? (
             <Text
               numberOfLines={1}
               className="text-xl font-bold text-text-primary flex-1 ml-1"
             >
               {title}
             </Text>
-          ) : null)}
+          ) : (
+            dateControl
+          )}
+        </View>
+
+        {/* Right: Optional secondary action + Quick "+ Log" pill */}
+        <View className="flex-row items-center gap-2 shrink-0">
+          {secondaryAction ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={secondaryAction.accessibilityLabel}
+              onPress={secondaryAction.onPress}
+              hitSlop={4}
+              className="h-10 w-10 rounded-full items-center justify-center"
+              style={({ pressed }) => ({
+                backgroundColor: secondaryAction.active
+                  ? withAlpha(accentPrimary, 0.14)
+                  : surfaceColor,
+                borderWidth: 1,
+                borderColor: secondaryAction.active
+                  ? accentPrimary
+                  : borderSubtle,
+                opacity: pressed ? 0.72 : 1,
+              })}
+            >
+              <Icon
+                name={secondaryAction.icon}
+                size={19}
+                color={secondaryAction.active ? accentPrimary : textPrimary}
+              />
+            </Pressable>
+          ) : null}
+
+          {!hideQuickLog ? (
+            <Pressable
+              testID="mobile-shell-quick-log"
+              accessibilityRole="button"
+              accessibilityLabel={t('navigation.log', { defaultValue: 'Log' })}
+              onPress={openQuickLog}
+              hitSlop={4}
+              className="h-10 rounded-full flex-row items-center justify-center gap-1"
+              style={({ pressed }) => ({
+                backgroundColor: accentFill,
+                paddingHorizontal: compactLabel ? 11 : 14,
+                opacity: pressed ? 0.85 : 1,
+              })}
+            >
+              <Icon name="add" size={17} color={onAccent} weight="bold" />
+              {!compactLabel ? (
+                <Text
+                  className="text-sm font-semibold"
+                  style={{ color: onAccent }}
+                >
+                  {t('navigation.log', { defaultValue: 'Log' })}
+                </Text>
+              ) : null}
+            </Pressable>
+          ) : null}
+        </View>
       </View>
 
-      {/* Right: Optional secondary action + Quick "+ Log" pill */}
-      <View className="flex-row items-center gap-2 shrink-0">
-        {secondaryAction ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={secondaryAction.accessibilityLabel}
-            onPress={secondaryAction.onPress}
-            className="h-10 w-10 rounded-full items-center justify-center"
-            style={({ pressed }) => ({
-              backgroundColor: secondaryAction.active
-                ? withAlpha(accentPrimary, 0.14)
-                : surfaceColor,
-              borderWidth: 1,
-              borderColor: secondaryAction.active
-                ? accentPrimary
-                : borderSubtle,
-              opacity: pressed ? 0.72 : 1,
-            })}
-          >
-            <Icon
-              name={secondaryAction.icon}
-              size={19}
-              color={secondaryAction.active ? accentPrimary : textPrimary}
-            />
-          </Pressable>
-        ) : null}
-
-        {!hideQuickLog ? (
-          <Pressable
-            testID="mobile-shell-quick-log"
-            accessibilityRole="button"
-            accessibilityLabel={t('navigation.log', { defaultValue: 'Log' })}
-            onPress={openQuickLog}
-            className="h-10 rounded-full flex-row items-center justify-center gap-1"
-            style={({ pressed }) => ({
-              backgroundColor: accentFill,
-              paddingHorizontal: compactLabel ? 11 : 14,
-              opacity: pressed ? 0.85 : 1,
-            })}
-          >
-            <Icon name="add" size={17} color={onAccent} weight="bold" />
-            {!compactLabel ? (
-              <Text
-                className="text-sm font-semibold"
-                style={{ color: onAccent }}
-              >
-                {t('navigation.log', { defaultValue: 'Log' })}
-              </Text>
-            ) : null}
-          </Pressable>
-        ) : null}
-      </View>
+      {title && dateControl ? (
+        <View className="flex-row justify-center">{dateControl}</View>
+      ) : null}
     </View>
   );
 };

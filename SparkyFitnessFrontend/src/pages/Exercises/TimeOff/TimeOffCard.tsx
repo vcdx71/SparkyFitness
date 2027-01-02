@@ -258,38 +258,40 @@ const TimeOffCard = ({ variant, offerStart = true }: TimeOffCardProps) => {
     <div className="mb-3 space-y-2" data-testid="time-off">
       {text ? (
         <div
-          className="flex flex-col justify-between gap-3 rounded-lg border bg-muted/40 p-3.5 sm:flex-row sm:items-center"
+          className="flex flex-col justify-between gap-3 rounded-2xl border border-border/80 bg-card p-4 shadow-xs sm:flex-row sm:items-center"
           role="status"
         >
-          <div className="space-y-1">
-            <p className="flex items-center gap-2 text-sm font-semibold">
-              <Palmtree className="h-4 w-4 shrink-0 text-primary" />
-              {text}
-            </p>
-            {details.map((line) => (
-              <p key={line} className="text-xs text-muted-foreground">
-                {line}
-              </p>
-            ))}
-            {status.phase === 'choose' &&
-            running &&
-            (status.plan?.days ?? 0) >= NEW_PLAN_AFTER_DAYS ? (
-              <p className="text-xs text-muted-foreground">
-                {variant === 'page' ? (
-                  t(
-                    'timeOff.line.newPlanBelow',
-                    'After this long, starting a new plan below is a fair choice too.'
-                  )
-                ) : (
-                  <Link
-                    to="/exercises/training-programs"
-                    className="underline underline-offset-2"
-                  >
-                    {t('timeOff.line.newPlan', 'Or start a new plan')}
-                  </Link>
-                )}
-              </p>
-            ) : null}
+          <div className="flex items-start gap-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Palmtree className="h-4 w-4" />
+            </span>
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-foreground">{text}</p>
+              {details.map((line) => (
+                <p key={line} className="text-xs text-muted-foreground">
+                  {line}
+                </p>
+              ))}
+              {status.phase === 'choose' &&
+              running &&
+              (status.plan?.days ?? 0) >= NEW_PLAN_AFTER_DAYS ? (
+                <p className="text-xs text-muted-foreground">
+                  {variant === 'page' ? (
+                    t(
+                      'timeOff.line.newPlanBelow',
+                      'After this long, starting a new plan below is a fair choice too.'
+                    )
+                  ) : (
+                    <Link
+                      to="/exercises/training-programs"
+                      className="underline underline-offset-2"
+                    >
+                      {t('timeOff.line.newPlan', 'Or start a new plan')}
+                    </Link>
+                  )}
+                </p>
+              ) : null}
+            </div>
           </div>
           {actions ? (
             <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>
@@ -300,7 +302,11 @@ const TimeOffCard = ({ variant, offerStart = true }: TimeOffCardProps) => {
         <Button
           size="sm"
           variant={variant === 'page' ? 'outline' : 'ghost'}
-          className={variant === 'page' ? '' : 'h-7 px-2 text-muted-foreground'}
+          className={
+            variant === 'page'
+              ? 'rounded-full'
+              : 'h-7 rounded-full px-2.5 text-muted-foreground'
+          }
           onClick={() => setDialog({})}
         >
           <Palmtree className="mr-1.5 h-3.5 w-3.5" />
@@ -308,16 +314,17 @@ const TimeOffCard = ({ variant, offerStart = true }: TimeOffCardProps) => {
         </Button>
       ) : null}
       {upcoming.length > 0 ? (
-        <ul className="divide-y rounded-lg border text-sm">
+        <ul className="divide-y divide-border/60 rounded-2xl border border-border/80 bg-card text-sm shadow-xs">
           {upcoming.map((item) => (
             <li
               key={item.id}
-              className="flex items-center justify-between gap-2 px-3.5 py-1.5"
+              className="flex items-center justify-between gap-2 px-4 py-2.5"
             >
               <span>{plannedLine(item)}</span>
               <span className="flex items-center gap-1">
                 <Button
                   {...small}
+                  className="rounded-full"
                   disabled={busy}
                   onClick={() => setDialog({ current: item })}
                 >
@@ -326,6 +333,7 @@ const TimeOffCard = ({ variant, offerStart = true }: TimeOffCardProps) => {
                 <Button
                   size="icon"
                   variant="ghost"
+                  className="rounded-full text-muted-foreground hover:text-destructive"
                   disabled={busy}
                   aria-label={t('timeOff.actions.cancel', 'Cancel time off')}
                   onClick={() => change.mutate({ type: 'delete', id: item.id })}
@@ -338,11 +346,11 @@ const TimeOffCard = ({ variant, offerStart = true }: TimeOffCardProps) => {
         </ul>
       ) : null}
       {past.length > 0 ? (
-        <ul className="divide-y rounded-lg border text-sm">
+        <ul className="divide-y divide-border/60 rounded-2xl border border-border/80 bg-card text-sm shadow-xs">
           {past.map((item) => (
             <li
               key={item.id}
-              className="flex items-center justify-between gap-2 px-3.5 py-1.5"
+              className="flex items-center justify-between gap-2 px-4 py-2.5"
             >
               <span>
                 {t('timeOff.past.row', '{{from}} to {{until}} · {{reason}}', {
@@ -354,6 +362,7 @@ const TimeOffCard = ({ variant, offerStart = true }: TimeOffCardProps) => {
               <Button
                 size="icon"
                 variant="ghost"
+                className="rounded-full text-muted-foreground hover:text-destructive"
                 disabled={busy}
                 aria-label={t('timeOff.past.remove', 'Remove this time off')}
                 onClick={() => change.mutate({ type: 'delete', id: item.id })}

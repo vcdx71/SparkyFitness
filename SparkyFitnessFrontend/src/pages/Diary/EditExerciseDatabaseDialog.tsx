@@ -293,6 +293,7 @@ const EditExerciseDatabaseDialog: React.FC<EditExerciseDatabaseDialogProps> = ({
             )}
             value={formData.load_convention ?? 'total'}
             onChange={(val) => handleFieldChange('load_convention', val)}
+            layout="row"
           />
           <ExerciseDistanceUnitField
             id="diary-distance-unit"
@@ -302,6 +303,7 @@ const EditExerciseDatabaseDialog: React.FC<EditExerciseDatabaseDialogProps> = ({
             )}
             value={formData.distance_unit ?? null}
             onChange={(val) => handleFieldChange('distance_unit', val)}
+            layout="row"
           />
           <BodyweightPercentageField
             id="diary-bodyweight-percentage"
@@ -477,6 +479,7 @@ const EditExerciseDatabaseDialog: React.FC<EditExerciseDatabaseDialogProps> = ({
             id="db-equipment-link"
             value={equipmentLink.choice}
             onChange={equipmentLink.setChoice}
+            layout="row"
           />
 
           {/* Instructions */}

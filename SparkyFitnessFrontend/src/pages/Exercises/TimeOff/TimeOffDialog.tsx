@@ -138,6 +138,7 @@ const TimeOffDialog = ({
                 key={value}
                 type="button"
                 size="sm"
+                className="rounded-full"
                 variant={reason === value ? 'default' : 'outline'}
                 aria-pressed={reason === value}
                 onClick={() => setReason(value)}
@@ -213,6 +214,7 @@ const TimeOffDialog = ({
                   key={value}
                   type="button"
                   size="sm"
+                  className="rounded-full"
                   variant={activity === value ? 'default' : 'outline'}
                   aria-pressed={activity === value}
                   onClick={() => setActivity(value)}
@@ -228,7 +230,7 @@ const TimeOffDialog = ({
 
         {cost ? (
           <div
-            className="space-y-1 rounded-md bg-muted/50 p-3 text-sm"
+            className="space-y-1 rounded-xl border border-border/70 bg-muted/30 p-3.5 text-sm"
             data-testid="time-off-cost"
           >
             {cost.finishAfter && cost.finishBefore ? (
@@ -276,11 +278,15 @@ const TimeOffDialog = ({
           </p>
         ) : null}
 
-        <DialogFooter className="gap-2 sm:gap-0">
-          <Button variant="ghost" onClick={onClose}>
+        <DialogFooter className="gap-2 sm:gap-2">
+          <Button variant="ghost" className="rounded-full" onClick={onClose}>
             {t('common.cancel', 'Cancel')}
           </Button>
-          <Button disabled={!valid || save.isPending} onClick={submit}>
+          <Button
+            className="rounded-full"
+            disabled={!valid || save.isPending}
+            onClick={submit}
+          >
             {current
               ? t('timeOff.dialog.save', 'Save')
               : t('timeOff.dialog.start', 'Take time off')}

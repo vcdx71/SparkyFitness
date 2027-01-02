@@ -208,20 +208,64 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                 </button>
               );
             })}
-            <div className="flex items-center justify-between px-2 pt-2 text-xs text-muted-foreground">
+            <div className="flex items-center justify-between gap-2 px-2 pt-2 text-xs text-muted-foreground">
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  className="font-medium hover:text-foreground hover:underline"
+                  onClick={() => {
+                    onClose();
+                    onShowAboutDialog();
+                  }}
+                >
+                  v{appVersion ?? '—'}
+                </button>
+                <a
+                  href="https://codewithcj.github.io/SparkyFitness/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={t('layout.docs', 'Docs')}
+                  aria-label={t('layout.docs', 'Docs')}
+                  className="ml-1 grid h-7 w-7 place-items-center rounded-md hover:bg-sidebar-accent hover:text-foreground"
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href="https://weblate.sparkyfitness.com/engage/sparkyfitness/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={t('layout.translate', 'Translate')}
+                  aria-label={t('layout.translate', 'Translate')}
+                  className="grid h-7 w-7 place-items-center rounded-md hover:bg-sidebar-accent hover:text-foreground"
+                >
+                  <Languages className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href="https://github.com/CodeWithCJ/SparkyFitness"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="GitHub"
+                  aria-label="GitHub"
+                  className="grid h-7 w-7 place-items-center rounded-md hover:bg-sidebar-accent hover:text-foreground"
+                >
+                  <Star className="h-3.5 w-3.5" />
+                </a>
+                {showSponsorButton && (
+                  <a
+                    href="https://github.com/sponsors/CodeWithCJ"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={t('layout.sponsor', 'Sponsor')}
+                    aria-label={t('layout.sponsor', 'Sponsor')}
+                    className="grid h-7 w-7 place-items-center rounded-md text-rose-500 hover:bg-rose-500/10"
+                  >
+                    <Heart className="h-3.5 w-3.5" />
+                  </a>
+                )}
+              </div>
               <button
                 type="button"
-                className="hover:text-foreground hover:underline"
-                onClick={() => {
-                  onClose();
-                  onShowAboutDialog();
-                }}
-              >
-                v{appVersion ?? '—'}
-              </button>
-              <button
-                type="button"
-                className="hover:text-foreground hover:underline"
+                className="shrink-0 hover:text-foreground hover:underline"
                 onClick={() => {
                   onClose();
                   onShowNewReleaseDialog();
@@ -303,11 +347,13 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
         </div>
 
         <nav className="flex-1 space-y-4 overflow-y-auto px-4 py-3.5">
-          {sections.map((section) => {
+          {sections.map((section, idx) => {
             const toneClass =
               SECTION_ICON_TONE[section.id] ?? 'bg-primary/15 text-primary';
+            const hasDailySection = sections.some((s) => s.id === 'daily');
             const showAskSparkyInSection =
-              section.id === 'daily' && Boolean(onAskSparky);
+              Boolean(onAskSparky) &&
+              (section.id === 'daily' || (!hasDailySection && idx === 0));
             return (
               <div key={section.id}>
                 <p className="mb-2 px-1 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">

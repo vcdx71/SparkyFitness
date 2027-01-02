@@ -278,6 +278,37 @@ const Diary = () => {
       ? navState.openFoodSearchForMeal
       : null;
   const requestedOverviewDialog = navState?.openOverviewDialog ?? null;
+  const highlightFoodId = searchParams.get('highlight');
+  const [handledHighlight, setHandledHighlight] = useState<string | null>(null);
+
+  // When arriving from DeleteFoodDialog ("/?date=...&highlight=<foodId>"),
+  // open the matching meal modal automatically so the highlighted entry is
+  // revealed even when classic per-meal widgets are hidden on Overview.
+  useOnChange(
+    [highlightFoodId, selectedDate, availableMealTypes, fetchedFoodEntries],
+    () => {
+      if (!highlightFoodId || !availableMealTypes?.length) return;
+      const key = `${selectedDate}:${highlightFoodId}`;
+      if (handledHighlight === key) return;
+
+      const match = (fetchedFoodEntries ?? []).find(
+        (entry) =>
+          entry.food_id === highlightFoodId || entry.id === highlightFoodId
+      );
+      const targetMealId = match?.meal_type_id ?? null;
+      const targetMealName = match?.meal_type ?? null;
+      const matchedMeal = availableMealTypes.find(
+        (mt) =>
+          (targetMealId && mt.id === targetMealId) ||
+          (targetMealName &&
+            mt.name.toLowerCase() === targetMealName.toLowerCase())
+      );
+      if (matchedMeal) {
+        setHandledHighlight(key);
+        setActiveMealModalId(matchedMeal.id);
+      }
+    }
+  );
 
   // Set which meal or quick-log dialog should open. Quick-log food adds open
   // the top-level Food Search dialog directly without stacking the meal detail

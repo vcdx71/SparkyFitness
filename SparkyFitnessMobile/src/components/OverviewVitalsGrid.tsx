@@ -3,6 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import type { HealthTrendKey } from '../constants/healthTrends';
 import { useCurrentFast, useFastingHistory } from '../hooks/useFasting';
 import { useFastingTimer } from '../hooks/useFastingTimer';
 import type {
@@ -23,6 +24,8 @@ interface OverviewVitalsGridProps {
   heartRate?: HeartRateTrendSeries;
   weightUnit: 'kg' | 'lbs';
   showFasting: boolean;
+  /** Respects Settings -> Health Trends visibility switches when provided. */
+  visibleTrends?: readonly HealthTrendKey[];
   onPressSleep: () => void;
   onPressSteps: () => void;
   onPressWeight: () => void;
@@ -240,6 +243,7 @@ const OverviewVitalsGrid: React.FC<OverviewVitalsGridProps> = ({
   heartRate,
   weightUnit,
   showFasting,
+  visibleTrends,
   onPressSleep,
   onPressSteps,
   onPressWeight,
@@ -247,6 +251,12 @@ const OverviewVitalsGrid: React.FC<OverviewVitalsGridProps> = ({
   onPressHeartRate,
 }) => {
   const { t } = useTranslation();
+  const isTrendVisible = (key: HealthTrendKey) =>
+    visibleTrends === undefined || visibleTrends.includes(key);
+  const showSleepTile = isTrendVisible('sleep');
+  const showStepsTile = isTrendVisible('steps');
+  const showWeightTile = isTrendVisible('weight');
+  const showHeartRateTile = !showFasting && isTrendVisible('heartRate');
 
   const sleepSeries = useMemo(
     () =>
@@ -290,13 +300,24 @@ const OverviewVitalsGrid: React.FC<OverviewVitalsGridProps> = ({
     [heartRate?.data]
   );
 
+  const hasVisibleTile =
+    showSleepTile ||
+    showStepsTile ||
+    showWeightTile ||
+    showFasting ||
+    showHeartRateTile;
   const hasAnyData =
-    sleepSeries.length > 0 ||
-    stepsSeries.length > 0 ||
-    weightSeries.length > 0 ||
-    rhrSeries.length > 0;
+    (showSleepTile && sleepSeries.length > 0) ||
+    (showStepsTile && stepsSeries.length > 0) ||
+    (showWeightTile && weightSeries.length > 0) ||
+    (showHeartRateTile && rhrSeries.length > 0) ||
+    (showFasting &&
+      (sleepSeries.length > 0 ||
+        stepsSeries.length > 0 ||
+        weightSeries.length > 0 ||
+        rhrSeries.length > 0));
 
-  if (!hasAnyData) return null;
+  if (!hasVisibleTile || !hasAnyData) return null;
 
   const latestSleep = sleepSeries[sleepSeries.length - 1];
   const avgSleep =
@@ -323,79 +344,87 @@ const OverviewVitalsGrid: React.FC<OverviewVitalsGridProps> = ({
       testID="overview-vitals-grid"
       className="flex-row flex-wrap justify-between gap-y-3 mb-3"
     >
-      <VitalTile
-        icon="sleep-nap"
-        color="#8b5cf6"
-        eyebrow={t('dashboard.vitalsSleepEyebrow', { defaultValue: 'Sleep' })}
-        headline={
-          latestSleep != null
-            ? t('dashboard.vitalsHoursShort', {
-                defaultValue: '{{value}} h',
-                value: formatLocalizedNumber(latestSleep, {
-                  maximumFractionDigits: 1,
-                }),
-              })
-            : '—'
-        }
-        subtitle={
-          avgSleep != null
-            ? t('dashboard.vitalsAvgHours', {
-                defaultValue: 'Avg {{value}} h',
-                value: formatLocalizedNumber(avgSleep, {
-                  maximumFractionDigits: 1,
-                }),
-              })
-            : t('dashboard.vitalsNoData', { defaultValue: 'No data yet' })
-        }
-        onPress={onPressSleep}
-      >
-        <MiniSparkline values={sleepSeries} color="#8b5cf6" />
-      </VitalTile>
+      {showSleepTile ? (
+        <VitalTile
+          icon="sleep-nap"
+          color="#8b5cf6"
+          eyebrow={t('dashboard.vitalsSleepEyebrow', { defaultValue: 'Sleep' })}
+          headline={
+            latestSleep != null
+              ? t('dashboard.vitalsHoursShort', {
+                  defaultValue: '{{value}} h',
+                  value: formatLocalizedNumber(latestSleep, {
+                    maximumFractionDigits: 1,
+                  }),
+                })
+              : '—'
+          }
+          subtitle={
+            avgSleep != null
+              ? t('dashboard.vitalsAvgHours', {
+                  defaultValue: 'Avg {{value}} h',
+                  value: formatLocalizedNumber(avgSleep, {
+                    maximumFractionDigits: 1,
+                  }),
+                })
+              : t('dashboard.vitalsNoData', { defaultValue: 'No data yet' })
+          }
+          onPress={onPressSleep}
+        >
+          <MiniSparkline values={sleepSeries} color="#8b5cf6" />
+        </VitalTile>
+      ) : null}
 
-      <VitalTile
-        icon="footprints"
-        color="#10b981"
-        eyebrow={t('dashboard.vitalsStepsEyebrow', { defaultValue: 'Steps' })}
-        headline={
-          latestSteps != null
-            ? formatLocalizedNumber(Math.round(latestSteps))
-            : '—'
-        }
-        subtitle={
-          avgSteps != null
-            ? t('dashboard.vitalsAvgSteps', {
-                defaultValue: 'Avg {{value}}/day',
-                value: formatLocalizedNumber(avgSteps),
-              })
-            : t('dashboard.vitalsNoData', { defaultValue: 'No data yet' })
-        }
-        onPress={onPressSteps}
-      >
-        <MiniSparkline values={stepsSeries} color="#10b981" />
-      </VitalTile>
+      {showStepsTile ? (
+        <VitalTile
+          icon="footprints"
+          color="#10b981"
+          eyebrow={t('dashboard.vitalsStepsEyebrow', { defaultValue: 'Steps' })}
+          headline={
+            latestSteps != null
+              ? formatLocalizedNumber(Math.round(latestSteps))
+              : '—'
+          }
+          subtitle={
+            avgSteps != null
+              ? t('dashboard.vitalsAvgSteps', {
+                  defaultValue: 'Avg {{value}}/day',
+                  value: formatLocalizedNumber(avgSteps),
+                })
+              : t('dashboard.vitalsNoData', { defaultValue: 'No data yet' })
+          }
+          onPress={onPressSteps}
+        >
+          <MiniSparkline values={stepsSeries} color="#10b981" />
+        </VitalTile>
+      ) : null}
 
-      <VitalTile
-        icon="scale"
-        color="#d95d39"
-        eyebrow={t('dashboard.vitalsWeightEyebrow', { defaultValue: 'Weight' })}
-        headline={
-          latestWeight != null
-            ? `${formatLocalizedNumber(latestWeight, { maximumFractionDigits: 1 })} ${weightUnit}`
-            : '—'
-        }
-        subtitle={
-          weightDelta != null
-            ? `${weightDelta > 0 ? '+' : ''}${formatLocalizedNumber(weightDelta, { maximumFractionDigits: 1 })} ${weightUnit}`
-            : t('dashboard.vitalsNoData', { defaultValue: 'No data yet' })
-        }
-        onPress={onPressWeight}
-      >
-        <MiniSparkline values={weightSeries} color="#d95d39" />
-      </VitalTile>
+      {showWeightTile ? (
+        <VitalTile
+          icon="scale"
+          color="#d95d39"
+          eyebrow={t('dashboard.vitalsWeightEyebrow', {
+            defaultValue: 'Weight',
+          })}
+          headline={
+            latestWeight != null
+              ? `${formatLocalizedNumber(latestWeight, { maximumFractionDigits: 1 })} ${weightUnit}`
+              : '—'
+          }
+          subtitle={
+            weightDelta != null
+              ? `${weightDelta > 0 ? '+' : ''}${formatLocalizedNumber(weightDelta, { maximumFractionDigits: 1 })} ${weightUnit}`
+              : t('dashboard.vitalsNoData', { defaultValue: 'No data yet' })
+          }
+          onPress={onPressWeight}
+        >
+          <MiniSparkline values={weightSeries} color="#d95d39" />
+        </VitalTile>
+      ) : null}
 
       {showFasting ? (
         <FastingVitalTile onPress={onPressFasting} />
-      ) : (
+      ) : showHeartRateTile ? (
         <VitalTile
           icon="heart-rate"
           color="#ef4444"
@@ -424,7 +453,7 @@ const OverviewVitalsGrid: React.FC<OverviewVitalsGridProps> = ({
         >
           <MiniSparkline values={rhrSeries} color="#ef4444" />
         </VitalTile>
-      )}
+      ) : null}
     </View>
   );
 };

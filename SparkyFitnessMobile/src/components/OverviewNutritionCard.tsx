@@ -18,19 +18,14 @@ import { useEnergyUnit } from '../hooks/useEnergyUnit';
 import { useFoodLoggingPreferences } from '../hooks/useFoodLoggingPreferences';
 import { formatLocalizedNumber } from '../localization';
 import type { DailySummary } from '../types/dailySummary';
+import type { RootStackParamList } from '../types/navigation';
+import { fromExerciseNote } from '../utils/breastfeedingLabel';
 import { withAlpha } from '../utils/colors';
 import { energyUnitLabel, formatEnergyNumber } from '../utils/energyUnit';
 import { formatNutrientAmount } from '../utils/nutrientLocalization';
 import { dayNutrient, getNetCarbsValue } from '../utils/nutrientUtils';
 import Icon from './Icon';
 import ProgressRing from './ProgressRing';
-
-const DEFAULT_OVERVIEW_NUTRIENTS = [
-  'protein',
-  'carbs',
-  'fat',
-  'dietary_fiber',
-] as const;
 
 export const VIVID_NUTRIENT_COLORS: Record<string, string> = {
   carbs: '#f59e0b',
@@ -60,24 +55,30 @@ interface OverviewNutritionCardProps {
   nutrientKeys: readonly string[];
   customNutrients: readonly UserCustomNutrient[];
   showNetCarbs: boolean;
+  /** False when the user removed the Macros card from this page. */
+  showMacros?: boolean;
   /** Optional short line for breastfeeding / workout refuel adjustments. */
   note?: string | null;
   onOpenDetails: () => void;
+  onOpenNutrient?: (params: RootStackParamList['NutrientTrends']) => void;
 }
 
 /**
  * Unified Calories & Macros overview card mirroring Web Overview's top-left
  * hero card: ring, Eaten / Exercise / Budget metrics, View mode cycle pill,
  * vivid 2-column macro/nutrient bars, and Net + P/C/F % footer. Tapping opens
- * the mobile Nutrition Summary details screen.
+ * the mobile Nutrition Summary details screen; tapping an individual nutrient
+ * bar opens NutrientTrends directly.
  */
 const OverviewNutritionCard: React.FC<OverviewNutritionCardProps> = ({
   summary,
   nutrientKeys,
   customNutrients,
   showNetCarbs,
+  showMacros = true,
   note,
   onOpenDetails,
+  onOpenNutrient,
 }) => {
   const { t } = useTranslation();
   const energyUnit = useEnergyUnit();
@@ -88,11 +89,23 @@ const OverviewNutritionCard: React.FC<OverviewNutritionCardProps> = ({
   const [localMode, setLocalMode] = useState<NutrientDisplayMode | null>(null);
   const activeMode = localMode ?? nutrientDisplayMode;
 
-  const [progressTrackColor, accentColor, dangerColor] = useCSSVariable([
+  const [
+    progressTrackColor,
+    accentColor,
+    dangerColor,
+    overfillColor,
+    proteinToken,
+    carbsToken,
+    fatToken,
+  ] = useCSSVariable([
     '--color-progress-track',
     '--color-accent-primary',
     '--color-icon-danger',
-  ]) as [string, string, string];
+    '--color-progress-overfill',
+    '--color-macro-protein',
+    '--color-macro-carbs',
+    '--color-macro-fat',
+  ]) as [string, string, string, string, string, string, string];
 
   const cycleDisplayMode = () => {
     const idx = NUTRIENT_DISPLAY_MODES.indexOf(activeMode);
@@ -139,10 +152,8 @@ const OverviewNutritionCard: React.FC<OverviewNutritionCardProps> = ({
             unit: unitLabel,
           });
 
-  const effectiveKeys =
-    nutrientKeys.length > 0 ? nutrientKeys : DEFAULT_OVERVIEW_NUTRIENTS;
-
   const macroBars = useMemo(() => {
+    const effectiveKeys = showMacros ? nutrientKeys : [];
     return effectiveKeys.flatMap((key) => {
       if (key === 'calories' || key === 'glycemic_index') return [];
       const meta = dashboardNutrientMeta(key);
@@ -165,46 +176,82 @@ const OverviewNutritionCard: React.FC<OverviewNutritionCardProps> = ({
             )
           : base.goal;
       const unit = meta?.unit ?? (custom?.unit || 'g');
+      const trendLabel = meta ? getNutrientLabel(t, key) : key;
       const label = isNetCarbs
         ? t('nutrients.netCarbs', {
             context: 'short',
             defaultValue: 'Net Carbs',
           })
-        : meta
-          ? getNutrientLabel(t, key)
-          : key;
+        : trendLabel;
 
       const hasGoal = goal != null && goal > 0;
-      const pct = hasGoal
-        ? Math.min(100, Math.max(0, Math.round((consumed / goal) * 100)))
-        : 0;
+      const isOver = hasGoal && consumed > goal;
+      const ratio = hasGoal ? consumed / goal : 0;
+      const pct = hasGoal ? Math.min(100, Math.max(0, ratio * 100)) : 0;
+      const baseBarPct = isOver ? Math.max(15, (1 / ratio) * 100) : pct;
+      const overflowPct = isOver ? Math.max(0, 100 - baseBarPct) : 0;
       const leftVal = hasGoal ? Math.max(0, goal - consumed) : 0;
+      const overVal = isOver ? consumed - goal : 0;
 
       const amountText =
         activeMode === 'remaining' && hasGoal
-          ? t('dashboard.amountLeft', {
-              defaultValue: '{{value}}{{unit}} left',
-              value: formatNutrientAmount(leftVal),
-              unit,
-            })
+          ? isOver
+            ? t('dashboard.amountOver', {
+                defaultValue: '{{value}}{{unit}} over',
+                value: formatNutrientAmount(overVal),
+                unit,
+              })
+            : t('dashboard.amountLeft', {
+                defaultValue: '{{value}}{{unit}} left',
+                value: formatNutrientAmount(leftVal),
+                unit,
+              })
           : activeMode === 'both' && hasGoal
             ? `${formatNutrientAmount(consumed)} / ${formatNutrientAmount(goal)}${unit}`
             : `${formatNutrientAmount(consumed)}${unit}`;
 
       const color =
         key === 'protein'
-          ? accentColor || '#3b82f6'
-          : (VIVID_NUTRIENT_COLORS[key] ?? accentColor ?? '#3b82f6');
+          ? proteinToken || accentColor || '#3b82f6'
+          : key === 'carbs'
+            ? carbsToken || VIVID_NUTRIENT_COLORS.carbs
+            : key === 'fat'
+              ? fatToken || VIVID_NUTRIENT_COLORS.fat
+              : (VIVID_NUTRIENT_COLORS[key] ?? accentColor ?? '#3b82f6');
 
-      return [{ key, label, amountText, pct, hasGoal, color }];
+      const exerciseNote =
+        key === 'protein' || key === 'carbs' || key === 'fat'
+          ? fromExerciseNote(summary.exerciseMacroAdded?.[key], t)
+          : undefined;
+
+      return [
+        {
+          key,
+          label,
+          trendLabel,
+          unit,
+          trendGoal: base.goal,
+          amountText,
+          baseBarPct,
+          overflowPct,
+          isOver,
+          hasGoal,
+          color,
+          exerciseNote,
+        },
+      ];
     });
   }, [
-    effectiveKeys,
+    showMacros,
+    nutrientKeys,
     customNutrients,
     showNetCarbs,
     summary,
     activeMode,
     accentColor,
+    proteinToken,
+    carbsToken,
+    fatToken,
     t,
   ]);
 
@@ -226,20 +273,68 @@ const OverviewNutritionCard: React.FC<OverviewNutritionCardProps> = ({
   const stackTop = availableWidth < 310 || fontScale > 1.25;
   const ringSize = isWide ? 126 : stackTop ? 124 : 112;
 
+  const firstStatLabel =
+    activeMode === 'consumed'
+      ? remaining < 0
+        ? t('dashboard.over', { defaultValue: 'Over' })
+        : t('dashboard.remainingLabel', { defaultValue: 'Remaining' })
+      : t('dashboard.eaten', { defaultValue: 'Eaten' });
+  const firstStatValue =
+    activeMode === 'consumed'
+      ? formatLocalizedNumber(
+          Math.round(energyFromKcal(Math.abs(remaining), energyUnit))
+        )
+      : formatLocalizedNumber(Math.round(energyFromKcal(eaten, energyUnit)));
+  const burnedFormatted = formatLocalizedNumber(
+    Math.round(energyFromKcal(burned, energyUnit))
+  );
+  const budgetFormatted = formatLocalizedNumber(
+    Math.round(energyFromKcal(budget, energyUnit))
+  );
+  const balanceA11yLabel = t('dashboard.energyBalanceLabel', {
+    defaultValue: '{{balance}} {{unit}} remaining, goal {{goal}} {{unit}}',
+    balance: formatEnergyNumber(remaining, energyUnit),
+    goal: formatEnergyNumber(budget, energyUnit),
+    unit: unitLabel,
+  });
+
   const statsStrip = (
     <View className="flex-row items-start justify-between gap-2">
-      <View className="flex-1 min-w-0">
+      <View
+        accessible
+        accessibilityLabel={t('dashboard.energyStatLabel', {
+          defaultValue: '{{label}}, {{value}} {{unit}}',
+          label: firstStatLabel,
+          value: firstStatValue,
+          unit: unitLabel,
+        })}
+        className="flex-1 min-w-0"
+      >
         <Text className="text-[11px] text-text-muted" numberOfLines={1}>
-          {t('dashboard.eaten', { defaultValue: 'Eaten' })}
+          {firstStatLabel}
         </Text>
         <Text
           className="text-lg font-bold tabular-nums text-text-primary mt-0.5"
+          style={
+            activeMode === 'consumed' && remaining < 0
+              ? { color: dangerColor || '#ef4444' }
+              : undefined
+          }
           numberOfLines={1}
         >
-          {formatLocalizedNumber(Math.round(energyFromKcal(eaten, energyUnit)))}
+          {firstStatValue}
         </Text>
       </View>
-      <View className="flex-1 min-w-0">
+      <View
+        accessible
+        accessibilityLabel={t('dashboard.energyStatLabel', {
+          defaultValue: '{{label}}, {{value}} {{unit}}',
+          label: t('dashboard.exercise', { defaultValue: 'Exercise' }),
+          value: burnedFormatted,
+          unit: unitLabel,
+        })}
+        className="flex-1 min-w-0"
+      >
         <Text className="text-[11px] text-text-muted" numberOfLines={1}>
           {t('dashboard.exercise', { defaultValue: 'Exercise' })}
         </Text>
@@ -248,13 +343,19 @@ const OverviewNutritionCard: React.FC<OverviewNutritionCardProps> = ({
           style={{ color: '#10b981' }}
           numberOfLines={1}
         >
-          +
-          {formatLocalizedNumber(
-            Math.round(energyFromKcal(burned, energyUnit))
-          )}
+          +{burnedFormatted}
         </Text>
       </View>
-      <View className="flex-1 min-w-0">
+      <View
+        accessible
+        accessibilityLabel={t('dashboard.energyStatLabel', {
+          defaultValue: '{{label}}, {{value}} {{unit}}',
+          label: t('dashboard.budget', { defaultValue: 'Budget' }),
+          value: budgetFormatted,
+          unit: unitLabel,
+        })}
+        className="flex-1 min-w-0"
+      >
         <Text className="text-[11px] text-text-muted" numberOfLines={1}>
           {t('dashboard.budget', { defaultValue: 'Budget' })}
         </Text>
@@ -262,9 +363,7 @@ const OverviewNutritionCard: React.FC<OverviewNutritionCardProps> = ({
           className="text-lg font-bold tabular-nums text-text-primary mt-0.5"
           numberOfLines={1}
         >
-          {formatLocalizedNumber(
-            Math.round(energyFromKcal(budget, energyUnit))
-          )}
+          {budgetFormatted}
         </Text>
       </View>
     </View>
@@ -276,41 +375,95 @@ const OverviewNutritionCard: React.FC<OverviewNutritionCardProps> = ({
         testID="overview-nutrition-bars"
         className="flex-row flex-wrap justify-between gap-y-3"
       >
-        {macroBars.map((item) => (
-          <View
-            key={item.key}
-            className={fontScale > 1.3 ? 'w-full' : 'w-[47.5%]'}
-          >
-            <View className="flex-row items-baseline justify-between gap-1 mb-1.5">
-              <Text
-                className="text-xs font-medium text-text-secondary shrink"
-                numberOfLines={1}
-              >
-                {item.label}
-              </Text>
-              <Text
-                className="text-xs font-semibold tabular-nums text-text-primary"
-                numberOfLines={1}
-              >
-                {item.amountText}
-              </Text>
-            </View>
-            <View
-              className="h-1.5 w-full rounded-full overflow-hidden"
-              style={{ backgroundColor: progressTrackColor || '#1e293b' }}
-            >
-              {item.hasGoal && item.pct > 0 ? (
-                <View
-                  className="h-full rounded-full"
-                  style={{
-                    width: `${item.pct}%`,
-                    backgroundColor: item.color,
-                  }}
-                />
+        {macroBars.map((item) => {
+          const barContent = (
+            <>
+              <View className="flex-row items-baseline justify-between gap-1 mb-1">
+                <Text
+                  className="text-xs font-medium text-text-secondary shrink"
+                  numberOfLines={1}
+                >
+                  {item.label}
+                </Text>
+                <Text
+                  className="text-xs font-semibold tabular-nums text-text-primary"
+                  style={
+                    item.isOver && activeMode === 'remaining'
+                      ? { color: dangerColor || '#ef4444' }
+                      : undefined
+                  }
+                  numberOfLines={1}
+                >
+                  {item.amountText}
+                </Text>
+              </View>
+              {item.exerciseNote ? (
+                <Text
+                  className="text-[10px] text-text-muted mb-1"
+                  numberOfLines={1}
+                >
+                  {item.exerciseNote}
+                </Text>
               ) : null}
+              <View
+                className="h-1.5 w-full rounded-full overflow-hidden flex-row"
+                style={{ backgroundColor: progressTrackColor || '#1e293b' }}
+              >
+                {item.hasGoal && item.baseBarPct > 0 ? (
+                  <View
+                    className="h-full"
+                    style={{
+                      width: `${item.baseBarPct}%`,
+                      backgroundColor: item.color,
+                    }}
+                  />
+                ) : null}
+                {item.hasGoal && item.overflowPct > 0 ? (
+                  <View
+                    testID={`overview-nutrient-overfill-${item.key}`}
+                    className="h-full"
+                    style={{
+                      width: `${item.overflowPct}%`,
+                      backgroundColor:
+                        overfillColor || dangerColor || '#ef4444',
+                    }}
+                  />
+                ) : null}
+              </View>
+            </>
+          );
+
+          return onOpenNutrient ? (
+            <Pressable
+              key={item.key}
+              testID={`dashboard-nutrient-${item.key}`}
+              onPress={(e) => {
+                e?.stopPropagation?.();
+                onOpenNutrient({
+                  nutrientKey: item.key,
+                  nutrientLabel: item.trendLabel,
+                  unit: item.unit,
+                  goal: item.trendGoal,
+                  initialDay: summary.date,
+                });
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={`${item.label}, ${item.amountText}`}
+              hitSlop={4}
+              style={({ pressed }) => (pressed ? { opacity: 0.65 } : null)}
+              className={fontScale > 1.3 ? 'w-full' : 'w-[47.5%]'}
+            >
+              {barContent}
+            </Pressable>
+          ) : (
+            <View
+              key={item.key}
+              className={fontScale > 1.3 ? 'w-full' : 'w-[47.5%]'}
+            >
+              {barContent}
             </View>
-          </View>
-        ))}
+          );
+        })}
       </View>
     ) : null;
 
@@ -403,7 +556,11 @@ const OverviewNutritionCard: React.FC<OverviewNutritionCardProps> = ({
               color={ringColor}
               backgroundColor={progressTrackColor}
             />
-            <View className="absolute items-center justify-center px-2">
+            <View
+              accessible
+              accessibilityLabel={balanceA11yLabel}
+              className="absolute items-center justify-center px-2"
+            >
               <Text
                 className="text-2xl font-bold tabular-nums text-text-primary leading-none"
                 numberOfLines={1}
@@ -441,7 +598,11 @@ const OverviewNutritionCard: React.FC<OverviewNutritionCardProps> = ({
                 color={ringColor}
                 backgroundColor={progressTrackColor}
               />
-              <View className="absolute items-center justify-center px-2">
+              <View
+                accessible
+                accessibilityLabel={balanceA11yLabel}
+                className="absolute items-center justify-center px-2"
+              >
                 <Text
                   className="text-xl font-bold tabular-nums text-text-primary leading-none"
                   numberOfLines={1}

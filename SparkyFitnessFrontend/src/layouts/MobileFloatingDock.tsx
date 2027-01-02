@@ -30,6 +30,7 @@ interface MobileFloatingDockProps {
   quickLogActions: MobileQuickLogAction[];
   floatingSparky: MobileFloatingSparkyAction | null;
   activePathname: string;
+  selectedDateRelation?: string;
 }
 
 /**
@@ -64,6 +65,7 @@ export const MobileFloatingDock: React.FC<MobileFloatingDockProps> = ({
   quickLogActions,
   floatingSparky,
   activePathname,
+  selectedDateRelation = 'today',
 }) => {
   const { t } = useTranslation();
   const [hiddenState, setHiddenState] = useState<{
@@ -236,7 +238,14 @@ export const MobileFloatingDock: React.FC<MobileFloatingDockProps> = ({
           )}
           <nav
             aria-label={t('nav.allSections', 'All sections')}
-            className="pointer-events-auto flex items-center justify-around border-t border-border/80 bg-card/95 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur-md"
+            className={cn(
+              'pointer-events-auto flex items-center justify-around border-t bg-card/95 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur-md transition-colors',
+              selectedDateRelation === 'today' && 'border-border/80',
+              selectedDateRelation === 'past' &&
+                'border-date-past/70 bg-date-past/10',
+              selectedDateRelation === 'future' &&
+                'border-date-future/70 bg-date-future/10'
+            )}
           >
             {firstHalf.map((tab) => {
               const Icon = tab.icon;
@@ -365,7 +374,14 @@ export const MobileFloatingDock: React.FC<MobileFloatingDockProps> = ({
       >
         <nav
           aria-label={t('nav.allSections', 'All sections')}
-          className="pointer-events-auto flex h-[62px] flex-1 items-center justify-around rounded-full border border-border/80 bg-card/95 px-2 shadow-xl backdrop-blur-md"
+          className={cn(
+            'pointer-events-auto flex h-[62px] flex-1 items-center justify-around rounded-full border bg-card/95 px-2 shadow-xl backdrop-blur-md transition-colors',
+            selectedDateRelation === 'today' && 'border-border/80',
+            selectedDateRelation === 'past' &&
+              'border-date-past/70 bg-date-past/10',
+            selectedDateRelation === 'future' &&
+              'border-date-future/70 bg-date-future/10'
+          )}
         >
           {primaryTabs.map((tab) => {
             const Icon = tab.icon;

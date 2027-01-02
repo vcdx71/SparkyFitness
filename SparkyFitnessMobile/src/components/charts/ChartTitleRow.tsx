@@ -29,14 +29,14 @@ const ChartTitleRow: React.FC<ChartTitleRowProps> = ({ title, onSeeMore }) => {
           accessibilityRole="button"
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           onPress={onSeeMore}
-          className="flex-row items-center"
+          className="flex-row items-center rounded-full bg-raised border border-border-subtle px-2.5 py-1"
         >
-          <Text className="text-accent-primary text-sm font-medium">
+          <Text className="text-accent-primary text-xs font-semibold">
             {t('charts.seeMore', { defaultValue: 'See More' })}
           </Text>
           <Icon
             name="chevron-forward"
-            size={14}
+            size={12}
             color={accentColor}
             style={{ marginLeft: 2 }}
           />

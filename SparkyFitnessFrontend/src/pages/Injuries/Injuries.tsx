@@ -134,10 +134,11 @@ const InjuriesList = () => {
                 </div>
               </div>
             </section>
-            <SafetyNote />
           </aside>
         </div>
       )}
+
+      <SafetyNote />
 
       {adding && (
         <InjuryDialog injury={null} onClose={() => setAdding(false)} />

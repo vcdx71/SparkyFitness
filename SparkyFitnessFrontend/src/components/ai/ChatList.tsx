@@ -63,33 +63,33 @@ export function ChatList({
         <PopoverTrigger asChild>
           <Button
             variant="outline"
-            className="h-9 min-w-0 flex-1 justify-between font-normal"
+            className="h-9 min-w-0 flex-1 justify-between rounded-full border-border/80 bg-card px-3.5 font-medium"
           >
             <span className="truncate">
               {openChat ? nameOf(openChat) : t('chat.list.newChat')}
             </span>
-            <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+            <ChevronDown className="h-4 w-4 shrink-0 opacity-60" />
           </Button>
         </PopoverTrigger>
         <PopoverContent
           align="start"
           aria-label={t('chat.list.label')}
-          className="max-h-[60vh] w-[min(28rem,calc(100vw-2rem))] overflow-y-auto p-1"
+          className="max-h-[60vh] w-[min(28rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border-border/80 p-1.5 shadow-md"
         >
           {chats.length === 0 && (
             <p className="p-3 text-sm text-muted-foreground">
               {t('chat.list.empty')}
             </p>
           )}
-          <ul>
+          <ul className="space-y-0.5">
             {chats.map((chat) => {
               const isOpen = !!openChat && chat.id === openChat.id;
               return (
                 <li
                   key={chat.id ?? 'original'}
                   className={cn(
-                    'flex items-center rounded-sm hover:bg-accent',
-                    isOpen && 'bg-accent'
+                    'flex items-center rounded-xl hover:bg-muted/60',
+                    isOpen && 'bg-muted/70'
                   )}
                 >
                   <button
@@ -153,7 +153,11 @@ export function ChatList({
           </ul>
         </PopoverContent>
       </Popover>
-      <Button variant="outline" className="h-9 shrink-0" onClick={onNew}>
+      <Button
+        variant="outline"
+        className="h-9 shrink-0 rounded-full border-border/80 bg-card px-3.5"
+        onClick={onNew}
+      >
         <Plus className="h-4 w-4" />
         {t('chat.list.new')}
       </Button>

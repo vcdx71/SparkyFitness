@@ -1568,6 +1568,9 @@
     "addExerciseDialog": {
       "title": "Add Exercise",
       "description": "Add a new exercise to your database, either by creating a custom one or importing from an external source.",
+      "basicsSection": "Basics",
+      "mechanicsSection": "Mechanics",
+      "mediaSection": "Media & Instructions",
       "myExercisesTab": "My Exercises",
       "workoutPresetTab": "Workout Preset",
       "onlineTab": "Online",
@@ -6980,6 +6983,8 @@
   },
   "workoutPresetForm": {
     "eyebrow": "Workout Preset",
+    "detailsSection": "Preset details",
+    "exercisesEyebrow": "Exercises",
     "createTitle": "Create New Workout Preset",
     "editTitle": "Edit Workout Preset",
     "createDescription": "Create a new workout preset by providing a name, description, and exercises.",
@@ -7762,6 +7767,16 @@
     "notApplicable": "N/A",
     "notes": "Notes: ",
     "nutrientsTab": "Nutrients",
+    "weeklyReportTab": "Weekly report",
+    "allReportsMenu": "All reports",
+    "patternsTitle": "Patterns",
+    "groups": {
+      "overview": "Overview",
+      "nutritionBody": "Nutrition & Body",
+      "trainingRecovery": "Training & Recovery",
+      "health": "Health",
+      "tools": "Tools"
+    },
     "setPerformanceAnalysis": {
       "avgReps": "Avg. Reps",
       "avgWeight": "Avg. Weight",
@@ -12160,6 +12175,8 @@
     "sortableExerciseItem": {
       "progressionMode": "Progression Mode",
       "progressionOverloadGuide": "Progression & Overload Guide",
+      "progressionAndEquipment": "Progression & Equipment",
+      "guideShort": "Guide",
       "totalRepGoal": "Total Rep Goal",
       "fixedTarget": "Fixed Target",
       "stepLoadRepsOnly": "Step-Load (Reps Only)",

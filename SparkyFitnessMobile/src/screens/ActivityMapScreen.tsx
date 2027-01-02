@@ -314,7 +314,7 @@ const ActivityMapScreen: React.FC<Props> = ({ navigation }) => {
     <View className="flex-1 bg-background">
       {header}
       <View className="flex-1 bg-background">
-        <View className="bg-surface px-4 py-3">
+        <View className="bg-surface border-b border-border-subtle px-4 py-3">
           <View className="flex-row gap-3">
             <View className="flex-1">
               <BottomSheetPicker
@@ -415,7 +415,10 @@ const ActivityMapScreen: React.FC<Props> = ({ navigation }) => {
           ) : null}
         </View>
         {place ? (
-          <View className="bg-surface" style={{ maxHeight: '45%' }}>
+          <View
+            className="bg-surface border-t border-border-subtle rounded-t-2xl"
+            style={{ maxHeight: '45%' }}
+          >
             <View className="flex-row items-center px-4 pt-3 pb-1">
               <Text
                 className="text-text-primary text-base font-semibold flex-1 mr-3"
@@ -472,7 +475,7 @@ const ActivityMapScreen: React.FC<Props> = ({ navigation }) => {
           </View>
         ) : (
           <ScrollView
-            className="bg-surface"
+            className="bg-surface border-t border-border-subtle rounded-t-2xl"
             style={{ flexGrow: 0, maxHeight: '45%' }}
             contentContainerStyle={{
               paddingHorizontal: 16,

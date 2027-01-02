@@ -4,7 +4,28 @@ import DashboardGrid from '../../src/components/dashboard/DashboardGrid';
 import { newDashboardCard } from '../../src/utils/dashboardLayout';
 
 describe('DashboardGrid', () => {
-  it('collapses empty row gaps left behind after removing or moving cards', () => {
+  it('collapses empty row gaps on the live dashboard without rendering spacer views', () => {
+    const cards = [
+      newDashboardCard('macros', 0),
+      newDashboardCard('hydration', 4),
+    ];
+
+    const { toJSON } = render(
+      <DashboardGrid
+        cards={cards}
+        wide={false}
+        renderCard={(card) => <Text>{card.cardKey}</Text>}
+      />
+    );
+
+    const rendered = toJSON();
+    // Only the two card bands render — no 96dp empty-row spacer bands between rows 0 and 4.
+    expect(Array.isArray(rendered) ? rendered.length : 1).toBe(2);
+    expect(screen.getByText('macros')).toBeOnTheScreen();
+    expect(screen.getByText('hydration')).toBeOnTheScreen();
+  });
+
+  it('preserves empty row gap bands in the page editor when onBandLayout is provided', () => {
     const cards = [
       newDashboardCard('macros', 0),
       newDashboardCard('hydration', 4),
@@ -21,10 +42,8 @@ describe('DashboardGrid', () => {
     );
 
     expect(screen.getByTestId('dashboard-editor-band-0')).toBeOnTheScreen();
+    expect(screen.getByTestId('dashboard-editor-band-1')).toBeOnTheScreen();
     expect(screen.getByTestId('dashboard-editor-band-4')).toBeOnTheScreen();
-    expect(screen.queryByTestId('dashboard-editor-band-1')).toBeNull();
-    expect(screen.queryByTestId('dashboard-editor-band-2')).toBeNull();
-    expect(screen.queryByTestId('dashboard-editor-band-3')).toBeNull();
   });
 
   it('skips grid bands whose cards all render null', () => {
@@ -33,21 +52,19 @@ describe('DashboardGrid', () => {
       newDashboardCard('activityHeart', 2),
       newDashboardCard('hydration', 5),
     ];
-    const onBandLayout = jest.fn();
 
     render(
       <DashboardGrid
         cards={cards}
         wide={false}
-        onBandLayout={onBandLayout}
         renderCard={(card) =>
           card.cardKey === 'activityHeart' ? null : <Text>{card.cardKey}</Text>
         }
       />
     );
 
-    expect(screen.getByTestId('dashboard-editor-band-0')).toBeOnTheScreen();
-    expect(screen.queryByTestId('dashboard-editor-band-2')).toBeNull();
-    expect(screen.getByTestId('dashboard-editor-band-5')).toBeOnTheScreen();
+    expect(screen.getByText('macros')).toBeOnTheScreen();
+    expect(screen.queryByText('activityHeart')).toBeNull();
+    expect(screen.getByText('hydration')).toBeOnTheScreen();
   });
 });

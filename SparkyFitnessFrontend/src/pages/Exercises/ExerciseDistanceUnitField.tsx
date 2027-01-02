@@ -24,6 +24,7 @@ interface ExerciseDistanceUnitFieldProps {
   /** null follows the account's distance unit. */
   value: ExerciseDistanceUnit | null;
   onChange: (value: ExerciseDistanceUnit | null) => void;
+  layout?: 'stacked' | 'row';
 }
 
 /**
@@ -36,6 +37,7 @@ export default function ExerciseDistanceUnitField({
   modality,
   value,
   onChange,
+  layout = 'stacked',
 }: ExerciseDistanceUnitFieldProps) {
   const { t } = useTranslation();
   if (!isCardioModality(modality)) return null;
@@ -44,14 +46,8 @@ export default function ExerciseDistanceUnitField({
     miles: t('exercise.distanceUnit.miles', 'Miles (mi)'),
     m: t('exercise.distanceUnit.m', 'Meters (m)'),
   };
-  return (
-    <div className="space-y-1.5">
-      <Label
-        htmlFor={id}
-        className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
-      >
-        {t('exercise.distanceUnit.label', 'Distance unit')}
-      </Label>
+  const control = (
+    <>
       <Select
         value={value ?? ACCOUNT_UNIT}
         onValueChange={(v) => onChange(isExerciseDistanceUnit(v) ? v : null)}
@@ -76,6 +72,27 @@ export default function ExerciseDistanceUnitField({
           "This exercise's distance is typed and shown in this unit. Logged distances do not change."
         )}
       </p>
+    </>
+  );
+  if (layout === 'row') {
+    return (
+      <div className="grid grid-cols-4 items-start gap-4">
+        <Label htmlFor={id} className="text-right pt-2">
+          {t('exercise.distanceUnit.label', 'Distance unit')}
+        </Label>
+        <div className="col-span-3 space-y-1">{control}</div>
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-1.5">
+      <Label
+        htmlFor={id}
+        className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+      >
+        {t('exercise.distanceUnit.label', 'Distance unit')}
+      </Label>
+      {control}
     </div>
   );
 }

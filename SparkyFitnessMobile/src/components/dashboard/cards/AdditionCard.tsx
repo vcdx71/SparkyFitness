@@ -108,7 +108,7 @@ export function AdditionCard({
               <Text
                 className="text-text-primary font-bold leading-tight"
                 style={{ fontSize: compact ? 12 : 14 }}
-                numberOfLines={1}
+                numberOfLines={2}
               >
                 {title}
               </Text>

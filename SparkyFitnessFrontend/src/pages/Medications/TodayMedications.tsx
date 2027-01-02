@@ -13,11 +13,13 @@ import {
   RotateCcw,
   Syringe,
   Trash2,
+  Trophy,
   Utensils,
   X,
 } from 'lucide-react';
 import {
   adherenceBar,
+  adherenceTier,
   assignEntriesToDues,
   computeAdherence,
   computeChecklistProgress,
@@ -674,6 +676,11 @@ export default function TodayMedications({
                               {/* Name, RX/SUPP badge & dose meta */}
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-2 flex-wrap">
+                                  <MedTypeIcon
+                                    typeId={due.medication.type_id}
+                                    isGlp1={due.medication.is_glp1}
+                                    className="h-3.5 w-3.5 shrink-0 opacity-80"
+                                  />
                                   <span
                                     className={cn(
                                       'text-sm font-semibold text-foreground truncate',
@@ -829,7 +836,7 @@ export default function TodayMedications({
 
                           {/* Optional inline note drawer when user chooses Log with note */}
                           {showNoteInput && (
-                            <div className="mt-2.5 flex items-center gap-2 pl-10">
+                            <div className="mt-2.5 flex flex-wrap items-center gap-2 pl-10">
                               <Input
                                 placeholder={t(
                                   'medications.today.addNote',
@@ -842,7 +849,7 @@ export default function TodayMedications({
                                     [due.schedule.id]: e.target.value,
                                   }))
                                 }
-                                className="h-8 text-xs flex-1"
+                                className="h-8 text-xs flex-1 min-w-[140px]"
                               />
                               <Button
                                 type="button"
@@ -851,7 +858,31 @@ export default function TodayMedications({
                                 disabled={isPending}
                                 onClick={() => handleLogScheduled(due, 'taken')}
                               >
-                                {t('common.save', 'Save')}
+                                {t('medications.today.take', 'Take')}
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                className="h-8 rounded-full px-3 text-xs"
+                                disabled={isPending || isSnoozed}
+                                onClick={() =>
+                                  handleLogScheduled(due, 'snoozed')
+                                }
+                              >
+                                {t('medications.today.snooze', 'Snooze')}
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                className="h-8 rounded-full px-3 text-xs"
+                                disabled={isPending}
+                                onClick={() =>
+                                  handleLogScheduled(due, 'skipped')
+                                }
+                              >
+                                {t('medications.today.skip', 'Skip')}
                               </Button>
                               <Button
                                 type="button"
@@ -905,6 +936,11 @@ export default function TodayMedications({
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
+                            <MedTypeIcon
+                              typeId={med.type_id}
+                              isGlp1={med.is_glp1}
+                              className="h-3.5 w-3.5 shrink-0 opacity-80"
+                            />
                             <p className="truncate text-sm font-semibold text-foreground">
                               {med.display_name || med.name}
                             </p>
@@ -1051,7 +1087,7 @@ export default function TodayMedications({
                 </div>
               </div>
 
-              <div className="min-w-0 space-y-2.5">
+              <div className="min-w-0 space-y-2">
                 <div>
                   <p className="text-xs text-muted-foreground">
                     {t('medications.today.takenLabel', 'Taken')}
@@ -1060,13 +1096,33 @@ export default function TodayMedications({
                     {completedDosesCount}/{dueDoses.length}
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">
-                    {t('medications.today.avg14DayLabel', '14-day average')}
-                  </p>
-                  <p className="text-lg font-bold leading-tight tabular-nums text-foreground">
-                    {adherence14.pct}%
-                  </p>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                  <div>
+                    <p className="text-xs text-muted-foreground">
+                      {t('medications.today.avg14DayLabel', '14-day average')}
+                    </p>
+                    <p
+                      className={cn(
+                        'text-lg font-bold leading-tight tabular-nums',
+                        adherenceTier(adherence14.pct) === 'good'
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : adherenceTier(adherence14.pct) === 'fair'
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : 'text-rose-600 dark:text-rose-400'
+                      )}
+                    >
+                      {adherence14.pct}%
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground">
+                      {t('medications.today.perfectDays', 'Perfect days (14d)')}
+                    </p>
+                    <p className="inline-flex items-center gap-1 text-lg font-bold leading-tight tabular-nums text-foreground">
+                      <Trophy className="h-3.5 w-3.5 text-amber-500" />
+                      {adherence14.perfectDays}
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1365,7 +1421,7 @@ export default function TodayMedications({
                         </Badge>
                       </div>
                       {entry.notes && (
-                        <p className="text-[11px] text-muted-foreground italic mt-1 truncate">
+                        <p className="text-[11px] text-muted-foreground italic mt-1 break-words">
                           {t('medications.today.note2', 'Note: {{notes}}', {
                             notes: entry.notes,
                           })}

@@ -42,8 +42,10 @@ const Chip: React.FC<{
     onPress={onPress}
     accessibilityRole="button"
     accessibilityState={{ selected }}
-    className={`px-3 py-2 rounded-lg mr-2 mb-2 ${
-      selected ? 'bg-accent-primary' : 'bg-surface'
+    className={`px-3.5 py-2 rounded-full border mr-2 mb-2 ${
+      selected
+        ? 'bg-accent-primary border-accent-primary'
+        : 'bg-surface border-border-subtle'
     }`}
     testID={testID}
   >
@@ -56,7 +58,7 @@ const Chip: React.FC<{
 );
 
 const Heading: React.FC<{ children: string }> = ({ children }) => (
-  <Text className="text-text-primary text-sm font-semibold mt-4 mb-2">
+  <Text className="text-text-muted text-xs font-bold uppercase tracking-wider mt-4 mb-2">
     {children}
   </Text>
 );
@@ -267,7 +269,7 @@ const TimeOffScreen: React.FC<Props> = ({ navigation, route }) => {
 
         {cost ? (
           <View
-            className="bg-surface rounded-xl p-4 mt-4 gap-1"
+            className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4 gap-1"
             testID="time-off-cost"
           >
             <Text className="text-text-secondary text-sm">

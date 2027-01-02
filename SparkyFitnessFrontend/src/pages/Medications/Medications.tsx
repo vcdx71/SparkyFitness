@@ -214,9 +214,8 @@ export default function Medications() {
   }, [visibleMeds, cabinetSearch]);
 
   const selected =
-    visibleMeds.find((m) => m.id === selectedId) ??
+    filteredCabinetMeds.find((m) => m.id === selectedId) ??
     filteredCabinetMeds[0] ??
-    visibleMeds[0] ??
     null;
 
   // If no medications AND no symptom entries exist (and user hasn't accepted
@@ -375,13 +374,11 @@ export default function Medications() {
             </div>
           )}
 
-          {activeTab !== 'cabinet' && (
-            <DayNavigator
-              selectedDate={selectedDate}
-              onDateChange={(d) => setSearchParams({ date: d })}
-              className="grid-cols-none flex items-center justify-end gap-1.5 mb-0"
-            />
-          )}
+          <DayNavigator
+            selectedDate={selectedDate}
+            onDateChange={(d) => setSearchParams({ date: d })}
+            className="grid-cols-none flex items-center justify-end gap-1.5 mb-0"
+          />
         </div>
       </div>
 
@@ -602,6 +599,18 @@ export default function Medications() {
                                         </span>
                                       </>
                                     )}
+                                  {med.prescriber && (
+                                    <>
+                                      <span>·</span>
+                                      <span className="truncate">
+                                        {t(
+                                          'medications.cabinet.drPrescriber',
+                                          'Dr. {{prescriber}}',
+                                          { prescriber: med.prescriber }
+                                        )}
+                                      </span>
+                                    </>
+                                  )}
                                 </div>
                                 {stockStatus && stockPct !== null && (
                                   <div className="mt-2 flex items-center gap-2">

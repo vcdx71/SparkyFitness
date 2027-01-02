@@ -25,6 +25,7 @@ interface ExerciseEquipmentLinkFieldProps {
   id: string;
   value: EquipmentLinkChoice;
   onChange: (value: EquipmentLinkChoice) => void;
+  layout?: 'stacked' | 'row';
 }
 
 /**
@@ -36,6 +37,7 @@ export const ExerciseEquipmentLinkField = ({
   id,
   value,
   onChange,
+  layout = 'stacked',
 }: ExerciseEquipmentLinkFieldProps) => {
   const { t } = useTranslation();
   const { isActingOnBehalf } = useActiveUser();
@@ -56,14 +58,8 @@ export const ExerciseEquipmentLinkField = ({
     inventory.bars.some((bar) => value === `bar:${bar.id}`) ||
     plateMachines.some((machine) => value === `machine:${machine.id}`);
 
-  return (
-    <div className="space-y-1.5">
-      <Label
-        htmlFor={id}
-        className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
-      >
-        {t('exercise.equipmentLink.label', 'Bar or machine')}
-      </Label>
+  const control = (
+    <>
       <Select
         value={known ? value : 'automatic'}
         onValueChange={(next) => onChange(next as EquipmentLinkChoice)}
@@ -94,6 +90,29 @@ export const ExerciseEquipmentLinkField = ({
           'The plate calculator loads this for the exercise. Automatic picks a bar from the equipment.'
         )}
       </p>
+    </>
+  );
+
+  if (layout === 'row') {
+    return (
+      <div className="grid grid-cols-4 items-start gap-4">
+        <Label htmlFor={id} className="text-right pt-2">
+          {t('exercise.equipmentLink.label', 'Bar or machine')}
+        </Label>
+        <div className="col-span-3 space-y-1">{control}</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-1.5">
+      <Label
+        htmlFor={id}
+        className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+      >
+        {t('exercise.equipmentLink.label', 'Bar or machine')}
+      </Label>
+      {control}
     </div>
   );
 };

@@ -651,7 +651,8 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
           contentContainerStyle={{
             paddingHorizontal: 16,
             paddingTop: nativePageTopPadding + topHeaderOffset,
-            paddingBottom: 80 + activeWorkoutBarPadding,
+            paddingBottom:
+              (usesNativeTabs ? 80 : 104) + activeWorkoutBarPadding,
           }}
           onScroll={onTabBarScroll}
           scrollEventThrottle={16}
@@ -701,7 +702,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
           familyUser={viewingFamilyUser}
           scrollRef={scrollViewRef}
           date={selectedDate}
-          bottomPadding={80 + activeWorkoutBarPadding}
+          bottomPadding={(usesNativeTabs ? 80 : 104) + activeWorkoutBarPadding}
           topPadding={topHeaderOffset}
         />
       );
@@ -747,7 +748,8 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
           contentContainerStyle={{
             flexGrow: 1,
             paddingTop: nativePageTopPadding + topHeaderOffset,
-            paddingBottom: 80 + activeWorkoutBarPadding,
+            paddingBottom:
+              (usesNativeTabs ? 80 : 104) + activeWorkoutBarPadding,
           }}
           contentInsetAdjustmentBehavior={
             usesNativeTabs ? 'automatic' : 'never'

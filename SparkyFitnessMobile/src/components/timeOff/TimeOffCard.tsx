@@ -254,18 +254,25 @@ const TimeOffCard: React.FC<{
   return (
     <View testID="time-off-card" className={variant === 'page' ? 'mb-4' : ''}>
       {text ? (
-        <View className="bg-surface rounded-xl p-4 mb-2 shadow-sm">
-          <View className="flex-row items-center gap-1.5">
-            <Icon name="time-off" size={16} color={accent} />
-            <Text className="text-sm font-semibold text-text-primary flex-1">
-              {text}
-            </Text>
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-2">
+          <View className="flex-row items-start gap-2.5">
+            <View
+              className="w-8 h-8 rounded-xl items-center justify-center"
+              style={{ backgroundColor: `${accent}1F` }}
+            >
+              <Icon name="time-off" size={16} color={accent} />
+            </View>
+            <View className="flex-1">
+              <Text className="text-sm font-semibold text-text-primary">
+                {text}
+              </Text>
+              {details.map((line) => (
+                <Text key={line} className="text-xs text-text-secondary mt-1">
+                  {line}
+                </Text>
+              ))}
+            </View>
           </View>
-          {details.map((line) => (
-            <Text key={line} className="text-xs text-text-secondary mt-1">
-              {line}
-            </Text>
-          ))}
           {actions.length > 0 ? (
             <View className="flex-row flex-wrap gap-2 mt-3">
               {actions.map((action) => (
@@ -274,7 +281,7 @@ const TimeOffCard: React.FC<{
                   variant={action.primary ? 'primary' : 'outline'}
                   onPress={action.onPress}
                   disabled={change.isPending}
-                  className="py-2 px-3"
+                  className="py-2 px-3 rounded-full"
                   testID={`time-off-${action.key}`}
                 >
                   {action.label}
@@ -289,20 +296,22 @@ const TimeOffCard: React.FC<{
           accessibilityRole="button"
           testID="time-off-start"
           onPress={() => navigation.navigate('TimeOff')}
-          className="flex-row items-center self-start gap-1.5 py-2 px-1"
+          className="flex-row items-center self-start gap-1.5 rounded-full border border-border-subtle bg-surface px-3 py-1.5"
         >
           <Icon name="time-off" size={14} color={accent} />
-          <Text className="text-sm text-text-secondary">
+          <Text className="text-xs font-semibold text-text-secondary">
             {t('timeOff.actions.take', { defaultValue: 'Take time off' })}
           </Text>
         </Pressable>
       ) : null}
       {upcoming.length > 0 ? (
-        <View className="bg-surface rounded-xl px-4 py-1 mb-2 shadow-sm">
-          {upcoming.map((item) => (
+        <View className="bg-surface border border-border-subtle rounded-2xl px-4 py-1 mb-2">
+          {upcoming.map((item, idx) => (
             <View
               key={item.id}
-              className="flex-row items-center justify-between py-2"
+              className={`flex-row items-center justify-between py-2.5 ${
+                idx > 0 ? 'border-t border-border-subtle' : ''
+              }`}
             >
               <Text className="text-sm text-text-secondary flex-1">
                 {item.end_date
@@ -345,11 +354,13 @@ const TimeOffCard: React.FC<{
         </View>
       ) : null}
       {past.length > 0 ? (
-        <View className="bg-surface rounded-xl px-4 py-1 shadow-sm">
-          {past.map((item) => (
+        <View className="bg-surface border border-border-subtle rounded-2xl px-4 py-1">
+          {past.map((item, idx) => (
             <View
               key={item.id}
-              className="flex-row items-center justify-between py-2"
+              className={`flex-row items-center justify-between py-2.5 ${
+                idx > 0 ? 'border-t border-border-subtle' : ''
+              }`}
             >
               <Text className="text-sm text-text-secondary flex-1">
                 {t('timeOff.past.row', {

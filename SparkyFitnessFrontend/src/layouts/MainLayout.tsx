@@ -625,6 +625,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
             : null
         }
         activePathname={location.pathname}
+        selectedDateRelation={selectedDateRelation}
       />
 
       <MobileNavDrawer
@@ -713,7 +714,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
                 </span>
               </button>
               {isActingOnBehalf && (
-                <span className="hidden lg:inline-flex max-w-[200px] items-center truncate rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+                <span className="hidden sm:inline-flex max-w-[200px] items-center truncate rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
                   {t('layout.actingOnBehalf', 'Viewing {{name}}', {
                     name: activeUserName,
                   })}
@@ -737,7 +738,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-              {(!isActingOnBehalf || hasWritePermission('diary')) && (
+              {mobileQuickLogActions.length > 0 && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
@@ -755,32 +756,36 @@ const MainLayout: React.FC<MainLayoutProps> = ({
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48">
-                    <DropdownMenuItem
-                      onClick={() => setIsMealTypeSelectOpen(true)}
-                    >
-                      <Salad className="mr-2 h-4 w-4" />
-                      {t('nav.foodLog', 'Food Log')}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() =>
-                        navigate('/', {
-                          state: { openOverviewDialog: 'water' },
-                        })
-                      }
-                    >
-                      <Droplet className="mr-2 h-4 w-4" />
-                      {t('diary.waterIntake', 'Water Intake')}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() =>
-                        navigate('/', {
-                          state: { openOverviewDialog: 'exercise' },
-                        })
-                      }
-                    >
-                      <Dumbbell className="mr-2 h-4 w-4" />
-                      {t('diary.exercise', 'Exercise')}
-                    </DropdownMenuItem>
+                    {(!isActingOnBehalf || hasWritePermission('diary')) && (
+                      <>
+                        <DropdownMenuItem
+                          onClick={() => setIsMealTypeSelectOpen(true)}
+                        >
+                          <Salad className="mr-2 h-4 w-4" />
+                          {t('nav.foodLog', 'Food Log')}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() =>
+                            navigate('/', {
+                              state: { openOverviewDialog: 'water' },
+                            })
+                          }
+                        >
+                          <Droplet className="mr-2 h-4 w-4" />
+                          {t('diary.waterIntake', 'Water Intake')}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() =>
+                            navigate('/', {
+                              state: { openOverviewDialog: 'exercise' },
+                            })
+                          }
+                        >
+                          <Dumbbell className="mr-2 h-4 w-4" />
+                          {t('diary.exercise', 'Exercise')}
+                        </DropdownMenuItem>
+                      </>
+                    )}
                     {(!isActingOnBehalf || hasWritePermission('checkin')) && (
                       <DropdownMenuItem onClick={() => navigate('/checkin')}>
                         <Activity className="mr-2 h-4 w-4" />
@@ -900,6 +905,34 @@ const MainLayout: React.FC<MainLayoutProps> = ({
             )}
           </div>
           <div className="flex items-center gap-2">
+            {isTopDrawerMobile && mobileQuickLogActions.length > 0 && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    size="sm"
+                    aria-label={t('nav.quickLog', 'Quick Log')}
+                    className="inline-flex h-8 items-center justify-center gap-1 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-sm md:hidden"
+                  >
+                    <Plus className="h-3.5 w-3.5 stroke-[2.25]" />
+                    <span>{t('nav.logShort', 'Log')}</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  {mobileQuickLogActions.map((action) => {
+                    const ActionIcon = action.icon;
+                    return (
+                      <DropdownMenuItem
+                        key={action.id}
+                        onClick={action.onSelect}
+                      >
+                        <ActionIcon className="mr-2 h-4 w-4" />
+                        {action.label}
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
             <ProfileSwitcher />
             <span className="text-sm text-muted-foreground hidden sm:inline">
               {t('layout.welcome', 'Welcome {{activeUserName}}', {

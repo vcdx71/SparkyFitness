@@ -48,7 +48,7 @@ import {
   pillTabClass,
 } from '@/components/pageHeaderStyles';
 import { cn } from '@/lib/utils';
-import { formatWeight } from '@/utils/numberFormatting';
+import { formatMeasurement, formatWeight } from '@/utils/numberFormatting';
 
 const CheckIn = () => {
   const { user } = useAuth();
@@ -393,7 +393,10 @@ const CheckIn = () => {
                     </p>
                     <p className="mt-1 text-lg font-bold tabular-nums text-foreground">
                       {snapshotWaist
-                        ? `${Number(snapshotWaist).toFixed(1)} ${measurementUnit}`
+                        ? formatMeasurement(
+                            Number(snapshotWaist),
+                            measurementUnit
+                          )
                         : '—'}
                     </p>
                   </div>

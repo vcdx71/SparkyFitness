@@ -86,6 +86,9 @@ const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
   const social = useSocialStatus();
   const { data: coachUnread } = useCoachUnread();
   const coachUnreadTotal = coachUnread?.total ?? 0;
+  const newestCoachId = [...(coachUnread?.by_coach ?? [])].sort((a, b) =>
+    b.latest_at.localeCompare(a.latest_at)
+  )[0]?.coach_id;
 
   const { data: streakData } = useQuery({
     queryKey: ['drawer', 'logging-streak'],
@@ -254,7 +257,13 @@ const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({
                   ? '9+'
                   : String(coachUnreadTotal)
                 : undefined,
-            onPress: () => goRoute('Chat'),
+            onPress: () => {
+              closeDrawer();
+              navigation.navigate(
+                'Chat',
+                newestCoachId ? { coachId: newestCoachId } : undefined
+              );
+            },
           },
         ]
       : []),

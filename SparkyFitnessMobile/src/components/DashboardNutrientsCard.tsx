@@ -35,15 +35,19 @@ const DashboardNutrientsCard: React.FC<DashboardNutrientsCardProps> = ({
   onOpenNutrient,
 }) => {
   const { t } = useTranslation();
-  const [accentColor, overfillColor] = useCSSVariable([
-    '--color-accent-primary',
-    '--color-progress-overfill',
-  ]) as [string, string];
-  // Vivid editorial palette matching Web Overview's summary bars.
+  const [accentColor, overfillColor, proteinColor, carbsColor, fatColor] =
+    useCSSVariable([
+      '--color-accent-primary',
+      '--color-progress-overfill',
+      '--color-macro-protein',
+      '--color-macro-carbs',
+      '--color-macro-fat',
+    ]) as [string, string, string, string, string];
+  // Theme macro tokens for Protein/Carbs/Fat; vivid palette for secondary nutrients.
   const nutrientColors: Record<string, string> = {
-    protein: accentColor || '#3b82f6',
-    carbs: '#f59e0b',
-    fat: '#8b5cf6',
+    protein: proteinColor || accentColor || '#3b82f6',
+    carbs: carbsColor || '#f59e0b',
+    fat: fatColor || '#8b5cf6',
     dietary_fiber: '#10b981',
     sugars: '#ec4899',
     added_sugars: '#ec4899',

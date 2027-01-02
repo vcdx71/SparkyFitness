@@ -45,6 +45,7 @@ import {
 import { describeContainerPress } from '@/utils/waterContainerLabels';
 import { formatTimeOfDayString } from '@/utils/timeFormatters';
 import { translateMealRelation } from '@/pages/Medications/medicationUtils';
+import TimeOffCard from '@/pages/Exercises/TimeOff/TimeOffCard';
 import type { MedicationDetail, MedicationEntry } from '@/types/medications';
 import { cn } from '@/lib/utils';
 
@@ -640,6 +641,7 @@ const OverviewActivityRow = ({
         </div>
 
         <div className="mt-4 flex flex-1 flex-col space-y-2">
+          <TimeOffCard variant="diary" offerStart={false} />
           {loggedSessions.map((session) => (
             <button
               key={session.id}
