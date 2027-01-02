@@ -76,10 +76,11 @@ const CustomWaterAmountSheet = forwardRef<
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const { sheetStyle } = useSheetEdgeInsets();
   const [amountText, setAmountText] = useState('0');
-  const [surfaceBg, textMuted] = useCSSVariable([
+  const [surfaceBg, borderSubtle, textMuted] = useCSSVariable([
     '--color-surface',
+    '--color-border-subtle',
     '--color-text-muted',
-  ]) as [string, string];
+  ]) as [string, string, string];
 
   const amount = parseDecimalInput(amountText) || 0;
   const unitLabel = WATER_UNIT_LABELS[unit] ?? unit;
@@ -156,7 +157,11 @@ const CustomWaterAmountSheet = forwardRef<
       keyboardBlurBehavior="restore"
       android_keyboardInputMode="adjustPan"
       backdropComponent={renderBackdrop}
-      backgroundStyle={{ backgroundColor: surfaceBg }}
+      backgroundStyle={{
+        backgroundColor: surfaceBg,
+        borderTopWidth: 1,
+        borderTopColor: borderSubtle,
+      }}
       handleIndicatorStyle={{ backgroundColor: textMuted }}
       onAnimate={handleAnimate}
       onChange={handleChange}

@@ -21,6 +21,7 @@ import {
 import { ArrowLeft } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { PageHeader } from '@/components/PageHeader';
 import {
   Select,
   SelectContent,
@@ -232,38 +233,40 @@ const WorkoutFinder = () => {
   return (
     <div className="space-y-6">
       {heading}
-      <div>
-        <h1 className="text-2xl font-bold">
-          {t('workoutSplits.finder.title', 'Find my program')}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {t(
-            'workoutSplits.finder.intro',
-            'Answer a few questions and get the closest ready-made program, fitted to how long you want to train and a muscle you want to give extra attention.'
-          )}
-        </p>
-      </div>
+      <PageHeader
+        eyebrow={t('pageHeader.eyebrows.exercises', 'Training Library')}
+        title={t('workoutSplits.finder.title', 'Find my program')}
+        description={t(
+          'workoutSplits.finder.intro',
+          'Answer a few questions and get the closest ready-made program, fitted to how long you want to train and a muscle you want to give extra attention.'
+        )}
+      />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
-        {shownQuestions.map((question) => (
-          <div key={question.id} className="space-y-1.5">
-            <Label htmlFor={`workout-finder-${question.id}`}>
-              {question.label}
-            </Label>
-            <Select value={question.value} onValueChange={question.onChange}>
-              <SelectTrigger id={`workout-finder-${question.id}`}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {question.options.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        ))}
+      <div className="sf-card rounded-2xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+          {shownQuestions.map((question) => (
+            <div key={question.id} className="space-y-1.5">
+              <Label
+                htmlFor={`workout-finder-${question.id}`}
+                className="text-xs font-semibold text-muted-foreground"
+              >
+                {question.label}
+              </Label>
+              <Select value={question.value} onValueChange={question.onChange}>
+                <SelectTrigger id={`workout-finder-${question.id}`}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {question.options.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="space-y-4" data-testid="workout-finder-results">

@@ -32,6 +32,8 @@ import { SocialAvatar } from './SocialAvatar';
 import LoadError from '@/pages/Challenges/LoadError';
 import { entryFor, type SharedEntry } from './shareDraft';
 import { PageHeader } from '@/components/PageHeader';
+import { PILL_TAB_RAIL_CLASS } from '@/components/pageHeaderStyles';
+import { cn } from '@/lib/utils';
 
 const Notice = ({ children }: { children: string }) => (
   <Card>
@@ -249,7 +251,7 @@ const Social = () => {
                     if (pictures.length > 0) setComposing({ pictures });
                   }}
                 />
-                <div className="flex justify-around border-t pt-2">
+                <div className="flex justify-around border-t border-border/60 pt-2">
                   {(
                     [
                       [ImagePlus, t('social.composer.photo', 'Photo'), 'photo'],
@@ -269,7 +271,7 @@ const Social = () => {
                       key={label}
                       variant="ghost"
                       size="sm"
-                      className="text-muted-foreground"
+                      className="rounded-full text-muted-foreground hover:text-foreground"
                       onClick={() => {
                         if (step === 'photo') fileRef.current?.click();
                         else if (step === 'diary') setPicking(true);
@@ -286,14 +288,28 @@ const Social = () => {
                 value={scope}
                 onValueChange={(value) => setScope(value as SocialFeedScope)}
               >
-                <TabsList className="grid w-full grid-cols-3">
-                  <TabsTrigger value="following">
+                <TabsList
+                  className={cn(
+                    PILL_TAB_RAIL_CLASS,
+                    'grid h-auto w-full grid-cols-3'
+                  )}
+                >
+                  <TabsTrigger
+                    value="following"
+                    className="rounded-xl px-3.5 h-8 text-xs font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-border/75 data-[state=active]:font-semibold"
+                  >
                     {t('social.following', 'Following')}
                   </TabsTrigger>
-                  <TabsTrigger value="everyone">
+                  <TabsTrigger
+                    value="everyone"
+                    className="rounded-xl px-3.5 h-8 text-xs font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-border/75 data-[state=active]:font-semibold"
+                  >
                     {t('social.audience.public', 'Everyone')}
                   </TabsTrigger>
-                  <TabsTrigger value="saved">
+                  <TabsTrigger
+                    value="saved"
+                    className="rounded-xl px-3.5 h-8 text-xs font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-border/75 data-[state=active]:font-semibold"
+                  >
                     {t('social.saved', 'Saved')}
                   </TabsTrigger>
                 </TabsList>

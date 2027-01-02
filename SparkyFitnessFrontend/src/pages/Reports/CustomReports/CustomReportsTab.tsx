@@ -1,11 +1,12 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { BarChart3, Plus } from 'lucide-react';
 import type { CustomReportResponse } from '@workspace/shared';
 import { Button } from '@/components/ui/button';
 import ConfirmationDialog from '@/components/ui/ConfirmationDialog';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import {
   Select,
   SelectContent,
@@ -137,7 +138,12 @@ export default function CustomReportsTab({
               "Couldn't load your saved reports."
             )}
           </p>
-          <Button variant="outline" size="sm" onClick={() => refetch()}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="rounded-full"
+            onClick={() => refetch()}
+          >
             {t('common.retry', 'Retry')}
           </Button>
         </CardContent>
@@ -149,10 +155,13 @@ export default function CustomReportsTab({
     return (
       <>
         <Card>
-          <CardHeader>
-            <CardTitle className="text-base">
-              {t('reports.custom.emptyTitle', 'Build your own report')}
-            </CardTitle>
+          <CardHeader className="pb-3">
+            <SectionHeader
+              icon={BarChart3}
+              tone="primary"
+              eyebrow={t('pageHeader.eyebrows.reports', 'Reports')}
+              title={t('reports.custom.emptyTitle', 'Build your own report')}
+            />
           </CardHeader>
           <CardContent className="space-y-4 text-sm">
             <p className="text-muted-foreground">
@@ -161,7 +170,7 @@ export default function CustomReportsTab({
                 'Plot any of your metrics together, group them by day, week or month, and add a formula such as protein per kilo of body weight. Saved reports stay here and use the date range above.'
               )}
             </p>
-            <Button onClick={openNew}>
+            <Button className="rounded-full" onClick={openNew}>
               <Plus className="mr-1 h-4 w-4" />
               {t('reports.custom.createFirst', 'Create a report')}
             </Button>
@@ -178,6 +187,7 @@ export default function CustomReportsTab({
         <div className="min-w-56">
           <Select value={selected?.id} onValueChange={select}>
             <SelectTrigger
+              className="rounded-full"
               aria-label={t('reports.custom.pickReport', 'Choose a report')}
             >
               <SelectValue />
@@ -191,7 +201,7 @@ export default function CustomReportsTab({
             </SelectContent>
           </Select>
         </div>
-        <Button variant="outline" onClick={openNew}>
+        <Button variant="outline" className="rounded-full" onClick={openNew}>
           <Plus className="mr-1 h-4 w-4" />
           {t('reports.custom.newReport', 'New report')}
         </Button>

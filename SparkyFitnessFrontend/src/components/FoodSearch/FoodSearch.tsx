@@ -1356,7 +1356,7 @@ const EnhancedFoodSearch = ({
             {(isLoadingRecentFoods ||
               isLoadingFavorites ||
               (showMeals && isLoadingRecentMeals)) && (
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8 text-muted-foreground">
                 <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2" />
                 {t('enhancedFoodSearch.searchingFoods', 'Searching foods...')}
               </div>
@@ -1395,7 +1395,7 @@ const EnhancedFoodSearch = ({
                   {filteredFavoriteEntries.length === 0 &&
                     recentEntries.length === 0 &&
                     frequentEntries.length === 0 && (
-                      <div className="text-center py-8 text-gray-500">
+                      <div className="text-center py-8 text-muted-foreground">
                         {showMeals
                           ? t(
                               'enhancedFoodSearch.noRecentOrTopItems',
@@ -1414,7 +1414,7 @@ const EnhancedFoodSearch = ({
 
         {/* Online-only mode prompt (e.g. Foods page import) */}
         {onlineOnly && isSearchEmpty && !scannedBarcode && (
-          <div className="text-center py-8 text-gray-500">
+          <div className="text-center py-8 text-muted-foreground">
             {t(
               'enhancedFoodSearch.searchOnlineToImport',
               'Search to find foods from your online provider.'
@@ -1495,13 +1495,13 @@ const EnhancedFoodSearch = ({
 
             {/* Local loading / empty */}
             {showLocalSpinner && (
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8 text-muted-foreground">
                 <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2" />
                 {t('enhancedFoodSearch.searchingFoods', 'Searching foods...')}
               </div>
             )}
             {showLocalEmpty && (
-              <div className="text-center py-6 text-gray-500">
+              <div className="text-center py-6 text-muted-foreground">
                 {showMeals
                   ? t(
                       'enhancedFoodSearch.noSavedFoodsOrMeals',
@@ -1519,7 +1519,7 @@ const EnhancedFoodSearch = ({
               <>
                 <SectionHeader>{selectedProviderName}</SectionHeader>
                 {isOnlineLoading && externalResults.length === 0 && (
-                  <div className="text-center py-6 text-gray-500">
+                  <div className="text-center py-6 text-muted-foreground">
                     <Loader2 className="w-6 h-6 animate-spin mx-auto" />
                   </div>
                 )}
@@ -1543,7 +1543,7 @@ const EnhancedFoodSearch = ({
                 {!isOnlineLoading &&
                   hasOnlineSearchBeenPerformed &&
                   externalResults.length === 0 && (
-                    <div className="text-center py-6 text-gray-500">
+                    <div className="text-center py-6 text-muted-foreground">
                       {t(
                         'enhancedFoodSearch.noFoodsFoundOnline',
                         'No foods found from the selected online provider.'
@@ -1576,7 +1576,7 @@ const EnhancedFoodSearch = ({
                         })
                       )
                     : !anyProviderLoading && (
-                        <div className="text-center py-4 text-gray-500 text-sm">
+                        <div className="text-center py-4 text-muted-foreground text-sm">
                           {t('enhancedFoodSearch.noResults', 'No results')}
                         </div>
                       )}
@@ -1598,7 +1598,7 @@ const EnhancedFoodSearch = ({
                     return (
                       <div
                         key={r.provider.id}
-                        className="border rounded-md overflow-hidden"
+                        className="border border-border/80 rounded-xl bg-card overflow-hidden"
                       >
                         <button
                           type="button"

@@ -245,14 +245,14 @@ export const MeditationTimerModal: React.FC<MeditationTimerModalProps> = ({
                 onPress={() => switchMode('countdown')}
                 className={`px-4 py-2 rounded-full border ${
                   mode === 'countdown'
-                    ? 'bg-purple-500/20 border-purple-500'
+                    ? 'bg-cat-violet/20 border-cat-violet'
                     : 'bg-surface border-border-subtle'
                 }`}
               >
                 <Text
                   className={`text-xs font-semibold ${
                     mode === 'countdown'
-                      ? 'text-purple-600 dark:text-purple-300'
+                      ? 'text-cat-violet'
                       : 'text-text-secondary'
                   }`}
                 >
@@ -265,14 +265,14 @@ export const MeditationTimerModal: React.FC<MeditationTimerModalProps> = ({
                 onPress={() => switchMode('stopwatch')}
                 className={`px-4 py-2 rounded-full border ${
                   mode === 'stopwatch'
-                    ? 'bg-purple-500/20 border-purple-500'
+                    ? 'bg-cat-violet/20 border-cat-violet'
                     : 'bg-surface border-border-subtle'
                 }`}
               >
                 <Text
                   className={`text-xs font-semibold ${
                     mode === 'stopwatch'
-                      ? 'text-purple-600 dark:text-purple-300'
+                      ? 'text-cat-violet'
                       : 'text-text-secondary'
                   }`}
                 >
@@ -293,14 +293,14 @@ export const MeditationTimerModal: React.FC<MeditationTimerModalProps> = ({
                   onPress={() => handleSelectMinutes(mins)}
                   className={`px-3 py-1.5 rounded-xl border ${
                     selectedMinutes === mins
-                      ? 'bg-purple-500/20 border-purple-500'
+                      ? 'bg-cat-violet/20 border-cat-violet'
                       : 'bg-surface border-border-subtle'
                   }`}
                 >
                   <Text
                     className={`text-sm font-medium ${
                       selectedMinutes === mins
-                        ? 'text-purple-600 dark:text-purple-300'
+                        ? 'text-cat-violet'
                         : 'text-text-secondary'
                     }`}
                   >
@@ -313,13 +313,13 @@ export const MeditationTimerModal: React.FC<MeditationTimerModalProps> = ({
 
           {/* Clock Display */}
           <View className="items-center justify-center my-auto">
-            <View className="w-64 h-64 rounded-full border-2 border-purple-500/30 bg-purple-500/10 items-center justify-center shadow-lg shadow-purple-500/20">
+            <View className="w-64 h-64 rounded-full border-2 border-cat-violet/30 bg-cat-violet/10 items-center justify-center shadow-lg">
               <Text className="text-text-primary text-5xl font-mono font-bold tracking-widest">
                 {mode === 'countdown'
                   ? formatTime(secondsRemaining)
                   : formatTime(stopwatchSeconds)}
               </Text>
-              <Text className="text-purple-600 dark:text-purple-300 text-sm mt-3 font-medium">
+              <Text className="text-cat-violet text-sm mt-3 font-medium">
                 {isActive
                   ? t('mindfulness.timer.meditating', {
                       defaultValue: 'Meditating...',

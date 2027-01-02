@@ -26,7 +26,10 @@ export default function RecipesTabScreen() {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const usesNativeTabs = useNativeIOSTabsActive();
   const verticalBar = useVerticalBar();
-  const [accentColor] = useCSSVariable(['--color-accent-primary']) as [string];
+  const [accentColor, onAccent] = useCSSVariable([
+    '--color-accent-primary',
+    '--color-on-accent',
+  ]) as [string, string];
   const { isNavigationLocked, runNavigationAction } =
     useNavigationActionGuard(navigation);
   const ownershipFilter = useAppPreferencesStore(
@@ -63,8 +66,8 @@ export default function RecipesTabScreen() {
             runNavigationAction(() => navigation.navigate('MealAdd'))
           }
         >
-          <Icon name="add" size={16} color="#ffffff" />
-          <Text className="text-base font-semibold text-white">
+          <Icon name="add" size={16} color={onAccent} />
+          <Text className="text-base font-semibold text-on-accent">
             {t('recipes.tab.newRecipe', { defaultValue: 'New recipe' })}
           </Text>
         </Button>

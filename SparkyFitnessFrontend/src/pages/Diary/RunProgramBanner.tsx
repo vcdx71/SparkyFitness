@@ -86,12 +86,15 @@ const RunProgramBanner = ({ date }: RunProgramBannerProps) => {
 
   return (
     <div
-      className="mb-3 flex flex-col justify-between gap-3 rounded-lg border bg-muted/40 p-3.5 sm:flex-row sm:items-center"
+      className="mb-3 flex flex-col justify-between gap-3 rounded-xl border border-border/70 bg-muted/30 p-3.5 sm:flex-row sm:items-center"
       data-testid="run-program-banner"
     >
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary" className="gap-1 text-xs font-semibold">
+          <Badge
+            variant="secondary"
+            className="gap-1 rounded-full text-xs font-semibold"
+          >
             <CalendarDays className="h-3 w-3 text-primary" />
             {run.kind === 'upNext'
               ? t('trainingPrograms.banner.upNext', 'Up next')
@@ -99,7 +102,7 @@ const RunProgramBanner = ({ date }: RunProgramBannerProps) => {
                 ? t('trainingPrograms.banner.scheduledToday', 'Scheduled Today')
                 : t('trainingPrograms.banner.scheduled', 'Scheduled')}
           </Badge>
-          <span className="text-sm font-semibold">
+          <span className="text-sm font-semibold tabular-nums text-foreground">
             {t('trainingPrograms.banner.title', '{{title}} · {{minutes}} min', {
               title,
               minutes,
@@ -129,6 +132,7 @@ const RunProgramBanner = ({ date }: RunProgramBannerProps) => {
           <Button
             size="sm"
             variant="outline"
+            className="rounded-full bg-card"
             disabled={pushToGarmin.isPending || complete.isPending}
             onClick={() => pushToGarmin.mutate({ date: today })}
           >
@@ -140,6 +144,7 @@ const RunProgramBanner = ({ date }: RunProgramBannerProps) => {
           <Button
             size="sm"
             variant="outline"
+            className="rounded-full bg-card"
             disabled={pushToGarmin.isPending || complete.isPending}
             title={t(
               'trainingPrograms.banner.sendTreadmillHint',
@@ -157,6 +162,7 @@ const RunProgramBanner = ({ date }: RunProgramBannerProps) => {
           <Button
             size="sm"
             variant="outline"
+            className="rounded-full bg-card"
             disabled={pushWeekToGarmin.isPending || complete.isPending}
             title={t(
               'trainingPrograms.banner.sendWeekHint',
@@ -185,6 +191,7 @@ const RunProgramBanner = ({ date }: RunProgramBannerProps) => {
           <Button
             size="sm"
             variant="outline"
+            className="rounded-full bg-card"
             disabled={
               complete.isPending ||
               pushToGarmin.isPending ||

@@ -94,7 +94,7 @@ const MealPlanFormScreen: React.FC<MealPlanFormScreenProps> = ({
       '--color-cat-orange',
       '--color-cat-blue',
       '--color-cat-amber',
-      '--color-cat-purple',
+      '--color-cat-violet',
     ]) as [string, string, string, string, string];
   const template = route.params?.template;
   const initialMeal = route.params?.initialMeal;
@@ -577,7 +577,7 @@ const MealPlanFormScreen: React.FC<MealPlanFormScreenProps> = ({
           style={{ minHeight: 84, textAlignVertical: 'top' }}
         />
 
-        <View className="bg-surface rounded-xl px-4 py-4 mt-4 flex-row items-center justify-between">
+        <View className="bg-surface border border-border-subtle rounded-2xl px-4 py-4 mt-4 flex-row items-center justify-between">
           <View className="flex-1 mr-4">
             <Text className="text-base font-semibold text-text-primary">
               {t('mealPlans.activePlan', { defaultValue: 'Active plan' })}
@@ -632,7 +632,7 @@ const MealPlanFormScreen: React.FC<MealPlanFormScreenProps> = ({
                 <Text
                   className={
                     isSelected
-                      ? 'text-sm font-semibold text-white'
+                      ? 'text-sm font-semibold text-on-accent'
                       : 'text-sm font-semibold text-text-primary'
                   }
                 >
@@ -642,7 +642,7 @@ const MealPlanFormScreen: React.FC<MealPlanFormScreenProps> = ({
                   className={
                     hasAssignments
                       ? isSelected
-                        ? 'w-1.5 h-1.5 rounded-full bg-white mt-1'
+                        ? 'w-1.5 h-1.5 rounded-full bg-on-accent mt-1'
                         : 'w-1.5 h-1.5 rounded-full bg-accent-primary mt-1'
                       : 'w-1.5 h-1.5 mt-1'
                   }

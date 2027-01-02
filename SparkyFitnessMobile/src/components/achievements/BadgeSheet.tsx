@@ -52,11 +52,12 @@ const BadgeSheet: React.FC<{
   const [open, setOpen] = useState(false);
   const { sheetStyle } = useSheetEdgeInsets();
   const backdrop = useSheetBackdrop();
-  const [surface, muted, accent] = useCSSVariable([
+  const [surface, borderSubtle, muted, accent] = useCSSVariable([
     '--color-surface',
+    '--color-border-subtle',
     '--color-text-muted',
     '--color-accent-primary',
-  ]) as [string, string, string];
+  ]) as [string, string, string, string];
   useSheetHardwareBack(open, () => ref.current?.dismiss());
   useEffect(() => {
     if (selected) ref.current?.present();
@@ -92,7 +93,11 @@ const BadgeSheet: React.FC<{
       enableContentPanningGesture={Platform.OS !== 'android'}
       backdropComponent={backdrop}
       containerComponent={sheetContainer}
-      backgroundStyle={{ backgroundColor: surface }}
+      backgroundStyle={{
+        backgroundColor: surface,
+        borderTopWidth: 1,
+        borderTopColor: borderSubtle,
+      }}
       handleIndicatorStyle={{ backgroundColor: muted }}
       onAnimate={(_from, to) => to >= 0 && setOpen(true)}
       onChange={(index) => index >= 0 && setOpen(true)}

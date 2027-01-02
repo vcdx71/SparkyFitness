@@ -117,7 +117,7 @@ const BloodPressureScreen: React.FC<Props> = ({ navigation, route }) => {
   };
 
   const averageTile = (label: string, average: BloodPressureAverage | null) => (
-    <View className="bg-surface rounded-xl p-3 flex-1 min-w-[45%]">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-3 flex-1 min-w-[45%]">
       <Text className="text-xs text-text-muted">{label}</Text>
       <Text className="text-lg font-bold text-text-primary mt-0.5">
         {average ? pair(average.systolic, average.diastolic) : '-'}
@@ -179,7 +179,7 @@ const BloodPressureScreen: React.FC<Props> = ({ navigation, route }) => {
                   <Text
                     className={`text-sm ${
                       days === option
-                        ? 'text-white font-semibold'
+                        ? 'text-on-accent font-semibold'
                         : 'text-text-secondary'
                     }`}
                   >
@@ -212,7 +212,7 @@ const BloodPressureScreen: React.FC<Props> = ({ navigation, route }) => {
             ) : (
               <>
                 {latest && (
-                  <View className="bg-surface rounded-xl p-4">
+                  <View className="bg-surface border border-border-subtle rounded-2xl p-4">
                     <Text className="text-xs text-text-muted">
                       {t('bloodPressure.latest', { defaultValue: 'Latest' })} ·{' '}
                       {formatDateLabel(latest.date, t, dateLocale)}
@@ -289,11 +289,11 @@ const BloodPressureScreen: React.FC<Props> = ({ navigation, route }) => {
                       })}
                 </Text>
 
-                <View className="bg-surface rounded-xl p-3">
+                <View className="bg-surface border border-border-subtle rounded-2xl p-3">
                   <BloodPressureChart readings={readings} />
                 </View>
 
-                <View className="bg-surface rounded-xl overflow-hidden">
+                <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden">
                   {[...readings].reverse().map((reading, index) => {
                     const category = classifyBloodPressure(reading);
                     const details = [

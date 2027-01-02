@@ -634,7 +634,7 @@ const TrainingCalendarScreen: React.FC<Props> = ({ navigation, route }) => {
     return (
       <>
         <TimeOffCard variant="page" />
-        <View className="bg-surface rounded-xl p-3 mb-4 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-3 mb-4 shadow-sm">
           <View className="flex-row mb-1">
             {weekdayNames.map((name, i) => (
               <Text
@@ -718,7 +718,7 @@ const TrainingCalendarScreen: React.FC<Props> = ({ navigation, route }) => {
           ) : null}
         </View>
 
-        <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
           <View className="flex-row items-center justify-between mb-1">
             <Text className="text-text-primary text-lg font-bold flex-1">
               {selected === today
@@ -796,7 +796,7 @@ const TrainingCalendarScreen: React.FC<Props> = ({ navigation, route }) => {
         ) : null}
 
         {totalsWeeks.length > 0 ? (
-          <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
             <Text className="text-text-primary text-lg font-bold mb-1">
               {t('trainingCalendar.totals.title', {
                 defaultValue: 'Planned vs completed',

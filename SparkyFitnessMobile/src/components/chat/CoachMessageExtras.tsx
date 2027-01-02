@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useCSSVariable } from 'uniwind';
 import { useAuiState } from '@assistant-ui/react-native';
 import {
   readChatCoachMessage,
@@ -27,6 +28,8 @@ export function CoachMessageHeader({
   timestampLabel?: string | null;
 }) {
   const { t } = useTranslation();
+  const textMuted =
+    (useCSSVariable('--color-text-muted') as string) || '#888888';
   const message = useAuiState((s) => s.message);
   const coach =
     message.role === 'assistant'
@@ -36,7 +39,7 @@ export function CoachMessageHeader({
   return (
     <View testID="coach-message-header" className="mb-1 ml-1">
       <View className="flex-row flex-wrap items-center gap-x-1.5">
-        <Icon name="sparkles" size={13} color="#888" />
+        <Icon name="sparkles" size={13} color={textMuted} />
         <Text className="text-text-secondary text-xs font-semibold">
           {coachName(t, coach.builtinKey, coach.name)}
         </Text>
@@ -88,7 +91,7 @@ function ActionButton({
       }`}
     >
       <Text
-        className={`text-sm font-semibold ${primary ? 'text-white' : 'text-text-primary'}`}
+        className={`text-sm font-semibold ${primary ? 'text-on-accent' : 'text-text-primary'}`}
       >
         {label}
       </Text>
@@ -263,6 +266,12 @@ function Thumbs({
   coachId: string;
 }) {
   const { t } = useTranslation();
+  const textMuted =
+    (useCSSVariable('--color-text-muted') as string) || '#888888';
+  const accentPrimary =
+    (useCSSVariable('--color-accent-primary') as string) || '#3b82f6';
+  const dangerColor =
+    (useCSSVariable('--color-icon-danger') as string) || '#ef4444';
   const react = useReactToCoachNudge(coachId);
   // A question is not advice to rate.
   if (coach.question) return null;
@@ -291,7 +300,7 @@ function Thumbs({
         <Icon
           name={current === 1 ? 'thumbs-up-fill' : 'thumbs-up'}
           size={16}
-          color={current === 1 ? '#3b82f6' : '#888'}
+          color={current === 1 ? accentPrimary : textMuted}
         />
       </Pressable>
       <Pressable
@@ -304,14 +313,14 @@ function Thumbs({
         onPress={() => press(-1)}
         className={`h-8 w-8 items-center justify-center rounded-full border ${
           current === -1
-            ? 'border-red-500 bg-red-500/10'
+            ? 'border-icon-danger bg-bg-danger-subtle'
             : 'border-border-subtle bg-surface'
         }`}
       >
         <Icon
           name={current === -1 ? 'thumbs-down-fill' : 'thumbs-down'}
           size={16}
-          color={current === -1 ? '#ef4444' : '#888'}
+          color={current === -1 ? dangerColor : textMuted}
         />
       </Pressable>
     </View>

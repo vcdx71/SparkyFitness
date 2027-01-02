@@ -128,7 +128,7 @@ export default function BarcodeSources({ context, disabled, onSelect }: Props) {
     ) ?? [];
 
   return (
-    <View className="gap-2 rounded-xl bg-surface p-3">
+    <View className="gap-2 rounded-2xl bg-surface border border-border-subtle p-3">
       <Text className="text-sm text-text-secondary">
         {t('barcodeSources.currentSource', {
           defaultValue: 'Source: {{name}}',
@@ -174,7 +174,7 @@ export default function BarcodeSources({ context, disabled, onSelect }: Props) {
       >
         <View className="flex-1 justify-end bg-black/40">
           <View
-            className="max-h-[85%] rounded-t-2xl bg-background p-5 pb-8"
+            className="max-h-[85%] rounded-t-2xl border-t border-border-subtle bg-surface p-5 pb-8"
             style={{
               marginLeft: side.left,
               marginRight: side.right,
@@ -228,7 +228,7 @@ export default function BarcodeSources({ context, disabled, onSelect }: Props) {
                       !candidate.food
                     }
                     onPress={() => choose(candidate)}
-                    className="my-2 gap-1 rounded-xl bg-surface p-4"
+                    className="my-2 gap-1 rounded-2xl bg-surface border border-border-subtle p-4"
                   >
                     <Text className="font-semibold text-text-primary">
                       {candidate.providerName}

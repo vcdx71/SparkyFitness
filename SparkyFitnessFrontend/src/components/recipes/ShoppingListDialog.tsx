@@ -77,7 +77,7 @@ export const ShoppingListDialog: React.FC<ShoppingListDialogProps> = ({
         onClick={() =>
           update.mutate({ id: item.id, body: { checked: !item.checked } })
         }
-        className="flex flex-1 items-center gap-3 rounded-md border p-2 text-left"
+        className="flex flex-1 items-center gap-3 rounded-xl border border-border/75 bg-card/75 px-3 py-2.5 text-left transition-colors hover:bg-muted/40"
       >
         {item.checked ? (
           <CheckCircle2 className="h-5 w-5 flex-shrink-0 text-primary" />
@@ -177,7 +177,7 @@ export const ShoppingListDialog: React.FC<ShoppingListDialogProps> = ({
             {ticked.length > 0 ? (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-sm font-semibold text-muted-foreground">
+                  <h4 className="text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
                     {t('shoppingList.inBasket', {
                       number: ticked.length,
                       defaultValue: 'In the basket ({{number}})',

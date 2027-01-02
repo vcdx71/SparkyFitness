@@ -92,7 +92,7 @@ export function ReorderSwitchList<K extends string>({
   }, [items, committingTranslate, activeDragIndex, panY]);
 
   return (
-    <View className="bg-surface rounded-xl overflow-hidden shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden shadow-sm">
       {items.map(({ key, label, leading, detail }, index) => (
         <ReorderSwitchRow
           key={key}

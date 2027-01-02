@@ -150,13 +150,14 @@ function ExercisesItem({
   onMoveItem,
 }: ItemProps) {
   const { t } = useTranslation();
-  const [accent, borderStrong, defaultGroupColor, textSecondary] =
+  const [accent, onAccent, borderStrong, defaultGroupColor, textSecondary] =
     useCSSVariable([
       '--color-accent-primary',
+      '--color-on-accent',
       '--color-border-strong',
       '--color-superset',
       '--color-text-secondary',
-    ]) as [string, string, string, string];
+    ]) as [string, string, string, string, string];
   // Each superset keeps the colour the strip gives it.
   const groupColor =
     supersetBorders.get(item.entryIds[0])?.color ?? defaultGroupColor;
@@ -259,7 +260,7 @@ function ExercisesItem({
           }}
         >
           {finished ? (
-            <Icon name="checkmark" size={14} color="#fff" />
+            <Icon name="checkmark" size={14} color={onAccent} />
           ) : current ? (
             <Icon name="play" size={12} color={accent} />
           ) : (
@@ -472,7 +473,7 @@ function FocusExercisesSheet({
           accessibilityLabel={t('common.close', { defaultValue: 'Close' })}
         />
         <View
-          className="rounded-t-[28px] bg-surface px-4 pt-2"
+          className="rounded-t-[28px] border-t border-border-subtle bg-surface px-4 pt-2"
           style={{
             maxHeight: Math.min(
               windowHeight * 0.88,
@@ -498,7 +499,7 @@ function FocusExercisesSheet({
               accessibilityRole="button"
               className="h-11 items-center justify-center rounded-full bg-accent-fill px-5 active:opacity-80"
             >
-              <Text className="text-[17px] font-bold text-white">
+              <Text className="text-[17px] font-bold text-on-accent">
                 {t('activeWorkout.focus.exercises.add', {
                   defaultValue: 'Add exercise',
                 })}
@@ -562,7 +563,7 @@ function FocusExercisesSheet({
               accessibilityRole="button"
               className="h-14 flex-[1.6] items-center justify-center rounded-full bg-accent-fill active:opacity-80"
             >
-              <Text className="text-[18px] font-bold text-white">
+              <Text className="text-[18px] font-bold text-on-accent">
                 {t('activeWorkout.focus.exercises.back', {
                   defaultValue: 'Back to workout',
                 })}

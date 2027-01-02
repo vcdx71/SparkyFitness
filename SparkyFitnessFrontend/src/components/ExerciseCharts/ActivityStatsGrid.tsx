@@ -131,7 +131,7 @@ export const ActivityStatsGrid = ({
             <CardTitle className="text-sm font-medium">
               {t('reports.activityReport.totalAscent')}
             </CardTitle>
-            <FaMountain className="h-5 w-5 text-gray-700" />
+            <FaMountain className="h-5 w-5 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{ascent}</div>
@@ -209,7 +209,7 @@ export const ActivityStatsGrid = ({
             <CardTitle className="text-sm font-medium">
               {t('reports.activityReport.elapsedTime', 'Elapsed Time')}
             </CardTitle>
-            <FaHourglassHalf className="h-5 w-5 text-slate-500" />
+            <FaHourglassHalf className="h-5 w-5 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{elapsedTime}</div>
@@ -251,7 +251,7 @@ export const ActivityStatsGrid = ({
             <CardTitle className="text-sm font-medium">
               {t('reports.activityReport.elevationRange', 'Min / Max Elev')}
             </CardTitle>
-            <FaMountain className="h-5 w-5 text-gray-500" />
+            <FaMountain className="h-5 w-5 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{elevationRange}</div>

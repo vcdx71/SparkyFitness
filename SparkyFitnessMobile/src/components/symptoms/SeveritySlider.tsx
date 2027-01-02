@@ -85,7 +85,7 @@ export default function SeveritySlider({
             >
               <Text
                 className={`text-xs font-semibold ${
-                  value === lvl ? 'text-white' : 'text-text-primary'
+                  value === lvl ? 'text-on-accent' : 'text-text-primary'
                 }`}
               >
                 {getNoneSevereLabel(lvl)}
@@ -134,7 +134,7 @@ export default function SeveritySlider({
               <Text
                 className={`text-xs font-bold ${
                   isSelected
-                    ? 'text-white'
+                    ? 'text-on-accent'
                     : isBelowOrEqual
                       ? 'text-accent-primary'
                       : 'text-text-muted'

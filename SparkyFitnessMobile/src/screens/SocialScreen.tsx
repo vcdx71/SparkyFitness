@@ -150,14 +150,14 @@ const HeaderLink: React.FC<{
   onPress: () => void;
 }> = ({ label, badge, onPress }) => (
   <Pressable
-    className="min-h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-lg bg-surface"
+    className="min-h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-surface border border-border-subtle"
     accessibilityRole="button"
     onPress={onPress}
   >
     <Text className="text-sm font-medium text-text-primary">{label}</Text>
     {badge ? (
       <View className="rounded-full bg-accent-primary px-1.5">
-        <Text className="text-xs font-semibold text-white">
+        <Text className="text-xs font-semibold text-on-accent">
           {formatLocalizedNumber(badge)}
         </Text>
       </View>
@@ -269,7 +269,7 @@ const SocialScreen: React.FC<Props> = ({ navigation }) => {
         ListHeaderComponent={
           <View className="mb-3 gap-3">
             <Pressable
-              className="flex-row items-center gap-3 rounded-xl bg-surface p-3"
+              className="flex-row items-center gap-3 rounded-2xl bg-surface border border-border-subtle p-3"
               accessibilityRole="button"
               onPress={() => compose()}
             >

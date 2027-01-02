@@ -372,7 +372,7 @@ const ServerSettingsScreen: React.FC<ServerSettingsScreenProps> = ({
                 defaultValue: 'Active Server',
               })}
             </Text>
-            <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+            <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
               <Pressable
                 onPress={() => showConfigMenu(activeConfig)}
                 accessibilityLabel={t('serverSettingsUi.optionsFor', {
@@ -474,7 +474,7 @@ const ServerSettingsScreen: React.FC<ServerSettingsScreenProps> = ({
                 defaultValue: 'Other Servers',
               })}
             </Text>
-            <View className="bg-surface rounded-xl mb-4 shadow-sm">
+            <View className="bg-surface border border-border-subtle rounded-2xl mb-4 shadow-sm">
               {otherConfigs.map((cfg, i) => (
                 <TouchableOpacity
                   key={cfg.id}

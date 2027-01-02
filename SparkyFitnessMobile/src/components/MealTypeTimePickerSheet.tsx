@@ -50,11 +50,12 @@ const MealTypeTimePickerSheet = forwardRef<MealTypeTimePickerSheetRef>(
     const { t } = useTranslation();
     const bottomSheetRef = useRef<BottomSheetModal>(null);
     const { sheetStyle } = useSheetEdgeInsets();
-    const [surfaceBg, textMuted, textPrimary] = useCSSVariable([
+    const [surfaceBg, borderSubtle, textMuted, textPrimary] = useCSSVariable([
       '--color-surface',
+      '--color-border-subtle',
       '--color-text-muted',
       '--color-text-primary',
-    ]) as [string, string, string];
+    ]) as [string, string, string, string];
 
     const [pendingValue, setPendingValue] = useState<string | null>(null);
     const onSelectRef = useRef<((time: string | null) => void) | null>(null);
@@ -99,7 +100,11 @@ const MealTypeTimePickerSheet = forwardRef<MealTypeTimePickerSheetRef>(
         enableContentPanningGesture={Platform.OS !== 'android'}
         backdropComponent={renderBackdrop}
         containerComponent={sheetContainer}
-        backgroundStyle={{ backgroundColor: surfaceBg }}
+        backgroundStyle={{
+          backgroundColor: surfaceBg,
+          borderTopWidth: 1,
+          borderTopColor: borderSubtle,
+        }}
         handleIndicatorStyle={{ backgroundColor: textMuted }}
         onDismiss={() => {
           // Dismiss without Save/Clear: never invoke the callback, never keep

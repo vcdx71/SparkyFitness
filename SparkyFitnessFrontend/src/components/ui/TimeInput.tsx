@@ -53,7 +53,7 @@ interface FieldProps {
 }
 
 const FIELD_CLASS =
-  'relative flex h-10 w-full items-center gap-1 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-within:outline-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 group-data-[invalid]/field:focus-within:ring-destructive';
+  'relative flex h-10 w-full items-center gap-1 rounded-xl border border-input bg-background/80 px-3 py-2 text-sm ring-offset-background focus-within:outline-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 group-data-[invalid]/field:focus-within:ring-destructive';
 
 const ERROR_CLASS = 'mt-1.5 block text-sm font-medium text-destructive';
 
@@ -206,7 +206,7 @@ const FieldShell: React.FC<FieldShellProps> = ({
         // as leaving the field.
         onMouseDown={(e) => e.preventDefault()}
         onClick={openPicker}
-        className="ml-auto shrink-0 rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none"
+        className="ml-auto shrink-0 rounded-lg p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none"
       >
         <Icon className="h-4 w-4" />
       </button>

@@ -27,6 +27,7 @@ import {
 import Button from '../components/ui/Button';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
+import { withAlpha } from '../utils/colors';
 import Icon from '../components/Icon';
 import OfflineBanner from '../components/OfflineBanner';
 import AnchoredMenu, {
@@ -1451,7 +1452,7 @@ const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
               isSelectMode
                 ? {
                     borderColor: accentColor,
-                    backgroundColor: `${accentColor}18`,
+                    backgroundColor: withAlpha(accentColor, 0.12),
                   }
                 : undefined
             }
@@ -1536,7 +1537,7 @@ const FoodSearchScreen: React.FC<FoodSearchScreenProps> = ({
                     active
                       ? {
                           borderColor: accentColor,
-                          backgroundColor: `${accentColor}1c`,
+                          backgroundColor: withAlpha(accentColor, 0.14),
                         }
                       : { borderColor: borderSubtle }
                   }

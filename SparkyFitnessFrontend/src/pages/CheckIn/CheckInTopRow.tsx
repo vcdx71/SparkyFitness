@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ClipboardList, Smile } from 'lucide-react';
 import { todayInZone } from '@workspace/shared';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -201,12 +203,17 @@ export const CheckInTopRow = ({
   return (
     <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
       <Card ref={composerRef} className="scroll-mt-4">
-        <CardHeader>
-          <CardTitle>
-            {editing
-              ? t('checkIn.editCheckin', 'Edit check-in')
-              : t('checkIn.newCheckin', 'New check-in')}
-          </CardTitle>
+        <CardHeader className="pb-3">
+          <SectionHeader
+            icon={Smile}
+            tone="amber"
+            eyebrow={t('checkIn.tabs.mood', 'Mood')}
+            title={
+              editing
+                ? t('checkIn.editCheckin', 'Edit check-in')
+                : t('checkIn.newCheckin', 'New check-in')
+            }
+          />
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -237,6 +244,7 @@ export const CheckInTopRow = ({
                   type="button"
                   variant="outline"
                   size="sm"
+                  className="rounded-full"
                   onClick={() =>
                     setComposer(freshComposer(selectedDate, timezone))
                   }
@@ -247,6 +255,7 @@ export const CheckInTopRow = ({
               <Button
                 type="submit"
                 size="sm"
+                className="rounded-full"
                 disabled={!canSave}
                 aria-describedby={!hasContent ? needsContentId : undefined}
               >
@@ -278,12 +287,19 @@ export const CheckInTopRow = ({
           aria-labelledby={listTitleId}
           aria-busy={isLoadingCheckins}
         >
-          <CardHeader>
-            <CardTitle id={listTitleId} className="text-xl">
-              {isToday
-                ? t('checkIn.dayCheckins', "Today's check-ins")
-                : t('checkIn.otherDayCheckins', 'Check-ins')}
-            </CardTitle>
+          <CardHeader className="pb-3">
+            <SectionHeader
+              icon={ClipboardList}
+              tone="primary"
+              eyebrow={t('pageHeader.sections.recentLogs', 'Recent logs')}
+              title={
+                <span id={listTitleId}>
+                  {isToday
+                    ? t('checkIn.dayCheckins', "Today's check-ins")
+                    : t('checkIn.otherDayCheckins', 'Check-ins')}
+                </span>
+              }
+            />
           </CardHeader>
           <CardContent>
             {isLoadingCheckins ? (

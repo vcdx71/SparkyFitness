@@ -319,7 +319,7 @@ const FoodDatabaseManager = () => {
       return (
         <Badge
           variant="outline"
-          className="text-xs w-fit bg-blue-50 text-blue-700"
+          className="text-xs w-fit bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/25"
         >
           {t('foodDatabaseManager.family', 'Family')}
         </Badge>
@@ -388,13 +388,11 @@ const FoodDatabaseManager = () => {
               )}
               <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-bold text-gray-900 dark:text-gray-100">
-                    {food.name}
-                  </span>
+                  <span className="font-bold text-foreground">{food.name}</span>
                   {food.brand && (
                     <Badge
                       variant="secondary"
-                      className="text-[10px] h-5 px-1.5 font-black uppercase tracking-tight bg-blue-100/50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200/50"
+                      className="text-[10px] h-5 px-1.5 font-black uppercase tracking-tight bg-sky-500/12 text-sky-700 dark:text-sky-300 border border-sky-500/25"
                     >
                       {food.brand}
                     </Badge>
@@ -403,14 +401,14 @@ const FoodDatabaseManager = () => {
                   {food.shared_with_public && (
                     <Badge
                       variant="outline"
-                      className="text-[10px] bg-green-50 text-green-700 h-5 px-1.5 font-bold"
+                      className="text-[10px] bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25 h-5 px-1.5 font-bold"
                     >
                       <Share2 className="h-2.5 w-2.5 mr-1" />
                       {t('foodDatabaseManager.public', 'Public')}
                     </Badge>
                   )}
                 </div>
-                <span className="text-[10px] text-gray-500">
+                <span className="text-[10px] text-muted-foreground">
                   {food.default_variant
                     ? t('foodDatabaseManager.perServing', {
                         servingSize: formatServingLabel(food.default_variant),
@@ -1027,7 +1025,7 @@ const FoodDatabaseManager = () => {
               {viewingFood?.brand && (
                 <Badge
                   variant="secondary"
-                  className="text-sm font-black uppercase tracking-tight bg-blue-100 text-blue-700"
+                  className="text-sm font-black uppercase tracking-tight bg-sky-500/12 text-sky-700 dark:text-sky-300"
                 >
                   {viewingFood.brand}
                 </Badge>
@@ -1035,7 +1033,7 @@ const FoodDatabaseManager = () => {
             </DialogTitle>
             <DialogDescription>
               {viewingFood && getFoodSourceBadge(viewingFood)}
-              <div className="mt-2 text-base font-medium text-gray-600">
+              <div className="mt-2 text-base font-medium text-muted-foreground">
                 {viewingFood?.default_variant
                   ? t('foodDatabaseManager.perServing', {
                       servingSize: formatServingLabel(

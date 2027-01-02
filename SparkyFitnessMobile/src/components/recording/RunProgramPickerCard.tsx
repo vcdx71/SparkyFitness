@@ -47,7 +47,7 @@ const RunProgramPickerCard: React.FC<Props> = ({
 
   return (
     <View
-      className="bg-surface rounded-xl p-4 mt-4"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4"
       testID={`run-program-${basic.id}`}
     >
       <View className="flex-row items-center flex-wrap">

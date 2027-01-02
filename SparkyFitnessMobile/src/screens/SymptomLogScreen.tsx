@@ -668,7 +668,7 @@ export default function SymptomLogScreen({ navigation, route }: Props) {
                     >
                       <Text
                         className={`text-xs font-semibold ${
-                          selected ? 'text-white' : 'text-text-primary'
+                          selected ? 'text-on-accent' : 'text-text-primary'
                         }`}
                       >
                         {labelFor(choice)}
@@ -831,7 +831,7 @@ export default function SymptomLogScreen({ navigation, route }: Props) {
                       >
                         <Text
                           className={`text-xs font-semibold ${
-                            isSelected ? 'text-white' : 'text-text-primary'
+                            isSelected ? 'text-on-accent' : 'text-text-primary'
                           }`}
                         >
                           {t('symptoms.bristol.type', {
@@ -1006,7 +1006,7 @@ export default function SymptomLogScreen({ navigation, route }: Props) {
                     >
                       <Text
                         className={`text-xs font-semibold ${
-                          isSelected ? 'text-white' : 'text-text-primary'
+                          isSelected ? 'text-on-accent' : 'text-text-primary'
                         }`}
                       >
                         {getImpactLabel(opt)}

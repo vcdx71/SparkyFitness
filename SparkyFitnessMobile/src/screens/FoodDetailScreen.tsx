@@ -716,7 +716,7 @@ const FoodDetailScreen: React.FC<FoodDetailScreenProps> = ({
         ) : null}
 
         {food.notes ? (
-          <View className="bg-surface rounded-xl p-4">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4">
             <Text className="text-text-secondary text-sm mb-2">
               {t('foodDetail.notes', { defaultValue: 'Notes' })}
             </Text>
@@ -728,7 +728,7 @@ const FoodDetailScreen: React.FC<FoodDetailScreenProps> = ({
           </View>
         ) : null}
 
-        <View className="bg-surface rounded-xl p-4">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4">
           <View className="flex-row items-center justify-between mb-2">
             <Text className="text-text-secondary text-sm">
               {t('foodDetail.serving', { defaultValue: 'Serving' })}
@@ -908,7 +908,7 @@ const FoodDetailScreen: React.FC<FoodDetailScreenProps> = ({
             })
           }
         >
-          <Text className="text-white text-base font-semibold">
+          <Text className="text-on-accent text-base font-semibold">
             {t('foodDetail.logFood', { defaultValue: 'Log Food' })}
           </Text>
         </Button>

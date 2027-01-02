@@ -22,7 +22,7 @@ import { GlobalSettings } from '@/types/admin';
 const CopyableEnvVar: React.FC<{ value: string }> = ({ value }) => {
   const { t } = useTranslation();
   return (
-    <code className="font-mono bg-gray-200 dark:bg-gray-700 p-1 rounded flex items-center">
+    <code className="font-mono bg-muted text-foreground border border-border/60 px-2 py-1 rounded-lg flex items-center mt-1">
       {value}
       <Button
         variant="ghost"
@@ -155,7 +155,10 @@ const AuthenticationSettings: React.FC = () => {
       defaultValue={[]}
       className="w-full mx-auto space-y-6"
     >
-      <AccordionItem value="login-management" className="border rounded-lg">
+      <AccordionItem
+        value="login-management"
+        className="sf-card rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden"
+      >
         <AccordionTrigger
           className="flex items-center gap-2 p-4 hover:no-underline"
           description={t(
@@ -172,7 +175,7 @@ const AuthenticationSettings: React.FC = () => {
         <AccordionContent className="p-4 pt-0 space-y-4">
           {settings && (
             <>
-              <div className="flex items-center justify-between p-4 border rounded-md">
+              <div className="flex items-center justify-between p-4 rounded-xl border border-border/70">
                 <div className="flex flex-col">
                   <Label
                     htmlFor="enable_email_password_login"
@@ -186,7 +189,7 @@ const AuthenticationSettings: React.FC = () => {
                   {settings.is_email_login_env_configured && (
                     <Badge
                       variant="outline"
-                      className="mt-1 w-fit bg-blue-50 text-blue-700 border-blue-200"
+                      className="mt-1 w-fit bg-primary/12 text-primary border-primary/30"
                     >
                       {t('admin.oidcSettings.envConfigured', 'Managed by Env')}
                     </Badge>
@@ -201,7 +204,7 @@ const AuthenticationSettings: React.FC = () => {
                   disabled={settings.is_email_login_env_configured}
                 />
               </div>
-              <div className="flex items-center justify-between p-4 border rounded-md">
+              <div className="flex items-center justify-between p-4 rounded-xl border border-border/70">
                 <div className="flex flex-col">
                   <Label htmlFor="enable_passkey_login" className="font-medium">
                     {t(
@@ -212,7 +215,7 @@ const AuthenticationSettings: React.FC = () => {
                   {settings.is_passkey_login_env_configured && (
                     <Badge
                       variant="outline"
-                      className="mt-1 w-fit bg-blue-50 text-blue-700 border-blue-200"
+                      className="mt-1 w-fit bg-primary/12 text-primary border-primary/30"
                     >
                       {t('admin.oidcSettings.envConfigured', 'Managed by Env')}
                     </Badge>
@@ -227,7 +230,7 @@ const AuthenticationSettings: React.FC = () => {
                   disabled={settings.is_passkey_login_env_configured}
                 />
               </div>
-              <div className="flex items-center justify-between p-4 border rounded-md">
+              <div className="flex items-center justify-between p-4 rounded-xl border border-border/70">
                 <div className="flex flex-col">
                   <Label
                     htmlFor="enable_magic_link_login"
@@ -241,7 +244,7 @@ const AuthenticationSettings: React.FC = () => {
                   {settings.is_magic_link_login_env_configured && (
                     <Badge
                       variant="outline"
-                      className="mt-1 w-fit bg-blue-50 text-blue-700 border-blue-200"
+                      className="mt-1 w-fit bg-primary/12 text-primary border-primary/30"
                     >
                       {t('admin.oidcSettings.envConfigured', 'Managed by Env')}
                     </Badge>
@@ -256,7 +259,7 @@ const AuthenticationSettings: React.FC = () => {
                   disabled={settings.is_magic_link_login_env_configured}
                 />
               </div>
-              <div className="flex items-center justify-between p-4 border rounded-md">
+              <div className="flex items-center justify-between p-4 rounded-xl border border-border/70">
                 <div className="flex flex-col">
                   <Label htmlFor="is_oidc_active" className="font-medium">
                     {t(
@@ -267,7 +270,7 @@ const AuthenticationSettings: React.FC = () => {
                   {settings.is_oidc_active_env_configured && (
                     <Badge
                       variant="outline"
-                      className="mt-1 w-fit bg-blue-50 text-blue-700 border-blue-200"
+                      className="mt-1 w-fit bg-primary/12 text-primary border-primary/30"
                     >
                       {t('admin.oidcSettings.envConfigured', 'Managed by Env')}
                     </Badge>
@@ -282,7 +285,7 @@ const AuthenticationSettings: React.FC = () => {
                   disabled={settings.is_oidc_active_env_configured}
                 />
               </div>
-              <div className="flex items-center justify-between p-4 border rounded-md">
+              <div className="flex items-center justify-between p-4 rounded-xl border border-border/70">
                 <Label htmlFor="is_mfa_mandatory" className="font-medium">
                   {t(
                     'admin.authenticationSettings.loginManagement.enforceMfaForAllUsers',
@@ -297,7 +300,7 @@ const AuthenticationSettings: React.FC = () => {
                   }
                 />
               </div>
-              <div className="flex items-center justify-between p-4 border rounded-md">
+              <div className="flex items-center justify-between p-4 rounded-xl border border-border/70">
                 <div className="flex flex-col">
                   <Label htmlFor="public_api_docs" className="font-medium">
                     {t(
@@ -320,7 +323,7 @@ const AuthenticationSettings: React.FC = () => {
                   }
                 />
               </div>
-              <div className="p-4 border rounded-md space-y-4">
+              <div className="p-4 rounded-xl border border-border/70 space-y-4">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex flex-col">
                     <Label htmlFor="mcp_oauth_enabled" className="font-medium">
@@ -394,7 +397,7 @@ const AuthenticationSettings: React.FC = () => {
                   </Button>
                 </div>
               </div>
-              <div className="flex items-center justify-between p-4 border rounded-md">
+              <div className="flex items-center justify-between p-4 rounded-xl border border-border/70">
                 <div className="flex flex-col">
                   <Label htmlFor="dev_tools_enabled" className="font-medium">
                     {t(
@@ -417,7 +420,7 @@ const AuthenticationSettings: React.FC = () => {
                   }
                 />
               </div>
-              <div className="flex items-center justify-between p-4 border rounded-md">
+              <div className="flex items-center justify-between p-4 rounded-xl border border-border/70">
                 <div className="flex flex-col">
                   <Label htmlFor="enable_version_check" className="font-medium">
                     {t(
@@ -442,7 +445,7 @@ const AuthenticationSettings: React.FC = () => {
               </div>
             </>
           )}
-          <div className="flex items-start p-4 mt-2 text-sm text-muted-foreground bg-secondary/20 border border-secondary/40 rounded-lg">
+          <div className="flex items-start p-4 mt-2 text-sm text-muted-foreground bg-muted/40 border border-border/70 rounded-xl">
             <Info className="h-5 w-5 mr-3 mt-1 flex-shrink-0" />
             <div>
               <Trans

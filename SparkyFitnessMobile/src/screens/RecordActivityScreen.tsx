@@ -1591,7 +1591,7 @@ const RecordActivityScreen: React.FC<Props> = ({ navigation, route }) => {
             />
           </View>
           {watchAvailable ? (
-            <View className="bg-surface rounded-xl p-4 mt-4">
+            <View className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4">
               <Text className="text-text-primary text-sm font-semibold mb-1">
                 {t('recordActivity.watch.title', {
                   defaultValue: 'Record with',
@@ -1647,7 +1647,7 @@ const RecordActivityScreen: React.FC<Props> = ({ navigation, route }) => {
             </View>
           ) : null}
           {routeChoiceShown && savedRoutes.length > 0 ? (
-            <View className="bg-surface rounded-xl p-4 mt-4">
+            <View className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4">
               <Text className="text-text-primary text-sm font-semibold mb-1">
                 {t('recordActivity.route.title', { defaultValue: 'Route' })}
               </Text>
@@ -1782,7 +1782,7 @@ const RecordActivityScreen: React.FC<Props> = ({ navigation, route }) => {
               }}
             />
           ) : null}
-          <View className="bg-surface rounded-xl p-4 mt-4">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4">
             <Text className="text-text-primary text-sm font-semibold mb-2">
               {t('recordActivity.countdown.title', {
                 defaultValue: 'Start countdown',
@@ -1927,7 +1927,7 @@ const RecordActivityScreen: React.FC<Props> = ({ navigation, route }) => {
                   />
                 </>
               ) : null}
-              <View className="bg-surface rounded-xl px-4 mt-4">
+              <View className="bg-surface border border-border-subtle rounded-2xl px-4 mt-4">
                 <ProgramActionRow
                   testID="warm-ranges-toggle"
                   label={t('recordActivity.warmRanges.title', {
@@ -1986,7 +1986,7 @@ const RecordActivityScreen: React.FC<Props> = ({ navigation, route }) => {
             </>
           ) : null}
           {permissionProblem ? (
-            <View className="bg-surface rounded-xl p-4 mt-4">
+            <View className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4">
               <Text className="text-text-primary text-sm mb-3">
                 {permissionProblem === 'denied'
                   ? t('recordActivity.permission.denied', {
@@ -2009,7 +2009,7 @@ const RecordActivityScreen: React.FC<Props> = ({ navigation, route }) => {
             </View>
           ) : null}
           {Platform.OS === 'android' && !indoor ? (
-            <View className="bg-surface rounded-xl p-4 mt-4">
+            <View className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4">
               <Text className="text-text-primary text-sm font-semibold mb-1">
                 {t('recordActivity.androidTips.title', {
                   defaultValue: 'Recording with the screen off',
@@ -2074,7 +2074,7 @@ const RecordActivityScreen: React.FC<Props> = ({ navigation, route }) => {
     return (
       <>
         {carriedOver ? (
-          <View className="bg-surface rounded-xl p-4 mb-4">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4">
             <Text className="text-text-primary text-sm">
               {t('recordActivity.carriedOver', {
                 defaultValue:
@@ -2097,7 +2097,7 @@ const RecordActivityScreen: React.FC<Props> = ({ navigation, route }) => {
             />
           </View>
         ) : (
-          <View className="bg-surface rounded-xl p-4 mb-4 items-center">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 items-center">
             <ActivityIndicator />
             <Text className="text-text-muted text-sm mt-2">
               {t('recordActivity.waitingForGps', {
@@ -2270,7 +2270,7 @@ const RecordActivityScreen: React.FC<Props> = ({ navigation, route }) => {
           </View>
         ) : null}
         {finished && laps.length > 0 ? (
-          <View className="bg-surface rounded-xl p-4 mb-4">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4">
             <Text className="text-text-primary text-base font-bold mb-2">
               {t('recordActivity.laps', { defaultValue: 'Laps' })}
             </Text>
@@ -2299,7 +2299,7 @@ const RecordActivityScreen: React.FC<Props> = ({ navigation, route }) => {
           </View>
         ) : null}
         {finished && splits.length > 0 ? (
-          <View className="bg-surface rounded-xl p-4 mb-4">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4">
             <Text className="text-text-primary text-base font-bold mb-2">
               {t('recordActivity.splits', { defaultValue: 'Splits' })}
             </Text>
@@ -2312,7 +2312,7 @@ const RecordActivityScreen: React.FC<Props> = ({ navigation, route }) => {
           </View>
         ) : null}
         {finished && indoorSession ? (
-          <View className="bg-surface rounded-xl p-4 mb-4">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4">
             <Text className="text-text-primary text-base font-bold mb-1">
               {t('recordActivity.indoorDistance.title', {
                 defaultValue: 'Distance',

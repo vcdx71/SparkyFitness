@@ -54,6 +54,7 @@ export default function NumericKeypad({
 }) {
   const { t } = useTranslation();
   const primary = String(useCSSVariable('--color-text-primary'));
+  const onAccent = (useCSSVariable('--color-on-accent') as string) || '#fff';
   const decimal = useKeypadDecimal();
   const icons = {
     hide: 'keyboard-hide',
@@ -120,7 +121,7 @@ export default function NumericKeypad({
 
   return (
     <View
-      className="rounded-t-2xl bg-surface light:bg-control px-2 pb-safe-or-4"
+      className="rounded-t-2xl border-t border-border-subtle bg-surface light:bg-control px-2 pb-safe-or-4"
       onLayout={(event) => setPadTop(event.nativeEvent.layout.y)}
       style={{ marginBottom: bottomInset }}
     >
@@ -170,7 +171,7 @@ export default function NumericKeypad({
                     <Icon
                       name={icons[key]}
                       size={24}
-                      color={key === 'forward' ? '#fff' : primary}
+                      color={key === 'forward' ? onAccent : primary}
                     />
                   )}
                 </Pressable>

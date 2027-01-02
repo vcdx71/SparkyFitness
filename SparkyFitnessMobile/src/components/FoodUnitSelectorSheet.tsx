@@ -591,7 +591,11 @@ const FoodUnitSelectorSheet: React.FC<FoodUnitSelectorSheetProps> = ({
           }
         }}
         containerComponent={sheetContainer}
-        backgroundStyle={{ backgroundColor: surfaceBg }}
+        backgroundStyle={{
+          backgroundColor: surfaceBg,
+          borderTopWidth: 1,
+          borderTopColor: borderSubtle,
+        }}
         handleIndicatorStyle={{ backgroundColor: textMuted }}
       >
         <View className="flex-1">

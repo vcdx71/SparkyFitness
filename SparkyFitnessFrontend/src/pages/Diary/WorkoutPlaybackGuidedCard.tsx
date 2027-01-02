@@ -91,7 +91,7 @@ export default function WorkoutPlaybackGuidedCard({
   };
 
   const cardClasses =
-    'bg-white dark:bg-gray-900 rounded-2xl p-4 sm:p-5 border border-gray-200 dark:border-gray-800 shadow-sm';
+    'sf-card bg-card rounded-2xl p-4 sm:p-5 border border-border/80 shadow-xs';
 
   if (phase.kind === 'done') {
     return (
@@ -143,10 +143,10 @@ export default function WorkoutPlaybackGuidedCard({
   return (
     <div data-testid="guided-workout-card" className={cardClasses}>
       <div className="flex items-center gap-3 mb-3">
-        <span className="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-50 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900 tracking-wider">
+        <span className="px-2.5 py-1 text-xs font-bold rounded-full bg-primary/12 text-primary border border-primary/25 tracking-wider">
           {t('guidedWorkout.card.badge', 'GUIDED')}
         </span>
-        <span className="flex-1 truncate text-sm font-medium text-gray-500 dark:text-gray-400">
+        <span className="flex-1 truncate text-sm font-medium text-muted-foreground">
           {label}
         </span>
         <button
@@ -155,7 +155,7 @@ export default function WorkoutPlaybackGuidedCard({
           disabled={paused}
           aria-label={t('guidedWorkout.card.replay', 'Replay instructions')}
           title={t('guidedWorkout.card.replay', 'Replay instructions')}
-          className={`${iconButtonClasses} bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 disabled:opacity-40`}
+          className={`${iconButtonClasses} bg-muted/60 hover:bg-muted text-foreground disabled:opacity-40`}
         >
           <RotateCcw className="h-4 w-4" />
         </button>
@@ -168,8 +168,8 @@ export default function WorkoutPlaybackGuidedCard({
               : t('guidedWorkout.card.mute', 'Mute voice')
           }
           aria-pressed={muted}
-          className={`${iconButtonClasses} bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 ${
-            muted ? 'text-gray-400' : 'text-gray-700 dark:text-gray-200'
+          className={`${iconButtonClasses} bg-muted/60 hover:bg-muted ${
+            muted ? 'text-muted-foreground' : 'text-foreground'
           }`}
         >
           {muted ? (
@@ -189,7 +189,7 @@ export default function WorkoutPlaybackGuidedCard({
           className={`${iconButtonClasses} ${
             paused
               ? 'bg-primary text-primary-foreground hover:bg-primary/90'
-              : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200'
+              : 'bg-muted/60 hover:bg-muted text-foreground'
           }`}
         >
           {paused ? (
@@ -201,7 +201,7 @@ export default function WorkoutPlaybackGuidedCard({
       </div>
 
       {isImageValid ? (
-        <div className="relative w-full aspect-[3/2] max-h-[60vh] overflow-hidden rounded-xl bg-gray-50 dark:bg-gray-800">
+        <div className="relative w-full aspect-[3/2] max-h-[60vh] overflow-hidden rounded-xl bg-muted/40">
           <img
             src={imageSrc}
             alt={set?.exerciseName ?? ''}
@@ -209,29 +209,29 @@ export default function WorkoutPlaybackGuidedCard({
             className="h-full w-full object-contain"
           />
           {captionText && (
-            <div className="absolute inset-x-0 bottom-0 bg-black/60 px-3 py-2">
+            <div className="absolute inset-x-0 bottom-0 bg-black/65 px-3 py-2">
               {captionText}
             </div>
           )}
         </div>
       ) : (
         captionText && (
-          <div className="rounded-xl bg-black/70 px-3 py-2">{captionText}</div>
+          <div className="rounded-xl bg-black/75 px-3 py-2">{captionText}</div>
         )
       )}
 
       {set && (
         <div className="text-center mt-3">
           {phase.kind === 'rest' && (
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {t('guidedWorkout.card.nextUp', 'Next up')}
             </p>
           )}
-          <p className="text-xl font-bold">{set.exerciseName}</p>
+          <p className="text-xl font-bold tracking-tight text-foreground">
+            {set.exerciseName}
+          </p>
           {target && (
-            <p className="text-base text-gray-500 dark:text-gray-400">
-              {target}
-            </p>
+            <p className="text-base text-muted-foreground">{target}</p>
           )}
         </div>
       )}
@@ -240,7 +240,7 @@ export default function WorkoutPlaybackGuidedCard({
         <Button
           type="button"
           size="lg"
-          className="mt-4 w-full h-16 text-xl font-black tracking-wider"
+          className="mt-4 w-full h-16 rounded-xl text-xl font-black tracking-wider"
           onClick={() => finish(phase.set.pointer)}
         >
           {t('guidedWorkout.card.doneNext', 'DONE — NEXT')}

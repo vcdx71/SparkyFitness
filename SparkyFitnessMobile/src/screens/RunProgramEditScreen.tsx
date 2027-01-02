@@ -388,7 +388,7 @@ const RunProgramEditScreen: React.FC<Props> = ({ navigation, route }) => {
           {t('runPrograms.custom.nameLabel', { defaultValue: 'Name' })}
         </Text>
         <TextInput
-          className="bg-surface rounded-xl px-3 py-3 text-text-primary"
+          className="bg-surface border border-border-subtle rounded-xl px-3 py-3 text-text-primary"
           style={{ fontSize: 16 }}
           value={draft.name}
           onChangeText={(name) => update({ ...draft, name })}
@@ -407,15 +407,17 @@ const RunProgramEditScreen: React.FC<Props> = ({ navigation, route }) => {
               onPress={() => update({ ...draft, activity })}
               accessibilityRole="button"
               accessibilityState={{ selected: draft.activity === activity }}
-              className={`flex-1 items-center py-2 rounded-lg mr-2 ${
-                draft.activity === activity ? 'bg-accent-primary' : 'bg-surface'
+              className={`flex-1 items-center py-2 rounded-xl border mr-2 ${
+                draft.activity === activity
+                  ? 'bg-accent-primary border-accent-primary'
+                  : 'bg-surface border-border-subtle'
               }`}
               testID={`plan-activity-${activity}`}
             >
               <Text
                 className={
                   draft.activity === activity
-                    ? 'text-white font-semibold'
+                    ? 'text-on-accent font-semibold'
                     : 'text-text-primary'
                 }
               >
@@ -432,7 +434,7 @@ const RunProgramEditScreen: React.FC<Props> = ({ navigation, route }) => {
         {draft.workouts.map((workout, index) => (
           <View
             key={index}
-            className="bg-surface rounded-xl p-4 mt-4"
+            className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4"
             testID={`plan-workout-${index}`}
           >
             <View className="flex-row items-center justify-between">

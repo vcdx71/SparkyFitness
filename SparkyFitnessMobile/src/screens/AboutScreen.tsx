@@ -9,6 +9,7 @@ import {
   Image,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
 import * as Application from 'expo-application';
 
 import Icon from '../components/Icon';
@@ -29,6 +30,7 @@ const AboutScreen: React.FC<AboutScreenProps> = () => {
   const insets = useSafeAreaInsets();
   const activeWorkoutBarPadding = useActiveWorkoutBarPadding('stack');
   const usesNativeHeader = useNativeIOSHeadersActive();
+  const iconDecorative = useCSSVariable('--color-icon-decorative') as string;
 
   const openUrl = (url: string) => {
     Linking.openURL(url).catch(() => {
@@ -53,7 +55,7 @@ const AboutScreen: React.FC<AboutScreenProps> = () => {
           usesNativeHeader ? 'automatic' : 'never'
         }
       >
-        <View className="bg-surface rounded-xl p-5 mb-4 items-center shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-5 mb-4 items-center shadow-sm">
           <Image
             source={require('../../assets/images/logo.png')}
             className="w-20 h-20 mb-4"
@@ -71,7 +73,7 @@ const AboutScreen: React.FC<AboutScreenProps> = () => {
           </Text>
         </View>
 
-        <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
           <Text className="text-base font-semibold text-text-primary mb-2">
             {t('about.descriptionTitle', { defaultValue: 'About this app' })}
           </Text>
@@ -83,7 +85,7 @@ const AboutScreen: React.FC<AboutScreenProps> = () => {
           </Text>
         </View>
 
-        <View className="bg-surface rounded-xl mb-4 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl mb-4 shadow-sm">
           <TouchableOpacity
             className="p-4 flex-row items-center justify-between border-b border-border-subtle"
             onPress={() => openUrl(PROJECT_URL)}
@@ -99,7 +101,7 @@ const AboutScreen: React.FC<AboutScreenProps> = () => {
             <Text className="text-base font-semibold text-text-primary">
               {t('about.github', { defaultValue: 'Project on GitHub' })}
             </Text>
-            <Icon name="chevron-forward" size={20} color="#999" />
+            <Icon name="chevron-forward" size={20} color={iconDecorative} />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -117,7 +119,7 @@ const AboutScreen: React.FC<AboutScreenProps> = () => {
             <Text className="text-base font-semibold text-text-primary">
               {t('about.documentation', { defaultValue: 'Documentation' })}
             </Text>
-            <Icon name="chevron-forward" size={20} color="#999" />
+            <Icon name="chevron-forward" size={20} color={iconDecorative} />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -135,7 +137,7 @@ const AboutScreen: React.FC<AboutScreenProps> = () => {
             <Text className="text-base font-semibold text-text-primary">
               {t('about.privacyPolicy', { defaultValue: 'Privacy Policy' })}
             </Text>
-            <Icon name="chevron-forward" size={20} color="#999" />
+            <Icon name="chevron-forward" size={20} color={iconDecorative} />
           </TouchableOpacity>
         </View>
       </ScrollView>

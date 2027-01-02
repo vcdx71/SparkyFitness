@@ -96,7 +96,10 @@ const BestEffortsCard: React.FC<BestEffortsCardProps> = ({
     .filter((effort): effort is BestEffortBoardItem => effort !== undefined);
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-4" testID="best-efforts-card">
+    <View
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4"
+      testID="best-efforts-card"
+    >
       <Text className="text-text-primary text-base font-bold mb-1">
         {t('exerciseStatistics.cardio.bestEfforts.title', {
           defaultValue: 'Best efforts',

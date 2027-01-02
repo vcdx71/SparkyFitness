@@ -36,7 +36,7 @@ const CompareStartState: React.FC<CompareStartStateProps> = ({
       <TouchableOpacity
         key={`${prefix}-${q.a}-${q.b}-${q.choice}`}
         testID={`${prefix}-${q.a}-${q.b}-${q.choice}`}
-        className="bg-surface rounded-lg px-4 py-3 mb-2"
+        className="bg-surface border border-border-subtle rounded-lg px-4 py-3 mb-2"
         activeOpacity={0.7}
         accessibilityRole="button"
         onPress={() => onPick(q)}

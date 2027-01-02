@@ -38,7 +38,7 @@ const EditProfileForm: React.FC<{
 
   return (
     <View
-      className="mb-3 rounded-xl bg-surface p-4"
+      className="mb-3 rounded-2xl bg-surface border border-border-subtle p-4"
       // What is being sent is what is kept.
       pointerEvents={save.isPending ? 'none' : 'auto'}
     >

@@ -629,7 +629,7 @@ const WaterContainerManager: React.FC = () => {
               {quickAddPresets.map((c) => (
                 <div
                   key={c.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between p-3 border rounded-md gap-3 bg-card"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 border border-border/80 rounded-xl gap-3 bg-card"
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -868,7 +868,7 @@ const WaterContainerManager: React.FC = () => {
             </div>
 
             {/* Hydration Factor & Optional Food Link Section */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-gray-200 dark:border-slate-800">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-border/60">
               <div className="grid gap-1.5">
                 <Label htmlFor="hydrationFactor">
                   {t(
@@ -1008,7 +1008,7 @@ const WaterContainerManager: React.FC = () => {
               )}
             </div>
 
-            <div className="flex items-start justify-between gap-4 pt-2 border-t border-gray-200 dark:border-slate-800">
+            <div className="flex items-start justify-between gap-4 pt-2 border-t border-border/60">
               <div className="space-y-0.5">
                 <Label htmlFor="isQuickAdd">
                   {t(
@@ -1422,7 +1422,7 @@ const WaterContainerManager: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid gap-1.5 pt-2 border-t border-gray-200 dark:border-slate-800">
+            <div className="grid gap-1.5 pt-2 border-t border-border/60">
               <Label>
                 {t('waterContainerManager.linkedItem', 'Linked food or meal')}
               </Label>
@@ -1445,7 +1445,7 @@ const WaterContainerManager: React.FC = () => {
                   }}
                 />
               ) : editLinkedFood ? (
-                <div className="flex flex-col gap-2 p-2.5 border rounded-md bg-muted/40">
+                <div className="flex flex-col gap-2 p-2.5 border border-border/70 rounded-xl bg-muted/40">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5 text-sm font-medium">
                       <Utensils className="w-4 h-4 text-blue-500" />
@@ -1525,7 +1525,7 @@ const WaterContainerManager: React.FC = () => {
                 </Button>
               )}
             </div>
-            <div className="flex items-start justify-between gap-4 pt-2 border-t border-gray-200 dark:border-slate-800">
+            <div className="flex items-start justify-between gap-4 pt-2 border-t border-border/60">
               <div className="space-y-0.5">
                 <Label htmlFor="edit-isQuickAdd">
                   {t(

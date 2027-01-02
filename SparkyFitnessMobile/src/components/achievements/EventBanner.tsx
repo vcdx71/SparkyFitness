@@ -22,7 +22,7 @@ const EventBanner: React.FC<{ event: AchievementEvent; today: string }> = ({
   const color = AWARD_EVENT_COLOR_HEX[event.color];
   return (
     <View
-      className="mb-4 flex-row items-center gap-4 rounded-xl bg-surface p-4 shadow-sm"
+      className="mb-4 flex-row items-center gap-4 rounded-2xl bg-surface border border-border-subtle p-4 shadow-sm"
       style={{ borderLeftWidth: 4, borderLeftColor: color }}
     >
       <BadgeArt

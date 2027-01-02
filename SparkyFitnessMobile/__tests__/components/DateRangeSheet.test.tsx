@@ -41,6 +41,19 @@ jest.mock('../../src/components/Icon', () => {
   };
 });
 
+jest.mock('uniwind', () => ({
+  useUniwind: () => ({ theme: 'light' }),
+  useCSSVariable: (keys: string | string[]) => {
+    const tokens: Record<string, string> = {
+      '--color-accent-primary': '#0000FF',
+      '--color-on-accent': '#FFFFFF',
+    };
+    return Array.isArray(keys)
+      ? keys.map((key) => tokens[key] ?? '#888888')
+      : (tokens[keys] ?? '#888888');
+  },
+}));
+
 // Reads preferences through a query, which this suite has no client for.
 jest.mock('../../src/utils/calendarLocalization', () => ({
   useCalendarPresentation: () => ({

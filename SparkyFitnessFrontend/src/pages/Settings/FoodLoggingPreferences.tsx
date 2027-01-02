@@ -64,7 +64,7 @@ export const FoodLoggingPreferences = () => {
   };
 
   return (
-    <div className="col-span-full space-y-4 rounded-md border p-4">
+    <div className="col-span-full space-y-4 rounded-xl border border-border/70 p-4">
       <div>
         <h4 className="text-sm font-semibold">
           {t('settings.foodLogging.title', 'Food logging')}

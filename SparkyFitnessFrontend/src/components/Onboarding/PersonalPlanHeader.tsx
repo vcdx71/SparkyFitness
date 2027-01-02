@@ -31,8 +31,8 @@ export const PersonalPlanHeader = ({
   const { t } = useTranslation();
   return (
     <>
-      <div className="bg-card rounded-2xl p-6 mb-6 text-center border border-border">
-        <div className="flex justify-center mb-6 bg-muted p-1 rounded-lg w-fit mx-auto">
+      <div className="bg-card rounded-2xl p-6 mb-6 text-center border border-border/80 shadow-xs">
+        <div className="flex justify-center mb-6 bg-muted/60 border border-border/60 p-1 rounded-xl w-fit mx-auto">
           <button
             onClick={() => {
               if (localEnergyUnit !== 'kcal' && editedPlan?.calories) {
@@ -49,7 +49,7 @@ export const PersonalPlanHeader = ({
               }
               setLocalEnergyUnit('kcal');
             }}
-            className={`px-4 py-2 rounded-md transition-all ${localEnergyUnit === 'kcal' ? 'bg-green-600 text-white shadow-md' : 'text-muted-foreground hover:text-foreground'}`}
+            className={`px-4 py-2 rounded-lg font-medium transition-all ${localEnergyUnit === 'kcal' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
           >
             {t('settings.preferences.calories', 'Calories (kcal)')}
           </button>
@@ -69,7 +69,7 @@ export const PersonalPlanHeader = ({
               }
               setLocalEnergyUnit('kJ');
             }}
-            className={`px-4 py-2 rounded-md transition-all ${localEnergyUnit === 'kJ' ? 'bg-green-600 text-white shadow-md' : 'text-muted-foreground hover:text-foreground'}`}
+            className={`px-4 py-2 rounded-lg font-medium transition-all ${localEnergyUnit === 'kJ' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
           >
             {t('settings.preferences.joules', 'Joules (kJ)')}
           </button>
@@ -78,7 +78,7 @@ export const PersonalPlanHeader = ({
         <p className="text-muted-foreground uppercase text-sm font-bold tracking-wider mb-2">
           {t('onboarding.plan.dailyCalorieBudget', 'Daily Calorie Budget')}
         </p>
-        <div className="text-6xl font-extrabold text-green-500 flex justify-center">
+        <div className="text-6xl font-extrabold text-primary flex justify-center">
           <Input
             type="number"
             step={1}
@@ -88,7 +88,7 @@ export const PersonalPlanHeader = ({
                 prev ? { ...prev, calories: Number(e.target.value) } : null
               )
             }
-            className="w-48 text-center bg-transparent border-none text-6xl text-green-500 font-extrabold focus-visible:ring-0 p-0 h-auto"
+            className="w-48 text-center bg-transparent border-none text-6xl text-primary font-extrabold focus-visible:ring-0 p-0 h-auto"
           />
         </div>
         <p className="text-xl text-foreground font-medium mt-1">
@@ -113,7 +113,7 @@ export const PersonalPlanHeader = ({
             <span
               className={
                 formData.addBurnedCalories
-                  ? 'text-green-500'
+                  ? 'text-primary font-semibold'
                   : 'text-muted-foreground'
               }
             >

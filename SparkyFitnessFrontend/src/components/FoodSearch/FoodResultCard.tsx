@@ -120,7 +120,7 @@ const FoodResultCard = ({
 
   return (
     <Card
-      className={`hover:bg-gray-50 dark:hover:bg-gray-700 ${onCardClick ? 'cursor-pointer' : ''}`}
+      className={`hover:bg-muted/40 transition-colors ${onCardClick ? 'cursor-pointer' : ''}`}
       onClick={onCardClick}
     >
       <CardContent className="p-4">
@@ -131,7 +131,7 @@ const FoodResultCard = ({
           {resolvedImageSrc && (
             <button
               type="button"
-              className="shrink-0 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="shrink-0 rounded-xl focus:outline-none focus:ring-2 focus:ring-ring"
               onClick={(e) => {
                 // The card itself is clickable; don't also select the food.
                 e.stopPropagation();
@@ -142,7 +142,7 @@ const FoodResultCard = ({
               <img
                 src={resolvedImageSrc}
                 alt={item.name}
-                className="w-14 h-14 object-cover rounded-md cursor-zoom-in"
+                className="w-14 h-14 object-cover rounded-xl cursor-zoom-in border border-border/60"
                 loading="lazy"
                 onError={(e) => {
                   const img = e.currentTarget;
@@ -262,7 +262,9 @@ const FoodResultCard = ({
                 )}
             </div>
             {isMeal && mealItem.description && (
-              <p className="text-sm text-gray-500">{mealItem.description}</p>
+              <p className="text-sm text-muted-foreground">
+                {mealItem.description}
+              </p>
             )}
             {isFood && foodItem.default_variant && (
               <>
@@ -276,7 +278,7 @@ const FoodResultCard = ({
                 ) : foodItem.has_core_nutrition === false ? (
                   foodItem.has_calories === true ? (
                     <div className="flex items-center gap-2 text-sm">
-                      <span className="font-semibold text-gray-900 dark:text-gray-100">
+                      <span className="font-semibold text-foreground">
                         {Math.round(
                           nutrientConfig.convertEnergy(
                             foodItem.default_variant.calories,
@@ -314,7 +316,7 @@ const FoodResultCard = ({
                     showNetCarbs={nutrientConfig.showNetCarbs}
                   />
                 )}
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   {t('enhancedFoodSearch.per', 'Per {{default_variant}}', {
                     default_variant: defaultServingLabel,
                   })}

@@ -117,7 +117,10 @@ const OpenFoodFactsPhotoCard: React.FC<OpenFoodFactsPhotoCardProps> = ({
           : null;
 
   return (
-    <View className="bg-surface rounded-xl p-4 gap-3" testID="off-photo-card">
+    <View
+      className="bg-surface border border-border-subtle rounded-2xl p-4 gap-3"
+      testID="off-photo-card"
+    >
       <Text className="text-text-secondary text-sm">
         {t('foodDetail.offPhoto.title', {
           defaultValue: 'This food has no photo',

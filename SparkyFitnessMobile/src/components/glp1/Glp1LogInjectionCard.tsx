@@ -169,7 +169,7 @@ const Glp1LogInjectionCard: React.FC<Glp1LogInjectionCardProps> = ({ med }) => {
       : null;
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
       <Text className="text-base font-semibold text-text-primary">
         {t('medications.glp1.log.title', { defaultValue: 'Log injection' })}
       </Text>

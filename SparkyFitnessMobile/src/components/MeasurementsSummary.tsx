@@ -269,7 +269,7 @@ const MeasurementsSummary: React.FC<MeasurementsSummaryProps> = ({
         : row.kind;
     const iconName =
       row.kind === 'blood_pressure' ? 'blood-pressure' : 'chart-bar';
-    const tileClassName = `mb-2 bg-surface rounded-xl p-3 shadow-sm items-center gap-2 ${twoColumns ? 'w-[48%]' : 'w-full'} ${iconAbove ? 'flex-col' : 'flex-row'}`;
+    const tileClassName = `mb-2 bg-surface border border-border-subtle rounded-2xl p-3 shadow-sm items-center gap-2 ${twoColumns ? 'w-[48%]' : 'w-full'} ${iconAbove ? 'flex-col' : 'flex-row'}`;
     const tileContent = (
       <>
         {IconComponent ? (

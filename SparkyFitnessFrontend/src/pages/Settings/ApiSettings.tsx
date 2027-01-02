@@ -146,14 +146,14 @@ export const ApiSettings = () => {
           color="blue"
         />
         {newlyCreatedKey && (
-          <div className="p-3 bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 rounded-md mb-4">
-            <p className="text-sm font-bold text-yellow-800 dark:text-yellow-200 mb-1">
+          <div className="p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-xl mb-4">
+            <p className="text-sm font-bold text-amber-900 dark:text-amber-200 mb-1">
               {t(
                 'settings.apiKeyManagement.newKeyGenerated',
                 'New API Key Generated!'
               )}
             </p>
-            <p className="text-xs text-yellow-700 dark:text-yellow-300 mb-2">
+            <p className="text-xs text-amber-800 dark:text-amber-300 mb-2">
               {t(
                 'settings.apiKeyManagement.copyWarning',
                 'Copy this key now. For security, it will NOT be shown again.'
@@ -307,7 +307,7 @@ export const ApiSettings = () => {
             apiKeys.map((key) => (
               <div
                 key={key.id}
-                className={`flex items-center space-x-4 p-3 border rounded-md ${!key.enabled ? 'bg-muted/50 opacity-80' : ''}`}
+                className={`flex items-center space-x-4 p-3.5 border border-border/80 rounded-xl ${!key.enabled ? 'bg-muted/50 opacity-80' : 'bg-card'}`}
               >
                 <div className="flex-grow space-y-1">
                   <div className="flex items-center gap-2">

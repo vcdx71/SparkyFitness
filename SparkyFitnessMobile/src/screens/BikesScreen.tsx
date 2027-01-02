@@ -45,7 +45,7 @@ const BikeCard: React.FC<{
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={bike.name}
-      className={`bg-surface rounded-xl p-4 mb-3 shadow-sm ${
+      className={`bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm ${
         bike.status === 'retired' ? 'opacity-60' : ''
       }`}
     >
@@ -81,7 +81,7 @@ const BikeCard: React.FC<{
       {bike.status === 'active' && (due > 0 || soon > 0) ? (
         <View className="mt-2 flex-row">
           {due > 0 ? (
-            <Text className="text-xs font-semibold text-red-500 mr-3">
+            <Text className="text-xs font-semibold text-icon-danger mr-3">
               {t('bikes.componentsDueNow', {
                 count: due,
                 defaultValue: '{{count}} parts due now',

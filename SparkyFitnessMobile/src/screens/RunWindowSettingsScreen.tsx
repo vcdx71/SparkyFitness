@@ -161,7 +161,7 @@ const RunWindowSettingsScreen: React.FC<Props> = () => {
         </SettingsTarget>
 
         <SettingsTarget id="runWindowArea" spaced>
-          <View className="bg-surface rounded-xl p-4">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4">
             <Text className="text-text-primary text-base font-medium">
               {t('runWindowSettings.area', { defaultValue: 'My area' })}
             </Text>

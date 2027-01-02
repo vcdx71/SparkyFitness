@@ -106,7 +106,7 @@ const MachineWeightStackEditor: React.FC<Props> = ({
     formatLocalizedNumber(value, { maximumFractionDigits: 3 });
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
       <Text className="text-base font-semibold text-text-primary mb-1">
         {t('machines.stack.title', { defaultValue: 'Weight stack' })}
       </Text>

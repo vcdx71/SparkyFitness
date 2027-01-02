@@ -50,13 +50,13 @@ function ScopedSourcePanel({ mealId, scope }: SourcePanelProps) {
   if (source.isLoading) return null;
   if (source.error)
     return (
-      <Text accessibilityRole="alert" className="text-danger">
+      <Text accessibilityRole="alert" className="text-icon-danger">
         {source.error.message}
       </Text>
     );
   if (!source.data) return null;
   return (
-    <View className="gap-3 bg-surface rounded-xl p-4">
+    <View className="gap-3 bg-surface border border-border-subtle rounded-2xl p-4">
       <Text className="text-text-primary font-semibold">
         {t('recipeImport.sourceTitle', { defaultValue: 'Mealie source' })}
       </Text>
@@ -91,7 +91,7 @@ function ScopedSourcePanel({ mealId, scope }: SourcePanelProps) {
         </Text>
       )}
       {sync.error && !reviewOpen && (
-        <Text accessibilityRole="alert" className="text-danger">
+        <Text accessibilityRole="alert" className="text-icon-danger">
           {sync.error.message}
         </Text>
       )}

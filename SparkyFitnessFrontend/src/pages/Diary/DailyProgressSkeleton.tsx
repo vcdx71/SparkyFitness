@@ -12,7 +12,7 @@ export const DailyProgressSkeleton = () => (
       <CardContent className="pb-4">
         <div className="space-y-4">
           <div className="flex items-center justify-center">
-            <div className="relative w-32 h-32 rounded-full bg-gray-200 dark:bg-slate-700 flex items-center justify-center">
+            <div className="relative w-32 h-32 rounded-full bg-muted flex items-center justify-center">
               <div className="absolute inset-0 flex flex-col items-center justify-center space-y-1">
                 <Skeleton className="h-6 w-12" />
                 <Skeleton className="h-3 w-16" />
@@ -29,12 +29,12 @@ export const DailyProgressSkeleton = () => (
             ))}
           </div>
 
-          <div className="text-center p-2 rounded-lg bg-gray-100 dark:bg-slate-800 space-y-1">
+          <div className="text-center p-2.5 rounded-xl bg-muted/45 space-y-1">
             <Skeleton className="h-4 w-full mx-auto" />
             <Skeleton className="h-3 w-full mx-auto" />
           </div>
 
-          <div className="text-center p-2 rounded-lg bg-gray-100 dark:bg-slate-800">
+          <div className="text-center p-2.5 rounded-xl bg-muted/45">
             <Skeleton className="h-4 w-full mx-auto" />
             <Skeleton className="h-3 w-full mx-auto mt-1" />
           </div>

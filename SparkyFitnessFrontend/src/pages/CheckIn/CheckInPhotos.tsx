@@ -10,7 +10,8 @@ import {
   Film,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import {
   Collapsible,
   CollapsibleContent,
@@ -80,7 +81,7 @@ const PhotoSlot = ({
 
       {/* Photo preview or placeholder */}
       <div
-        className="relative w-full aspect-[3/4] rounded-lg border border-border bg-muted overflow-hidden
+        className="relative w-full aspect-[3/4] rounded-xl border border-border/70 bg-muted overflow-hidden
                    flex items-center justify-center cursor-pointer group"
         onClick={() => !disabled && fileInputRef.current?.click()}
       >
@@ -129,7 +130,7 @@ const PhotoSlot = ({
           type="button"
           variant="outline"
           size="sm"
-          className="min-w-0 flex-1"
+          className="min-w-0 flex-1 rounded-full"
           disabled={disabled}
           aria-label={uploadLabel}
           onClick={() => fileInputRef.current?.click()}
@@ -143,7 +144,7 @@ const PhotoSlot = ({
             type="button"
             variant="ghost"
             size="sm"
-            className="shrink-0 px-2 text-destructive hover:text-destructive"
+            className="shrink-0 rounded-full px-2 text-destructive hover:text-destructive"
             disabled={disabled}
             aria-label={t('checkIn.photos.remove', 'Remove photo')}
             onClick={() => onDelete(photo.id)}
@@ -211,22 +212,33 @@ export const CheckInPhotos = ({
   return (
     <Card>
       <Collapsible open={expanded} onOpenChange={setOpen}>
-        <CardHeader className={expanded ? undefined : 'py-3'}>
+        <CardHeader className={expanded ? 'pb-3' : 'py-3'}>
           {/* When collapsed, the whole header is the trigger so a single compact
               row is all that's rendered. When expanded (or photos exist) the
               chevron is hidden and the full header/subtitle show as before. */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
             <CollapsibleTrigger
               asChild
               disabled={hasPhotos}
               className="group disabled:cursor-default"
             >
               <div className="flex flex-[1_1_auto] items-center justify-between gap-2 cursor-pointer">
-                <CardTitle>
-                  {t('checkIn.photos.title', 'Progress Photos')}
-                </CardTitle>
+                <SectionHeader
+                  icon={Camera}
+                  tone="sky"
+                  eyebrow={t('checkIn.tabs.photos', 'Photos')}
+                  title={t('checkIn.photos.title', 'Progress Photos')}
+                  description={
+                    expanded
+                      ? t(
+                          'checkIn.photos.subtitle',
+                          'Upload front, back, and side photos to track your physique over time.'
+                        )
+                      : undefined
+                  }
+                />
                 {!hasPhotos && (
-                  <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                  <span className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground">
                     {t('checkIn.photos.addPhotos', 'Add progress photos')}
                     <ChevronDown className="h-4 w-4 transition-transform group-data-[state=open]:rotate-180" />
                   </span>
@@ -240,6 +252,7 @@ export const CheckInPhotos = ({
                   type="button"
                   variant="outline"
                   size="sm"
+                  className="rounded-full"
                   onClick={() => setCompareOpen(true)}
                 >
                   <Columns2 className="h-3.5 w-3.5 mr-1" />
@@ -250,6 +263,7 @@ export const CheckInPhotos = ({
                   type="button"
                   variant="outline"
                   size="sm"
+                  className="rounded-full"
                   onClick={() => setTimelapseOpen(true)}
                 >
                   <Film className="h-3.5 w-3.5 mr-1" />
@@ -258,14 +272,6 @@ export const CheckInPhotos = ({
               </div>
             )}
           </div>
-          {expanded && (
-            <p className="text-sm text-muted-foreground">
-              {t(
-                'checkIn.photos.subtitle',
-                'Upload front, back, and side photos to track your physique over time.'
-              )}
-            </p>
-          )}
         </CardHeader>
         <CollapsibleContent>
           <CardContent>

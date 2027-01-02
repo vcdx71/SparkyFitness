@@ -101,7 +101,10 @@ const FitnessTestCard: React.FC<FitnessTestCardProps> = ({
   const { t } = useTranslation();
   const progress = fitnessTestProgress(type, activeSeconds, distanceMeters);
   return (
-    <View className="bg-surface rounded-xl p-4 mb-4" testID="fitness-test-card">
+    <View
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4"
+      testID="fitness-test-card"
+    >
       <Text className="text-text-primary text-sm font-semibold">
         {fitnessTestName(t, type)}
       </Text>
@@ -147,7 +150,7 @@ export const FitnessTestFinishedCard: React.FC<
   const { t } = useTranslation();
   return (
     <View
-      className="bg-surface rounded-xl p-4 mb-4"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4"
       testID="fitness-test-finished"
     >
       <Text className="text-text-primary text-sm font-semibold">

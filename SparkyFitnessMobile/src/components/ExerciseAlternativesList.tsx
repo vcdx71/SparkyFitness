@@ -88,10 +88,11 @@ const ExerciseAlternativesList: React.FC<ExerciseAlternativesListProps> = ({
   cards = false,
 }) => {
   const { t } = useTranslation();
-  const [accentColor, textMuted] = useCSSVariable([
+  const [accentColor, onAccent, textMuted] = useCSSVariable([
     '--color-accent-primary',
+    '--color-on-accent',
     '--color-text-muted',
-  ]) as [string, string];
+  ]) as [string, string, string];
   const { getImageSource } = useExerciseImageSource();
   const [mode, setMode] = useState<ExerciseAlternativeMode>('similar');
 
@@ -137,7 +138,7 @@ const ExerciseAlternativesList: React.FC<ExerciseAlternativesListProps> = ({
         .join(' · ');
       if (cards) {
         return (
-          <View className="mx-4 mb-2 flex-row items-center gap-3 rounded-2xl bg-surface p-2.5">
+          <View className="mx-4 mb-2 flex-row items-center gap-3 rounded-2xl bg-surface border border-border-subtle p-2.5">
             <TouchableOpacity
               activeOpacity={0.7}
               disabled={disabled}
@@ -189,9 +190,9 @@ const ExerciseAlternativesList: React.FC<ExerciseAlternativesListProps> = ({
               className="h-10 min-w-[84px] items-center justify-center rounded-full bg-accent-fill px-4"
             >
               {importingId === item.id ? (
-                <ActivityIndicator size="small" color="#fff" />
+                <ActivityIndicator size="small" color={onAccent} />
               ) : (
-                <Text className="text-[15px] font-bold text-white">
+                <Text className="text-[15px] font-bold text-on-accent">
                   {t('exerciseSearch.alternatives.replace', {
                     defaultValue: 'Replace',
                   })}
@@ -247,7 +248,7 @@ const ExerciseAlternativesList: React.FC<ExerciseAlternativesListProps> = ({
             <View className="flex-row flex-wrap gap-1 mt-1">
               {item.origin === 'catalog' && (
                 <View className="rounded-full px-2 py-0.5 bg-accent-primary">
-                  <Text className="text-xs text-white">
+                  <Text className="text-xs text-on-accent">
                     {t('exerciseSearch.alternatives.newBadge', {
                       defaultValue: 'New',
                     })}
@@ -291,6 +292,7 @@ const ExerciseAlternativesList: React.FC<ExerciseAlternativesListProps> = ({
       disabled,
       getImageSource,
       importingId,
+      onAccent,
       onPreview,
       onSelect,
       t,

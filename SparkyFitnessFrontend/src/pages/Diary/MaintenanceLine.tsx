@@ -64,7 +64,7 @@ export function MaintenanceLine({ maintenance }: MaintenanceLineProps) {
 
   return (
     <div
-      className="flex items-center justify-center gap-1 text-xs text-gray-600 dark:text-slate-300"
+      className="flex items-center justify-center gap-1 text-xs text-muted-foreground"
       data-testid="maintenance-line"
     >
       <span>{line}</span>
@@ -72,7 +72,7 @@ export function MaintenanceLine({ maintenance }: MaintenanceLineProps) {
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="inline-flex items-center justify-center cursor-help text-gray-400"
+            className="inline-flex items-center justify-center cursor-help text-muted-foreground/80 hover:text-foreground transition-colors"
             aria-label={t(
               'exercise.dailyProgress.maintenanceInfoLabel',
               'About maintenance'

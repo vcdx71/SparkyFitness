@@ -145,7 +145,10 @@ const RunGoalsCard: React.FC<{
 
   if (editing) {
     return (
-      <View className="bg-surface rounded-xl p-4 mb-4" testID="run-goals-form">
+      <View
+        className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4"
+        testID="run-goals-form"
+      >
         {title}
         <Text className="text-text-secondary text-xs mt-3 mb-1">
           {t('runPrograms.goals.weeklyLabel', {
@@ -266,7 +269,10 @@ const RunGoalsCard: React.FC<{
 
   if (!goals || (target === null && raceDaysLeft === null)) {
     return (
-      <View className="bg-surface rounded-xl p-4 mb-4" testID="run-goals-empty">
+      <View
+        className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4"
+        testID="run-goals-empty"
+      >
         {title}
         <Text className="text-text-secondary text-sm mt-1">
           {t('runPrograms.goals.intro', {
@@ -447,7 +453,10 @@ const RunGoalsCard: React.FC<{
   }
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-4" testID="run-goals-card">
+    <View
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4"
+      testID="run-goals-card"
+    >
       <View className="flex-row items-center justify-between">
         {title}
         <Pressable

@@ -231,7 +231,7 @@ export const CaffeineCard = ({ date, userId }: CaffeineCardProps) => {
       return (
         <Badge
           variant="secondary"
-          className="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+          className="rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
         >
           {t('diary.caffeine.sleepImpactMinimal', 'Minimal sleep impact')}
         </Badge>
@@ -241,7 +241,7 @@ export const CaffeineCard = ({ date, userId }: CaffeineCardProps) => {
       return (
         <Badge
           variant="secondary"
-          className="bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300"
+          className="rounded-full bg-sky-500/12 text-sky-700 dark:text-sky-300"
         >
           {t('diary.caffeine.sleepImpactLow', 'Low sleep impact')}
         </Badge>
@@ -251,14 +251,17 @@ export const CaffeineCard = ({ date, userId }: CaffeineCardProps) => {
       return (
         <Badge
           variant="secondary"
-          className="bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+          className="rounded-full bg-amber-500/12 text-amber-700 dark:text-amber-300"
         >
           {t('diary.caffeine.sleepImpactModerate', 'Moderate sleep impact')}
         </Badge>
       );
     }
     return (
-      <Badge variant="destructive" className="flex items-center gap-1">
+      <Badge
+        variant="destructive"
+        className="rounded-full flex items-center gap-1"
+      >
         <AlertTriangle className="w-3 h-3" />
         {t('diary.caffeine.sleepImpactHigh', 'High sleep impact')}
       </Badge>
@@ -288,11 +291,11 @@ export const CaffeineCard = ({ date, userId }: CaffeineCardProps) => {
         {/* Main Stats Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {/* Active Now */}
-          <div className="flex flex-col p-3 rounded-lg bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-900/40">
+          <div className="flex flex-col p-3 rounded-xl bg-amber-500/[0.08] border border-amber-500/20">
             <span className="text-xs text-muted-foreground">
               {t('diary.caffeine.activeNow', 'Active Now')}
             </span>
-            <div className="flex items-baseline gap-1 mt-1">
+            <div className="flex items-baseline gap-1 mt-1 tabular-nums">
               <span className="text-2xl font-bold text-amber-700 dark:text-amber-300">
                 {Math.round(currentActiveMg)}
               </span>
@@ -306,7 +309,7 @@ export const CaffeineCard = ({ date, userId }: CaffeineCardProps) => {
           </div>
 
           {/* At Bedtime */}
-          <div className="flex flex-col p-3 rounded-lg bg-muted/40 border">
+          <div className="flex flex-col p-3 rounded-xl bg-muted/35 border border-border/60">
             <div className="flex items-center justify-between">
               <span className="text-xs text-muted-foreground flex items-center gap-1">
                 <Moon className="w-3 h-3 text-indigo-500" />
@@ -317,8 +320,8 @@ export const CaffeineCard = ({ date, userId }: CaffeineCardProps) => {
                 )}
               </span>
             </div>
-            <div className="flex items-baseline gap-1 mt-1">
-              <span className="text-2xl font-bold">
+            <div className="flex items-baseline gap-1 mt-1 tabular-nums">
+              <span className="text-2xl font-bold text-foreground">
                 {Math.round(at_bedtime_mg)}
               </span>
               <span className="text-xs text-muted-foreground">mg</span>
@@ -327,12 +330,12 @@ export const CaffeineCard = ({ date, userId }: CaffeineCardProps) => {
           </div>
 
           {/* Bedtime Cutoff */}
-          <div className="flex flex-col p-3 rounded-lg bg-muted/40 border col-span-2 sm:col-span-1">
+          <div className="flex flex-col p-3 rounded-xl bg-muted/35 border border-border/60 col-span-2 sm:col-span-1">
             <span className="text-xs text-muted-foreground flex items-center gap-1">
               <Clock className="w-3 h-3 text-emerald-500" />
               {t('diary.caffeine.bedtimeCutoff', 'Last Coffee By')}
             </span>
-            <div className="mt-1">
+            <div className="mt-1 tabular-nums">
               {cutoff_state === 'by' && latest_safe_dose_time ? (
                 <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
                   {latest_safe_dose_time}
@@ -342,7 +345,7 @@ export const CaffeineCard = ({ date, userId }: CaffeineCardProps) => {
                   {t('diary.caffeine.cutoffPassed', 'Too late for another')}
                 </span>
               ) : cutoff_state === 'over' ? (
-                <span className="text-sm font-medium text-red-600 dark:text-red-400">
+                <span className="text-sm font-medium text-destructive">
                   {t('diary.caffeine.cutoffOver', 'Already over for tonight')}
                 </span>
               ) : (
@@ -455,7 +458,7 @@ export const CaffeineCard = ({ date, userId }: CaffeineCardProps) => {
               })}
             </span>
             <span className="flex items-center gap-1">
-              <span className="h-3 w-0 border-l-2 border-slate-600 dark:border-slate-400" />
+              <span className="h-3 w-0 border-l-2 border-foreground/60" />
               {t('diary.caffeine.legendNow', 'Now')}
             </span>
             {cutoffInWindow && cutoffMs !== null && (

@@ -970,7 +970,7 @@ const MealManagement: React.FC = () => {
               className="flex-1 min-w-[200px]"
             />
             <div className="flex items-center gap-2">
-              <Filter className="h-4 w-4 text-gray-500" />
+              <Filter className="h-4 w-4 text-muted-foreground" />
               <Select
                 value={filter}
                 onValueChange={(value: MealFilter) => {

@@ -2,6 +2,7 @@ import React, { useMemo, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text } from 'react-native';
 import { CartesianChart } from 'victory-native';
+import { useCSSVariable } from 'uniwind';
 import { formatLocalizedNumber } from '../localization/i18n';
 import {
   useChartFont,
@@ -71,8 +72,11 @@ const HeartRateLineChart: React.FC<HeartRateLineChartProps> = ({
 }) => {
   const { t } = useTranslation();
   const font = useChartFont(CHART_LABEL_FONT_SIZE);
-  const textMuted = '#9ca3af';
-  const heartRateColor = '#f43f5e';
+  const [textMuted, heartRateColor, borderSubtle] = useCSSVariable([
+    '--color-text-muted',
+    '--color-heart-rate',
+    '--color-border-subtle',
+  ]) as [string, string, string];
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [touchLayout, setTouchLayout] = useState<ChartTouchLayout>(
     EMPTY_CHART_TOUCH_LAYOUT
@@ -135,7 +139,7 @@ const HeartRateLineChart: React.FC<HeartRateLineChartProps> = ({
   }, []);
 
   return (
-    <View className="bg-surface rounded-xl p-4 my-2 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm">
       <ChartTitleRow
         title={t('charts.heartRate.title', {
           defaultValue: 'Resting Heart Rate',
@@ -203,6 +207,7 @@ const HeartRateLineChart: React.FC<HeartRateLineChartProps> = ({
               font,
               tickCount: X_TICK_COUNT[range],
               labelColor: textMuted,
+              lineColor: borderSubtle,
               formatXLabel,
             }}
             yAxis={[
@@ -210,6 +215,7 @@ const HeartRateLineChart: React.FC<HeartRateLineChartProps> = ({
                 font,
                 tickCount: yAxisScale?.tickValues.length ?? 5,
                 labelColor: textMuted,
+                lineColor: borderSubtle,
                 tickValues: yAxisScale?.tickValues,
               },
             ]}

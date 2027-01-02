@@ -59,9 +59,9 @@ export default function RecipeScaler({
         ) : null}
       </View>
 
-      <View className="flex-row items-center justify-between rounded-xl bg-raised p-2">
+      <View className="flex-row items-center justify-between rounded-2xl border border-border-subtle bg-raised p-2">
         <TouchableOpacity
-          className="h-11 w-11 items-center justify-center rounded-lg bg-surface"
+          className="h-11 w-11 items-center justify-center rounded-xl border border-border-subtle bg-surface"
           disabled={atMin}
           onPress={() => setServings((n) => stepRecipeServings(n, -1))}
           accessibilityRole="button"
@@ -89,7 +89,7 @@ export default function RecipeScaler({
           })}
         </Text>
         <TouchableOpacity
-          className="h-11 w-11 items-center justify-center rounded-lg bg-surface"
+          className="h-11 w-11 items-center justify-center rounded-xl border border-border-subtle bg-surface"
           disabled={atMax}
           onPress={() => setServings((n) => stepRecipeServings(n, 1))}
           accessibilityRole="button"

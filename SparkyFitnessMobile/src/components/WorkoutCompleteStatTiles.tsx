@@ -56,7 +56,7 @@ function StatTile({
   const { fontScale } = useWindowDimensions();
   return (
     <View
-      className="grow shrink bg-surface rounded-xl shadow-sm px-3.5 py-3"
+      className="grow shrink bg-surface border border-border-subtle rounded-2xl shadow-sm px-3.5 py-3"
       style={{ flexBasis: 120 * fontScale }}
     >
       <View className="flex-row items-center gap-1">
@@ -281,7 +281,7 @@ export default function WorkoutCompleteStatTiles({
       )}
 
       {averageRpe != null && rpeTone != null && (
-        <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1 bg-surface rounded-xl shadow-sm px-3.5 py-3 mt-2">
+        <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1 bg-surface border border-border-subtle rounded-2xl shadow-sm px-3.5 py-3 mt-2">
           <Text
             className="text-xs font-semibold uppercase text-text-muted"
             style={{ letterSpacing: 0.6 }}

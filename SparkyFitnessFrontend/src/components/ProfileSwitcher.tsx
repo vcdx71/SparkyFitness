@@ -52,14 +52,14 @@ const ProfileSwitcher = () => {
       onValueChange={handleValueChange}
       disabled={isSwitching}
     >
-      <SelectTrigger className="w-auto h-9 p-2 border-none bg-transparent hover:bg-accent">
+      <SelectTrigger className="w-auto h-9 p-2 rounded-xl border-none bg-transparent hover:bg-accent">
         {isSwitching ? (
           <Loader2 className="h-4 w-4 animate-spin" />
         ) : (
           <Users className="h-4 w-4" />
         )}
         {isActingOnBehalf && (
-          <div className="w-2 h-2 bg-blue-500 rounded-full ml-1" />
+          <div className="w-2 h-2 bg-primary rounded-full ml-1" />
         )}
       </SelectTrigger>
       <SelectContent>
@@ -77,7 +77,7 @@ const ProfileSwitcher = () => {
             <div className="flex items-center gap-2">
               <User className="h-4 w-4" />
               <span>{accessibleUser.full_name || accessibleUser.email}</span>
-              <span className="text-xs text-gray-500">
+              <span className="text-xs text-muted-foreground">
                 {t('profileSwitcher.family', '(Family)')}
               </span>
             </div>

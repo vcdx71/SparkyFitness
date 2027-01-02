@@ -1593,13 +1593,13 @@ const CalculationSettings = () => {
                 <Flame className="w-4 h-4 text-orange-600 dark:text-orange-400" />
               </div>
               <div>
-                <p className="font-medium text-gray-900 dark:text-gray-100">
+                <p className="font-medium text-foreground">
                   {t(
                     'settings.calculationExplanation.burnedTitle',
                     'Burned Calories'
                   )}
                 </p>
-                <p className="text-gray-600 dark:text-gray-400">
+                <p className="text-muted-foreground">
                   {adaptiveEarnBackSuppressed
                     ? t(
                         'settings.calculationExplanation.burnedAdaptive',
@@ -1628,10 +1628,10 @@ const CalculationSettings = () => {
                 <UtensilsCrossed className="w-4 h-4 text-green-600 dark:text-green-400" />
               </div>
               <div>
-                <p className="font-medium text-gray-900 dark:text-gray-100">
+                <p className="font-medium text-foreground">
                   {t('settings.calculationExplanation.netTitle', 'Net Energy')}
                 </p>
-                <p className="text-gray-600 dark:text-gray-400">
+                <p className="text-muted-foreground">
                   {adaptiveEarnBackSuppressed &&
                   calorieGoalAdjustmentMode === 'percentage'
                     ? t(
@@ -1656,13 +1656,13 @@ const CalculationSettings = () => {
                 <Target className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               </div>
               <div>
-                <p className="font-medium text-gray-900 dark:text-gray-100">
+                <p className="font-medium text-foreground">
                   {t(
                     'settings.calculationExplanation.remainingTitle',
                     'Remaining Calories'
                   )}
                 </p>
-                <p className="text-gray-600 dark:text-gray-400">
+                <p className="text-muted-foreground">
                   {activitySeparated
                     ? t(
                         'settings.calculationExplanation.remainingActivitySeparated',

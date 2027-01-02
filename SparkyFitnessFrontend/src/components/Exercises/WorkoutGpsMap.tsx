@@ -41,8 +41,8 @@ export const WorkoutGpsMap: React.FC<WorkoutGpsMapProps> = ({
   const { t } = useTranslation();
   if (isLoading) {
     return (
-      <div className="w-full h-80 bg-slate-900/40 border border-slate-800 rounded-xl p-4 animate-pulse flex items-center justify-center">
-        <span className="text-slate-400 text-sm">
+      <div className="w-full h-80 rounded-2xl border border-border/80 bg-card p-4 animate-pulse flex items-center justify-center">
+        <span className="text-muted-foreground text-sm">
           {t(
             'exercises.workoutGpsMap.loadingWorkoutGPSRoute',
             'Loading workout GPS route...'
@@ -97,20 +97,20 @@ export const WorkoutGpsMap: React.FC<WorkoutGpsMapProps> = ({
     altitudes.length > 0 ? Math.round(Math.max(...altitudes)) : null;
 
   return (
-    <div className="w-full bg-slate-900/90 border border-slate-800 rounded-xl p-4 shadow-xl backdrop-blur-md">
-      <div className="flex items-center justify-between mb-3">
+    <div className="sf-card w-full rounded-2xl border border-border/80 bg-card text-card-foreground p-4 sm:p-5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
-          <Navigation className="h-5 w-5 text-teal-400" />
-          <h3 className="text-base font-bold text-slate-100">
+          <Navigation className="h-5 w-5 text-teal-600 dark:text-teal-400" />
+          <h3 className="text-base font-bold text-foreground">
             {t(
               'exercises.workoutGpsMap.workoutGPSRouteMap',
               'Workout GPS Route Map'
             )}
           </h3>
         </div>
-        <div className="flex items-center gap-3 text-xs text-slate-400 font-mono">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground font-mono">
           {!!avgHr && (
-            <span className="text-rose-400">
+            <span className="text-rose-600 dark:text-rose-400">
               <Heart className="inline h-3.5 w-3.5 mr-1" />
               {t(
                 'exercises.workoutGpsMap.avgBpm2',
@@ -127,7 +127,7 @@ export const WorkoutGpsMap: React.FC<WorkoutGpsMapProps> = ({
             </span>
           )}
           {avgResp && (
-            <span className="text-teal-400">
+            <span className="text-teal-600 dark:text-teal-400">
               <Wind className="inline h-3.5 w-3.5 mr-1" />
               {t('exercises.workoutGpsMap.brpm', '{{avgResp}} brpm', {
                 avgResp,
@@ -135,7 +135,7 @@ export const WorkoutGpsMap: React.FC<WorkoutGpsMapProps> = ({
             </span>
           )}
           {minAlt != null && maxAlt != null && (
-            <span className="text-cyan-400">
+            <span className="text-cyan-600 dark:text-cyan-400">
               <Mountain className="inline h-3.5 w-3.5 mr-1" />
               {minAlt}m - {maxAlt}m
             </span>
@@ -143,7 +143,7 @@ export const WorkoutGpsMap: React.FC<WorkoutGpsMapProps> = ({
         </div>
       </div>
 
-      <div className="w-full h-80 rounded-lg overflow-hidden border border-slate-800 z-0">
+      <div className="w-full h-80 rounded-xl overflow-hidden border border-border/80 z-0">
         <MapContainer
           center={startPos}
           zoom={14}

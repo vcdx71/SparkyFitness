@@ -213,7 +213,7 @@ const OralCareScreen: React.FC<Props> = ({ route, navigation }) => {
           {t('oralCare.title', { defaultValue: 'Oral care' })}
         </Text>
 
-        <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
           <View className="flex-row justify-between">
             <View>
               <Text className="text-xs text-text-muted">
@@ -293,7 +293,7 @@ const OralCareScreen: React.FC<Props> = ({ route, navigation }) => {
         <Text className="text-xs font-semibold uppercase text-text-secondary mb-2">
           {t('oralCare.sessions', { defaultValue: 'Sessions' })}
         </Text>
-        <View className="bg-surface rounded-xl mb-4 overflow-hidden">
+        <View className="bg-surface border border-border-subtle rounded-2xl mb-4 overflow-hidden">
           {day.sessions.length === 0 ? (
             <Text className="text-sm text-text-muted p-4">
               {t('oralCare.empty', {

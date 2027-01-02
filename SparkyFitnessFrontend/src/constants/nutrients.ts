@@ -70,7 +70,7 @@ export const CENTRAL_NUTRIENT_CONFIG: Record<string, NutrientMetadata> = {
     label: 'nutrition.calories',
     defaultLabel: 'Calories',
     unit: 'kcal',
-    color: 'text-gray-900 dark:text-gray-100',
+    color: 'text-foreground',
     chartColor: '#22c55e', // green-500
     decimals: 0,
     group: 'macros',
@@ -230,7 +230,7 @@ export const CENTRAL_NUTRIENT_CONFIG: Record<string, NutrientMetadata> = {
     label: 'nutrition.iron',
     defaultLabel: 'Iron',
     unit: 'mg',
-    color: 'text-gray-500',
+    color: 'text-muted-foreground',
     chartColor: '#6b7280', // gray-500
     decimals: 1,
     group: 'minerals',

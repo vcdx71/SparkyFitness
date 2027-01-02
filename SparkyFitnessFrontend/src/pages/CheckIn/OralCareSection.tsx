@@ -30,13 +30,8 @@ import {
   type OralCareSettings,
   type OralCareType,
 } from '@workspace/shared';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -104,7 +99,7 @@ const TYPE_STYLE: Record<OralCareType, { icon: LucideIcon; chip: string }> = {
   },
   other: {
     icon: CircleEllipsis,
-    chip: 'bg-slate-500/10 text-slate-600 dark:text-slate-400',
+    chip: 'bg-muted text-muted-foreground',
   },
 };
 
@@ -291,14 +286,14 @@ export const OralCareSection = ({ selectedDate }: OralCareSectionProps) => {
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader className="flex flex-row items-start justify-between gap-4 pb-3">
-          <div>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Tooth className="w-5 h-5 text-sky-500" />
-              {t('oralCare.title', 'Oral care')}
-            </CardTitle>
-            <CardDescription>
-              {settings
+        <CardHeader className="pb-3">
+          <SectionHeader
+            icon={Tooth}
+            tone="sky"
+            eyebrow={t('checkIn.tabs.oralCare', 'Oral care')}
+            title={t('oralCare.title', 'Oral care')}
+            description={
+              settings
                 ? t(
                     'oralCare.goal.description',
                     'Goal: brush {{count}} times a day for {{time}} each',
@@ -307,50 +302,53 @@ export const OralCareSection = ({ selectedDate }: OralCareSectionProps) => {
                       time: formatClock(settings.target_seconds),
                     }
                   )
-                : t('oralCare.loading', 'Loading oral care...')}
-            </CardDescription>
-          </div>
-          {!isActingOnBehalf && settings && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="gap-2"
-              onClick={() => setGoalDraft(settings)}
-            >
-              <Settings2 className="w-4 h-4" />
-              {t('oralCare.goal.edit', 'Goal')}
-            </Button>
-          )}
+                : t('oralCare.loading', 'Loading oral care...')
+            }
+            action={
+              !isActingOnBehalf &&
+              settings && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 rounded-full"
+                  onClick={() => setGoalDraft(settings)}
+                >
+                  <Settings2 className="w-4 h-4" />
+                  {t('oralCare.goal.edit', 'Goal')}
+                </Button>
+              )
+            }
+          />
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-lg border p-3">
+            <div className="rounded-xl border border-border/70 bg-muted/25 p-3">
               <StatLabel
                 icon={Tooth}
                 chip="bg-sky-500/10 text-sky-600 dark:text-sky-400"
               >
                 {t('oralCare.stats.brushed', 'Brushed')}
               </StatLabel>
-              <div className="text-2xl font-semibold mt-2">
+              <div className="text-2xl font-semibold tabular-nums mt-2">
                 {t('oralCare.stats.ofTarget', '{{count}} of {{target}}', {
                   count: brushingCount,
                   target: settings?.daily_target ?? 2,
                 })}
               </div>
               {summary?.goal_met && (
-                <Badge variant="secondary" className="mt-1">
+                <Badge variant="secondary" className="mt-1 rounded-full">
                   {t('oralCare.stats.goalMet', 'Goal met')}
                 </Badge>
               )}
             </div>
-            <div className="rounded-lg border p-3">
+            <div className="rounded-xl border border-border/70 bg-muted/25 p-3">
               <StatLabel
                 icon={Clock3}
                 chip="bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
               >
                 {t('oralCare.stats.time', 'Time brushing')}
               </StatLabel>
-              <div className="text-2xl font-semibold mt-2">
+              <div className="text-2xl font-semibold tabular-nums mt-2">
                 {formatClock(summary?.brushing_seconds ?? 0)}
               </div>
               {settings && brushingCount > 0 && (
@@ -362,14 +360,14 @@ export const OralCareSection = ({ selectedDate }: OralCareSectionProps) => {
                 </div>
               )}
             </div>
-            <div className="rounded-lg border p-3">
+            <div className="rounded-xl border border-border/70 bg-muted/25 p-3">
               <StatLabel
                 icon={Flame}
                 chip="bg-orange-500/10 text-orange-600 dark:text-orange-400"
               >
                 {t('oralCare.stats.streak', 'Streak')}
               </StatLabel>
-              <div className="text-2xl font-semibold mt-2">
+              <div className="text-2xl font-semibold tabular-nums mt-2">
                 {t('oralCare.stats.days', '{{count}} days', {
                   count: summary?.streak ?? 0,
                 })}
@@ -382,7 +380,7 @@ export const OralCareSection = ({ selectedDate }: OralCareSectionProps) => {
                 </div>
               )}
             </div>
-            <div className="rounded-lg border p-3">
+            <div className="rounded-xl border border-border/70 bg-muted/25 p-3">
               <StatLabel
                 icon={ListChecks}
                 chip="bg-violet-500/10 text-violet-600 dark:text-violet-400"
@@ -390,9 +388,11 @@ export const OralCareSection = ({ selectedDate }: OralCareSectionProps) => {
                 {t('oralCare.stats.other', 'Other care')}
               </StatLabel>
               {otherCounts.length === 0 ? (
-                <div className="text-2xl font-semibold mt-2">0</div>
+                <div className="text-2xl font-semibold tabular-nums mt-2">
+                  0
+                </div>
               ) : (
-                <div className="text-sm space-y-0.5 mt-2">
+                <div className="text-sm space-y-0.5 mt-2 tabular-nums">
                   {otherCounts.map(({ type, count }) => (
                     <div key={type}>
                       {typeLabel(type)}: {count}
@@ -407,7 +407,7 @@ export const OralCareSection = ({ selectedDate }: OralCareSectionProps) => {
             <Button
               size="sm"
               variant="secondary"
-              className="gap-1"
+              className="gap-1.5 rounded-full"
               onClick={() => setTimerOpen(true)}
             >
               <Timer className="w-4 h-4" />
@@ -418,7 +418,7 @@ export const OralCareSection = ({ selectedDate }: OralCareSectionProps) => {
                 key={type}
                 size="sm"
                 variant={type === 'brushing' ? 'default' : 'outline'}
-                className="gap-1"
+                className="gap-1.5 rounded-full"
                 onClick={() => openCreate(type)}
               >
                 {(() => {
@@ -434,15 +434,16 @@ export const OralCareSection = ({ selectedDate }: OralCareSectionProps) => {
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg">
-            {t('oralCare.history.title', 'Sessions')}
-          </CardTitle>
-          <CardDescription>
-            {t(
+          <SectionHeader
+            icon={CalendarCheck}
+            tone="primary"
+            eyebrow={t('pageHeader.sections.recentLogs', 'Recent logs')}
+            title={t('oralCare.history.title', 'Sessions')}
+            description={t(
               'oralCare.history.subtitle',
               'Logged here or synced from Apple Health'
             )}
-          </CardDescription>
+          />
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -457,7 +458,12 @@ export const OralCareSection = ({ selectedDate }: OralCareSectionProps) => {
                   'Failed to load oral care for this day.'
                 )}
               </p>
-              <Button variant="outline" size="sm" onClick={() => refetch()}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-full"
+                onClick={() => refetch()}
+              >
                 {t('common.retry', 'Retry')}
               </Button>
             </div>

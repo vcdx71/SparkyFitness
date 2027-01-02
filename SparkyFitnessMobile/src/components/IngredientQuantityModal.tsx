@@ -430,7 +430,7 @@ export default function IngredientQuantityModal({
                       defaultValue: 'Apply',
                     })}
                   >
-                    <Text className="text-white text-base font-semibold">
+                    <Text className="text-on-accent text-base font-semibold">
                       {t('common.apply', { defaultValue: 'Apply' })}
                     </Text>
                   </Button>
@@ -446,7 +446,7 @@ export default function IngredientQuantityModal({
                         defaultValue: 'Remove from Meal',
                       })}
                     >
-                      <Text className="text-danger text-sm font-semibold">
+                      <Text className="text-icon-danger text-sm font-semibold">
                         {t('mealDetail.removeIngredient', {
                           defaultValue: 'Remove from Meal',
                         })}

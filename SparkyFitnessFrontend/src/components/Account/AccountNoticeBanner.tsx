@@ -41,7 +41,7 @@ export function AccountNoticeBanner({
         <div
           key={reset.id}
           role="alert"
-          className="flex flex-col gap-2 rounded-md border border-destructive bg-destructive/10 p-3 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-2 rounded-2xl border border-destructive/40 bg-destructive/10 p-3.5 sm:flex-row sm:items-center sm:justify-between"
         >
           <p className="flex items-center gap-2 text-sm">
             <ShieldAlert className="h-4 w-4 shrink-0 text-destructive" />
@@ -65,7 +65,7 @@ export function AccountNoticeBanner({
         </div>
       ))}
       {waiting > 0 && (
-        <div className="flex items-center justify-between gap-2 rounded-md border bg-muted/40 p-3 text-sm">
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-border/80 bg-card/80 p-3.5 text-sm shadow-xs">
           <span>
             {t('account.banner.requests', {
               count: waiting,

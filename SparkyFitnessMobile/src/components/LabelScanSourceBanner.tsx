@@ -51,7 +51,7 @@ const LabelScanSourceBanner: React.FC<LabelScanSourceBannerProps> = ({
           });
 
   return (
-    <View className="bg-surface rounded-xl p-3 mb-4 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-3 mb-4 shadow-sm">
       <Text testID="label-scan-source" className="text-text-primary text-sm">
         {readBy}
       </Text>

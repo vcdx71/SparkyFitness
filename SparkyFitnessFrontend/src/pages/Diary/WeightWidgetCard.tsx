@@ -155,8 +155,8 @@ const WeightWidgetCard = () => {
   return (
     <Card className="h-full">
       <CardHeader className="pb-2">
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Scale className="h-4 w-4" />
+        <CardTitle className="flex items-center gap-2 text-base text-foreground">
+          <Scale className="h-4 w-4 text-primary" />
           {t('diary.weight.title', 'Weight')}
         </CardTitle>
       </CardHeader>
@@ -177,7 +177,10 @@ const WeightWidgetCard = () => {
         ) : (
           <div className="space-y-3">
             <div>
-              <div className="text-3xl font-semibold" data-testid="weight-now">
+              <div
+                className="text-3xl font-bold tracking-tight tabular-nums text-foreground"
+                data-testid="weight-now"
+              >
                 {showWeight(latestKg)}
               </div>
               <div className="text-xs text-muted-foreground">
@@ -302,24 +305,37 @@ const WeightWidgetCard = () => {
                 </ResponsiveContainer>
               </div>
             )}
-            <dl className="grid grid-cols-3 gap-2 text-sm">
-              <div>
-                <dt className="text-xs text-muted-foreground">
+            <dl className="grid grid-cols-3 gap-2 text-sm tabular-nums">
+              <div className="rounded-xl border border-border/60 bg-muted/25 p-2.5">
+                <dt className="text-[11px] font-medium text-muted-foreground">
                   {t('diary.weight.change7', '7 days')}
                 </dt>
-                <dd data-testid="weight-change-7">{delta(7)}</dd>
+                <dd
+                  className="mt-0.5 font-semibold text-foreground"
+                  data-testid="weight-change-7"
+                >
+                  {delta(7)}
+                </dd>
               </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">
+              <div className="rounded-xl border border-border/60 bg-muted/25 p-2.5">
+                <dt className="text-[11px] font-medium text-muted-foreground">
                   {t('diary.weight.change30', '30 days')}
                 </dt>
-                <dd data-testid="weight-change-30">{delta(30)}</dd>
+                <dd
+                  className="mt-0.5 font-semibold text-foreground"
+                  data-testid="weight-change-30"
+                >
+                  {delta(30)}
+                </dd>
               </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">
+              <div className="rounded-xl border border-border/60 bg-muted/25 p-2.5">
+                <dt className="text-[11px] font-medium text-muted-foreground">
                   {t('diary.weight.goal', 'Goal')}
                 </dt>
-                <dd data-testid="weight-goal">
+                <dd
+                  className="mt-0.5 font-semibold text-foreground"
+                  data-testid="weight-goal"
+                >
                   {target ? showWeight(target) : '—'}
                 </dd>
               </div>

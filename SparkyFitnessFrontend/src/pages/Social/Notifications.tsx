@@ -15,7 +15,7 @@ export const Notifications = () => {
   const items = notifications.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <Card>
-      <CardContent className="divide-y p-0">
+      <CardContent className="divide-y divide-border/60 p-0">
         {notifications.isPending && (
           <p className="p-6 text-center text-sm text-muted-foreground">
             {t('common.loading', 'Loading...')}

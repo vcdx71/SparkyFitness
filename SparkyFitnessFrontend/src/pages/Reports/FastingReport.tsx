@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import {
   BarChart,
   Bar,
@@ -35,7 +36,16 @@ import {
 import ZoomableChart from '@/components/ZoomableChart';
 import { YearBoundaryLines } from '@/components/YearBoundaryLines';
 import { dateAxisPoints } from '@/utils/yearBoundaryLines';
-import { List, Clock, Hourglass, Award } from 'lucide-react';
+import {
+  List,
+  Clock,
+  Hourglass,
+  Award,
+  BarChart3,
+  PieChart as PieChartIcon,
+  CalendarDays,
+  TrendingUp,
+} from 'lucide-react';
 import { calculateSmartYAxisDomain, getChartConfig } from '@/utils/chartUtils';
 import { FastingLog } from '@/types/fasting';
 import { useIsMounted } from '@/hooks/useIsMounted';
@@ -198,7 +208,7 @@ export const FastingReport = ({ fastingData }: FastingReportProps) => {
               {t('reports.fasting.totalFasts', 'Total Fasts')}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-bold text-white">
+          <CardContent className="text-3xl font-bold tabular-nums text-white">
             {summary.totalFasts}
           </CardContent>
         </Card>
@@ -209,7 +219,7 @@ export const FastingReport = ({ fastingData }: FastingReportProps) => {
               {t('reports.fasting.totalHours', 'Total Hours')}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-bold text-white">
+          <CardContent className="text-3xl font-bold tabular-nums text-white">
             {summary.totalHours}
           </CardContent>
         </Card>
@@ -220,7 +230,7 @@ export const FastingReport = ({ fastingData }: FastingReportProps) => {
               {t('reports.fasting.avgDuration', 'Avg Duration (hrs)')}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-bold text-white">
+          <CardContent className="text-3xl font-bold tabular-nums text-white">
             {summary.avgDuration}
           </CardContent>
         </Card>
@@ -231,7 +241,7 @@ export const FastingReport = ({ fastingData }: FastingReportProps) => {
               {t('reports.fasting.longestFast', 'Longest Fast (hrs)')}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-3xl font-bold text-white">
+          <CardContent className="text-3xl font-bold tabular-nums text-white">
             {summary.longestFast}
           </CardContent>
         </Card>
@@ -239,12 +249,13 @@ export const FastingReport = ({ fastingData }: FastingReportProps) => {
 
       {/* Daily Fasting Duration Bar Chart */}
       <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between w-full">
-            <CardTitle>
-              {t('reports.fasting.dailyDuration', 'Daily Fasting Duration')}
-            </CardTitle>
-          </div>
+        <CardHeader className="pb-3">
+          <SectionHeader
+            icon={BarChart3}
+            tone="violet"
+            eyebrow={t('pageHeader.eyebrows.reports', 'Reports')}
+            title={t('reports.fasting.dailyDuration', 'Daily Fasting Duration')}
+          />
         </CardHeader>
         <CardContent>
           <ZoomableChart
@@ -270,12 +281,20 @@ export const FastingReport = ({ fastingData }: FastingReportProps) => {
                         />
                         <XAxis
                           dataKey="date"
+                          tick={{
+                            fill: 'hsl(var(--muted-foreground))',
+                            fontSize: 11,
+                          }}
                           tickFormatter={(date) =>
                             formatDateInUserTimezone(date, 'MMM dd')
                           }
                         />
                         <YAxis
                           domain={dailyDomain}
+                          tick={{
+                            fill: 'hsl(var(--muted-foreground))',
+                            fontSize: 11,
+                          }}
                           label={{
                             value: t('reports.fasting.hours', 'Hours'),
                             angle: -90,
@@ -292,6 +311,12 @@ export const FastingReport = ({ fastingData }: FastingReportProps) => {
                           }}
                         />
                         <Tooltip
+                          contentStyle={{
+                            backgroundColor: 'hsl(var(--popover))',
+                            borderColor: 'hsl(var(--border))',
+                            borderRadius: '0.75rem',
+                            color: 'hsl(var(--popover-foreground))',
+                          }}
                           formatter={formatHoursToReadable}
                           labelFormatter={(date) =>
                             formatDateInUserTimezone(
@@ -323,10 +348,13 @@ export const FastingReport = ({ fastingData }: FastingReportProps) => {
 
       {/* Fasting Zones Distribution Pie Chart */}
       <Card>
-        <CardHeader>
-          <CardTitle>
-            {t('reports.fasting.zoneDistribution', 'Fasting Zones')}
-          </CardTitle>
+        <CardHeader className="pb-3">
+          <SectionHeader
+            icon={PieChartIcon}
+            tone="sky"
+            eyebrow={t('pageHeader.eyebrows.reports', 'Reports')}
+            title={t('reports.fasting.zoneDistribution', 'Fasting Zones')}
+          />
         </CardHeader>
         <CardContent>
           {isMounted ? (
@@ -338,7 +366,14 @@ export const FastingReport = ({ fastingData }: FastingReportProps) => {
               debounce={100}
             >
               <PieChart>
-                <Tooltip />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'hsl(var(--popover))',
+                    borderColor: 'hsl(var(--border))',
+                    borderRadius: '0.75rem',
+                    color: 'hsl(var(--popover-foreground))',
+                  }}
+                />
                 <Legend verticalAlign="bottom" height={36} />
                 <Pie
                   data={zoneData}
@@ -371,13 +406,16 @@ export const FastingReport = ({ fastingData }: FastingReportProps) => {
 
       {/* Fasting History Table (Replaces Consistency List) */}
       <Card>
-        <CardHeader>
-          <CardTitle>
-            {t('reports.fasting.history', 'Fasting History')}
-          </CardTitle>
+        <CardHeader className="pb-3">
+          <SectionHeader
+            icon={List}
+            tone="primary"
+            eyebrow={t('pageHeader.sections.recentLogs', 'Recent logs')}
+            title={t('reports.fasting.history', 'Fasting History')}
+          />
         </CardHeader>
         <CardContent>
-          <div className="rounded-md border max-h-[400px] overflow-auto">
+          <div className="rounded-xl border border-border/70 max-h-[400px] overflow-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -421,7 +459,9 @@ export const FastingReport = ({ fastingData }: FastingReportProps) => {
                       <TableRow key={f.id}>
                         <TableCell>{startStr}</TableCell>
                         <TableCell>{endStr}</TableCell>
-                        <TableCell>{duration}</TableCell>
+                        <TableCell className="tabular-nums">
+                          {duration}
+                        </TableCell>
                         <TableCell>
                           {f.fasting_type ||
                             t('reports.fasting.custom', 'Custom')}
@@ -437,13 +477,16 @@ export const FastingReport = ({ fastingData }: FastingReportProps) => {
 
       {/* Consistency Heatmap (GitHub Style) */}
       <Card>
-        <CardHeader>
-          <CardTitle>
-            {t(
+        <CardHeader className="pb-3">
+          <SectionHeader
+            icon={CalendarDays}
+            tone="emerald"
+            eyebrow={t('pageHeader.eyebrows.reports', 'Reports')}
+            title={t(
               'reports.fasting.consistencyGrid',
               'Fasting Heatmap (Last 90 Days)'
             )}
-          </CardTitle>
+          />
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-[3px] max-w-full">
@@ -485,12 +528,13 @@ export const FastingReport = ({ fastingData }: FastingReportProps) => {
 
       {/* Fasting Trends Line Chart */}
       <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between w-full">
-            <CardTitle>
-              {t('reports.fasting.trends', 'Fasting Trends')}
-            </CardTitle>
-          </div>
+        <CardHeader className="pb-3">
+          <SectionHeader
+            icon={TrendingUp}
+            tone="sky"
+            eyebrow={t('pageHeader.eyebrows.reports', 'Reports')}
+            title={t('reports.fasting.trends', 'Fasting Trends')}
+          />
         </CardHeader>
         <CardContent>
           <ZoomableChart title={t('reports.fasting.trends', 'Fasting Trends')}>
@@ -512,15 +556,26 @@ export const FastingReport = ({ fastingData }: FastingReportProps) => {
                           )}
                           mode="point"
                         />
-                        <CartesianGrid strokeDasharray="3 3" />
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          stroke="hsl(var(--border))"
+                        />
                         <XAxis
                           dataKey="date"
+                          tick={{
+                            fill: 'hsl(var(--muted-foreground))',
+                            fontSize: 11,
+                          }}
                           tickFormatter={(date) =>
                             formatDateInUserTimezone(date, 'MMM dd')
                           }
                         />
                         <YAxis
                           domain={trendDomain}
+                          tick={{
+                            fill: 'hsl(var(--muted-foreground))',
+                            fontSize: 11,
+                          }}
                           label={{
                             value: t('reports.fasting.avgHours', 'Avg Hours'),
                             angle: -90,
@@ -538,6 +593,12 @@ export const FastingReport = ({ fastingData }: FastingReportProps) => {
                           }}
                         />
                         <Tooltip
+                          contentStyle={{
+                            backgroundColor: 'hsl(var(--popover))',
+                            borderColor: 'hsl(var(--border))',
+                            borderRadius: '0.75rem',
+                            color: 'hsl(var(--popover-foreground))',
+                          }}
                           formatter={formatHoursToReadable}
                           labelFormatter={(date) =>
                             formatDateInUserTimezone(

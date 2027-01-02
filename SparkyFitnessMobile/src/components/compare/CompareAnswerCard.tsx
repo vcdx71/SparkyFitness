@@ -67,7 +67,7 @@ const CompareAnswerCard: React.FC<CompareAnswerCardProps> = ({
           });
 
   return (
-    <View className="bg-surface rounded-xl p-4 my-2 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm">
       <Text className="text-text-primary text-2xl font-bold">{headline}</Text>
       <Text className="text-text-secondary text-base mt-2">{detail}</Text>
       {stats ? (

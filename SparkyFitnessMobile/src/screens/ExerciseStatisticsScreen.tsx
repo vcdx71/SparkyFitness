@@ -510,7 +510,7 @@ const ExerciseStatisticsScreen: React.FC<ExerciseStatisticsScreenProps> = ({
     return (
       <>
         {isSectionShown('exercise.overview') ? (
-          <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm flex-row">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm flex-row">
             <StatTile
               label={t('exerciseStatistics.stats.workouts', {
                 defaultValue: 'Workouts',
@@ -536,7 +536,7 @@ const ExerciseStatisticsScreen: React.FC<ExerciseStatisticsScreenProps> = ({
         ) : null}
 
         {isSectionShown('exercise.setsPerMuscle') ? (
-          <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
             <Text className="text-text-primary text-base font-bold">
               {t('exerciseStatistics.setsPerMuscle.title', {
                 defaultValue: 'Sets per Muscle',
@@ -598,7 +598,7 @@ const ExerciseStatisticsScreen: React.FC<ExerciseStatisticsScreenProps> = ({
         ) : null}
 
         {isSectionShown('exercise.heatMap') ? (
-          <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm items-center">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm items-center">
             <Text className="text-text-primary text-base font-bold self-start">
               {t('exerciseStatistics.heatMap.title', {
                 defaultValue: 'Muscle Heat Map',

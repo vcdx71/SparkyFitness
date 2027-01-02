@@ -153,7 +153,7 @@ const TrainingLoadCard: React.FC<TrainingLoadCardProps> = ({
   };
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
       <Text className="text-text-primary text-base font-bold">
         {t('exerciseStatistics.load.title', { defaultValue: 'Training Load' })}
       </Text>

@@ -77,7 +77,7 @@ const RunnerRoutinesScreen: React.FC<Props> = ({ navigation }) => {
           return (
             <View
               key={routine.id}
-              className="bg-surface rounded-xl p-4 mt-4"
+              className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4"
               testID={`runner-routine-${routine.id}`}
             >
               <Text className="text-text-primary text-base font-semibold">

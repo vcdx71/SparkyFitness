@@ -28,7 +28,7 @@ jest.mock('@/contexts/PreferencesContext', () => ({
 
 function getRowContainer(nutrientName: string) {
   const label = screen.getByText(nutrientName);
-  const container = label.closest('.rounded-lg.border');
+  const container = label.closest('.rounded-xl.border, .rounded-lg.border');
   if (!container)
     throw new Error(`Row container not found for ${nutrientName}`);
   return container as HTMLElement;

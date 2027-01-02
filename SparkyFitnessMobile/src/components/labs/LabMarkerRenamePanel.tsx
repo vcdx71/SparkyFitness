@@ -64,7 +64,7 @@ const LabMarkerRenamePanel: React.FC<LabMarkerRenamePanelProps> = ({
   };
 
   return (
-    <View className="bg-surface rounded-xl p-4 gap-3">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 gap-3">
       <Text className="text-text-secondary text-sm font-medium">
         {t('labs.rename.title', { defaultValue: 'Rename marker' })}
       </Text>
@@ -82,7 +82,7 @@ const LabMarkerRenamePanel: React.FC<LabMarkerRenamePanelProps> = ({
       />
       {error === 'taken' && (
         <View className="gap-1">
-          <Text className="text-sm text-danger">
+          <Text className="text-sm text-icon-danger">
             {t('labs.rename.taken', {
               defaultValue: 'You already have a marker with that name.',
             })}
@@ -103,7 +103,7 @@ const LabMarkerRenamePanel: React.FC<LabMarkerRenamePanelProps> = ({
         </Text>
       )}
       {error === 'failed' && (
-        <Text className="text-sm text-danger">
+        <Text className="text-sm text-icon-danger">
           {t('labs.rename.failed', {
             defaultValue: 'Could not rename the marker.',
           })}

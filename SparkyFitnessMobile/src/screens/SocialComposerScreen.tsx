@@ -315,7 +315,7 @@ const SocialComposerScreen: React.FC<Props> = ({ navigation, route }) => {
     onPress: () => void
   ) => (
     <Pressable
-      className="min-h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-lg bg-surface"
+      className="min-h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-surface border border-border-subtle"
       accessibilityRole="button"
       onPress={onPress}
     >
@@ -368,7 +368,7 @@ const SocialComposerScreen: React.FC<Props> = ({ navigation, route }) => {
 
         <SocialTextField
           toolbar
-          className="min-h-28 rounded-xl bg-surface px-3 py-3 text-base text-text-primary"
+          className="min-h-28 rounded-xl bg-surface border border-border-subtle px-3 py-3 text-base text-text-primary"
           value={text}
           onChange={setText}
           maxLength={SOCIAL_POST_MAX_LENGTH}
@@ -391,7 +391,7 @@ const SocialComposerScreen: React.FC<Props> = ({ navigation, route }) => {
         ) : null}
 
         {place !== null ? (
-          <View className="flex-row items-center gap-2 rounded-xl bg-surface px-3">
+          <View className="flex-row items-center gap-2 rounded-xl bg-surface border border-border-subtle px-3">
             <Icon name="location" size={18} color={accent} />
             <TextInput
               className="flex-1 py-3 text-base text-text-primary"
@@ -478,7 +478,7 @@ const SocialComposerScreen: React.FC<Props> = ({ navigation, route }) => {
         ))}
 
         {source ? (
-          <View className="rounded-xl bg-surface p-3">
+          <View className="rounded-2xl bg-surface border border-border-subtle p-3">
             <View className="flex-row items-center gap-2">
               <Text className="flex-1 text-base font-semibold text-text-primary">
                 {source.label}

@@ -88,7 +88,7 @@ const Card: React.FC<{ title: string; children: React.ReactNode }> = ({
   title,
   children,
 }) => (
-  <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+  <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
     <Text className="text-text-primary text-base font-bold mb-3">{title}</Text>
     {children}
   </View>
@@ -408,7 +408,7 @@ const CardioSessionScreen: React.FC<CardioSessionScreenProps> = ({
         <FitnessTestBadge entryId={session.id} unit={distanceUnit} />
 
         {stats.length > 0 ? (
-          <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm flex-row flex-wrap">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm flex-row flex-wrap">
             {stats.map((stat) => (
               <View key={stat.key} className="w-1/2 py-1.5">
                 <Text className="text-text-secondary text-xs">

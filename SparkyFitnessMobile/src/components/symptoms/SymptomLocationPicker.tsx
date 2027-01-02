@@ -124,7 +124,7 @@ export default function SymptomLocationPicker({
         >
           <Text
             className={`text-xs font-semibold ${
-              view === 'front' ? 'text-white' : 'text-text-primary'
+              view === 'front' ? 'text-on-accent' : 'text-text-primary'
             }`}
           >
             {t('symptoms.views.front', { defaultValue: 'Front' })}
@@ -140,7 +140,7 @@ export default function SymptomLocationPicker({
         >
           <Text
             className={`text-xs font-semibold ${
-              view === 'back' ? 'text-white' : 'text-text-primary'
+              view === 'back' ? 'text-on-accent' : 'text-text-primary'
             }`}
           >
             {t('symptoms.views.back', { defaultValue: 'Back' })}

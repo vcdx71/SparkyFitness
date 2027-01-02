@@ -267,7 +267,8 @@
     "translate": "Translate",
     "actingOnBehalf": "Viewing {{name}}",
     "viewingPastDay": "Viewing past day",
-    "planningFutureDay": "Planning future day"
+    "planningFutureDay": "Planning future day",
+    "sponsor": "Sponsor"
   },
   "chat": {
     "voice": {
@@ -772,7 +773,8 @@
       "title": "Side-Effect Insights & Hints",
       "subtitle": "Pharmacokinetic correlations overlaying recent dose timings",
       "disclaimer": "Insights are calculated over a rolling 30-day window. These are educational estimations, not clinical advice.",
-      "symptomCorrelation": "{{symptom}} Correlation"
+      "symptomCorrelation": "{{symptom}} Correlation",
+      "eyebrow": "Correlations"
     },
     "reports": {
       "logTableTitle": "Medication Log Table",
@@ -899,7 +901,8 @@
       "nausea": "Nausea / wk",
       "vomiting": "Vomiting / wk",
       "reflux": "Reflux / wk",
-      "avgBristol": "Avg Bristol"
+      "avgBristol": "Avg Bristol",
+      "eyebrow": "30-Day Digest"
     },
     "symptoms": {
       "logTitle": "Log Symptom",
@@ -933,7 +936,8 @@
       "clear2": "<span></span> Clear",
       "mild13": "<span></span> Mild (1-3)",
       "moderate46": "<span></span> Moderate (4-6)",
-      "severe710": "<span></span> Severe (7-10)"
+      "severe710": "<span></span> Severe (7-10)",
+      "calendarEyebrow": "Last 30 Days"
     },
     "fasting": {
       "title": "Oral GLP-1 fasting timer",
@@ -1018,7 +1022,8 @@
       "pkSerumLevel": "PK serum level — {{drugName}}",
       "now": "~{{currentLevelFraction}}% now",
       "injectionSiteGreenSuggestedAmber": "Injection site · <span>green = suggested</span>, <span2>amber = resting <{{days}}d</span2>",
-      "left": "{{kind}}{{dose_mg}} · {{doses_total}} left"
+      "left": "{{kind}}{{dose_mg}} · {{doses_total}} left",
+      "pkEyebrow": "Pharmacokinetics"
     },
     "types": {
       "pill": "pill",
@@ -1127,7 +1132,17 @@
       "todayTab": "Today",
       "adherenceDescriptionAfter": "tab.",
       "drPrescriber": "Dr. {{prescriber}}",
-      "schedulesAndDailyChecklistsFor": "Schedules and daily checklists for non-GLP-1 medications are fully active. Manage schedule rules below, and log daily intake from the <strong>Today</strong> tab."
+      "schedulesAndDailyChecklistsFor": "Schedules and daily checklists for non-GLP-1 medications are fully active. Manage schedule rules above, and log daily intake from the <strong>Log</strong> tab.",
+      "supplementEyebrow": "Supplement",
+      "prescriptionEyebrow": "Medication",
+      "subtitle": "Manage prescriptions, supplements, refill stock, and schedule rules.",
+      "activeEyebrow": "Active",
+      "glp1Eyebrow": "Injectable",
+      "todayEyebrow": "Schedule",
+      "cabinetEyebrow": "Cabinet",
+      "listEyebrow": "{{count}} items",
+      "searchPlaceholder": "Filter cabinet...",
+      "noMatches": "No matching items in your cabinet."
     },
     "subtype": {
       "all": "All",
@@ -1182,7 +1197,8 @@
       "doseAmount": "Dose Amount (override)",
       "startDateRequired": "Start Date (Required)",
       "time": "Time of Day",
-      "weekdays": "Select Days"
+      "weekdays": "Select Days",
+      "eyebrow": "Cadence"
     },
     "beta": {
       "description": "Please expect some rough edges. If you spot any bugs or issues, raise them on GitHub to help us improve!",
@@ -1346,11 +1362,17 @@
       "lowThreshold": "Low at or below ({{unit}})",
       "lowDays": "Low when days left reach",
       "stop": "Stop tracking",
-      "added": "Amount added ({{unit}})"
+      "added": "Amount added ({{unit}})",
+      "eyebrow": "Supply",
+      "daysLeft": "About {{count}} day left"
     },
     "taken": "Taken",
     "skipped": "Skipped",
-    "take": "Take"
+    "take": "Take",
+    "badge": {
+      "supp": "SUPP",
+      "rx": "RX"
+    }
   },
   "nav": {
     "diary": "Diary",
@@ -5415,7 +5437,8 @@
     "clear": "Clear",
     "all": "All",
     "steps": "Steps",
-    "start": "Start"
+    "start": "Start",
+    "days": "days"
   },
   "diary": {
     "customReport": {
@@ -6449,7 +6472,8 @@
       "selectAll": "Select all",
       "selectNone": "Select none",
       "resetSelection": "Reset"
-    }
+    },
+    "checkinCount": "{{count}} check-ins"
   },
   "mindfulness": {
     "title": "Mindfulness",
@@ -7905,7 +7929,57 @@
       "undo": "Undo",
       "failed": "Could not change the activity."
     },
-    "bowelTab": "Bowel"
+    "bowelTab": "Bowel",
+    "weekly": {
+      "areaNutrition": "Nutrition",
+      "areaTraining": "Training",
+      "areaSleep": "Sleep",
+      "areaMood": "Mood",
+      "areaMedications": "Medications",
+      "emptyTakeaway": "Log meals, workouts, sleep, or check-ins to build your period score.",
+      "singleTakeaway": "{{area}} scored {{score}} across this period.",
+      "balancedTakeaway": "Balanced consistency across your tracked areas at {{score}}.",
+      "leaderTrailingTakeaway": "{{leader}} led at {{leaderScore}}. {{trailing}} has the most room to grow.",
+      "metricCalories": "Calories per day",
+      "metricProtein": "Protein per day",
+      "metricSleep": "Sleep per night",
+      "metricSteps": "Steps per day",
+      "metricWeight": "Weight",
+      "metricRhr": "Resting heart rate",
+      "metricWorkouts": "Active training days",
+      "winWorkoutsWithMins": "{{days}} active training days logged ({{minutes}} total minutes).",
+      "winWorkouts": "{{days}} active training days completed in this period.",
+      "winProtein": "Hit your protein goal on {{hit}} of {{total}} logged days.",
+      "winSleep": "Averaged {{hours}} h of sleep per night across {{nights}} tracked nights.",
+      "winRhr": "Resting heart rate averaged {{rhr}} bpm ({{diff}} bpm lower than the prior period).",
+      "winMedications": "Medication adherence held strong at {{pct}}% across {{count}} logged doses.",
+      "winSteps": "Averaged {{steps}} steps per day across tracked days.",
+      "winWeightSteady": "Weight stayed steady across {{count}} check-ins without big swings.",
+      "winLogging": "Logged nutrition on {{logged}} of {{total}} days in this window.",
+      "focusProtein": "Bring protein up toward your {{goal}} g target (currently averaging {{current}} g/day).",
+      "focusSleep": "Aim for two more nights of 7.5 h sleep or longer (averaging {{hours}} h).",
+      "focusSteps": "Add one short daily walk to lift steps above {{steps}}/day.",
+      "focusTraining": "Schedule one extra training session next week to build steady momentum.",
+      "focusMedications": "Pair evening or afternoon doses with a routine cue ({{missed}} missed or skipped in this period).",
+      "focusLogging": "Log meals on {{more}} more days next period for sharper calorie averages.",
+      "yourWeekEyebrow": "Your week",
+      "thisPeriodEyebrow": "Last {{days}} days",
+      "outOf100": "Out of 100",
+      "scoresByArea": "Scores by area",
+      "macrosEyebrow": "Macros per day",
+      "whereCaloriesCameFrom": "Where your calories came from",
+      "noMacroData": "No logged meals in this period yet.",
+      "changeEyebrow": "Change",
+      "thisWeekVsLast": "This week vs last",
+      "thisPeriodVsPrior": "This period vs prior",
+      "noComparisonData": "Log data across your range to compare against the prior period.",
+      "winsEyebrow": "Keep doing this",
+      "winsTitle": "Wins",
+      "noWinsYet": "Keep logging consistently — wins will appear here as patterns emerge.",
+      "focusEyebrow": "Small changes",
+      "focusTitle": "Focus for next week",
+      "noFocusesNeeded": "All tracked areas are right on rhythm — keep this momentum going next week."
+    }
   },
   "sleepHealth": {
     "hrvStatus": "HRV Status",
@@ -11391,7 +11465,8 @@
       "saveEpisode": "Save episode",
       "save": "Save",
       "title": "Log a symptom",
-      "when": "When"
+      "when": "When",
+      "eyebrow": "New Entry"
     },
     "sections": {
       "where": "Where",
@@ -11435,7 +11510,8 @@
       "title": "Recent symptoms",
       "loading": "Loading…",
       "empty": "Nothing logged in the past 30 days. Use the form to log a symptom.",
-      "cycle": "Cycle"
+      "cycle": "Cycle",
+      "eyebrow": "Last 30 Days"
     },
     "calendar": {
       "previous": "Previous month",
@@ -11443,7 +11519,8 @@
       "free": "Symptom-free",
       "mild": "Mild to moderate",
       "severe": "Severe",
-      "unknown": "No entry"
+      "unknown": "No entry",
+      "eyebrow": "Monthly Log"
     },
     "hub": {
       "title": "Symptoms",
@@ -11454,7 +11531,9 @@
       "markedFree": "Marked as a symptom-free day.",
       "undo": "Undo",
       "noneToday": "No symptoms",
-      "logAgain": "Log again"
+      "logAgain": "Log again",
+      "eyebrow": "Symptom Tracker",
+      "dailyCheckEyebrow": "Daily Check"
     },
     "chart": {
       "summary": "Severity over the episode, {{count}} readings"
@@ -12887,7 +12966,8 @@
       "refreshFailed": "Could not refresh the history. Showing the last loaded data.",
       "empty": "No scores for this period yet.",
       "showDailyValues": "Show daily values"
-    }
+    },
+    "loadPoints": "{{count}} load points"
   },
   "runEstimates": {
     "title": "Running Estimates",
@@ -13218,7 +13298,8 @@
       "save": "Save",
       "start": "Take time off",
       "notSure_one": "Not sure yet. Ask me again every {{count}} day.",
-      "notSure_other": "Not sure yet. Ask me again every {{count}} days."
+      "notSure_other": "Not sure yet. Ask me again every {{count}} days.",
+      "notSure": "Not sure yet. Ask me again every {{count}} days."
     },
     "reason": {
       "sick": "Sick",
@@ -14257,7 +14338,8 @@
         "hardToRead": "Hard to read. Check the name and date.",
         "outOfOrder": "This date is out of order with the entries around it."
       },
-      "textOnly": "Only the text of this PDF could be read. Vaccines shown in its images may be missing."
+      "textOnly": "Only the text of this PDF could be read. Vaccines shown in its images may be missing.",
+      "menuCta": "Import"
     },
     "loadFailed": "Could not load your immunizations.",
     "lot": "Lot number",
@@ -14510,7 +14592,10 @@
       "limit": "Showing your newest 5,000 results. Older days are not listed.",
       "none": "No results on this day.",
       "resultsOn": "Results on {{date}}",
-      "unknownMarker": "Unknown marker"
+      "unknownMarker": "Unknown marker",
+      "eyebrow": "Test Dates",
+      "panelEyebrow": "Lab Panel",
+      "noPanel": "Lab results"
     },
     "view": {
       "byMarker": "By marker",
@@ -14524,6 +14609,44 @@
       "pick": "Choose a marker",
       "confirm": "Move",
       "failed": "Could not move the result."
+    },
+    "summary": {
+      "trackedEyebrow": "Tracked",
+      "biomarkers": "Biomarkers",
+      "withinRangeEyebrow": "Optimal",
+      "withinRange": "Within range",
+      "attentionEyebrow": "Attention",
+      "outOfRange": "Out of range",
+      "latestEyebrow": "Latest Panel",
+      "noDates": "No dated tests",
+      "testedCount_one": "{{count}} marker tested",
+      "testedCount_other": "{{count}} markers tested"
+    },
+    "filter": {
+      "all": "All",
+      "flagged": "Out of range",
+      "withinRange": "Within range"
+    },
+    "list": {
+      "eyebrow": "{{count}} biomarkers",
+      "title": "All markers",
+      "searchPlaceholder": "Filter biomarkers...",
+      "noMatches": "No biomarkers match your current filter."
+    },
+    "detail": {
+      "eyebrow": "Selected Biomarker"
+    },
+    "history": {
+      "eyebrow": "Timeline",
+      "title": "Recorded results"
+    },
+    "overview": {
+      "eyebrow": "Panel Summary",
+      "title": "Biomarker health",
+      "subtitle": "Select any biomarker on the left to inspect its reference range band, historical trend, and lab notes.",
+      "optimalLabel": "Optimal",
+      "importPdf": "Import PDF report",
+      "browseByDate": "Browse by test date"
     }
   },
   "oralCare": {
@@ -15097,7 +15220,8 @@
       "lift": "lifts",
       "distance": "distance",
       "pace": "pace"
-    }
+    },
+    "memberCount": "{{count}} members"
   },
   "coaches": {
     "saved": "Saved.",
@@ -17696,5 +17820,8 @@
       "description": "The run stays in your diary."
     },
     "planLink": "Training plan"
+  },
+  "chatbot": {
+    "open": "Open AI Chat"
   }
 }

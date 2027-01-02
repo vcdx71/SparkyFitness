@@ -102,7 +102,10 @@ const LibraryScreen: React.FC<LibraryScreenProps> = ({
     (gridWidth || width - 32) / fontScale < 250
       ? 'w-full mb-3'
       : 'w-[48%] mb-3';
-  const accentColor = useCSSVariable('--color-accent-primary') as string;
+  const [accentColor, textMuted] = useCSSVariable([
+    '--color-accent-primary',
+    '--color-text-muted',
+  ]) as [string, string];
   const [isRefreshing, setIsRefreshing] = useState(false);
   const { isNavigationLocked, runNavigationAction } =
     useNavigationActionGuard(navigation);
@@ -717,7 +720,7 @@ const LibraryScreen: React.FC<LibraryScreenProps> = ({
         <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden shadow-sm">
           {isRecentLoading ? (
             <View className="px-4 py-8 items-center">
-              <ActivityIndicator size="small" color="#6B7280" />
+              <ActivityIndicator size="small" color={textMuted} />
               <Text className="text-text-secondary text-sm mt-3">
                 {t('screens.library.loadingRecentItems', {
                   defaultValue: 'Loading recent items...',

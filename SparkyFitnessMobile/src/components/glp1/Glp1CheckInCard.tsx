@@ -61,7 +61,7 @@ const Glp1CheckInCard: React.FC<Glp1CheckInCardProps> = ({ date }) => {
   };
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
       <Text className="text-base font-semibold text-text-primary">
         {t('medications.glp1.checkIn.title', {
           defaultValue: 'Daily check-in',
@@ -104,7 +104,9 @@ const Glp1CheckInCard: React.FC<Glp1CheckInCardProps> = ({ date }) => {
                 >
                   <Text
                     className={`text-xs font-medium ${
-                      current === score ? 'text-white' : 'text-text-secondary'
+                      current === score
+                        ? 'text-on-accent'
+                        : 'text-text-secondary'
                     }`}
                   >
                     {score}

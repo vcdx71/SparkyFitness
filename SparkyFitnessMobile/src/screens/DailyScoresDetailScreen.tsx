@@ -554,7 +554,7 @@ const DailyScoresDetailScreen: React.FC<DailyScoresDetailScreenProps> = ({
 
         <View
           testID={`daily-scores-tab-${tab}`}
-          className="rounded-xl border border-border-subtle bg-surface px-3 py-3"
+          className="rounded-2xl border border-border-subtle bg-surface px-3 py-3"
         >
           {tab === 'recovery' ? (
             <View>
@@ -875,7 +875,7 @@ const DailyScoresDetailScreen: React.FC<DailyScoresDetailScreenProps> = ({
           onLayout={({ nativeEvent }) => {
             historyOffset.current = nativeEvent.layout.y;
           }}
-          className="mt-3 rounded-xl border border-border-subtle bg-surface p-3"
+          className="mt-3 rounded-2xl border border-border-subtle bg-surface p-3"
         >
           <View className="mb-2 flex-row flex-wrap items-center justify-between gap-3">
             <Text

@@ -421,7 +421,7 @@ const MealDetailScreen: React.FC<MealDetailScreenProps> = ({
           showNetCarbs={showNetCarbs}
         />
 
-        <View className="bg-surface rounded-xl p-4 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm">
           <View className="flex-row items-center mb-3">
             <Text className="text-base font-bold text-text-secondary flex-1">
               {t('mealDetail.foodsInMeal', { defaultValue: 'Foods in Meal' })}
@@ -614,7 +614,7 @@ const MealDetailScreen: React.FC<MealDetailScreenProps> = ({
         ) : null}
 
         {meal.notes ? (
-          <View className="bg-surface rounded-xl p-4 shadow-sm">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm">
             <Text className="text-text-secondary text-sm mb-2">
               {t('mealDetail.notes', { defaultValue: 'Notes' })}
             </Text>
@@ -637,7 +637,7 @@ const MealDetailScreen: React.FC<MealDetailScreenProps> = ({
             });
           }}
         >
-          <Text className="text-white text-base font-semibold">
+          <Text className="text-on-accent text-base font-semibold">
             {t('mealDetail.logMeal', { defaultValue: 'Log Meal' })}
           </Text>
         </Button>

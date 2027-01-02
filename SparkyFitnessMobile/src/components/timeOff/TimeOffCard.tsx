@@ -16,6 +16,7 @@ import {
 import { useRunProgram } from '../../services/runProgramService';
 import type { RootStackParamList } from '../../types/navigation';
 import { formatDayLabel } from '../../utils/dayLabel';
+import { withAlpha } from '../../utils/colors';
 import { reasonLabel, returnPlanLines } from '../../utils/timeOffText';
 
 /** A gap long enough that starting a new plan is a fair choice. */
@@ -258,7 +259,7 @@ const TimeOffCard: React.FC<{
           <View className="flex-row items-start gap-2.5">
             <View
               className="w-8 h-8 rounded-xl items-center justify-center"
-              style={{ backgroundColor: `${accent}1F` }}
+              style={{ backgroundColor: withAlpha(accent, 0.14) }}
             >
               <Icon name="time-off" size={16} color={accent} />
             </View>

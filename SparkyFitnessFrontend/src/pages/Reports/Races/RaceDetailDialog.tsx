@@ -18,6 +18,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
 import { useRaceMutations } from '@/hooks/Reports/useRaces';
 import { useProfileQuery } from '@/hooks/Settings/useProfile';
@@ -141,7 +148,7 @@ export const RaceDetailDialog = ({
         </dl>
 
         {gradable && (
-          <div className="rounded-md border p-3 text-sm">
+          <div className="rounded-xl border border-border/80 bg-muted/25 p-3.5 text-sm">
             {grade !== null ? (
               <p className="font-semibold">
                 {t('races.ageGrade.line', {
@@ -150,28 +157,37 @@ export const RaceDetailDialog = ({
                 })}
               </p>
             ) : (
-              <label className="flex flex-wrap items-center gap-2">
-                {t('races.ageGrade.choose', 'Age grade: compare with')}
-                <select
-                  className="rounded border bg-background px-2 py-1"
-                  value=""
-                  onChange={(event) =>
-                    setChosenSex(event.target.value as AgeGradeSex)
-                  }
+              <div className="flex flex-wrap items-center gap-2">
+                <span>
+                  {t('races.ageGrade.choose', 'Age grade: compare with')}
+                </span>
+                <Select
+                  value={chosenSex ?? ''}
+                  onValueChange={(value) => setChosenSex(value as AgeGradeSex)}
                 >
-                  <option value="" disabled>
-                    {t('races.ageGrade.pick', 'Choose')}
-                  </option>
-                  <option value="female">
-                    {t('races.ageGrade.female', 'Female standards')}
-                  </option>
-                  <option value="male">
-                    {t('races.ageGrade.male', 'Male standards')}
-                  </option>
-                </select>
-              </label>
+                  <SelectTrigger
+                    className="h-9 w-auto min-w-[160px]"
+                    aria-label={t(
+                      'races.ageGrade.choose',
+                      'Age grade: compare with'
+                    )}
+                  >
+                    <SelectValue
+                      placeholder={t('races.ageGrade.pick', 'Choose')}
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="female">
+                      {t('races.ageGrade.female', 'Female standards')}
+                    </SelectItem>
+                    <SelectItem value="male">
+                      {t('races.ageGrade.male', 'Male standards')}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             )}
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1.5 text-xs text-muted-foreground">
               {t(
                 'races.ageGrade.about',
                 'Your time against the best for your age on race day. 2025 road tables, USATF Masters Long Distance Running.'

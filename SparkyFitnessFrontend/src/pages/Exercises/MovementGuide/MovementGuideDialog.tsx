@@ -26,6 +26,14 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { toast } from '@/hooks/use-toast';
 import {
   useMovementGuideMutations,
@@ -43,9 +51,6 @@ interface Props {
   exerciseName: string;
   onClose: () => void;
 }
-
-const selectClass =
-  'mt-1 block h-10 w-full rounded-md border border-input bg-background px-2 text-sm';
 
 /** Width of each kind of dot, and its colour. Both sit on video. */
 const DOT = {
@@ -338,7 +343,7 @@ export default function MovementGuideDialog({
         </DialogHeader>
 
         {guides.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/80 bg-muted/25 p-3.5 text-sm">
             <span>
               {t('repCounting.guide.saved', 'A saved guide is in use.')}
               {saved?.kind === 'camera' && (
@@ -394,7 +399,7 @@ export default function MovementGuideDialog({
 
         {result && url && (
           <>
-            <div className="relative flex items-center justify-center overflow-hidden rounded-lg bg-black">
+            <div className="relative flex items-center justify-center overflow-hidden rounded-2xl bg-black">
               <div
                 className="relative max-h-[360px] w-full"
                 style={{
@@ -537,68 +542,86 @@ export default function MovementGuideDialog({
                   >
                     {t('repCounting.review.remove', 'Remove rep')}
                   </Button>
-                  <label className="text-sm">
-                    {t('repCounting.review.joint', 'Joint')}
-                    <select
-                      className={selectClass}
+                  <div className="space-y-1 min-w-[130px]">
+                    <Label htmlFor="movement-guide-joint" className="text-sm">
+                      {t('repCounting.review.joint', 'Joint')}
+                    </Label>
+                    <Select
                       value={joint}
-                      onChange={(e) => {
-                        setJoint(e.target.value as RepJoint);
+                      onValueChange={(value) => {
+                        setJoint(value as RepJoint);
                         setEdited(null);
                       }}
                     >
-                      <option value="knee">
-                        {t('repCounting.joint.knee', 'Knee')}
-                      </option>
-                      <option value="hip">
-                        {t('repCounting.joint.hip', 'Hip')}
-                      </option>
-                      <option value="elbow">
-                        {t('repCounting.joint.elbow', 'Elbow')}
-                      </option>
-                      <option value="shoulder">
-                        {t('repCounting.joint.shoulder', 'Shoulder')}
-                      </option>
-                    </select>
-                  </label>
-                  <label className="text-sm">
-                    {t('repCounting.review.side', 'Side')}
-                    <select
-                      className={selectClass}
+                      <SelectTrigger id="movement-guide-joint">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="knee">
+                          {t('repCounting.joint.knee', 'Knee')}
+                        </SelectItem>
+                        <SelectItem value="hip">
+                          {t('repCounting.joint.hip', 'Hip')}
+                        </SelectItem>
+                        <SelectItem value="elbow">
+                          {t('repCounting.joint.elbow', 'Elbow')}
+                        </SelectItem>
+                        <SelectItem value="shoulder">
+                          {t('repCounting.joint.shoulder', 'Shoulder')}
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1 min-w-[140px]">
+                    <Label htmlFor="movement-guide-side" className="text-sm">
+                      {t('repCounting.review.side', 'Side')}
+                    </Label>
+                    <Select
                       value={side}
-                      onChange={(e) =>
-                        setSide(e.target.value as BodySide | 'clearer')
+                      onValueChange={(value) =>
+                        setSide(value as BodySide | 'clearer')
                       }
                     >
-                      <option value="clearer">
-                        {t('repCounting.side.clearer', 'Clearer side')}
-                      </option>
-                      <option value="left">
-                        {t('repCounting.side.left', 'Left')}
-                      </option>
-                      <option value="right">
-                        {t('repCounting.side.right', 'Right')}
-                      </option>
-                    </select>
-                  </label>
-                  <label className="text-sm">
-                    {t('repCounting.review.angle', 'Filmed from')}
-                    <select
-                      className={selectClass}
+                      <SelectTrigger id="movement-guide-side">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="clearer">
+                          {t('repCounting.side.clearer', 'Clearer side')}
+                        </SelectItem>
+                        <SelectItem value="left">
+                          {t('repCounting.side.left', 'Left')}
+                        </SelectItem>
+                        <SelectItem value="right">
+                          {t('repCounting.side.right', 'Right')}
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1 min-w-[130px]">
+                    <Label htmlFor="movement-guide-view" className="text-sm">
+                      {t('repCounting.review.angle', 'Filmed from')}
+                    </Label>
+                    <Select
                       value={view}
-                      onChange={(e) => setView(e.target.value as CameraView)}
+                      onValueChange={(value) => setView(value as CameraView)}
                     >
-                      <option value="front">
-                        {t('repCounting.view.front', 'Front')}
-                      </option>
-                      <option value="diagonal">
-                        {t('repCounting.view.diagonal', 'Diagonal')}
-                      </option>
-                      <option value="side">
-                        {t('repCounting.view.side', 'Side')}
-                      </option>
-                    </select>
-                  </label>
+                      <SelectTrigger id="movement-guide-view">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="front">
+                          {t('repCounting.view.front', 'Front')}
+                        </SelectItem>
+                        <SelectItem value="diagonal">
+                          {t('repCounting.view.diagonal', 'Diagonal')}
+                        </SelectItem>
+                        <SelectItem value="side">
+                          {t('repCounting.view.side', 'Side')}
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                   <Button variant="outline" onClick={exportFile}>
                     {t('repCounting.export.title', 'Export recording')}
                   </Button>

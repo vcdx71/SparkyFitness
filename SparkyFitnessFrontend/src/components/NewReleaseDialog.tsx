@@ -177,7 +177,7 @@ const NewReleaseDialog: React.FC<NewReleaseDialogProps> = ({
         className="max-w-2xl max-h-[85vh] flex flex-col p-6 overflow-hidden"
       >
         {hasBreakingChange && (
-          <div className="bg-red-500 text-white font-bold p-3 text-center text-xs flex items-center justify-center gap-2 rounded-t-lg -mx-6 -mt-6 mb-4 animate-pulse">
+          <div className="bg-destructive text-destructive-foreground font-bold p-3 text-center text-xs flex items-center justify-center gap-2 rounded-t-2xl -mx-6 -mt-6 mb-4 animate-pulse">
             <AlertTriangle className="h-4 w-4 animate-bounce" />
             <span>
               {t(
@@ -211,12 +211,12 @@ const NewReleaseDialog: React.FC<NewReleaseDialogProps> = ({
             <div
               ref={scrollContainerRef}
               onScroll={handleScroll}
-              className="mt-3 p-3 border border-border rounded-md max-h-64 overflow-y-auto bg-muted/30"
+              className="mt-3 p-3.5 border border-border/80 rounded-xl max-h-64 overflow-y-auto bg-muted/30"
             >
               <h3 className="font-semibold mb-2 text-sm text-foreground">
                 {t('newReleaseDialog.releaseNotes', 'Release Notes:')}
               </h3>
-              <div className="prose prose-sm dark:prose-invert max-w-none text-xs text-foreground leading-relaxed">
+              <div className="max-w-none text-xs text-foreground leading-relaxed">
                 <ReactMarkdown
                   remarkPlugins={[remarkGfm]}
                   components={{
@@ -286,7 +286,7 @@ const NewReleaseDialog: React.FC<NewReleaseDialogProps> = ({
                         return (
                           <a
                             href={href}
-                            className="bg-yellow-100 dark:bg-yellow-950/30 text-yellow-800 dark:text-yellow-300 font-semibold px-1 py-0.5 rounded hover:underline text-[11px]"
+                            className="bg-amber-500/15 text-amber-800 dark:text-amber-300 font-semibold px-1.5 py-0.5 rounded-md hover:underline text-[11px]"
                             target="_blank"
                             rel="noopener noreferrer"
                             {...props}
@@ -300,9 +300,8 @@ const NewReleaseDialog: React.FC<NewReleaseDialogProps> = ({
                         <a
                           href={href}
                           className={cn(
-                            'text-blue-500 hover:underline font-medium',
-                            isPrLink &&
-                              'font-semibold text-blue-600 dark:text-blue-400'
+                            'text-primary hover:underline font-medium',
+                            isPrLink && 'font-semibold'
                           )}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -331,10 +330,10 @@ const NewReleaseDialog: React.FC<NewReleaseDialogProps> = ({
             {hasReadFully && (
               <div
                 className={cn(
-                  'mt-4 flex items-start space-x-3 border rounded-md p-3 transition-colors',
+                  'mt-4 flex items-start space-x-3 border rounded-xl p-3.5 transition-colors',
                   hasBreakingChange
-                    ? 'border-red-200 dark:border-red-950/50 bg-red-50 dark:bg-red-950/10'
-                    : 'border-border bg-muted/20'
+                    ? 'border-destructive/40 bg-destructive/10'
+                    : 'border-border/80 bg-muted/25'
                 )}
               >
                 <Checkbox
@@ -446,7 +445,7 @@ const NewReleaseDialog: React.FC<NewReleaseDialogProps> = ({
                       href={releaseInfo.htmlUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-500 hover:underline"
+                      className="text-primary hover:underline font-medium"
                     />
                   ),
                 }}
@@ -469,7 +468,7 @@ const NewReleaseDialog: React.FC<NewReleaseDialogProps> = ({
         <AlertDialogCancel
           onClick={onClose}
           disabled={!canClose}
-          className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground p-0"
+          className="absolute right-3.5 top-3.5 mt-0 h-8 w-8 rounded-full border-0 bg-transparent p-0 text-muted-foreground opacity-80 shadow-none ring-offset-background transition-all hover:bg-accent hover:text-accent-foreground hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
         >
           <X className="h-4 w-4" />
           <span className="sr-only">{t('common.close', 'Close')}</span>

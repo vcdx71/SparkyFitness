@@ -317,7 +317,10 @@ const FamilyCopyReviewScreen: React.FC<FamilyCopyReviewScreenProps> = ({
             const invalid = invalidEntryIds.includes(entry.id);
             const selected = selectedIds.has(entry.id);
             return (
-              <View key={entry.id} className="rounded-xl bg-surface p-4">
+              <View
+                key={entry.id}
+                className="rounded-2xl bg-surface border border-border-subtle p-4"
+              >
                 {toFamily ? (
                   <Pressable
                     accessibilityRole="checkbox"
@@ -411,7 +414,7 @@ const FamilyCopyReviewScreen: React.FC<FamilyCopyReviewScreenProps> = ({
           </Text>
         ) : null}
 
-        <View className="mt-5 rounded-xl bg-surface p-4">
+        <View className="mt-5 rounded-2xl bg-surface border border-border-subtle p-4">
           <Text className="text-base font-semibold text-text-primary">
             {t('familyDiary.copyNutrition', { defaultValue: 'Copy nutrition' })}
           </Text>
@@ -503,7 +506,9 @@ const FamilyCopyReviewScreen: React.FC<FamilyCopyReviewScreenProps> = ({
                 style={{ minHeight: 44, minWidth: 44 }}
                 onPress={() => setTargetMealTypeId(mealType.id)}
               >
-                <Text className={selected ? 'text-white' : 'text-text-primary'}>
+                <Text
+                  className={selected ? 'text-on-accent' : 'text-text-primary'}
+                >
                   {mealType.name}
                 </Text>
               </Pressable>

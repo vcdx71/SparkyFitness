@@ -1,5 +1,7 @@
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Smile } from 'lucide-react';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import {
   ScatterChart,
   Scatter,
@@ -84,8 +86,13 @@ const MoodChart = ({ data, title }: MoodChartProps) => {
   if (!isMounted) {
     return (
       <Card>
-        <CardHeader>
-          <CardTitle>{title}</CardTitle>
+        <CardHeader className="pb-3">
+          <SectionHeader
+            icon={Smile}
+            tone="amber"
+            eyebrow={t('pageHeader.eyebrows.reports', 'Reports')}
+            title={title}
+          />
         </CardHeader>
         <CardContent>
           <div className="h-[500px] flex items-center justify-center bg-muted/35 border border-dashed border-border/70 rounded-xl">
@@ -100,8 +107,13 @@ const MoodChart = ({ data, title }: MoodChartProps) => {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
+      <CardHeader className="pb-3">
+        <SectionHeader
+          icon={Smile}
+          tone="amber"
+          eyebrow={t('pageHeader.eyebrows.reports', 'Reports')}
+          title={title}
+        />
       </CardHeader>
       <CardContent className="space-y-8">
         {/* Most common moods (tag frequency) */}
@@ -119,15 +131,33 @@ const MoodChart = ({ data, title }: MoodChartProps) => {
                 layout="vertical"
                 margin={{ top: 4, right: 16, bottom: 4, left: 8 }}
               >
-                <CartesianGrid horizontal={false} strokeDasharray="3 3" />
-                <XAxis type="number" allowDecimals={false} />
+                <CartesianGrid
+                  horizontal={false}
+                  strokeDasharray="3 3"
+                  stroke="hsl(var(--border))"
+                />
+                <XAxis
+                  type="number"
+                  allowDecimals={false}
+                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
+                />
                 <YAxis
                   type="category"
                   dataKey="label"
                   width={120}
-                  tick={{ fontSize: 12 }}
+                  tick={{
+                    fontSize: 12,
+                    fill: 'hsl(var(--muted-foreground))',
+                  }}
                 />
-                <Tooltip />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'hsl(var(--popover))',
+                    borderColor: 'hsl(var(--border))',
+                    borderRadius: '0.75rem',
+                    color: 'hsl(var(--popover-foreground))',
+                  }}
+                />
                 <Bar dataKey="count" fill="#C9524E" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -150,7 +180,7 @@ const MoodChart = ({ data, title }: MoodChartProps) => {
               <ScatterChart
                 margin={{ top: 20, right: 20, bottom: 20, left: 20 }}
               >
-                <CartesianGrid />
+                <CartesianGrid stroke="hsl(var(--border))" />
                 <YearBoundaryLines
                   points={formattedData}
                   mode={chartScaleMode}
@@ -160,6 +190,7 @@ const MoodChart = ({ data, title }: MoodChartProps) => {
                     chartScaleMode,
                     formatDate: formatDateInUserTimezone,
                   })}
+                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
                   name={t('mood.date', 'Date')}
                 />
                 <YAxis
@@ -167,6 +198,7 @@ const MoodChart = ({ data, title }: MoodChartProps) => {
                   dataKey="moodValue"
                   name={t('mood.mood', 'Mood')}
                   domain={[0, 100]}
+                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
                 />
                 <Tooltip
                   cursor={{ strokeDasharray: '3 3' }}
@@ -197,9 +229,9 @@ const MoodChart = ({ data, title }: MoodChartProps) => {
             </ResponsiveContainer>
           </div>
         ) : (
-          <p>
+          <div className="rounded-xl border border-dashed border-border/70 bg-muted/20 py-10 text-center text-sm text-muted-foreground">
             {t('mood.noMoodData', 'No mood data available for this period.')}
-          </p>
+          </div>
         )}
       </CardContent>
     </Card>
@@ -223,8 +255,8 @@ const CustomTooltip = ({ active, payload }: CustomTooltipProps) => {
   if (active && payload && payload.length) {
     const entry = payload[0]?.payload;
     return (
-      <div className="p-2 bg-background border rounded-md shadow-md">
-        <p className="label">
+      <div className="rounded-xl border border-border bg-popover p-2.5 text-xs text-popover-foreground shadow-md">
+        <p className="label font-semibold">
           {entry
             ? `${formatDateInUserTimezone(entry.date, 'MMM dd, yyyy')}`
             : ''}

@@ -78,45 +78,48 @@ const ConvertToMealDialog = ({
             )}
           </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="mealName" className="text-right">
+        <div className="space-y-4 py-2">
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="mealName"
+              className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+            >
               {t('mealCreation.mealName', 'Meal Name')}
             </Label>
             <Input
               id="mealName"
               value={mealName}
               onChange={(e) => setMealName(e.target.value)}
-              className="col-span-3"
               disabled={isLoading}
             />
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="description" className="text-right">
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="description"
+              className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+            >
               {t('mealCreation.description', 'Description')}
             </Label>
             <Input
               id="description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="col-span-3"
               disabled={isLoading}
             />
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="isPublic" className="text-right">
+          <div className="flex items-center justify-between rounded-xl border border-border/70 bg-muted/25 px-3.5 py-3">
+            <Label htmlFor="isPublic" className="cursor-pointer font-medium">
               {t('mealCreation.makePublic', 'Make Public')}
             </Label>
             <Switch
               id="isPublic"
               checked={isPublic}
               onCheckedChange={setIsPublic}
-              className="col-span-3"
               disabled={isLoading}
             />
           </div>
         </div>
-        <DialogFooter>
+        <DialogFooter className="gap-2 sm:gap-0">
           <Button variant="outline" onClick={onClose} disabled={isLoading}>
             {t('common.cancel', 'Cancel')}
           </Button>

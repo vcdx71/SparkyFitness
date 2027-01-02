@@ -277,7 +277,7 @@ const EditBarcodeScreen: React.FC<EditBarcodeScreenProps> = ({
             }}
           />
           {!isValidFormat ? (
-            <Text className="text-sm" style={{ color: '#dc2626' }}>
+            <Text className="text-sm text-icon-danger">
               {t('editBarcode.errors.formatInvalid', {
                 defaultValue:
                   'Use 8 to 14 digits, or 4 to 48 letters and digits.',

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useCSSVariable } from 'uniwind';
 import Toast from 'react-native-toast-message';
 
 import { FooterSaveBar } from '../components/FormScreenChrome';
@@ -45,6 +46,7 @@ const CustomNutrientForm: React.FC<CustomNutrientFormProps> = ({
 }) => {
   const { t } = useTranslation();
   const usesNativeHeader = useNativeIOSHeadersActive();
+  const iconDanger = useCSSVariable('--color-icon-danger') as string;
   const queryClient = useQueryClient();
   const isEditing = nutrientId !== undefined;
 
@@ -257,7 +259,7 @@ const CustomNutrientForm: React.FC<CustomNutrientFormProps> = ({
             className="flex-row items-center justify-center mt-8 py-3"
             style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
           >
-            <Icon name="trash" size={18} color="#dc2626" />
+            <Icon name="trash" size={18} color={iconDanger} />
             <Text className="text-icon-danger text-base font-semibold ml-2">
               {t('customNutrients.delete', { defaultValue: 'Delete nutrient' })}
             </Text>

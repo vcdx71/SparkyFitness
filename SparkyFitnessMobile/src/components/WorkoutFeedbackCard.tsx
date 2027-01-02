@@ -83,7 +83,7 @@ function Chip({
     >
       <Text
         className={`${small ? 'text-xs' : 'text-sm'} font-medium ${
-          selected ? 'text-white' : 'text-text-primary'
+          selected ? 'text-on-accent' : 'text-text-primary'
         }`}
         numberOfLines={1}
       >
@@ -140,7 +140,7 @@ const WorkoutFeedbackCard: React.FC<WorkoutFeedbackCardProps> = ({
   if (isError) {
     return (
       <Pressable
-        className="bg-surface rounded-2xl p-4 mt-4"
+        className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4"
         onPress={() => void reload()}
         accessibilityRole="button"
       >
@@ -169,7 +169,7 @@ const WorkoutFeedbackCard: React.FC<WorkoutFeedbackCardProps> = ({
 
   return (
     <View
-      className="bg-surface rounded-2xl p-4 mt-4"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4"
       testID="workout-feedback-card"
     >
       <View className="flex-row items-center justify-between mb-1">

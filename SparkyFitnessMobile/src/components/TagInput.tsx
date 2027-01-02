@@ -94,7 +94,7 @@ export const TagInput: React.FC<TagInputProps> = ({
           {value.map((tag, index) => (
             <View
               key={`${tag}-${index}`}
-              className="flex-row items-center gap-1 bg-surface-raised px-2.5 py-1 rounded-full border border-border-subtle"
+              className="flex-row items-center gap-1 bg-raised px-2.5 py-1 rounded-full border border-border-subtle"
             >
               <Text className="text-xs text-text-primary font-medium">
                 {getLabel(tag)}
@@ -162,7 +162,7 @@ export const TagInput: React.FC<TagInputProps> = ({
               {filteredSuggestions.map((item) => (
                 <Pressable
                   key={item}
-                  className="px-3 py-2.5 border-b border-border-subtle active:bg-surface-raised"
+                  className="px-3 py-2.5 border-b border-border-subtle active:bg-raised"
                   onPress={() => addTag(item)}
                 >
                   <Text className="text-sm text-text-primary">
@@ -173,7 +173,7 @@ export const TagInput: React.FC<TagInputProps> = ({
 
               {hasCustomAdd && (
                 <Pressable
-                  className="px-3 py-2.5 active:bg-surface-raised"
+                  className="px-3 py-2.5 active:bg-raised"
                   onPress={() => addTag(inputValue)}
                 >
                   <Text className="text-sm text-accent-primary font-medium">

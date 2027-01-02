@@ -298,7 +298,7 @@ const ExerciseSearch = ({
 
       {/* Loading state */}
       {loading && (
-        <div className="flex items-center justify-center gap-2 py-6 text-sm text-gray-400">
+        <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
           <Loader2 className="w-4 h-4 animate-spin" />
           <span>{t('exercise.exerciseSearch.searching', 'Searching…')}</span>
         </div>
@@ -307,7 +307,7 @@ const ExerciseSearch = ({
       {/* Recent exercises */}
       {showRecent && (
         <section className="space-y-1.5">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500 px-0.5">
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground px-0.5">
             <Clock className="w-3 h-3" />
             {t('exercise.exerciseSearch.recent', 'Recent')}
           </div>
@@ -320,7 +320,7 @@ const ExerciseSearch = ({
       {/* Top exercises */}
       {showTop && (
         <section className="space-y-1.5">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500 px-0.5">
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground px-0.5">
             <TrendingUp className="w-3 h-3" />
             {t('exercise.exerciseSearch.popular', 'Most Used')}
           </div>
@@ -336,7 +336,7 @@ const ExerciseSearch = ({
           {filteredExercises.length > 0 ? (
             renderExerciseList(filteredExercises, 'internal')
           ) : (
-            <p className="text-sm text-center text-gray-400 py-6">
+            <p className="text-sm text-center text-muted-foreground py-6">
               {t('exercise.exerciseSearch.noResults', 'No exercises found.')}
             </p>
           )}

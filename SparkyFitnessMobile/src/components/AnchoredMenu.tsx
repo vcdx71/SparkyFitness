@@ -210,7 +210,7 @@ const AnchoredMenu: React.FC<Props> = ({
             entering={ZoomIn.duration(160).withInitialValues({
               transform: [{ scale: 0.95 }],
             })}
-            className="bg-surface rounded-xl border border-border-subtle shadow-lg py-1"
+            className="bg-surface rounded-2xl border border-border-subtle shadow-lg py-1"
             style={{ transformOrigin: isLeftHalf ? 'top left' : 'top right' }}
           >
             {/* A long menu scrolls instead of running off a short window. */}

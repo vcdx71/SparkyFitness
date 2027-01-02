@@ -16,6 +16,7 @@ import type {
 import Icon from '../Icon';
 import { useWellnessTokens } from './theme/wellnessTokens';
 import { getPhaseColor } from '../../utils/cycleDisplayUtils';
+import { withAlpha } from '../../utils/colors';
 import { usePreferences } from '../../hooks/usePreferences';
 
 interface CycleCalendarGridProps {
@@ -231,7 +232,7 @@ const CycleCalendarGrid: React.FC<CycleCalendarGridProps> = ({
   );
 
   return (
-    <View className="bg-surface rounded-xl p-4 shadow-sm border-0">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm">
       {/* Month Header Navigation */}
       <View className="flex-row justify-between items-center mb-4">
         <TouchableOpacity
@@ -287,21 +288,21 @@ const CycleCalendarGrid: React.FC<CycleCalendarGridProps> = ({
 
           if (phase === 'period') {
             const pColor = getPhaseColor('menstrual', tokens);
-            cellBg = pColor + '26'; // ~15% opacity
+            cellBg = withAlpha(pColor, 0.15);
             textColor = pColor;
           } else if (phase === 'predicted-period') {
             const pColor = getPhaseColor('menstrual', tokens);
-            cellBg = pColor + '14'; // ~8% opacity
+            cellBg = withAlpha(pColor, 0.08);
             textColor = pColor;
             borderColor = pColor;
             borderStyle = 'dashed';
           } else if (phase === 'fertile') {
             const pColor = getPhaseColor('fertile', tokens);
-            cellBg = pColor + '26';
+            cellBg = withAlpha(pColor, 0.15);
             textColor = pColor;
           } else if (phase === 'ovulation') {
             const pColor = getPhaseColor('ovulation', tokens);
-            cellBg = pColor + '26';
+            cellBg = withAlpha(pColor, 0.15);
             textColor = pColor;
             borderColor = pColor;
           }
@@ -309,7 +310,7 @@ const CycleCalendarGrid: React.FC<CycleCalendarGridProps> = ({
           if (!isCurrentMonth) {
             textColor = textMuted;
             if (cellBg !== 'transparent') {
-              cellBg = textMuted + '15';
+              cellBg = withAlpha(textMuted, 0.09);
             }
           }
 
@@ -375,7 +376,10 @@ const CycleCalendarGrid: React.FC<CycleCalendarGridProps> = ({
               width: 10,
               height: 10,
               borderRadius: 5,
-              backgroundColor: getPhaseColor('menstrual', tokens) + '35',
+              backgroundColor: withAlpha(
+                getPhaseColor('menstrual', tokens),
+                0.21
+              ),
             }}
           />
           <Text className="text-text-secondary text-xs">
@@ -390,7 +394,10 @@ const CycleCalendarGrid: React.FC<CycleCalendarGridProps> = ({
                 width: 10,
                 height: 10,
                 borderRadius: 5,
-                backgroundColor: getPhaseColor('menstrual', tokens) + '26',
+                backgroundColor: withAlpha(
+                  getPhaseColor('menstrual', tokens),
+                  0.15
+                ),
                 borderWidth: 1,
                 borderColor: getPhaseColor('menstrual', tokens),
                 borderStyle: 'dashed',
@@ -412,7 +419,10 @@ const CycleCalendarGrid: React.FC<CycleCalendarGridProps> = ({
                   width: 10,
                   height: 10,
                   borderRadius: 5,
-                  backgroundColor: getPhaseColor('fertile', tokens) + '35',
+                  backgroundColor: withAlpha(
+                    getPhaseColor('fertile', tokens),
+                    0.21
+                  ),
                 }}
               />
               <Text className="text-text-secondary text-xs">
@@ -428,7 +438,10 @@ const CycleCalendarGrid: React.FC<CycleCalendarGridProps> = ({
                   width: 10,
                   height: 10,
                   borderRadius: 5,
-                  backgroundColor: getPhaseColor('ovulation', tokens) + '26',
+                  backgroundColor: withAlpha(
+                    getPhaseColor('ovulation', tokens),
+                    0.15
+                  ),
                   borderWidth: 1.5,
                   borderColor: getPhaseColor('ovulation', tokens),
                 }}

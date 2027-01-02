@@ -70,7 +70,7 @@ const CompareScatterChart: React.FC<CompareScatterChartProps> = ({
 
   if (data.length === 0) {
     return (
-      <View className="bg-surface rounded-xl p-4 my-2 shadow-sm">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm">
         <Text className="text-text-muted text-sm text-center">
           {mode === 'week'
             ? t('compareReport.chart.noDotsWeeks', {
@@ -85,7 +85,7 @@ const CompareScatterChart: React.FC<CompareScatterChartProps> = ({
   }
 
   return (
-    <View className="bg-surface rounded-xl p-4 my-2 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm">
       <Text className="text-text-muted text-xs mb-1">
         {dotsAxisCaption(question.b, mode, t)}
       </Text>

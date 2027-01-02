@@ -52,7 +52,7 @@ export default function MoodHistoryCard({ customMoods }: MoodHistoryCardProps) {
   };
 
   return (
-    <View className="bg-surface rounded-xl p-4 gap-3">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 gap-3">
       <Text className="text-text-primary text-lg font-semibold">
         {t('mood.chartTitle', { defaultValue: 'Mood over time' })}
       </Text>

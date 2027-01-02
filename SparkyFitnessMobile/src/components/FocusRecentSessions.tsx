@@ -215,7 +215,10 @@ function FocusRecentSessions({
   );
 
   return (
-    <View testID="focus-recent-sessions" className="rounded-3xl bg-surface p-4">
+    <View
+      testID="focus-recent-sessions"
+      className="rounded-3xl bg-surface border border-border-subtle p-4"
+    >
       <Pressable
         testID="focus-recent-toggle"
         onPress={() => setOpen((value) => !value)}

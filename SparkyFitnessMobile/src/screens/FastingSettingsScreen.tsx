@@ -223,7 +223,7 @@ const FastingSettingsForm: React.FC<FormProps> = ({ preferences }) => {
   };
 
   const errorText = (message: string) => (
-    <Text className="text-sm text-red-500 mt-1">{message}</Text>
+    <Text className="text-sm text-icon-danger mt-1">{message}</Text>
   );
 
   return (
@@ -264,7 +264,7 @@ const FastingSettingsForm: React.FC<FormProps> = ({ preferences }) => {
       </SettingsRowGroup>
 
       <SettingsTarget id="fastingProtocol" spaced>
-        <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
           <FieldLabel
             title={t('fastingSettings.protocol', {
               defaultValue: 'Default fasting protocol',
@@ -337,7 +337,7 @@ const FastingSettingsForm: React.FC<FormProps> = ({ preferences }) => {
         </View>
       </SettingsTarget>
 
-      <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
         <SettingsTarget id="fastingCalorieThreshold">
           <FieldLabel
             title={t('fastingSettings.calorieThresholdWithUnit', {

@@ -1479,7 +1479,7 @@ const FoodEntryViewScreen: React.FC<FoodEntryViewScreenProps> = ({
 
         <Animated.View
           layout={LinearTransition.duration(300)}
-          className="bg-surface rounded-xl p-4 shadow-sm"
+          className="bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm"
         >
           <Pressable
             onPress={isEditing ? navigateToNutritionForm : undefined}

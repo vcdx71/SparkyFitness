@@ -182,7 +182,7 @@ const ArPhotoModal: React.FC<Props> = ({
             className="bg-black/60 justify-center px-6"
           >
             <ScrollView
-              className="bg-surface rounded-xl grow-0"
+              className="bg-surface border border-border-subtle rounded-2xl grow-0"
               style={{ maxHeight: height * 0.8 }}
               contentContainerClassName="p-5 gap-4"
             >

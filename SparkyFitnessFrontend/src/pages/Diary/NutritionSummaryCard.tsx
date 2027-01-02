@@ -185,8 +185,8 @@ const NutritionSummaryCard = ({
   return (
     <Card className="h-full">
       <CardHeader className="pb-2">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-lg dark:text-slate-300">
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-lg text-foreground">
             {t('diary.nutritionSummary', 'Nutrition Summary')}
           </CardTitle>
           <div className="flex items-center gap-2">
@@ -390,7 +390,7 @@ const NutritionSummaryCard = ({
             return (
               <div
                 key={nutrient}
-                className={`text-center ${canShowRemaining ? 'cursor-pointer' : ''}`}
+                className={`text-center rounded-xl p-1.5 transition-colors ${canShowRemaining ? 'cursor-pointer hover:bg-muted/35' : ''}`}
                 role={canShowRemaining ? 'button' : undefined}
                 tabIndex={canShowRemaining ? 0 : undefined}
                 title={
@@ -414,33 +414,33 @@ const NutritionSummaryCard = ({
                 }
               >
                 <div
-                  className={`text-lg sm:text-xl font-bold ${colorClass} flex items-center justify-center gap-1`}
+                  className={`text-lg sm:text-xl font-bold tabular-nums ${colorClass} flex items-center justify-center gap-1`}
                 >
                   {headline}
                   {unit}
                   {showCheck && (
-                    <CheckCircle2 className="h-4 w-4 text-green-600" />
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                   )}
                 </div>
-                <div className="text-xs text-gray-500 leading-tight">
+                <div className="text-xs text-muted-foreground leading-tight tabular-nums">
                   {tileSubLine}
                 </div>
                 {fromExercise > 0 && (
-                  <div className="text-[10px] text-gray-400 leading-tight">
+                  <div className="text-[10px] text-muted-foreground leading-tight tabular-nums">
                     {t('diary.fromExercise', '+{{grams}} g from exercise', {
                       grams: fromExercise,
                     })}
                   </div>
                 )}
                 <div
-                  className="text-xs text-gray-500 truncate w-full"
+                  className="text-xs text-muted-foreground truncate w-full"
                   title={label}
                 >
                   {label}
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-1.5 mt-1">
+                <div className="w-full bg-muted rounded-full h-1.5 mt-1.5 overflow-hidden">
                   <div
-                    className="h-1.5 rounded-full"
+                    className="h-1.5 rounded-full transition-all"
                     style={{
                       width: `${percentage}%`,
                       backgroundColor: barColor,
@@ -574,7 +574,10 @@ const NutritionSummaryCard = ({
                 : [];
 
               return (
-                <div key={nutrient} className="rounded-md border p-2.5">
+                <div
+                  key={nutrient}
+                  className="rounded-xl border border-border/70 bg-muted/20 p-3"
+                >
                   <button
                     type="button"
                     className="w-full text-left space-y-1.5"
@@ -583,14 +586,16 @@ const NutritionSummaryCard = ({
                     }
                   >
                     <div className="flex items-center justify-between text-sm">
-                      <span className="font-medium">{label}</span>
-                      <span className="text-muted-foreground">
+                      <span className="font-medium text-foreground">
+                        {label}
+                      </span>
+                      <span className="text-muted-foreground tabular-nums">
                         {displayTotal}
                         {totalUnknown ? '' : unit}
                         {goal > 0 ? ` / ${displayGoal}${unit}` : ''}
                       </span>
                     </div>
-                    <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-2">
+                    <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
                       <div
                         className="h-2 rounded-full transition-all"
                         style={{

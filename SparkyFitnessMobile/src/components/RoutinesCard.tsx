@@ -34,9 +34,10 @@ const RoutineRow: React.FC<RoutineRowProps> = ({
   onToggleNotes,
 }) => {
   const { t } = useTranslation();
-  const [accentPrimary] = useCSSVariable(['--color-accent-primary']) as [
-    string,
-  ];
+  const [accentPrimary, onAccent] = useCSSVariable([
+    '--color-accent-primary',
+    '--color-on-accent',
+  ]) as [string, string];
   const done = routine.done === true;
   const label = routine.display_name?.trim() || routine.name;
   const notes = routine.notes?.trim();
@@ -62,7 +63,7 @@ const RoutineRow: React.FC<RoutineRowProps> = ({
             done ? 'bg-accent-primary border-accent-primary' : 'border-border'
           }`}
         >
-          {done ? <Icon name="checkmark" size={16} color="#ffffff" /> : null}
+          {done ? <Icon name="checkmark" size={16} color={onAccent} /> : null}
         </Pressable>
         <Pressable
           accessibilityRole="button"

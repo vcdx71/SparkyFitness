@@ -51,7 +51,7 @@ const CompareBars: React.FC<CompareBarsProps> = ({ response, question }) => {
   ];
 
   return (
-    <View className="bg-surface rounded-xl p-4 my-2 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm">
       {rows.map((row) => (
         <View key={row.id} className="mb-3">
           <Text className="text-text-secondary text-sm mb-1">{row.label}</Text>

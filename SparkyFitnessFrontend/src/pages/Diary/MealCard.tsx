@@ -144,8 +144,7 @@ const DEFAULT_MEAL_ICON_STYLE: {
   className: string;
 } = {
   Icon: Utensils,
-  className:
-    'bg-slate-100 text-slate-600 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700',
+  className: 'bg-muted text-muted-foreground ring-border/70',
 };
 
 // Own keys only, so a meal named e.g. "constructor" never resolves to an
@@ -523,7 +522,7 @@ const MealCard = ({
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <CardTitle className="text-lg sm:text-xl dark:text-slate-300">
+                  <CardTitle className="text-lg sm:text-xl text-foreground">
                     {meal.name}
                   </CardTitle>
                   <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-primary">
@@ -1172,11 +1171,11 @@ const MealCard = ({
                             {entryDescription}
                           </Badge>
                         ) : null}
-                        <span className="text-sm text-gray-500">
+                        <span className="text-sm text-muted-foreground">
                           {servingLabel}
                         </span>
                         {item.entry_time && (
-                          <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full dark:bg-blue-900/30 dark:text-blue-300 font-medium">
+                          <span className="text-xs bg-sky-500/12 text-sky-600 dark:text-sky-400 px-2 py-0.5 rounded-full font-medium tabular-nums">
                             {formatTimeOfDayString(item.entry_time, timeFormat)}
                           </span>
                         )}
@@ -1190,7 +1189,7 @@ const MealCard = ({
                           quickInfoNutrients.includes('glycemic_index') && (
                             <Badge
                               variant="secondary"
-                              className="text-xs w-fit font-medium px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 dark:bg-transparent dark:text-purple-600"
+                              className="text-xs w-fit font-medium px-2 py-0.5 rounded-full bg-violet-500/12 text-violet-600 dark:text-violet-400"
                             >
                               {t('diary.mealCard.gi', 'GI: {{giValue}}', {
                                 giValue,
@@ -1213,10 +1212,12 @@ const MealCard = ({
                               key={nutrient}
                               className="text-center min-w-[60px]"
                             >
-                              <div className={`font-medium ${metadata.color}`}>
+                              <div
+                                className={`font-medium tabular-nums ${metadata.color}`}
+                              >
                                 {displayValue} {unitDisplay}
                               </div>
-                              <div className="text-[10px] sm:text-xs text-gray-500">
+                              <div className="text-[10px] sm:text-xs text-muted-foreground">
                                 {label}
                               </div>
                             </div>
@@ -1310,7 +1311,7 @@ const MealCard = ({
               <Separator />
 
               <div className="flex flex-col sm:flex-row items-start sm:items-center pt-2 gap-4">
-                <span className="shrink-0 font-semibold dark:text-slate-300">
+                <span className="shrink-0 font-semibold text-foreground">
                   {t('mealCard.mealTotal', {
                     mealName: t(`common.${meal.type}`, meal.name),
                     defaultValue: `${meal.name} Total:`,
@@ -1374,10 +1375,14 @@ const MealCard = ({
                         key={nutrient}
                         className="text-center min-w-0 wrap-break-word"
                       >
-                        <div className={`font-bold ${metadata.color}`}>
+                        <div
+                          className={`font-bold tabular-nums ${metadata.color}`}
+                        >
                           {displayValue} {unitDisplay}
                         </div>
-                        <div className="text-xs text-gray-500">{label}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {label}
+                        </div>
                       </div>
                     );
                   })}

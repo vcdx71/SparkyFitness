@@ -94,8 +94,8 @@ export const EXERCISE_CATEGORY_META: Record<
 > = {
   general: {
     icon: Activity,
-    color: 'text-slate-500',
-    bg: 'bg-slate-100 dark:bg-slate-800',
+    color: 'text-muted-foreground',
+    bg: 'bg-muted',
   },
   strength: {
     icon: Dumbbell,

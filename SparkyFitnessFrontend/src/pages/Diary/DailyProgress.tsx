@@ -136,15 +136,18 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
     return (
       <Card className="h-full">
         <CardContent className="pt-6 pb-4">
-          <Alert variant="destructive" className="bg-red-50 border-red-200">
-            <AlertCircle className="h-4 w-4 text-red-600" />
-            <AlertTitle className="text-red-800 font-bold mb-1">
+          <Alert
+            variant="destructive"
+            className="bg-destructive/10 border-destructive/30"
+          >
+            <AlertCircle className="h-4 w-4 text-destructive" />
+            <AlertTitle className="text-destructive font-bold mb-1">
               {t(
                 'exercise.dailyProgress.summaryUnavailableTitle',
                 'Daily summary unavailable'
               )}
             </AlertTitle>
-            <AlertDescription className="text-red-700 text-xs leading-relaxed">
+            <AlertDescription className="text-destructive/90 text-xs leading-relaxed">
               {t(
                 'exercise.dailyProgress.summaryUnavailableDesc',
                 'Could not load your daily energy summary. Try refreshing the page.'
@@ -396,8 +399,8 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center space-x-2 text-base">
-            <Target className="w-4 h-4 text-green-500" />
-            <span className="dark:text-slate-300">
+            <Target className="w-4 h-4 text-emerald-500" />
+            <span className="text-foreground">
               {t('exercise.dailyProgress.dailyEnergyGoal', 'Daily Energy Goal')}
             </span>
           </CardTitle>
@@ -438,14 +441,14 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
             <MaintenanceLine maintenance={calorieBalance.maintenance} />
           )}
           {/* Energy Breakdown */}
-          <div className="grid grid-cols-3 gap-2 text-center text-sm">
+          <div className="grid grid-cols-3 gap-2 text-center text-sm tabular-nums">
             {/* Eaten */}
             <div className="space-y-1 min-w-0">
-              <div className="flex items-center justify-center text-lg font-bold text-green-600 whitespace-nowrap">
+              <div className="flex items-center justify-center text-lg font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
                 <Utensils className="w-4 h-4 mr-1 shrink-0" />
                 <span>{display.eaten}</span>
               </div>
-              <div className="text-xs text-gray-500 whitespace-nowrap">
+              <div className="text-xs text-muted-foreground whitespace-nowrap">
                 {t(
                   'exercise.dailyProgress.eaten2',
                   '{{energyUnitString}} eaten',
@@ -459,11 +462,11 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <div className="space-y-1 cursor-help min-w-0">
-                    <div className="flex items-center justify-center text-lg font-bold text-orange-600 whitespace-nowrap">
+                    <div className="flex items-center justify-center text-lg font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">
                       <Flame className="w-4 h-4 mr-1 shrink-0" />
                       <span>{display.burnedTotal}</span>
                     </div>
-                    <div className="text-xs text-gray-500 whitespace-nowrap">
+                    <div className="text-xs text-muted-foreground whitespace-nowrap">
                       {t(
                         'exercise.dailyProgress.burned2',
                         '{{energyUnitString}} burned',
@@ -472,7 +475,7 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
                     </div>
                   </div>
                 </TooltipTrigger>
-                <TooltipContent className="bg-black text-white text-xs p-2 rounded-md">
+                <TooltipContent className="text-xs p-2.5 rounded-xl">
                   <p>
                     {t(
                       'exercise.dailyProgress.burnedEnergyBreakdown',
@@ -554,7 +557,7 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
             {/* Goal */}
             <div className="space-y-1 min-w-0">
               <div
-                className={`flex items-center justify-center font-bold dark:text-slate-400 text-gray-900 whitespace-nowrap ${
+                className={`flex items-center justify-center font-bold text-foreground whitespace-nowrap ${
                   isTargetBand ? 'text-[14px] sm:text-[15px]' : 'text-lg'
                 }`}
               >
@@ -567,7 +570,7 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
                       : display.goal}
                 </span>
               </div>
-              <div className="text-xs dark:text-slate-400 text-gray-500 whitespace-nowrap">
+              <div className="text-xs text-muted-foreground whitespace-nowrap">
                 {t(
                   'exercise.dailyProgress.goal2',
                   '{{energyUnitString}} goal',
@@ -576,7 +579,7 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
               </div>
               {!isTargetBand && showEffectiveGoal && (
                 <div
-                  className="text-[10px] dark:text-slate-500 text-gray-400 whitespace-nowrap"
+                  className="text-[10px] text-muted-foreground whitespace-nowrap"
                   data-testid="daily-progress-goal-breakdown"
                 >
                   {t(
@@ -600,7 +603,7 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
               )}
               {refuelLabel && (
                 <div
-                  className="text-[10px] dark:text-slate-500 text-gray-400"
+                  className="text-[10px] text-muted-foreground"
                   data-testid="workout-refuel-badge"
                 >
                   {refuelLabel}
@@ -608,7 +611,7 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
               )}
               {breastfeedingLabel && (
                 <div
-                  className="text-[10px] dark:text-slate-500 text-gray-400"
+                  className="text-[10px] text-muted-foreground"
                   data-testid="breastfeeding-badge"
                 >
                   {breastfeedingLabel}
@@ -696,15 +699,18 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
 
           {/* Profile Setup Warning Alert (Visible if BMR is 0) */}
           {bmr === 0 && (
-            <Alert variant="destructive" className="bg-red-50 border-red-200">
-              <AlertCircle className="h-4 w-4 text-red-600" />
-              <AlertTitle className="text-red-800 font-bold mb-1">
+            <Alert
+              variant="destructive"
+              className="bg-destructive/10 border-destructive/30"
+            >
+              <AlertCircle className="h-4 w-4 text-destructive" />
+              <AlertTitle className="text-destructive font-bold mb-1">
                 {t(
                   'exercise.dailyProgress.profileIncompleteTitle',
                   'Profile Incomplete'
                 )}
               </AlertTitle>
-              <AlertDescription className="text-red-700 text-xs leading-relaxed flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-y-1 sm:gap-x-1">
+              <AlertDescription className="text-destructive/90 text-xs leading-relaxed flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-y-1 sm:gap-x-1">
                 <span>
                   {isLeanMassBmr
                     ? t(
@@ -721,7 +727,7 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
                   <Button
                     variant="link"
                     size="sm"
-                    className="p-0 h-auto text-red-800 font-bold underline decoration-2 underline-offset-2 whitespace-normal text-left justify-start"
+                    className="p-0 h-auto text-destructive font-bold underline decoration-2 underline-offset-2 whitespace-normal text-left justify-start"
                     onClick={() =>
                       isLeanMassBmr
                         ? navigate('/checkin')
@@ -745,21 +751,21 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
 
           {/* Formula Bar */}
           {calorieGoalAdjustmentMode === 'adaptive' && adaptiveTdeeData && (
-            <div className="p-3 bg-green-50 dark:bg-slate-700 rounded-lg space-y-2">
+            <div className="p-3 bg-emerald-500/[0.08] border border-emerald-500/20 rounded-xl space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1">
-                  <Activity className="w-3 h-3 text-green-500 shrink-0" />
-                  <span className="text-xs font-medium text-green-700 dark:text-green-400">
+                  <Activity className="w-3 h-3 text-emerald-500 shrink-0" />
+                  <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
                     {t('exercise.dailyProgress.adaptiveTdee', 'Adaptive TDEE')}
                   </span>
                 </div>
                 <div
                   className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
                     adaptiveTdeeData.confidence === 'HIGH'
-                      ? 'bg-green-200 text-green-800'
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                       : adaptiveTdeeData.confidence === 'MEDIUM'
-                        ? 'bg-yellow-200 text-yellow-800'
-                        : 'bg-red-200 text-red-800'
+                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                        : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
                   }`}
                 >
                   {t(
@@ -771,20 +777,20 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
 
               <div className="grid grid-cols-2 gap-2 text-[11px]">
                 <div className="flex flex-col">
-                  <span className="text-gray-500 dark:text-slate-400">
+                  <span className="text-muted-foreground">
                     {t('exercise.dailyProgress.weightTrend', 'Weight Trend')}
                   </span>
-                  <span className="font-semibold text-gray-800 dark:text-slate-200">
+                  <span className="font-semibold text-foreground tabular-nums">
                     {adaptiveTdeeData.weightTrend
                       ? formatWeight(adaptiveTdeeData.weightTrend, weightUnit)
                       : t('common.calculating', 'Calculating...')}
                   </span>
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-gray-500 dark:text-slate-400">
+                  <span className="text-muted-foreground">
                     {t('exercise.dailyProgress.dataPoints', 'Data Points')}
                   </span>
-                  <span className="font-semibold text-gray-800 dark:text-slate-200">
+                  <span className="font-semibold text-foreground tabular-nums">
                     {t('exercise.dailyProgress.days2', '{{daysOfData}} days', {
                       daysOfData: adaptiveTdeeData.daysOfData || 0,
                     })}
@@ -792,11 +798,11 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
                 </div>
               </div>
 
-              <div className="pt-1 border-t border-green-200 dark:border-slate-600 flex justify-between items-center">
-                <span className="text-[10px] text-gray-500 dark:text-slate-400">
+              <div className="pt-1 border-t border-emerald-500/20 flex justify-between items-center">
+                <span className="text-[10px] text-muted-foreground">
                   {t('exercise.dailyProgress.expenditure', 'Expenditure')}
                 </span>
-                <span className="text-[11px] font-bold text-green-700 dark:text-green-400">
+                <span className="text-[11px] font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
                   {Math.round(
                     convertEnergy(adaptiveTdeeData.tdee, 'kcal', energyUnit)
                   )}{' '}
@@ -805,9 +811,9 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
               </div>
 
               {adaptiveTdeeData.isFallback && (
-                <div className="flex items-start gap-1 mt-1 p-1.5 bg-yellow-100 dark:bg-yellow-900/30 rounded border border-yellow-200 dark:border-yellow-800">
-                  <Info className="w-3 h-3 text-yellow-600 dark:text-yellow-400 shrink-0 mt-0.5" />
-                  <span className="text-[10px] text-yellow-700 dark:text-yellow-300">
+                <div className="flex items-start gap-1 mt-1 p-1.5 bg-amber-500/12 rounded-lg border border-amber-500/25">
+                  <Info className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                  <span className="text-[10px] text-amber-700 dark:text-amber-300">
                     {t(
                       'exercise.dailyProgress.fallbackReason',
                       'Using estimation: {{reason}}',
@@ -820,9 +826,9 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
               {!adaptiveTdeeData.isFallback &&
                 (adaptiveTdeeData.daysOfData ?? 0) <
                   ADAPTIVE_TDEE_GOAL_MIN_DAYS && (
-                  <div className="flex items-start gap-1 mt-1 p-1.5 bg-blue-100 dark:bg-blue-900/30 rounded border border-blue-200 dark:border-blue-800">
-                    <Info className="w-3 h-3 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-                    <span className="text-[10px] text-blue-700 dark:text-blue-300">
+                  <div className="flex items-start gap-1 mt-1 p-1.5 bg-sky-500/12 rounded-lg border border-sky-500/25">
+                    <Info className="w-3 h-3 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
+                    <span className="text-[10px] text-sky-700 dark:text-sky-300">
                       {targetFallbackNotice}
                     </span>
                   </div>
@@ -833,18 +839,18 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
           {calorieGoalAdjustmentMode === 'tdee' && tdeeProjection ? (
             /* Device Projection: the projected burn is the TDEE baseline, and
                 Goal Mode is applied directly to it. */
-            <div className="p-3 bg-orange-50 dark:bg-slate-700 rounded-lg space-y-1">
+            <div className="p-3 bg-amber-500/[0.08] border border-amber-500/20 rounded-xl space-y-1">
               <div className="flex items-center gap-1 mb-2">
-                <Activity className="w-3 h-3 text-orange-400 shrink-0" />
-                <span className="text-xs font-medium text-orange-600 dark:text-orange-400">
+                <Activity className="w-3 h-3 text-amber-500 shrink-0" />
+                <span className="text-xs font-medium text-amber-700 dark:text-amber-400">
                   {t('exercise.dailyProgress.dailyBurn', 'Device Projection')}
                 </span>
               </div>
               <div className="flex justify-between text-xs">
-                <span className="text-gray-500 dark:text-slate-400">
+                <span className="text-muted-foreground">
                   {t('exercise.dailyProgress.projectedBurn', 'Projected TDEE')}
                 </span>
-                <span className="font-semibold text-gray-800 dark:text-slate-200">
+                <span className="font-semibold text-foreground tabular-nums">
                   {display.projectedBurn} {getEnergyUnitString(energyUnit)}
                 </span>
               </div>
@@ -852,19 +858,19 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
                 <DayInProgressBreakdown burn={tdeeProjection.dayInProgress} />
               )}
               <div className="flex justify-between text-xs">
-                <span className="text-gray-500 dark:text-slate-400">
+                <span className="text-muted-foreground">
                   {t(
                     'exercise.dailyProgress.goalModeTarget',
                     'Goal Mode Target'
                   )}
                 </span>
-                <span className="font-semibold text-orange-600">
+                <span className="font-semibold tabular-nums text-amber-600 dark:text-amber-400">
                   {display.projectedTarget} {getEnergyUnitString(energyUnit)}
                 </span>
               </div>
               {/* A day in progress names its sources in the breakdown. */}
               {!tdeeProjection.dayInProgress && (
-                <div className="border-t border-orange-200 dark:border-slate-600 pt-1 text-[10px] text-gray-500 dark:text-slate-400">
+                <div className="border-t border-amber-500/20 pt-1 text-[10px] text-muted-foreground">
                   {tdeeProjection.source === 'health_connect_total'
                     ? t(
                         'exercise.dailyProgress.healthConnectProjectionSource',
@@ -885,7 +891,7 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
           ) : (
             /* Dynamic / Fixed / Percentage modes: original Net Energy box */
             <div className="text-center p-2.5 bg-muted/60 border border-border/60 rounded-xl">
-              <div className="text-sm font-medium text-foreground">
+              <div className="text-sm font-medium text-foreground tabular-nums">
                 {t(
                   'exercise.dailyProgress.netEnergy',
                   'Net Energy: {{netCalories}}',
@@ -895,7 +901,7 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
                   }
                 )}
               </div>
-              <div className="text-xs text-muted-foreground">
+              <div className="text-xs text-muted-foreground tabular-nums">
                 {t(
                   'exercise.dailyProgress.netEnergyBreakdown',
                   '{{dailyIntakeCalories}} eaten - {{finalTotalCaloriesBurned}} burned',
@@ -912,7 +918,7 @@ const DailyProgress = ({ selectedDate }: { selectedDate: string }) => {
           {/* Rough daily fat-loss estimate (#1992) */}
           {fatLossEstimate && (
             <div
-              className="text-center p-2 bg-emerald-50 dark:bg-slate-700 rounded-lg space-y-0.5"
+              className="text-center p-2.5 bg-emerald-500/[0.08] border border-emerald-500/20 rounded-xl space-y-0.5"
               data-testid="daily-fat-loss-estimate"
             >
               <div className="flex items-center justify-center gap-1 text-sm font-medium text-emerald-700 dark:text-emerald-400">

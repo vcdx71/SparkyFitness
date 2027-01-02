@@ -292,7 +292,7 @@ function ContributionContent({
           <AlertDescription>{result.message}</AlertDescription>
         </Alert>
         <a
-          className="block break-all underline"
+          className="block break-all text-primary underline hover:opacity-80"
           href={result.productUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -340,7 +340,7 @@ function ContributionContent({
           </Label>
           <select
             id={`${id}-type`}
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className="flex h-10 w-full rounded-xl border border-input bg-background/80 px-3 py-2 text-sm text-foreground ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:[color-scheme:dark]"
             value={imageType}
             disabled={busy}
             onChange={(event) => {
@@ -405,7 +405,7 @@ function ContributionContent({
       )}
 
       {preview && (
-        <section className="space-y-4 rounded-md border p-4">
+        <section className="space-y-4 rounded-2xl border border-border/80 bg-muted/20 p-4">
           <h3 className="font-semibold">
             {t(
               'openFoodFactsContribution.previewTitle',
@@ -424,7 +424,7 @@ function ContributionContent({
                 )}
           </p>
           <a
-            className="block break-all underline"
+            className="block break-all text-primary underline hover:opacity-80"
             href={preview.productUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -445,7 +445,7 @@ function ContributionContent({
           <img
             src={`data:image/jpeg;base64,${preview.imageBase64}`}
             alt={t('openFoodFactsContribution.imageAlt', 'Photo to publish')}
-            className="max-h-72 w-full rounded-md object-contain"
+            className="max-h-72 w-full rounded-xl object-contain"
           />
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -508,7 +508,7 @@ function ContributionContent({
             </Label>
           </div>
           <a
-            className="block text-sm underline"
+            className="block text-sm text-primary underline hover:opacity-80"
             href="https://world.openfoodfacts.org/terms-of-use"
             target="_blank"
             rel="noopener noreferrer"

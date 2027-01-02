@@ -51,7 +51,10 @@ function assignmentLabel(
 const MealPlansScreen: React.FC<MealPlansScreenProps> = ({ navigation }) => {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
-  const [accentColor] = useCSSVariable(['--color-accent-primary']) as [string];
+  const [accentColor, iconDanger] = useCSSVariable([
+    '--color-accent-primary',
+    '--color-icon-danger',
+  ]) as [string, string];
   const [refreshing, setRefreshing] = useState(false);
   const [view, setView] = useState<'planner' | 'repeating'>('planner');
   const { isConnected } = useServerConnection();
@@ -178,7 +181,7 @@ const MealPlansScreen: React.FC<MealPlansScreenProps> = ({ navigation }) => {
   });
 
   const renderPlan = ({ item }: { item: MealPlanTemplate }) => (
-    <View className="bg-surface rounded-xl px-4 py-4 mb-3 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl px-4 py-4 mb-3 shadow-sm">
       <Pressable
         accessibilityRole="button"
         onPress={() => navigation.navigate('MealPlanForm', { template: item })}
@@ -198,14 +201,14 @@ const MealPlansScreen: React.FC<MealPlansScreenProps> = ({ navigation }) => {
           <View
             className={
               item.is_active
-                ? 'bg-success-soft px-2.5 py-1 rounded-full'
+                ? 'bg-bg-success px-2.5 py-1 rounded-full'
                 : 'bg-raised px-2.5 py-1 rounded-full'
             }
           >
             <Text
               className={
                 item.is_active
-                  ? 'text-success text-xs font-semibold'
+                  ? 'text-text-success text-xs font-semibold'
                   : 'text-text-secondary text-xs font-semibold'
               }
             >
@@ -279,7 +282,7 @@ const MealPlansScreen: React.FC<MealPlansScreenProps> = ({ navigation }) => {
           className="p-3"
           onPress={() => confirmDelete(item)}
         >
-          <Icon name="trash" size={20} color="#dc2626" />
+          <Icon name="trash" size={20} color={iconDanger} />
         </Pressable>
       </View>
     </View>

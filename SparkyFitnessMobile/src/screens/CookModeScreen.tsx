@@ -320,7 +320,7 @@ function CookModeContent({
                 images={usableFoodImages(meal.images)}
               />
               {currentTimerSeconds ? (
-                <View className="items-center gap-2 rounded-xl bg-surface p-4">
+                <View className="items-center gap-2 rounded-2xl bg-surface border border-border-subtle p-4">
                   <Text
                     className="text-4xl font-bold text-text-primary"
                     accessibilityLiveRegion="polite"
@@ -394,7 +394,7 @@ function CookModeContent({
           contentContainerClassName="px-4 gap-3"
           contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         >
-          <View className="flex-row items-center justify-between rounded-xl bg-surface p-2">
+          <View className="flex-row items-center justify-between rounded-2xl bg-surface border border-border-subtle p-2">
             <TouchableOpacity
               className="h-11 w-11 items-center justify-center rounded-lg bg-raised"
               disabled={shownServings <= RECIPE_SCALE_MIN_SERVINGS}
@@ -450,7 +450,7 @@ function CookModeContent({
                 onPress={() => toggleChecked(index)}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: done }}
-                className="flex-row items-center gap-3 rounded-lg bg-surface p-3"
+                className="flex-row items-center gap-3 rounded-xl bg-surface border border-border-subtle p-3"
               >
                 <Icon
                   name={done ? 'checkmark-circle' : 'radio-button-off'}

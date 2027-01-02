@@ -222,7 +222,7 @@ const ChallengeDetailScreen: React.FC<Props> = ({ navigation, route }) => {
             onRetry={() => void challengeQuery.refetch()}
           />
         ) : null}
-        <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
           <Text className="text-xl font-bold text-text-primary">
             {challenge.emoji
               ? `${challenge.emoji} ${challenge.name}`
@@ -272,7 +272,7 @@ const ChallengeDetailScreen: React.FC<Props> = ({ navigation, route }) => {
           </Text>
         </View>
 
-        <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
           <View className="flex-row items-center justify-between mb-2">
             <Pressable
               onPress={() => previousDay && setPeriodDay(previousDay)}
@@ -291,7 +291,7 @@ const ChallengeDetailScreen: React.FC<Props> = ({ navigation, route }) => {
               />
             </Pressable>
             <View className="items-center flex-1">
-              <Text className="text-md font-bold text-text-primary">
+              <Text className="text-base font-bold text-text-primary">
                 {standings
                   ? standings.period_start === standings.period_end
                     ? formatShortDate(standings.period_start, locale)

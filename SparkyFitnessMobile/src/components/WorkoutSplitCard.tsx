@@ -37,7 +37,7 @@ const WorkoutSplitCard: React.FC<WorkoutSplitCardProps> = ({
   const { t } = useTranslation();
   return (
     <View
-      className="bg-surface rounded-xl p-4 mt-4"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4"
       testID={`workout-split-${split.id}`}
     >
       <Text className="text-text-primary text-base font-semibold">

@@ -99,7 +99,10 @@ const BodyCompositionScanScreen: React.FC<Props> = ({ navigation, route }) => {
   const { t } = useTranslation();
   const usesNativeHeader = useNativeIOSHeadersActive();
   const calendarRef = useRef<CalendarSheetRef>(null);
-  const accentPrimary = useCSSVariable('--color-accent-primary') as string;
+  const [accentPrimary, onAccent] = useCSSVariable([
+    '--color-accent-primary',
+    '--color-on-accent',
+  ]) as [string, string];
   const { preferences } = usePreferences();
   const scan = useScanBodyComposition();
   const save = useImportBodyComposition();
@@ -546,7 +549,11 @@ const BodyCompositionScanScreen: React.FC<Props> = ({ navigation, route }) => {
                 handlePicked(await pickLabReportFromCamera())
               }
             >
-              <ButtonLabel icon="camera" color="#fff" className="text-white">
+              <ButtonLabel
+                icon="camera"
+                color={onAccent}
+                className="text-on-accent"
+              >
                 {t('measurements.bodyScan.takePhoto', {
                   defaultValue: 'Take a photo',
                 })}
@@ -589,7 +596,7 @@ const BodyCompositionScanScreen: React.FC<Props> = ({ navigation, route }) => {
               })}
             </Text>
             {(pickMessage || scanError) && (
-              <Text className="text-sm text-danger">
+              <Text className="text-sm text-icon-danger">
                 {pickMessage ?? scanError}
               </Text>
             )}
@@ -651,7 +658,7 @@ const BodyCompositionScanScreen: React.FC<Props> = ({ navigation, route }) => {
                 otherDate !== null &&
                 !review.dateConfirmed && (
                   <View className="gap-2">
-                    <Text className="text-sm text-warning">
+                    <Text className="text-sm text-cat-amber">
                       {t('measurements.bodyScan.ambiguousDate', {
                         defaultValue:
                           'The date on the sheet can be read two ways. Which one is it?',
@@ -729,7 +736,7 @@ const BodyCompositionScanScreen: React.FC<Props> = ({ navigation, route }) => {
 
             {dayFailed && (
               <View className="gap-2">
-                <Text className="text-sm text-danger">
+                <Text className="text-sm text-icon-danger">
                   {t('measurements.bodyScan.dayFailed', {
                     defaultValue: 'Could not check what that day already has.',
                   })}
@@ -747,7 +754,7 @@ const BodyCompositionScanScreen: React.FC<Props> = ({ navigation, route }) => {
               </View>
             )}
 
-            <View className="bg-surface rounded-xl overflow-hidden">
+            <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden">
               {rows.map((row, index) => {
                 const message = note(row);
                 const existing = existingNote(row);
@@ -824,12 +831,12 @@ const BodyCompositionScanScreen: React.FC<Props> = ({ navigation, route }) => {
                       }}
                     />
                     {message && (
-                      <Text className="text-xs text-warning mt-1">
+                      <Text className="text-xs text-cat-amber mt-1">
                         {message}
                       </Text>
                     )}
                     {existing && (
-                      <Text className="text-xs text-warning mt-1">
+                      <Text className="text-xs text-cat-amber mt-1">
                         {existing}
                       </Text>
                     )}

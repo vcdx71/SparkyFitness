@@ -311,7 +311,7 @@ const FoodSettingsScreen: React.FC<FoodSettingsScreenProps> = ({
 
         {/* {t('foodSettings.netCarbs.title', { defaultValue: 'Show Net Carbs' })} */}
         <SettingsTarget id="netCarbs" spaced>
-          <View className="bg-surface rounded-xl p-3 mb-4 shadow-sm">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-3 mb-4 shadow-sm">
             <View className="flex-row justify-between items-center">
               <Text className="text-base font-semibold text-text-primary flex-shrink">
                 {t('foodSettings.netCarbs.title', {
@@ -334,7 +334,7 @@ const FoodSettingsScreen: React.FC<FoodSettingsScreenProps> = ({
 
         {/* Starting quantity when logging a food (#3929) */}
         <SettingsTarget id="startQuantity" spaced>
-          <View className="bg-surface rounded-xl p-3 mb-4 shadow-sm">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-3 mb-4 shadow-sm">
             <View className="flex-row items-center justify-between">
               <Text className="text-base font-semibold text-text-primary flex-shrink">
                 {t('foodSettings.startQuantity.title', {
@@ -361,7 +361,7 @@ const FoodSettingsScreen: React.FC<FoodSettingsScreenProps> = ({
         </SettingsTarget>
 
         {/* Share new foods and exercises publicly by default (#2435) */}
-        <View className="bg-surface rounded-xl p-3 mb-4 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-3 mb-4 shadow-sm">
           <SettingsTarget id="shareFoods">
             <View className="flex-row justify-between items-center">
               <Text className="text-base font-semibold text-text-primary flex-shrink">
@@ -454,7 +454,7 @@ const FoodSettingsScreen: React.FC<FoodSettingsScreenProps> = ({
 
         {/* Default Online Search Provider */}
         <SettingsTarget id="foodSource" spaced>
-          <View className="bg-surface rounded-xl p-3 mb-4 shadow-sm">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-3 mb-4 shadow-sm">
             <View className="flex-row items-center justify-between">
               <Text className="text-base font-semibold text-text-primary">
                 {t('foodSettings.foodSource.title', {
@@ -484,7 +484,7 @@ const FoodSettingsScreen: React.FC<FoodSettingsScreenProps> = ({
 
         {/* Auto-Scale OpenFoodFacts */}
         <SettingsTarget id="autoScale" spaced>
-          <View className="bg-surface rounded-xl p-3 mb-4 shadow-sm">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-3 mb-4 shadow-sm">
             <View className="flex-row justify-between items-center">
               <Text className="text-base font-semibold text-text-primary flex-shrink">
                 {t('foodSettings.openFacts.title', {
@@ -504,7 +504,7 @@ const FoodSettingsScreen: React.FC<FoodSettingsScreenProps> = ({
 
         {/* {t('foodSettings.barcode.title', { defaultValue: 'Barcode Scanning' })} */}
         <SettingsTarget id="barcode" spaced>
-          <View className="bg-surface rounded-xl p-3 mb-4 shadow-sm">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-3 mb-4 shadow-sm">
             <Text className="text-base font-semibold text-text-primary mb-3">
               {t('foodSettings.barcode.title', {
                 defaultValue: 'Barcode Scanning',

@@ -130,7 +130,7 @@ export const ProviderDialog: React.FC<{
               {editedProvider.is_env_configured && (
                 <Badge
                   variant="outline"
-                  className="ml-2 bg-blue-50 text-blue-700 border-blue-200"
+                  className="ml-2 bg-primary/12 text-primary border-primary/30"
                 >
                   {t('admin.oidcSettings.envConfigured', 'Managed by Env')}
                 </Badge>
@@ -142,7 +142,7 @@ export const ProviderDialog: React.FC<{
                 'Fill in the details for the OIDC provider.'
               )}
               {editedProvider.is_env_configured && (
-                <p className="text-blue-600 font-medium mt-1">
+                <p className="text-primary font-medium mt-1">
                   {t(
                     'admin.oidcSettings.envManagedNotice',
                     'This provider is configured via environment variables. Some fields are read-only.'
@@ -370,7 +370,7 @@ export const ProviderDialog: React.FC<{
                 </div>
 
                 <div className="group relative">
-                  <div className="flex items-stretch border rounded-md overflow-hidden bg-muted/30 focus-within:ring-1 focus-within:ring-primary">
+                  <div className="flex items-stretch border border-input rounded-xl overflow-hidden bg-muted/30 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 ring-offset-background">
                     <div className="flex-1 flex min-w-0">
                       <Input
                         id="redirect_base_url"
@@ -384,7 +384,7 @@ export const ProviderDialog: React.FC<{
                         className={`border-0 rounded-none h-10 shadow-none focus-visible:ring-0 px-3 ${!isManualRedirectUri ? 'bg-transparent cursor-not-allowed opacity-60' : 'bg-background'}`}
                         placeholder="https://fitness.example.com"
                       />
-                      <div className="bg-muted px-3 flex items-center text-xs font-mono text-muted-foreground border-l border-r whitespace-nowrap select-none">
+                      <div className="bg-muted px-3 flex items-center text-xs font-mono text-muted-foreground border-l border-r border-border/60 whitespace-nowrap select-none">
                         {suffix}
                       </div>
                     </div>
@@ -392,7 +392,7 @@ export const ProviderDialog: React.FC<{
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="h-10 w-10 rounded-none hover:bg-muted border-l transition-colors"
+                      className="h-10 w-10 rounded-none hover:bg-muted border-l border-border/60 transition-colors"
                       title={t(
                         'admin.oidcProviderDialog.copyFullRedirectURI',
                         'Copy full Redirect URI'
@@ -421,7 +421,7 @@ export const ProviderDialog: React.FC<{
                   {isManualRedirectUri &&
                     baseUrlOverride &&
                     !baseUrlOverride.startsWith('http') && (
-                      <p className="text-[10px] text-red-500 mt-1 font-medium italic">
+                      <p className="text-[10px] text-destructive mt-1 font-medium italic">
                         {t(
                           'admin.oidcProviderDialog.urlMustStartWithHttp',
                           '⚠️ URL must start with http:// or https://'
@@ -457,7 +457,7 @@ export const ProviderDialog: React.FC<{
                 >
                   <SelectTrigger
                     id="token_endpoint_auth_method"
-                    className="w-full p-2 border rounded"
+                    className="w-full"
                     disabled={editedProvider.is_env_configured}
                   >
                     <SelectValue />
@@ -535,7 +535,7 @@ export const ProviderDialog: React.FC<{
               <div className="relative group mt-2">
                 <pre
                   id="proxy-config-code"
-                  className="bg-muted p-2 rounded text-xs overflow-x-auto"
+                  className="bg-muted/60 border border-border/60 p-3 rounded-xl text-xs overflow-x-auto"
                 >
                   <code>
                     proxy_set_header Host $host;{'\n'}

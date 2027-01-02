@@ -71,11 +71,12 @@ const ProgressPhotoTimelapseScreen: React.FC<Props> = ({
 }) => {
   const { t } = useTranslation();
   const dateLocale = i18n.language.startsWith('pl') ? 'pl-PL' : 'en-US';
-  const [accentPrimary, accentFill, mutedColor] = useCSSVariable([
+  const [accentPrimary, accentFill, mutedColor, onAccent] = useCSSVariable([
     '--color-accent-primary',
     '--color-accent-fill',
     '--color-icon-decorative',
-  ]) as [string, string, string];
+    '--color-on-accent',
+  ]) as [string, string, string, string];
 
   const angle: PhotoType = route.params?.angle ?? 'front';
 
@@ -291,7 +292,7 @@ const ProgressPhotoTimelapseScreen: React.FC<Props> = ({
             duration of its exit animation, so the two overlap into a real
             cross-fade rather than a cut. */}
         <View
-          className="bg-surface rounded-xl overflow-hidden"
+          className="bg-surface border border-border-subtle rounded-2xl overflow-hidden"
           // The photo never takes the whole of a short (landscape) window, so
           // the controls under it stay in reach.
           style={{
@@ -366,7 +367,11 @@ const ProgressPhotoTimelapseScreen: React.FC<Props> = ({
                 : t('progressPhotos.play', { defaultValue: 'Play' })
             }
           >
-            <Icon name={isRunning ? 'pause' : 'play'} size={24} color="#fff" />
+            <Icon
+              name={isRunning ? 'pause' : 'play'}
+              size={24}
+              color={onAccent}
+            />
           </TouchableOpacity>
 
           <TouchableOpacity

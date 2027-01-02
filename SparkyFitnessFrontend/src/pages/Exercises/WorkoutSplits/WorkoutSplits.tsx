@@ -15,6 +15,7 @@ import { ArrowLeft, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { PageHeader } from '@/components/PageHeader';
 import {
   Select,
   SelectContent,
@@ -157,54 +158,64 @@ const WorkoutSplits = () => {
   return (
     <div className="space-y-6">
       {heading}
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-2xl font-bold">
-            {t('workoutSplits.page.title', 'Workout programs')}
-          </h1>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setImportingFile(true)}
-          >
-            <Upload className="mr-2 h-4 w-4" />
-            {t('workoutPrograms.import.open', 'Add from a file')}
-          </Button>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          {t(
-            'workoutSplits.page.intro',
-            'Ready-made strength splits for getting started. Each exercise has a rep range: reach the top on every set and the next session suggests a little more weight. Add one and change anything you like afterwards.'
-          )}
-        </p>
-        <Button asChild className="mt-3" variant="outline" size="sm">
-          <Link to="/exercises/workout-splits/finder">
-            {t('workoutSplits.page.finder', 'Find my program')}
-          </Link>
-        </Button>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {filters.map((filter) => (
-          <div key={filter.id} className="space-y-1.5">
-            <Label htmlFor={`workout-splits-filter-${filter.id}`}>
-              {filter.label}
-            </Label>
-            <Select value={filter.value} onValueChange={filter.onChange}>
-              <SelectTrigger id={`workout-splits-filter-${filter.id}`}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {filter.options.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+      <PageHeader
+        eyebrow={t('pageHeader.eyebrows.exercises', 'Training Library')}
+        title={t('workoutSplits.page.title', 'Workout programs')}
+        description={t(
+          'workoutSplits.page.intro',
+          'Ready-made strength splits for getting started. Each exercise has a rep range: reach the top on every set and the next session suggests a little more weight. Add one and change anything you like afterwards.'
+        )}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="rounded-full h-9 px-4 bg-card"
+            >
+              <Link to="/exercises/workout-splits/finder">
+                {t('workoutSplits.page.finder', 'Find my program')}
+              </Link>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-full h-9 px-4 bg-card"
+              onClick={() => setImportingFile(true)}
+            >
+              <Upload className="mr-1.5 h-4 w-4" />
+              {t('workoutPrograms.import.open', 'Add from a file')}
+            </Button>
           </div>
-        ))}
+        }
+      />
+
+      <div className="sf-card rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {filters.map((filter) => (
+            <div key={filter.id} className="space-y-1.5">
+              <Label
+                htmlFor={`workout-splits-filter-${filter.id}`}
+                className="text-xs font-semibold text-muted-foreground"
+              >
+                {filter.label}
+              </Label>
+              <Select value={filter.value} onValueChange={filter.onChange}>
+                <SelectTrigger id={`workout-splits-filter-${filter.id}`}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {filter.options.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ))}
+        </div>
       </div>
 
       {visible.length === 0 ? (

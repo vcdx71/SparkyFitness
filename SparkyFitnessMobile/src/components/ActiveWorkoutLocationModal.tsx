@@ -80,7 +80,7 @@ export default function ActiveWorkoutLocationModal({
             })}
           >
             <Pressable
-              className="bg-surface rounded-2xl p-5 max-h-full"
+              className="bg-surface border border-border-subtle rounded-2xl p-5 max-h-full"
               onPress={() => {}}
               accessible={false}
             >
@@ -130,7 +130,7 @@ export default function ActiveWorkoutLocationModal({
                         <Pressable
                           key={loc}
                           onPress={() => setValue(loc)}
-                          className="bg-surface-elevated border border-border rounded-full px-3 py-1.5 active:opacity-70"
+                          className="bg-raised border border-border rounded-full px-3 py-1.5 active:opacity-70"
                         >
                           <Text className="text-xs text-text-primary">
                             {loc}

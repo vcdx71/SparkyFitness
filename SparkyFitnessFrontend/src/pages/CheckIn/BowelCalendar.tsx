@@ -28,7 +28,7 @@ const DOT_CLASS: Record<BowelConsistency, string> = {
   hard: 'bg-amber-500',
   loose: 'bg-sky-500',
 };
-const UNTYPED_DOT = 'bg-slate-400';
+const UNTYPED_DOT = 'bg-muted-foreground/60';
 /** More movements than this show as a count beside the dots. */
 const MAX_DOTS = 4;
 
@@ -88,7 +88,10 @@ const MonthInsights = ({ history }: { history: BowelHistoryResponse }) => {
   return (
     <dl className="grid grid-cols-2 gap-2">
       {stats.map((stat) => (
-        <div key={stat.label} className="rounded-lg border bg-card p-3">
+        <div
+          key={stat.label}
+          className="rounded-xl border border-border/70 bg-card p-3"
+        >
           <dt className="text-xs text-muted-foreground">{stat.label}</dt>
           <dd className="text-lg font-semibold tabular-nums">{stat.value}</dd>
         </div>
@@ -141,7 +144,7 @@ export default function BowelCalendar({
     <div className="flex min-w-0 flex-col gap-4">
       <section
         aria-label={t('bowel.calendar.title', 'Bowel calendar')}
-        className="rounded-xl border bg-card p-4"
+        className="sf-card rounded-2xl border border-border/80 bg-card p-4 shadow-xs"
       >
         <div className="mb-3 flex items-center justify-between">
           <h3 className="font-serif text-lg font-semibold">

@@ -231,7 +231,7 @@ const BloodPressureAddScreen: React.FC<Props> = ({ navigation, route }) => {
     >
       <Text
         className={`text-sm ${
-          selected ? 'text-white font-semibold' : 'text-text-secondary'
+          selected ? 'text-on-accent font-semibold' : 'text-text-secondary'
         }`}
       >
         {label}

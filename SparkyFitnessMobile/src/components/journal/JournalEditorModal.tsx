@@ -556,7 +556,7 @@ export function JournalEditorModal({
             {error ? (
               <Text
                 accessibilityRole="alert"
-                className="mb-3 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-500"
+                className="mb-3 rounded-xl bg-bg-danger-subtle px-3 py-2 text-sm text-text-danger-subtle"
               >
                 {error}
               </Text>
@@ -926,7 +926,7 @@ export function JournalEditorModal({
                 disabled={saving || uploading}
                 className="flex-1 items-center rounded-lg bg-accent-fill py-3"
               >
-                <Text className="text-sm font-semibold text-white">
+                <Text className="text-sm font-semibold text-on-accent">
                   {saving
                     ? t('journal.editor.saving', { defaultValue: 'Saving...' })
                     : t('journal.editor.saveEntry', {

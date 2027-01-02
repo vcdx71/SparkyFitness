@@ -109,7 +109,7 @@ const HealthDataWriteback: React.FC<HealthDataWritebackProps> = ({
   };
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
       <Text className="text-lg font-bold mb-1 text-text-primary">
         {t('healthSync.writeTitle', {
           defaultValue: 'Write to {{store}}',

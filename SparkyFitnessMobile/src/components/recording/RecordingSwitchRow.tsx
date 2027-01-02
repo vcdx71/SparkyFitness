@@ -22,7 +22,7 @@ const RecordingSwitchRow: React.FC<Props> = ({
   onValueChange,
   testID,
 }) => (
-  <View className="flex-row items-center justify-between bg-surface rounded-xl p-4 mt-4">
+  <View className="flex-row items-center justify-between bg-surface border border-border-subtle rounded-2xl p-4 mt-4">
     <View className="flex-1 mr-3">
       <Text className="text-text-primary text-sm font-semibold">{title}</Text>
       {description ? (

@@ -76,7 +76,7 @@ export const PlannedVersusActual = ({
   if (compared.length === 0) return null;
 
   return (
-    <div className="mb-1.5 text-[10px] text-gray-500 dark:text-gray-400">
+    <div className="mb-1.5 text-[10px] text-muted-foreground">
       <span className="font-medium">
         {t('cardioTargets.plannedActual', 'Planned → actual')}
       </span>

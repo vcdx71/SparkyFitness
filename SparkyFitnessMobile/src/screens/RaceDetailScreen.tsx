@@ -204,7 +204,7 @@ const RaceForm: React.FC<{
   );
 
   return (
-    <View className="bg-surface rounded-xl p-4">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4">
       {textField(
         t('races.field.name', { defaultValue: 'Name' }),
         name,
@@ -509,7 +509,7 @@ const RaceResult: React.FC<{
       </View>
 
       {gradable ? (
-        <View className="bg-surface rounded-xl p-4 mb-3">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3">
           {grade !== null ? (
             <Text className="text-text-primary text-base font-semibold">
               {t('races.ageGrade.line', {
@@ -570,7 +570,7 @@ const RaceResult: React.FC<{
       ) : null}
 
       {race.run ? (
-        <View className="bg-surface rounded-xl p-4 mb-3">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3">
           <Text className="text-text-secondary text-sm mb-3">
             {[
               race.run.name,

@@ -11,10 +11,11 @@ import {
   todayInZone,
   toggleDayBody,
 } from '@workspace/shared';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, CalendarDays } from 'lucide-react';
 import ConfirmationDialog from '@/components/ui/ConfirmationDialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { PageHeader } from '@/components/PageHeader';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
 import { usePreferences } from '@/contexts/PreferencesContext';
@@ -100,27 +101,30 @@ const TrainingPrograms = () => {
   return (
     <div className="space-y-6">
       {heading}
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold">
-            {t('trainingPrograms.page.title', 'Training programs')}
-          </h1>
-          <Button asChild variant="outline" size="sm">
+      <PageHeader
+        eyebrow={t('pageHeader.eyebrows.exercises', 'Training Library')}
+        title={t('trainingPrograms.page.title', 'Training programs')}
+        description={t(
+          'trainingPrograms.page.intro',
+          'Follow a plan that builds up week by week. Pick a program to see what it involves, then start it when you are ready.'
+        )}
+        actions={
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="rounded-full h-9 px-4 bg-card"
+          >
             <Link to="/exercises/training-calendar">
+              <CalendarDays className="mr-1.5 h-4 w-4" />
               {t('trainingCalendar.title', 'Training calendar')}
             </Link>
           </Button>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          {t(
-            'trainingPrograms.page.intro',
-            'Follow a plan that builds up week by week. Pick a program to see what it involves, then start it when you are ready.'
-          )}
-        </p>
-      </div>
+        }
+      />
 
       {isLoading ? (
-        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
       ) : (
         <>
           {program && status ? (

@@ -201,10 +201,11 @@ function FocusSetWheelSheet({
   const sheetRef = useRef<BottomSheetModal>(null);
   const { sheetStyle } = useSheetEdgeInsets();
   const renderBackdrop = useSheetBackdrop();
-  const [surfaceBg, textMuted] = useCSSVariable([
+  const [surfaceBg, borderSubtle, textMuted] = useCSSVariable([
     '--color-surface',
+    '--color-border-subtle',
     '--color-text-muted',
-  ]) as [string, string];
+  ]) as [string, string, string];
   // A wheel that a new unit replaces never reports that it stopped, so the
   // flag names the unit it was spinning in.
   const unitKey = unit?.value ?? '';
@@ -294,7 +295,11 @@ function FocusSetWheelSheet({
       // On Android a content drag would fight the wheels, as in TimeSheet.
       enableContentPanningGesture={Platform.OS !== 'android'}
       backdropComponent={renderBackdrop}
-      backgroundStyle={{ backgroundColor: surfaceBg }}
+      backgroundStyle={{
+        backgroundColor: surfaceBg,
+        borderTopWidth: 1,
+        borderTopColor: borderSubtle,
+      }}
       handleIndicatorStyle={{ backgroundColor: textMuted }}
       onDismiss={onClose}
     >

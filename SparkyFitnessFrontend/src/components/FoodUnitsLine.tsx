@@ -58,7 +58,7 @@ export const FoodUnitsLine = ({
     <p
       className={
         compact
-          ? 'text-[10px] text-gray-500'
+          ? 'text-[10px] text-muted-foreground'
           : 'text-xs text-muted-foreground mt-0.5'
       }
     >

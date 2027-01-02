@@ -103,7 +103,7 @@ const SleepHeartRateCard = ({ data }: SleepHeartRateCardProps) => {
         {/* Top: Value and stats */}
         <div className="flex items-center justify-center gap-6 mb-4">
           <div className="text-center">
-            <p className="text-4xl font-bold" style={{ color }}>
+            <p className="text-4xl font-bold tabular-nums" style={{ color }}>
               {latestValue}
             </p>
             <p className="text-xs text-muted-foreground">bpm</p>
@@ -113,17 +113,19 @@ const SleepHeartRateCard = ({ data }: SleepHeartRateCardProps) => {
           </div>
 
           <div className="flex flex-col gap-2">
-            <div className="text-center">
-              <p className="text-lg font-bold text-blue-500">{stats.avg}</p>
-              <p className="text-xs text-muted-foreground">
+            <div className="rounded-xl border border-border/60 bg-muted/25 px-3 py-1.5 text-center">
+              <p className="text-lg font-bold tabular-nums text-sky-600 dark:text-sky-400">
+                {stats.avg}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
                 {t('sleepHealth.avgHR', 'Avg')}
               </p>
             </div>
-            <div className="text-center">
-              <p className="text-lg font-bold text-gray-500">
+            <div className="rounded-xl border border-border/60 bg-muted/25 px-3 py-1.5 text-center">
+              <p className="text-lg font-bold tabular-nums text-foreground">
                 {stats.min}-{stats.max}
               </p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 {t('sleepHealth.range', 'Range')}
               </p>
             </div>

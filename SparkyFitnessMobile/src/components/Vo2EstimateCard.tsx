@@ -62,7 +62,7 @@ const Vo2EstimateCard: React.FC<Vo2EstimateCardProps> = ({
 
   return (
     <View
-      className="bg-surface rounded-xl px-4 py-3 mt-4 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl px-4 py-3 mt-4 shadow-sm"
       testID="vo2-estimate-card"
     >
       <View className="flex-row items-center justify-between">

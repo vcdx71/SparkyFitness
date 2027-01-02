@@ -24,6 +24,7 @@ import {
   useRoutes,
 } from '../services/routeService';
 import { formatRouteDistance } from '../utils/routeDisplay';
+import { withAlpha } from '../utils/colors';
 import { canShowRouteMap } from '../utils/routeMapSupport';
 import type { RootStackScreenProps } from '../types/navigation';
 
@@ -141,7 +142,7 @@ const RoutesScreen: React.FC<Props> = ({ navigation }) => {
           >
             <View
               className="w-10 h-10 rounded-xl items-center justify-center mr-3"
-              style={{ backgroundColor: `${accentColor}1F` }}
+              style={{ backgroundColor: withAlpha(accentColor, 0.14) }}
             >
               <Icon name="location" size={20} color={accentColor} />
             </View>

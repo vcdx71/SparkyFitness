@@ -71,7 +71,7 @@ const RunnerProgramOptions: React.FC<RunnerProgramOptionsProps> = ({
 
       {schedule ? (
         <View
-          className="bg-surface rounded-xl px-4 py-4 mt-5"
+          className="bg-surface border border-border-subtle rounded-2xl px-4 py-4 mt-5"
           testID="runner-schedule"
         >
           <Text className="text-base font-semibold text-text-primary">

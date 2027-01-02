@@ -46,7 +46,7 @@ const IndoorTestFields: React.FC<IndoorTestFieldsProps> = ({
   const { t } = useTranslation();
   return (
     <View testID="indoor-test-fields">
-      <View className="bg-surface rounded-xl p-4 mb-4">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4">
         {type === '5k' ? (
           <>
             <Text className="text-text-primary text-base font-bold mb-1">
@@ -114,7 +114,7 @@ const IndoorTestFields: React.FC<IndoorTestFieldsProps> = ({
         )}
       </View>
 
-      <View className="bg-surface rounded-xl p-4 mb-4">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4">
         <Text className="text-text-primary text-base font-bold mb-1">
           {t('fitnessTest.indoor.inclineTitle', { defaultValue: 'Incline' })}
         </Text>

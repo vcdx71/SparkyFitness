@@ -81,7 +81,7 @@ const CompareChecksCard: React.FC<CompareChecksCardProps> = ({
   }
 
   return (
-    <View className="bg-surface rounded-xl p-4 my-2 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm">
       {lines.map((line, index) => (
         <Text key={index} className="text-text-secondary text-sm py-1">
           {line}

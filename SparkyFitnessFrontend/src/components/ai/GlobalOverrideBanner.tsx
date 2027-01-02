@@ -24,14 +24,14 @@ export const GlobalOverrideBanner = ({
 
   if (!isUserConfigAllowed) {
     return (
-      <div className="mt-4 p-3 bg-amber-50 dark:bg-amber-950 rounded-lg border border-amber-200 dark:border-amber-800">
+      <div className="mt-4 p-3.5 bg-amber-500/10 rounded-xl border border-amber-500/30">
         <div className="flex items-center gap-2">
           <Globe className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-          <span className="text-sm font-medium text-amber-900 dark:text-amber-100">
+          <span className="text-sm font-medium text-amber-900 dark:text-amber-200">
             {t('settings.aiService.userSettings.perUserDisabled')}
           </span>
         </div>
-        <p className="text-xs text-amber-700 dark:text-amber-300 mt-2">
+        <p className="text-xs text-amber-800 dark:text-amber-300 mt-2">
           {t('settings.aiService.userSettings.perUserDisabledDescription')}
         </p>
       </div>
@@ -43,11 +43,11 @@ export const GlobalOverrideBanner = ({
   }
 
   return (
-    <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800">
-      <div className="flex items-center justify-between">
+    <div className="mt-4 p-3.5 bg-primary/10 rounded-xl border border-primary/25">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Globe className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-          <span className="text-sm font-medium text-blue-900 dark:text-blue-100">
+          <Globe className="h-4 w-4 text-primary" />
+          <span className="text-sm font-medium text-foreground">
             {t('settings.aiService.userSettings.usingGlobalSetting')}{' '}
             {activeGlobalSetting.service_name}
           </span>
@@ -75,7 +75,7 @@ export const GlobalOverrideBanner = ({
           </Button>
         )}
       </div>
-      <p className="text-xs text-blue-700 dark:text-blue-300 mt-2">
+      <p className="text-xs text-muted-foreground mt-2">
         {hasUserOverride
           ? t('settings.aiService.userSettings.overrideDescription')
           : t('settings.aiService.userSettings.globalDescription')}

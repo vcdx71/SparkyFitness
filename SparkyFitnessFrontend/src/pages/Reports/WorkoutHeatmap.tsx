@@ -75,7 +75,7 @@ function MonthCalendar({
         {Array.from({ length: leadingEmpty }, (_, i) => (
           <div
             key={`empty-${i}`}
-            className={`${cellClassName} rounded-md bg-gray-100 dark:bg-gray-800`}
+            className={`${cellClassName} rounded-md bg-muted/30`}
           />
         ))}
         {Array.from({ length: daysInMonth }, (_, i) => {
@@ -83,7 +83,9 @@ function MonthCalendar({
           const count = countsByDay.get(day) ?? 0;
           const highlighted = inRange(day);
           const colour =
-            count > 0 ? intensityClass(count) : 'bg-gray-200 dark:bg-gray-700';
+            count > 0
+              ? intensityClass(count)
+              : 'bg-muted/70 text-muted-foreground';
           const status =
             count > 0
               ? t('exerciseReportsDashboard.workoutCount', {
@@ -189,7 +191,7 @@ const WorkoutHeatmap = ({
   const mobileMonth = months[monthIndex];
 
   return (
-    <Card className="h-full border shadow-sm">
+    <Card className="h-full">
       <CardHeader>
         <CardTitle>
           {t('exerciseReportsDashboard.workoutHeatmap', 'Workout Heatmap')}

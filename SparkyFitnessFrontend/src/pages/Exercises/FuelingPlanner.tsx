@@ -8,13 +8,9 @@ import {
   type FuelingExperience,
   type FuelingIntensityZone,
 } from '@workspace/shared';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Flame } from 'lucide-react';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import FoodSearchDialog from '@/components/FoodSearch/FoodSearchDialog';
@@ -223,14 +219,17 @@ const FuelingPlanner: React.FC = () => {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>{t('fueling.title', 'Fueling plan')}</CardTitle>
-        <CardDescription>
-          {t(
+      <CardHeader className="pb-4">
+        <SectionHeader
+          icon={Flame}
+          tone="amber"
+          eyebrow={t('pageHeader.eyebrows.exercises', 'Training Library')}
+          title={t('fueling.title', 'Fueling plan')}
+          description={t(
             'fueling.description',
             'Work out how many carbohydrates to take per hour on a long run or race, and when to take each portion.'
           )}
-        </CardDescription>
+        />
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -357,6 +356,8 @@ const FuelingPlanner: React.FC = () => {
             <Button
               type="button"
               variant="outline"
+              size="sm"
+              className="rounded-full bg-card px-4"
               onClick={() => setFoodDialogOpen(true)}
             >
               {t('fueling.chooseFood', 'Choose a saved food')}
@@ -378,7 +379,7 @@ const FuelingPlanner: React.FC = () => {
           />
           {ramp ? (
             <div
-              className="space-y-1 rounded-md border p-3 text-sm"
+              className="space-y-1.5 rounded-xl border border-border/70 bg-muted/25 p-3.5 text-sm"
               data-testid="fueling-race"
             >
               <p data-testid="fueling-race-status">
@@ -527,11 +528,11 @@ const FuelingPlanner: React.FC = () => {
                 <p className="text-sm font-medium">
                   {t('fueling.schedule', 'Schedule')}
                 </p>
-                <ul className="mt-1 flex flex-wrap gap-2 text-sm">
+                <ul className="mt-1.5 flex flex-wrap gap-2 text-sm">
                   {plan.reminderOffsetsMin.map((offset) => (
                     <li
                       key={offset}
-                      className="rounded-md border px-2 py-1 tabular-nums"
+                      className="rounded-xl border border-border/70 bg-muted/25 px-2.5 py-1 tabular-nums"
                     >
                       {t('fueling.scheduleItem', '{{time}}: {{grams}} g', {
                         time: formatClock(offset),
@@ -556,7 +557,13 @@ const FuelingPlanner: React.FC = () => {
         )}
 
         {plan.needsFuel && plan.intervalMin !== null ? (
-          <Button type="button" variant="outline" onClick={handlePrint}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="rounded-full bg-card px-4"
+            onClick={handlePrint}
+          >
             {t('fueling.print', 'Print schedule')}
           </Button>
         ) : null}

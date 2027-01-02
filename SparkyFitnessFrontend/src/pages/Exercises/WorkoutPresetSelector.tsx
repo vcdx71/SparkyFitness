@@ -116,9 +116,9 @@ const WorkoutPresetSelector: React.FC<WorkoutPresetSelectorProps> = ({
       <div className="flex gap-2 items-center px-1">
         <div className="relative flex-1">
           {showLoader ? (
-            <Loader2 className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-500 animate-spin" />
+            <Loader2 className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary animate-spin" />
           ) : (
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           )}
           <Input
             placeholder={t(
@@ -127,18 +127,18 @@ const WorkoutPresetSelector: React.FC<WorkoutPresetSelectorProps> = ({
             )}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-11 bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-800 focus:ring-blue-500 rounded-xl h-11"
+            className="pl-11 bg-muted/30 border-border/70 rounded-xl h-11"
           />
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          <Filter className="h-4 w-4 text-gray-500 shrink-0" />
+          <Filter className="h-4 w-4 text-muted-foreground shrink-0" />
           <Select
             value={ownershipFilter}
             onValueChange={(value: 'all' | 'mine' | 'family' | 'public') =>
               setOwnershipFilter(value)
             }
           >
-            <SelectTrigger className="w-32 h-11 border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 rounded-xl focus:ring-blue-500">
+            <SelectTrigger className="w-32 h-11 border-border/70 bg-muted/30 rounded-xl">
               <SelectValue
                 placeholder={t('exercises.workoutPresetSelector.all', 'All')}
               />
@@ -194,8 +194,8 @@ const WorkoutPresetSelector: React.FC<WorkoutPresetSelectorProps> = ({
           </>
         ) : showLoader && filteredSearchPresets.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 space-y-3">
-            <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <Loader2 className="w-8 h-8 text-primary animate-spin" />
+            <p className="text-sm text-muted-foreground">
               {t('exercise.workoutPresetSelector.searching', 'Searching...')}
             </p>
           </div>
@@ -225,7 +225,7 @@ const PresetSection: React.FC<{
   emptyMessage: string;
 }> = ({ title, presets, onSelect, emptyMessage }) => (
   <div className="space-y-3">
-    <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 dark:text-gray-500 px-1">
+    <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground px-1">
       {title}
     </h3>
     <div className="grid gap-3">
@@ -238,7 +238,7 @@ const PresetSection: React.FC<{
           />
         ))
       ) : (
-        <p className="text-sm text-gray-400 dark:text-gray-500 italic py-2 px-1">
+        <p className="text-sm text-muted-foreground italic py-2 px-1">
           {emptyMessage}
         </p>
       )}
@@ -256,19 +256,19 @@ const PresetSelectionCard: React.FC<{
   return (
     <Card
       onClick={onClick}
-      className="group overflow-hidden border-0 shadow-sm bg-white dark:bg-gray-900 rounded-xl cursor-pointer hover:shadow-md hover:ring-1 hover:ring-blue-500/30 transition-all duration-200"
+      className="group overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs cursor-pointer hover:border-primary/35 hover:shadow-sm transition-all duration-200"
     >
       <div className="flex">
-        <div className="w-1 flex-shrink-0 bg-gradient-to-b from-blue-500 to-indigo-600" />
+        <div className="w-1 flex-shrink-0 bg-gradient-to-b from-primary to-primary/65" />
 
         <div className="flex-1 flex items-center justify-between p-4 gap-4">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <span className="font-semibold text-gray-900 dark:text-gray-50 text-sm leading-tight truncate">
+              <span className="font-semibold text-foreground text-sm leading-tight truncate">
                 {preset.name}
               </span>
               {exerciseCount > 0 && (
-                <span className="flex-shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800">
+                <span className="flex-shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/12 text-primary border border-primary/25 tabular-nums">
                   {exerciseCount}{' '}
                   {exerciseCount === 1
                     ? t('exercises.workoutPresetSelector.exercise', 'Exercise')
@@ -281,7 +281,7 @@ const PresetSelectionCard: React.FC<{
             </div>
 
             {preset.description && (
-              <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-1">
+              <p className="text-xs text-muted-foreground line-clamp-1">
                 {preset.description}
               </p>
             )}
@@ -289,14 +289,14 @@ const PresetSelectionCard: React.FC<{
 
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex flex-col items-end text-right">
-              <div className="flex items-center gap-1 text-gray-300 dark:text-gray-700">
+              <div className="flex items-center gap-1 text-muted-foreground/70">
                 <Layers className="w-3 h-3" />
                 <span className="text-[10px] font-medium uppercase tracking-wider">
                   {t('exercises.workoutPresetSelector.preset', 'Preset')}
                 </span>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all" />
+            <ChevronRight className="w-4 h-4 text-muted-foreground/60 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
           </div>
         </div>
       </div>

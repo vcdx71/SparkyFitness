@@ -289,7 +289,7 @@ const ExerciseDatabaseManager = () => {
                     .map((tag) => (
                       <span
                         key={tag}
-                        className="text-[9px] font-medium px-1 py-0 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 flex items-center gap-0.5"
+                        className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-muted/70 border border-border/50 text-muted-foreground flex items-center gap-0.5"
                       >
                         {tag === 'public' && <Share2 className="w-2 w-2" />}
                         {tag === 'family' && <Users className="w-2 w-2" />}
@@ -345,7 +345,7 @@ const ExerciseDatabaseManager = () => {
             <div className="flex flex-col gap-0.5">
               {exercise.primary_muscles &&
                 exercise.primary_muscles.length > 0 && (
-                  <div className="text-[10px] text-gray-500 truncate max-w-[150px]">
+                  <div className="text-[10px] text-muted-foreground truncate max-w-[150px]">
                     <span className="font-medium">
                       {t('exercises.muscles', 'Muscles:')}{' '}
                     </span>
@@ -355,7 +355,7 @@ const ExerciseDatabaseManager = () => {
                   </div>
                 )}
               {exercise.equipment && exercise.equipment.length > 0 && (
-                <div className="text-[10px] text-gray-500 truncate max-w-[150px]">
+                <div className="text-[10px] text-muted-foreground truncate max-w-[150px]">
                   <span className="font-medium">
                     {t('exercises.equipment', 'Equipment:')}{' '}
                   </span>
@@ -483,7 +483,7 @@ const ExerciseDatabaseManager = () => {
     <div className="space-y-6">
       <PageHeader
         eyebrow={t('pageHeader.eyebrows.exercises', 'Training Library')}
-        title={t('nav.exercises', 'Exercises')}
+        title={t('exercise.title', 'Exercises')}
         description={t(
           'pageHeader.subtitles.exercises',
           'Manage exercises, workout presets, plans, and gear.'

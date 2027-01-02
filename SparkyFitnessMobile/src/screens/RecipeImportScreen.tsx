@@ -179,7 +179,7 @@ function RecipeImportWorkspace({
         </Text>
       )}
       {providers.error && (
-        <Text accessibilityRole="alert" className="text-danger">
+        <Text accessibilityRole="alert" className="text-icon-danger">
           {providers.error.message}
         </Text>
       )}
@@ -254,7 +254,7 @@ function RecipeImportWorkspace({
                 </Text>
               )}
               {recipes.error && (
-                <Text accessibilityRole="alert" className="text-danger">
+                <Text accessibilityRole="alert" className="text-icon-danger">
                   {recipes.error.message}
                 </Text>
               )}
@@ -327,12 +327,12 @@ function RecipeImportWorkspace({
         </>
       )}
       {error && (
-        <Text accessibilityRole="alert" className="text-danger">
+        <Text accessibilityRole="alert" className="text-icon-danger">
           {error}
         </Text>
       )}
       {!initialDismissed && initialPreview.error && (
-        <Text accessibilityRole="alert" className="text-danger">
+        <Text accessibilityRole="alert" className="text-icon-danger">
           {initialPreview.error.message}
         </Text>
       )}

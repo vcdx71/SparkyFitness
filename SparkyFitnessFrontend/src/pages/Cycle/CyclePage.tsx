@@ -14,6 +14,8 @@ import { cycleTabLabel } from '@/constants/webTabs';
 import { ShareButton } from '@/components/share/ShareButton';
 import { CycleShare } from '@/components/share/ProgressShares';
 import { PageHeader } from '@/components/PageHeader';
+import { PILL_TAB_RAIL_CLASS } from '@/components/pageHeaderStyles';
+import { cn } from '@/lib/utils';
 
 export default function CyclePage() {
   const { t } = useTranslation();
@@ -99,7 +101,12 @@ export default function CyclePage() {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full max-w-md grid-cols-3 rounded-2xl border border-border/70 bg-muted/45 p-1">
+        <TabsList
+          className={cn(
+            PILL_TAB_RAIL_CLASS,
+            'grid h-auto w-full max-w-md grid-cols-3'
+          )}
+        >
           <TabsTrigger value="today" className="rounded-xl py-2">
             {t('cycle.tabs.log', 'Log')}
           </TabsTrigger>

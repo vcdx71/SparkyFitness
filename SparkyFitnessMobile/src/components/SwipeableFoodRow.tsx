@@ -245,7 +245,7 @@ const SwipeableFoodRow: React.FC<SwipeableFoodRowProps> = ({
               >
                 {selection.selected && (
                   <Text
-                    className="text-white text-xs font-bold"
+                    className="text-on-accent text-xs font-bold"
                     importantForAccessibility="no"
                   >
                     ✓
@@ -255,7 +255,7 @@ const SwipeableFoodRow: React.FC<SwipeableFoodRowProps> = ({
             )}
             <View className="flex-1">
               <View className="flex-row flex-wrap items-baseline">
-                <Text className="text-md text-text-primary" numberOfLines={1}>
+                <Text className="text-base text-text-primary" numberOfLines={1}>
                   {name}
                 </Text>
                 <Text className="text-sm text-text-secondary" numberOfLines={1}>

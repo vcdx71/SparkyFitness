@@ -67,7 +67,7 @@ export const CustomReportCard = ({
               key={choice}
               size="sm"
               variant={choice === days ? 'secondary' : 'ghost'}
-              className="h-7 px-2 text-xs"
+              className="h-7 rounded-full px-2.5 text-xs"
               aria-pressed={choice === days}
               onClick={() => pick(choice)}
             >

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Clock3 } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -12,8 +13,10 @@ import {
   YAxis,
 } from 'recharts';
 import { addDays, summarizeOralCareRange } from '@workspace/shared';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { SectionHeader } from '@/components/PageHeader';
+import Tooth from '@/components/icons/Tooth';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { useOralCareHistory } from '@/hooks/CheckIn/useOralCare';
 import { YearBoundaryLines } from '@/components/YearBoundaryLines';
@@ -78,7 +81,12 @@ const OralCareReport = ({ startDate, endDate }: OralCareReportProps) => {
         <p className="text-sm text-destructive">
           {t('oralCare.report.loadError', 'Failed to load oral care report.')}
         </p>
-        <Button variant="outline" size="sm" onClick={() => refetch()}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="rounded-full"
+          onClick={() => refetch()}
+        >
           {t('common.retry', 'Retry')}
         </Button>
       </div>
@@ -136,7 +144,9 @@ const OralCareReport = ({ startDate, endDate }: OralCareReportProps) => {
           <Card key={tile.label}>
             <CardContent className="p-4">
               <div className="text-xs text-muted-foreground">{tile.label}</div>
-              <div className="text-xl font-semibold mt-1">{tile.value}</div>
+              <div className="text-xl font-semibold tabular-nums mt-1">
+                {tile.value}
+              </div>
               <div className="text-xs text-muted-foreground mt-1">
                 {tile.hint}
               </div>
@@ -146,10 +156,13 @@ const OralCareReport = ({ startDate, endDate }: OralCareReportProps) => {
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">
-            {t('oralCare.report.brushesChart', 'Brushes per day')}
-          </CardTitle>
+        <CardHeader className="pb-3">
+          <SectionHeader
+            icon={Tooth}
+            tone="sky"
+            eyebrow={t('checkIn.tabs.oralCare', 'Oral care')}
+            title={t('oralCare.report.brushesChart', 'Brushes per day')}
+          />
         </CardHeader>
         <CardContent>
           <div className="h-72">
@@ -161,17 +174,37 @@ const OralCareReport = ({ startDate, endDate }: OralCareReportProps) => {
               debounce={100}
             >
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="hsl(var(--border))"
+                />
                 <YearBoundaryLines points={datePoints} mode="point" />
                 <XAxis
                   dataKey="date"
+                  tick={{
+                    fill: 'hsl(var(--muted-foreground))',
+                    fontSize: 11,
+                  }}
                   tickFormatter={(date: string) =>
                     formatDateInUserTimezone(date, 'MMM d')
                   }
                   minTickGap={16}
                 />
-                <YAxis allowDecimals={false} />
+                <YAxis
+                  allowDecimals={false}
+                  tick={{
+                    fill: 'hsl(var(--muted-foreground))',
+                    fontSize: 11,
+                  }}
+                />
                 <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'hsl(var(--popover))',
+                    borderColor: 'hsl(var(--border))',
+                    borderRadius: '0.75rem',
+                    color: 'hsl(var(--popover-foreground))',
+                  }}
                   labelFormatter={(value) => formatChartDate(String(value))}
                 />
                 <ReferenceLine
@@ -199,10 +232,16 @@ const OralCareReport = ({ startDate, endDate }: OralCareReportProps) => {
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">
-            {t('oralCare.report.minutesChart', 'Minutes brushing per day')}
-          </CardTitle>
+        <CardHeader className="pb-3">
+          <SectionHeader
+            icon={Clock3}
+            tone="sky"
+            eyebrow={t('checkIn.tabs.oralCare', 'Oral care')}
+            title={t(
+              'oralCare.report.minutesChart',
+              'Minutes brushing per day'
+            )}
+          />
         </CardHeader>
         <CardContent>
           <div className="h-72">
@@ -214,17 +253,36 @@ const OralCareReport = ({ startDate, endDate }: OralCareReportProps) => {
               debounce={100}
             >
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="hsl(var(--border))"
+                />
                 <YearBoundaryLines points={datePoints} mode="point" />
                 <XAxis
                   dataKey="date"
+                  tick={{
+                    fill: 'hsl(var(--muted-foreground))',
+                    fontSize: 11,
+                  }}
                   tickFormatter={(date: string) =>
                     formatDateInUserTimezone(date, 'MMM d')
                   }
                   minTickGap={16}
                 />
-                <YAxis />
+                <YAxis
+                  tick={{
+                    fill: 'hsl(var(--muted-foreground))',
+                    fontSize: 11,
+                  }}
+                />
                 <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'hsl(var(--popover))',
+                    borderColor: 'hsl(var(--border))',
+                    borderRadius: '0.75rem',
+                    color: 'hsl(var(--popover-foreground))',
+                  }}
                   labelFormatter={(value) => formatChartDate(String(value))}
                 />
                 <ReferenceLine

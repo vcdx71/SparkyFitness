@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
+import { Activity, ArrowLeft, Pencil, Trash2 } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -22,6 +22,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import ConfirmationDialog from '@/components/ui/ConfirmationDialog';
+import { PageHeader, SectionHeader } from '@/components/PageHeader';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
 import { usePreferences } from '@/contexts/PreferencesContext';
@@ -81,59 +82,64 @@ const InjuryBody = ({ injury }: { injury: InjuryDetailData }) => {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-semibold">{injuryName(t, injury)}</h1>
-          <p className="text-sm text-muted-foreground">
-            {injury.recovered_on
-              ? t('injuries.range', '{{from}} to {{to}}', {
-                  from: injury.started_on,
-                  to: injury.recovered_on,
-                })
-              : t('injuries.since', 'Since {{date}}', {
-                  date: injury.started_on,
-                })}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            variant={open ? 'default' : 'outline'}
-            disabled={update.isPending}
-            onClick={() =>
-              update.mutate({
-                id: injury.id,
-                body: {
-                  recovered_on: open
-                    ? today < injury.started_on
-                      ? injury.started_on
-                      : today
-                    : null,
-                },
+      <PageHeader
+        eyebrow={t('pageHeader.eyebrows.injuries', 'Recovery & Pain')}
+        title={injuryName(t, injury)}
+        description={
+          injury.recovered_on
+            ? t('injuries.range', '{{from}} to {{to}}', {
+                from: injury.started_on,
+                to: injury.recovered_on,
               })
-            }
-          >
-            {open
-              ? t('injuries.markRecovered', 'Mark as recovered')
-              : t('injuries.reopen', 'Reopen')}
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label={t('injuries.edit', 'Edit injury')}
-            onClick={() => setEditing(true)}
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label={t('injuries.delete', 'Delete injury')}
-            onClick={() => setDeleting(true)}
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
+            : t('injuries.since', 'Since {{date}}', {
+                date: injury.started_on,
+              })
+        }
+        actions={
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant={open ? 'default' : 'outline'}
+              className="rounded-full h-9 px-4"
+              disabled={update.isPending}
+              onClick={() =>
+                update.mutate({
+                  id: injury.id,
+                  body: {
+                    recovered_on: open
+                      ? today < injury.started_on
+                        ? injury.started_on
+                        : today
+                      : null,
+                  },
+                })
+              }
+            >
+              {open
+                ? t('injuries.markRecovered', 'Mark as recovered')
+                : t('injuries.reopen', 'Reopen')}
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-9 w-9 rounded-full bg-card"
+              aria-label={t('injuries.edit', 'Edit injury')}
+              onClick={() => setEditing(true)}
+            >
+              <Pencil className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-9 w-9 rounded-full bg-card text-muted-foreground hover:text-destructive"
+              aria-label={t('injuries.delete', 'Delete injury')}
+              onClick={() => setDeleting(true)}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+        }
+      />
 
       {injury.advice && (
         <Card>
@@ -167,28 +173,46 @@ const InjuryBody = ({ injury }: { injury: InjuryDetailData }) => {
       )}
 
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">
-            {t('injuries.overTime', 'Pain and training')}
-          </CardTitle>
+        <CardHeader className="pb-4">
+          <SectionHeader
+            icon={Activity}
+            tone="rose"
+            eyebrow={t('pageHeader.sections.insightsEyebrow', 'Insights')}
+            title={t('injuries.overTime', 'Pain and training')}
+          />
         </CardHeader>
         <CardContent className="space-y-4">
           {points.length === 0 ? (
-            <p className="text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {t('injuries.noRatings', 'No ratings yet.')}
             </p>
           ) : (
             <Chart title={t('injuries.painChart', 'Pain, 0 to 10')}>
               <LineChart data={points}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="day" fontSize={11} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="hsl(var(--border))"
+                />
+                <XAxis
+                  dataKey="day"
+                  fontSize={11}
+                  stroke="hsl(var(--muted-foreground))"
+                />
                 <YAxis
                   domain={[PAIN_MIN, PAIN_MAX]}
                   ticks={[0, 2, 4, 6, 8, 10]}
                   width={32}
                   fontSize={11}
+                  stroke="hsl(var(--muted-foreground))"
                 />
-                <Tooltip />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'hsl(var(--popover))',
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: '0.75rem',
+                    color: 'hsl(var(--popover-foreground))',
+                  }}
+                />
                 <Line
                   dataKey="pain"
                   name={t('injuries.pain', 'Pain')}
@@ -205,26 +229,59 @@ const InjuryBody = ({ injury }: { injury: InjuryDetailData }) => {
             })}
           >
             <BarChart data={weeks}>
-              <XAxis dataKey="day" fontSize={11} />
-              <YAxis width={32} fontSize={11} />
-              <Tooltip />
+              <XAxis
+                dataKey="day"
+                fontSize={11}
+                stroke="hsl(var(--muted-foreground))"
+              />
+              <YAxis
+                width={32}
+                fontSize={11}
+                stroke="hsl(var(--muted-foreground))"
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: 'hsl(var(--popover))',
+                  border: '1px solid hsl(var(--border))',
+                  borderRadius: '0.75rem',
+                  color: 'hsl(var(--popover-foreground))',
+                }}
+              />
               <Bar
                 dataKey="distance"
                 name={distanceUnit}
                 fill="#3b82f6"
+                radius={[4, 4, 0, 0]}
                 isAnimationActive={false}
               />
             </BarChart>
           </Chart>
           <Chart title={t('injuries.liftChart', 'Lifting sets per week')}>
             <BarChart data={weeks}>
-              <XAxis dataKey="day" fontSize={11} />
-              <YAxis width={32} fontSize={11} allowDecimals={false} />
-              <Tooltip />
+              <XAxis
+                dataKey="day"
+                fontSize={11}
+                stroke="hsl(var(--muted-foreground))"
+              />
+              <YAxis
+                width={32}
+                fontSize={11}
+                allowDecimals={false}
+                stroke="hsl(var(--muted-foreground))"
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: 'hsl(var(--popover))',
+                  border: '1px solid hsl(var(--border))',
+                  borderRadius: '0.75rem',
+                  color: 'hsl(var(--popover-foreground))',
+                }}
+              />
               <Bar
                 dataKey="sets"
                 name={t('injuries.sets', 'Sets')}
                 fill="#8b5cf6"
+                radius={[4, 4, 0, 0]}
                 isAnimationActive={false}
               />
             </BarChart>
@@ -240,23 +297,26 @@ const InjuryBody = ({ injury }: { injury: InjuryDetailData }) => {
 
       {injury.checkins.length > 0 && (
         <Card>
-          <CardHeader>
-            <CardTitle className="text-base">
-              {t('injuries.ratings', 'Ratings')}
-            </CardTitle>
+          <CardHeader className="pb-4">
+            <SectionHeader
+              icon={Activity}
+              tone="amber"
+              eyebrow={t('pageHeader.sections.recentLogs', 'Recent Logs')}
+              title={t('injuries.ratings', 'Ratings')}
+            />
           </CardHeader>
           <CardContent className="p-0">
-            <ul className="divide-y">
+            <ul className="divide-y divide-border/60">
               {[...injury.checkins].reverse().map((checkin) => (
                 <li
                   key={checkin.id}
-                  className="flex items-center justify-between gap-2 px-6 py-2"
+                  className="flex items-center justify-between gap-2 px-6 py-2.5 text-sm"
                 >
-                  <span>
+                  <span className="tabular-nums text-muted-foreground">
                     {checkin.entry_date} · {momentLabel(t, checkin.moment)}
                   </span>
                   <span className="flex items-center gap-2">
-                    <span className="font-medium">
+                    <span className="font-semibold tabular-nums text-foreground">
                       {t('injuries.outOfTen', '{{pain}} of 10', {
                         pain: checkin.pain,
                       })}
@@ -264,6 +324,7 @@ const InjuryBody = ({ injury }: { injury: InjuryDetailData }) => {
                     <Button
                       variant="ghost"
                       size="icon"
+                      className="h-8 w-8 rounded-full text-muted-foreground hover:text-destructive"
                       aria-label={t('injuries.deleteRating', 'Delete rating')}
                       onClick={() =>
                         removeCheckin.mutate({
@@ -306,7 +367,7 @@ const InjuryBody = ({ injury }: { injury: InjuryDetailData }) => {
 const InjuryLoader = ({ id }: { id: string }) => {
   const { t } = useTranslation();
   const injury = useInjury(id);
-  if (injury.isLoading) return <Skeleton className="h-64 w-full" />;
+  if (injury.isLoading) return <Skeleton className="h-64 w-full rounded-2xl" />;
   if (!injury.data) {
     return (
       <p role="alert" className="text-destructive">
@@ -322,9 +383,12 @@ const InjuryDetail = () => {
   const { id = '' } = useParams();
   const { isActingOnBehalf } = useActiveUser();
   return (
-    <div className="container mx-auto max-w-3xl space-y-4 p-4">
-      <Link to="/injuries" className="inline-flex items-center text-sm">
-        <ArrowLeft className="mr-1 h-4 w-4" />
+    <div className="container mx-auto max-w-3xl space-y-6 p-4">
+      <Link
+        to="/injuries"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+      >
+        <ArrowLeft className="h-4 w-4" />
         {t('injuries.title', 'Injuries')}
       </Link>
       {isActingOnBehalf ? (

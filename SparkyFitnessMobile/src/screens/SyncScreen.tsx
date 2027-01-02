@@ -197,8 +197,10 @@ const SyncScreen: React.FC<SyncScreenProps> = ({ navigation }) => {
   );
   const insets = useSafeAreaInsets();
   const activeWorkoutBarPadding = useActiveWorkoutBarPadding('stack');
-  const accentPrimary = useCSSVariable('--color-accent-primary') as
-    string | undefined;
+  const [accentPrimary, onAccent] = useCSSVariable([
+    '--color-accent-primary',
+    '--color-on-accent',
+  ]) as [string | undefined, string];
   const usesNativeHeader = useNativeIOSHeadersActive();
   const [healthMetricStates, setHealthMetricStates] =
     useState<HealthMetricStates>({});
@@ -1124,7 +1126,7 @@ const SyncScreen: React.FC<SyncScreenProps> = ({ navigation }) => {
       >
         {owner && <HealthSyncUpgradeNotice />}
         {/* Sync Range */}
-        <View className="bg-surface rounded-xl p-4 py-3 mb-4 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 py-3 mb-4 shadow-sm">
           <View className="flex-row items-center justify-between">
             <Text className="text-base font-semibold text-text-primary">
               {t('syncScreen.range.title', { defaultValue: 'Sync Range' })}
@@ -1197,15 +1199,15 @@ const SyncScreen: React.FC<SyncScreenProps> = ({ navigation }) => {
           <Image
             source={require('../../assets/icons/sync_now_alt.png')}
             className="w-6 h-6 mr-3"
-            tintColor="#fff"
+            tintColor={onAccent}
           />
           <View className="flex-1">
-            <Text className="text-white text-lg font-semibold">
+            <Text className="text-on-accent text-lg font-semibold">
               {syncMutation.isPending
                 ? t('syncScreen.syncing', { defaultValue: 'Syncing…' })
                 : t('syncScreen.syncNow', { defaultValue: 'Sync Now' })}
             </Text>
-            <Text className="text-white/80 text-sm mt-0.5">
+            <Text className="text-on-accent opacity-80 text-sm mt-0.5">
               {paused
                 ? t('syncScreen.importConsent.exportOnly', {
                     defaultValue: 'Only enabled exports will run',
@@ -1218,7 +1220,7 @@ const SyncScreen: React.FC<SyncScreenProps> = ({ navigation }) => {
         </Button>
 
         {!isHealthConnectInitialized && (
-          <Text className="text-red-500 mt-2.5 text-center">
+          <Text className="text-icon-danger mt-2.5 text-center">
             {isAndroid
               ? t('syncScreen.unavailable.healthConnect', {
                   defaultValue:

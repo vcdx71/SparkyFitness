@@ -16,7 +16,10 @@ const CheckInCard: React.FC<{
 }> = ({ minutes, onChange, testID = 'recording-check-in' }) => {
   const { t } = useTranslation();
   return (
-    <View className="bg-surface rounded-xl p-4 mt-4" testID={testID}>
+    <View
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4"
+      testID={testID}
+    >
       <Text className="text-text-primary text-sm font-semibold">
         {t('recordActivity.checkIn.title', { defaultValue: 'Spoken updates' })}
       </Text>

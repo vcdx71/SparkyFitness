@@ -153,7 +153,7 @@ const RunWindowCard: React.FC<{
   const line = headline(t, answer, clock, unit);
   return (
     <View
-      className={`bg-surface rounded-xl p-4 shadow-sm ${className ?? ''}`}
+      className={`bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm ${className ?? ''}`}
       testID="run-window-card"
     >
       <Pressable

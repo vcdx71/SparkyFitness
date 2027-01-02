@@ -258,7 +258,7 @@ const MachineForm: React.FC<{
       }}
       keyboardShouldPersistTaps="handled"
     >
-      <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
         <FieldLabel title={t('machines.name', { defaultValue: 'Name' })} />
         <FormInput
           value={name}
@@ -327,7 +327,7 @@ const MachineForm: React.FC<{
         </View>
       </View>
 
-      <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
         <View className="flex-row items-center justify-between">
           <View className="flex-1 pr-3">
             <Text className="text-base font-semibold text-text-primary">

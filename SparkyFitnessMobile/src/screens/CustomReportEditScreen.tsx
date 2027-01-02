@@ -246,7 +246,7 @@ const SeriesCard: React.FC<SeriesCardProps> = ({
   return (
     <View
       testID={`custom-report-series-${index}`}
-      className="bg-surface rounded-xl p-4 my-2 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm"
     >
       <View className="flex-row items-center mb-3">
         <View
@@ -482,7 +482,7 @@ const MedicationMarksCard: React.FC<MedicationMarksCardProps> = ({
   );
   const full = chosen.length >= CUSTOM_REPORT_MAX_MEDICATIONS;
   return (
-    <View className="bg-surface rounded-xl p-4 my-2 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm">
       <Text className="text-text-primary font-semibold">
         {t('customReports.marks.choose', {
           defaultValue: 'Mark medication changes',

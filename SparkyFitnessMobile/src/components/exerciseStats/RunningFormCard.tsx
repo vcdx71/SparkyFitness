@@ -85,7 +85,7 @@ const RunningFormCard: React.FC<RunningFormCardProps> = ({
   const { cadence, stride } = trend;
   if (!cadence && !stride) return null;
   return (
-    <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
       <Text className="text-text-primary text-base font-bold">
         {t('exerciseStatistics.runningForm.title', {
           defaultValue: 'Running form',

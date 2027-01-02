@@ -209,7 +209,7 @@ function EditorCardPreview({
   const preview = showEmptyPreview
     ? (renderExample() ?? (
         <View
-          className={`justify-center gap-1 rounded-xl border border-dashed border-border bg-surface px-4 py-4 ${resizable ? 'flex-1' : 'mb-3 min-h-24'}`}
+          className={`justify-center gap-1 rounded-2xl border border-dashed border-border bg-surface px-4 py-4 ${resizable ? 'flex-1' : 'mb-3 min-h-24'}`}
         >
           <Text className="font-semibold text-text-primary">{title}</Text>
         </View>
@@ -813,7 +813,7 @@ export default function DashboardCanvas({
               pointerEvents="none"
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
-              className={`absolute z-10 overflow-hidden rounded-xl bg-surface ${proposal.edge ? '' : 'border'}`}
+              className={`absolute z-10 overflow-hidden rounded-2xl bg-surface ${proposal.edge ? '' : 'border'}`}
               style={{
                 top: proposal.top,
                 left: proposal.left,

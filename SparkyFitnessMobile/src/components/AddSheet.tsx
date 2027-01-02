@@ -1039,7 +1039,11 @@ const AddSheet = React.forwardRef<AddSheetRef, AddSheetProps>(
           marginRight: side.right,
         }}
         backdropComponent={renderBackdrop}
-        backgroundStyle={{ backgroundColor: surfaceBg }}
+        backgroundStyle={{
+          backgroundColor: surfaceBg,
+          borderTopWidth: 1,
+          borderTopColor: borderSubtle,
+        }}
         handleIndicatorStyle={{ backgroundColor: textMuted }}
         onAnimate={handleAnimate}
         onChange={handleChange}

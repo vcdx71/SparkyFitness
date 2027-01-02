@@ -19,7 +19,7 @@ export default function SampleChart({
     '--color-accent-primary',
   ]) as [string, string];
   return (
-    <View className="flex-1 rounded-xl bg-surface px-2 py-1 overflow-hidden">
+    <View className="flex-1 rounded-2xl border border-border-subtle bg-surface px-2 py-1 overflow-hidden">
       <Text
         className="text-sm font-semibold text-text-primary"
         numberOfLines={1}

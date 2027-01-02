@@ -216,7 +216,7 @@ const MfaChallenge: React.FC<MfaChallengeProps> = ({
 
   // The entire card and its content are returned here
   return (
-    <Card className="w-[400px]">
+    <Card className="w-full max-w-[400px]">
       <CardHeader>
         <CardTitle>
           {t('mfaChallenge.challengeTitle', 'MFA Challenge')}

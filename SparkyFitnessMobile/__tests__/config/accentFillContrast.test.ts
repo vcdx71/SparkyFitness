@@ -35,10 +35,14 @@ function luminance([h, s, l]: [number, number, number]): number {
 
 describe('accent-fill contrast', () => {
   it.each(['light', 'dark', 'amoled'])(
-    'keeps a white button label at 4.5:1 or more in %s',
+    'keeps the on-accent button label at 4.5:1 or more in %s',
     (theme) => {
-      const fill = readHsl(themeBlock(theme), '--color-accent-fill');
-      expect(1.05 / (luminance(fill) + 0.05)).toBeGreaterThanOrEqual(4.5);
+      const block = themeBlock(theme);
+      const fill = readHsl(block, '--color-accent-fill');
+      const onAccent = readHsl(block, '--color-on-accent');
+      const l1 = Math.max(luminance(fill), luminance(onAccent));
+      const l2 = Math.min(luminance(fill), luminance(onAccent));
+      expect((l1 + 0.05) / (l2 + 0.05)).toBeGreaterThanOrEqual(4.5);
     }
   );
 });

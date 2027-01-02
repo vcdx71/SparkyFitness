@@ -2,6 +2,7 @@ import NutritionAverageSettings from '../components/reports/NutritionAverageSett
 import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useCSSVariable } from 'uniwind';
 
 import { useScreenHeader } from '../hooks/useScreenHeader';
 import { useNutritionReport } from '../hooks/useNutritionReport';
@@ -78,6 +79,7 @@ const NutritionReportScreen: React.FC<NutritionReportScreenProps> = ({
   const averageCalories = insights?.averages?.calories ?? null;
 
   const { isConnected } = useServerConnection();
+  const iconDecorative = useCSSVariable('--color-icon-decorative') as string;
   const { customNutrients } = useCustomNutrients({ enabled: isConnected });
   const shownReportNutrients = useAppPreferencesStore(
     (s) => s.shownReportNutrients
@@ -446,7 +448,7 @@ const NutritionReportScreen: React.FC<NutritionReportScreenProps> = ({
                 />
               ) : null}
               {isSectionShown('nutrition.macroSplit') && insights.macroSplit ? (
-                <View className="bg-surface rounded-xl p-4 my-2 shadow-sm">
+                <View className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm">
                   <Text className="text-text-primary text-lg font-semibold mb-3">
                     {t('nutritionReport.macroSplit', {
                       defaultValue: 'Where your calories come from',
@@ -585,7 +587,7 @@ const NutritionReportScreen: React.FC<NutritionReportScreenProps> = ({
               )
             : null}
           {isSectionShown('nutrition.trends') && hasCalorieStats ? (
-            <View className="bg-surface rounded-xl my-2 shadow-sm overflow-hidden">
+            <View className="bg-surface border border-border-subtle rounded-2xl my-2 shadow-sm overflow-hidden">
               <Text className="text-text-primary text-lg font-semibold p-4 pb-2">
                 {t('nutritionReport.trendsByNutrient', {
                   defaultValue: 'Trend by nutrient',
@@ -608,7 +610,11 @@ const NutritionReportScreen: React.FC<NutritionReportScreenProps> = ({
                   <Text className="text-text-primary text-base">
                     {getNutrientLabel(t, key)}
                   </Text>
-                  <Icon name="chevron-forward" size={20} color="#999" />
+                  <Icon
+                    name="chevron-forward"
+                    size={20}
+                    color={iconDecorative}
+                  />
                 </Pressable>
               ))}
             </View>

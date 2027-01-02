@@ -471,7 +471,7 @@ export function GoogleTakeoutImportDialog({
           </div>
 
           {preview && (
-            <div className="space-y-4 rounded-md border p-4">
+            <div className="space-y-4 rounded-xl border border-border/70 p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="secondary">{preview.detectedFormat}</Badge>
                 <span className="text-sm text-muted-foreground">
@@ -491,7 +491,7 @@ export function GoogleTakeoutImportDialog({
                 {ALL_CATEGORIES.map((cat) => (
                   <label
                     key={cat}
-                    className="flex items-center justify-between gap-2 rounded border p-2 text-sm cursor-pointer"
+                    className="flex items-center justify-between gap-2 rounded-lg border border-border/70 p-2 text-sm cursor-pointer"
                   >
                     <span className="flex items-center gap-2">
                       <Checkbox
@@ -589,7 +589,7 @@ export function GoogleTakeoutImportDialog({
           )}
 
           {result && (
-            <div className="space-y-2 rounded-md border bg-muted/30 p-4 text-sm">
+            <div className="space-y-2 rounded-xl border border-border/70 bg-muted/30 p-4 text-sm">
               <div className="flex items-center gap-2 font-medium">
                 {result.errors.length === 0 ? (
                   <CheckCircle2 className="h-4 w-4 text-green-600" />

@@ -155,7 +155,7 @@ export default function ChatSettingsScreen(
             </SettingsRowGroup>
             {enabled && (
               <SettingsTarget id="voiceModel">
-                <View className="bg-surface rounded-xl p-4 gap-4">
+                <View className="bg-surface border border-border-subtle rounded-2xl p-4 gap-4">
                   <Text className="text-text-primary font-semibold">
                     {t('voiceSettings.recognition', {
                       defaultValue: 'Recognition',

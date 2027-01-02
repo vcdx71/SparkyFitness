@@ -78,7 +78,7 @@ const RacesScreen: React.FC<Props> = ({ navigation }) => {
     <Pressable
       key={race.id}
       accessibilityRole="button"
-      className="bg-surface rounded-xl p-4 mb-2 flex-row items-center"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-2 flex-row items-center"
       onPress={() => open(race)}
     >
       <View className="flex-1 mr-3">
@@ -175,7 +175,7 @@ const RacesScreen: React.FC<Props> = ({ navigation }) => {
               <Pressable
                 key={distance}
                 accessibilityRole="button"
-                className="bg-surface rounded-xl p-3"
+                className="bg-surface border border-border-subtle rounded-2xl p-3"
                 style={{ width: '48%' }}
                 onPress={() => open(race)}
               >

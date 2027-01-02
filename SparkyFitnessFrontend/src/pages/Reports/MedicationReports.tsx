@@ -1141,7 +1141,7 @@ const MedicationReports = ({
                     </>
                   ) : (
                     <>
-                      <Meh className="w-5 h-5 text-slate-400 shrink-0" />
+                      <Meh className="w-5 h-5 text-muted-foreground shrink-0" />
                       <p>
                         {t(
                           'medications.reports.hydrationInsufficient',
@@ -1222,7 +1222,7 @@ const MedicationReports = ({
                     </>
                   ) : (
                     <>
-                      <Meh className="w-5 h-5 text-slate-400 shrink-0" />
+                      <Meh className="w-5 h-5 text-muted-foreground shrink-0" />
                       <p>
                         {t(
                           'medications.reports.proteinInsufficient',
@@ -1303,7 +1303,7 @@ const MedicationReports = ({
                     </>
                   ) : (
                     <>
-                      <Meh className="w-5 h-5 text-slate-400 shrink-0" />
+                      <Meh className="w-5 h-5 text-muted-foreground shrink-0" />
                       <p>
                         {t(
                           'medications.reports.sleepInsufficient',
@@ -1384,7 +1384,7 @@ const MedicationReports = ({
                     </>
                   ) : (
                     <>
-                      <Meh className="w-5 h-5 text-slate-400 shrink-0" />
+                      <Meh className="w-5 h-5 text-muted-foreground shrink-0" />
                       <p>
                         {t(
                           'medications.reports.doseInsufficient',

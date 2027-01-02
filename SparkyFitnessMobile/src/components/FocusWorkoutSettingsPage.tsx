@@ -37,7 +37,7 @@ function SettingTabs<K extends string>({
             className={`min-h-[44px] flex-1 items-center justify-center rounded-lg px-2 ${selected ? 'bg-accent-fill' : ''}`}
           >
             <Text
-              className={`text-center text-sm font-bold ${selected ? 'text-white' : ''}`}
+              className={`text-center text-sm font-bold ${selected ? 'text-on-accent' : ''}`}
               style={selected ? undefined : { color: textPrimary }}
             >
               {option.label}

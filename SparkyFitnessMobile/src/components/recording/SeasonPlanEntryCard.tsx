@@ -22,7 +22,10 @@ const SeasonPlanEntryCard: React.FC<Props> = ({ program, today, onOpen }) => {
   const { season } = plan;
   const status = season ? seasonStatusOf(season, program, today) : null;
   return (
-    <View className="bg-surface rounded-xl p-4 my-3" testID="season-entry">
+    <View
+      className="bg-surface border border-border-subtle rounded-2xl p-4 my-3"
+      testID="season-entry"
+    >
       <Text className="text-text-primary text-base font-semibold">
         {t('screens.seasonPlan', { defaultValue: 'Season plan' })}
       </Text>

@@ -56,7 +56,7 @@ export default function RecipeImportSavedMappings({
           )}
           {choices.error && (
             <View className="gap-2">
-              <Text accessibilityRole="alert" className="text-danger">
+              <Text accessibilityRole="alert" className="text-icon-danger">
                 {choices.error.message}
               </Text>
               <Button
@@ -68,7 +68,7 @@ export default function RecipeImportSavedMappings({
             </View>
           )}
           {forget.error && (
-            <Text accessibilityRole="alert" className="text-danger">
+            <Text accessibilityRole="alert" className="text-icon-danger">
               {forget.error.message}
             </Text>
           )}

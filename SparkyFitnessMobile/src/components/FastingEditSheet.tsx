@@ -73,19 +73,23 @@ const FastingEditSheet = forwardRef<FastingEditSheetRef, FastingEditSheetProps>(
 
     const [
       surfaceBg,
+      borderSubtle,
       textMuted,
       accentPrimary,
+      onAccent,
       textPrimary,
       textSecondary,
       danger,
     ] = useCSSVariable([
       '--color-surface',
+      '--color-border-subtle',
       '--color-text-muted',
       '--color-accent-primary',
+      '--color-on-accent',
       '--color-text-primary',
       '--color-text-secondary',
       '--color-icon-danger',
-    ]) as [string, string, string, string, string, string];
+    ]) as [string, string, string, string, string, string, string, string];
 
     const [fastId, setFastId] = useState<string | null>(null);
     const [startDate, setStartDate] = useState<Date>(() => new Date());
@@ -162,7 +166,7 @@ const FastingEditSheet = forwardRef<FastingEditSheetRef, FastingEditSheetProps>(
     const pickerStyles = useMemo(
       () => ({
         selected: { backgroundColor: accentPrimary },
-        selected_label: { color: '#FFFFFF' },
+        selected_label: { color: onAccent },
         today: { borderColor: accentPrimary, borderWidth: 1 },
         day_label: { color: textPrimary },
         weekday_label: { color: textSecondary },
@@ -181,11 +185,11 @@ const FastingEditSheet = forwardRef<FastingEditSheetRef, FastingEditSheetProps>(
         year_label: { color: textPrimary },
         time_label: { color: textPrimary },
         selected_month: { backgroundColor: accentPrimary },
-        selected_month_label: { color: '#FFFFFF' },
+        selected_month_label: { color: onAccent },
         selected_year: { backgroundColor: accentPrimary },
-        selected_year_label: { color: '#FFFFFF' },
+        selected_year_label: { color: onAccent },
       }),
-      [accentPrimary, textPrimary, textSecondary, textMuted]
+      [accentPrimary, onAccent, textPrimary, textSecondary, textMuted]
     );
 
     const pickerComponents = useMemo(
@@ -402,7 +406,11 @@ const FastingEditSheet = forwardRef<FastingEditSheetRef, FastingEditSheetProps>(
         enableContentPanningGesture={Platform.OS !== 'android'}
         backdropComponent={renderBackdrop}
         containerComponent={sheetContainer}
-        backgroundStyle={{ backgroundColor: surfaceBg }}
+        backgroundStyle={{
+          backgroundColor: surfaceBg,
+          borderTopWidth: 1,
+          borderTopColor: borderSubtle,
+        }}
         handleIndicatorStyle={{ backgroundColor: textMuted }}
       >
         <BottomSheetScrollView contentContainerClassName="bg-surface">
@@ -463,7 +471,7 @@ const FastingEditSheet = forwardRef<FastingEditSheetRef, FastingEditSheetProps>(
                   isPending || !isValid ? 'opacity-50' : ''
                 }`}
               >
-                <Text className="text-white text-base font-semibold">
+                <Text className="text-on-accent text-base font-semibold">
                   {isSavePending || isAddPending
                     ? t('fastingEdit.saving', { defaultValue: 'Saving...' })
                     : isCreate

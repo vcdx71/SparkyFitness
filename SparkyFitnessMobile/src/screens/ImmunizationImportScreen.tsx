@@ -251,7 +251,7 @@ const ImmunizationImportScreen: React.FC<Props> = ({ navigation }) => {
               })}
             </Button>
             {(pickMessage || scan.isError) && (
-              <Text className="text-sm text-danger">
+              <Text className="text-sm text-icon-danger">
                 {pickMessage ??
                   scan.error?.message ??
                   t('immunizations.import.scanFailed', {
@@ -276,7 +276,7 @@ const ImmunizationImportScreen: React.FC<Props> = ({ navigation }) => {
                 })}
               </Text>
             )}
-            <View className="bg-surface rounded-xl overflow-hidden">
+            <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden">
               {rows.map((row, index) => {
                 const { key, record } = row;
                 const problem = row.included

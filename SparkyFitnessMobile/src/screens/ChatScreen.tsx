@@ -623,7 +623,7 @@ function MessageBubble({
               // renders as themed markdown.
               renderText={({ part }) =>
                 isUser ? (
-                  <Text className="text-base text-white">{part.text}</Text>
+                  <Text className="text-base text-on-accent">{part.text}</Text>
                 ) : (
                   <MarkdownMessage text={part.text} streaming={isStreaming} />
                 )
@@ -1411,12 +1411,13 @@ function Composer({
     },
     [voiceLevel]
   );
-  const [muted, raised, textPrimary, accent] = useCSSVariable([
+  const [muted, raised, textPrimary, accent, onAccent] = useCSSVariable([
     '--color-text-muted',
     '--color-raised',
     '--color-text-primary',
     '--color-accent-primary',
-  ]) as [string, string, string, string];
+    '--color-on-accent',
+  ]) as [string, string, string, string, string];
 
   return (
     <ComposerPrimitive.Root
@@ -1505,7 +1506,7 @@ function Composer({
             disabled={recording || voiceBusy || pickerBusy ? true : undefined}
           >
             <View className="bg-accent-fill rounded-full w-10 h-10 items-center justify-center">
-              <Icon name="arrow-up" size={20} color="#ffffff" />
+              <Icon name="arrow-up" size={20} color={onAccent} />
             </View>
           </ComposerPrimitive.Send>
         </ThreadPrimitive.If>
@@ -1515,7 +1516,7 @@ function Composer({
               onPress={onStop}
               className="bg-accent-fill rounded-full w-10 h-10 items-center justify-center"
             >
-              <Icon name="stop" size={18} color="#ffffff" />
+              <Icon name="stop" size={18} color={onAccent} />
             </Pressable>
           </ComposerPrimitive.Cancel>
         </ThreadPrimitive.If>

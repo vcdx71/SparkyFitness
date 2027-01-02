@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { challengeStateNow, type SocialOwnProfile } from '@workspace/shared';
+import { Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import {
   useChallenges,
   useChallengesAvailable,
@@ -56,10 +58,16 @@ const ProfileSummary = ({ profile }: { profile: SocialOwnProfile }) => {
             </span>
           </span>
         </Link>
-        <div className="grid grid-cols-3 text-center">
+        <div className="grid grid-cols-3 gap-1 text-center">
           {counts.map(([to, count, label]) => (
-            <Link key={label} to={to} className="rounded py-1 hover:bg-accent">
-              <span className="block font-semibold tabular-nums">{count}</span>
+            <Link
+              key={label}
+              to={to}
+              className="rounded-xl py-1.5 transition-colors hover:bg-muted/50"
+            >
+              <span className="block font-semibold tabular-nums text-foreground">
+                {count}
+              </span>
               <span className="block truncate text-xs text-muted-foreground">
                 {label}
               </span>
@@ -80,7 +88,12 @@ const Suggestions = () => {
     .filter((person) => person.following === 'none')
     .slice(0, SUGGESTIONS_SHOWN);
   const findPeople = (
-    <Button asChild variant="outline" size="sm" className="w-full">
+    <Button
+      asChild
+      variant="outline"
+      size="sm"
+      className="w-full rounded-full bg-card"
+    >
       <Link to="/social/people">{t('social.findPeople', 'Find people')}</Link>
     </Button>
   );
@@ -88,10 +101,13 @@ const Suggestions = () => {
   if (people.data.length > 0 && shown.length === 0) return findPeople;
   return (
     <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base">
-          {t('social.suggestions', 'People on this server')}
-        </CardTitle>
+      <CardHeader className="pb-3">
+        <SectionHeader
+          icon={Users}
+          tone="primary"
+          eyebrow={t('pageHeader.eyebrows.social', 'Community')}
+          title={t('social.suggestions', 'People on this server')}
+        />
       </CardHeader>
       <CardContent className="space-y-2">
         {people.data.length === 0 && (
@@ -103,7 +119,7 @@ const Suggestions = () => {
           </p>
         )}
         {shown.length > 0 && (
-          <div className="divide-y">
+          <div className="divide-y divide-border/60">
             {shown.map((person) => (
               <PersonRow key={person.user_id} person={person} list="search" />
             ))}

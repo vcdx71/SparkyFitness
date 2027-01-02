@@ -184,7 +184,7 @@ const FamilyMealDetailScreen: React.FC<FamilyMealDetailScreenProps> = ({
               return (
                 <View
                   key={entry.id}
-                  className="flex-row items-center justify-between rounded-xl bg-surface p-4"
+                  className="flex-row items-center justify-between rounded-2xl bg-surface border border-border-subtle p-4"
                 >
                   {row}
                 </View>
@@ -197,7 +197,7 @@ const FamilyMealDetailScreen: React.FC<FamilyMealDetailScreenProps> = ({
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
                 accessibilityLabel={selectionLabel}
-                className="flex-row items-center justify-between rounded-xl bg-surface p-4"
+                className="flex-row items-center justify-between rounded-2xl bg-surface border border-border-subtle p-4"
                 onPress={() => toggleEntry(entry.id)}
               >
                 {row}

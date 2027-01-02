@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text } from 'react-native';
+import { useCSSVariable } from 'uniwind';
 import Icon from './Icon';
 import Button from './ui/Button';
 import { addLog } from '../services/LogService';
@@ -25,9 +26,11 @@ function ScreenErrorFallback({
   onRetry: () => void;
 }) {
   const { t } = useTranslation();
+  const dangerColor =
+    (useCSSVariable('--color-icon-danger') as string) || '#ef4444';
   return (
     <View className="flex-1 justify-center items-center px-6">
-      <Icon name="alert-circle" size={64} color="#EF4444" />
+      <Icon name="alert-circle" size={64} color={dangerColor} />
       <Text className="text-text-secondary text-base mt-4 text-center">
         {t('errorBoundary.somethingWentWrong', {
           defaultValue: 'Something went wrong',
@@ -98,9 +101,11 @@ interface SectionErrorBoundaryState {
 
 function SectionErrorFallback({ onRetry }: { onRetry: () => void }) {
   const { t } = useTranslation();
+  const dangerColor =
+    (useCSSVariable('--color-icon-danger') as string) || '#ef4444';
   return (
     <View className="items-center py-6 px-4">
-      <Icon name="alert-circle" size={32} color="#EF4444" />
+      <Icon name="alert-circle" size={32} color={dangerColor} />
       <Text className="text-text-secondary text-sm mt-2 text-center">
         {t('errorBoundary.sectionFailed', {
           defaultValue: 'This section failed to load.',

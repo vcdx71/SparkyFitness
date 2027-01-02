@@ -38,15 +38,17 @@ export default function Glp1QuickLogDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-sm max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Syringe className="h-4 w-4 text-blue-500" />
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogHeader className="border-b border-border/60 pb-3">
+          <DialogTitle className="flex items-center gap-2.5 text-lg font-bold tracking-tight">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-primary/12 text-primary">
+              <Syringe className="h-4 w-4" aria-hidden="true" />
+            </span>
             {t('medications.glp1.quickLogTitle', 'Where did you inject?')}
           </DialogTitle>
         </DialogHeader>
-        <div className="py-1">
-          <p className="mb-3 text-xs text-muted-foreground">
+        <div className="py-1 space-y-3">
+          <p className="text-xs text-muted-foreground leading-relaxed">
             {t('medications.glp1.quickLogHint', {
               defaultValue:
                 '{{name}} — the dose is deducted from your active pen automatically. Green = suggested rotation site.',
@@ -55,7 +57,7 @@ export default function Glp1QuickLogDialog({
           </p>
           <InjectionSitePicker selection={siteSelection} />
         </div>
-        <DialogFooter className="flex-col-reverse gap-2 sm:flex-row">
+        <DialogFooter className="flex-col-reverse gap-2 sm:flex-row border-t border-border/60 pt-4">
           <Button
             variant="ghost"
             onClick={() => onConfirm(null)}

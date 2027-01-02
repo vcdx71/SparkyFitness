@@ -468,12 +468,12 @@ export default function RecipeImportReview({
         />
       ))}
       {(error || draft.error) && (
-        <Text accessibilityRole="alert" className="text-danger">
+        <Text accessibilityRole="alert" className="text-icon-danger">
           {error || draft.error?.message}
         </Text>
       )}
       {draft.uncertain && (
-        <Text accessibilityRole="alert" className="text-danger">
+        <Text accessibilityRole="alert" className="text-icon-danger">
           {t('recipeImport.checkLibrary', {
             defaultValue:
               'Check your meals library before trying again. The save outcome is uncertain.',

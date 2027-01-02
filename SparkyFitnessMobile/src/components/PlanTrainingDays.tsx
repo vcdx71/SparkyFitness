@@ -16,7 +16,7 @@ const PlanTrainingDays: React.FC<PlanTrainingDaysProps> = ({
 }) => {
   const { t } = useTranslation();
   return (
-    <View className="bg-surface rounded-xl px-4 py-4 mt-4">
+    <View className="bg-surface border border-border-subtle rounded-2xl px-4 py-4 mt-4">
       <Text className="text-base font-semibold text-text-primary">
         {t('workoutPlans.trainingDays', {
           defaultValue: 'Training days (optional)',

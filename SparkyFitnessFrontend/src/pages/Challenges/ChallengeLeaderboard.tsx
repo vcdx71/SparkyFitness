@@ -46,12 +46,12 @@ export type StandingRow = ChallengeStandingsResponse['rows'][number];
 // Gold, silver and bronze for places 1 to 3, on the podium and in the table.
 const PLACE_COLORS = [
   'bg-amber-400 text-amber-950',
-  'bg-slate-300 text-slate-900',
+  'bg-zinc-300 text-zinc-900',
   'bg-orange-400 text-orange-950',
 ];
 const PLACE_TEXT = [
   'text-amber-600 dark:text-amber-400',
-  'text-slate-500 dark:text-slate-300',
+  'text-zinc-500 dark:text-zinc-300',
   'text-orange-600 dark:text-orange-400',
 ];
 // Block heights by place, so members tied on a place stand level.
@@ -111,12 +111,12 @@ const Podium = ({
             <span className="w-full truncate text-sm font-medium">
               {row.display_name}
             </span>
-            <span className="text-xs text-muted-foreground">
+            <span className="text-xs tabular-nums text-muted-foreground">
               {value(row.total)}
             </span>
             <div
               className={cn(
-                'flex w-full items-center justify-center rounded-t-lg text-xl font-bold',
+                'flex w-full items-center justify-center rounded-t-xl text-xl font-bold tabular-nums shadow-xs',
                 PLACE_HEIGHTS[place],
                 PLACE_COLORS[place]
               )}
@@ -191,11 +191,12 @@ const ChallengeLeaderboard = ({
   const rows = data ? filterStandingsByName(data.rows, search) : [];
 
   return (
-    <div className="space-y-3" data-testid="challenge-leaderboard">
-      <div className="flex items-center justify-between gap-2">
+    <div className="space-y-4" data-testid="challenge-leaderboard">
+      <div className="flex items-center justify-between gap-2 rounded-xl border border-border/60 bg-muted/25 px-3 py-2.5">
         <Button
           variant="outline"
           size="icon"
+          className="h-8 w-8 rounded-full bg-card"
           disabled={!previous}
           onClick={() => previous && goTo(previous)}
           aria-label={t('challenges.leaderboard.previous', 'Previous period')}
@@ -203,7 +204,7 @@ const ChallengeLeaderboard = ({
           <ChevronLeft className="h-4 w-4" />
         </Button>
         <div className="text-center">
-          <p className="font-medium">
+          <p className="text-sm font-semibold text-foreground">
             {data
               ? periodRangeText(
                   t,
@@ -215,22 +216,31 @@ const ChallengeLeaderboard = ({
               : '…'}
           </p>
           {data && (
-            <Badge variant={data.final ? 'secondary' : 'outline'}>
+            <Badge
+              variant={data.final ? 'secondary' : 'outline'}
+              className="mt-1 rounded-full bg-card"
+            >
               {data.final
                 ? t('challenges.leaderboard.final', 'Final')
                 : t('challenges.leaderboard.live', 'In progress')}
             </Badge>
           )}
         </div>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-1.5">
           {day !== null && (
-            <Button variant="ghost" size="sm" onClick={() => goTo(null)}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="rounded-full text-xs"
+              onClick={() => goTo(null)}
+            >
               {t('challenges.leaderboard.current', 'Current')}
             </Button>
           )}
           <Button
             variant="outline"
             size="icon"
+            className="h-8 w-8 rounded-full bg-card"
             disabled={!next}
             onClick={goToNext}
             aria-label={t('challenges.leaderboard.next', 'Next period')}
@@ -241,8 +251,8 @@ const ChallengeLeaderboard = ({
       </div>
 
       {rules.format === 'group_goal' && data && rules.target !== null && (
-        <div className="space-y-1">
-          <p className="text-sm">
+        <div className="space-y-1.5 rounded-xl border border-border/60 bg-muted/25 p-3.5">
+          <p className="text-sm font-medium tabular-nums text-foreground">
             {t(
               'challenges.leaderboard.groupProgress',
               'Together: {{total}} of {{target}}',
@@ -253,7 +263,7 @@ const ChallengeLeaderboard = ({
             value={Math.min(100, (data.group_total / rules.target) * 100)}
           />
           {data.group_reached && (
-            <p className="text-sm font-medium">
+            <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
               {t('challenges.leaderboard.groupReached', 'Goal reached!')}
             </p>
           )}
@@ -294,7 +304,7 @@ const ChallengeLeaderboard = ({
           {(data.rows.length >= CHALLENGE_FIND_FROM_ROWS || search !== '') && (
             <div className="relative max-w-xs">
               <Search
-                className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
                 aria-hidden
               />
               <Input
@@ -302,7 +312,7 @@ const ChallengeLeaderboard = ({
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t('challenges.leaderboard.find', 'Find a member')}
                 aria-label={t('challenges.leaderboard.find', 'Find a member')}
-                className="pl-8"
+                className="h-9 rounded-full bg-muted/30 pl-9"
               />
             </div>
           )}

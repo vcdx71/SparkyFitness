@@ -109,7 +109,7 @@ export default function MoodCard({ navigation, date }: MoodCardProps) {
             onPress={openNewCheckin}
             className="px-3 py-1.5 rounded-full bg-accent-fill"
           >
-            <Text className="text-xs font-semibold text-white">
+            <Text className="text-xs font-semibold text-on-accent">
               {t('mood.card.log', { defaultValue: '+ Log' })}
             </Text>
           </TouchableOpacity>

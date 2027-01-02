@@ -52,9 +52,9 @@ export const WorkoutLapsTable: React.FC<WorkoutLapsTableProps> = ({
   const { distanceUnit } = usePreferences();
   if (isLoading) {
     return (
-      <div className="w-full bg-slate-900/40 border border-slate-800 rounded-xl p-4 animate-pulse">
-        <div className="h-6 bg-slate-800 rounded w-1/4 mb-4"></div>
-        <div className="h-32 bg-slate-800/60 rounded"></div>
+      <div className="w-full rounded-2xl border border-border/80 bg-card p-4 sm:p-5 animate-pulse">
+        <div className="h-6 bg-muted/70 rounded-xl w-1/4 mb-4"></div>
+        <div className="h-32 bg-muted/50 rounded-xl"></div>
       </div>
     );
   }
@@ -64,13 +64,13 @@ export const WorkoutLapsTable: React.FC<WorkoutLapsTableProps> = ({
   }
 
   return (
-    <div className="w-full bg-slate-900/90 border border-slate-800 rounded-xl p-4 shadow-lg backdrop-blur-md">
+    <div className="sf-card w-full rounded-2xl border border-border/80 bg-card text-card-foreground p-4 sm:p-5 shadow-xs">
       <div className="flex items-center gap-2 mb-3">
-        <Timer className="h-5 w-5 text-indigo-400" />
-        <h3 className="text-base font-bold text-slate-100">
+        <Timer className="h-5 w-5 text-primary" />
+        <h3 className="text-base font-bold text-foreground">
           {t('workoutLaps.title', 'Workout Split Intervals & Laps')}
         </h3>
-        <span className="ml-auto text-xs px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 font-semibold">
+        <span className="ml-auto text-xs px-2.5 py-0.5 rounded-full bg-primary/12 text-primary font-semibold">
           {t('workoutLaps.lapsCount', '{{count}} Laps', { count: laps.length })}
         </span>
       </div>
@@ -78,7 +78,7 @@ export const WorkoutLapsTable: React.FC<WorkoutLapsTableProps> = ({
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="border-b border-slate-800 text-slate-400 font-medium">
+            <tr className="border-b border-border/60 text-muted-foreground font-medium">
               <th className="py-2.5 px-3">{t('workoutLaps.lap', 'Lap')}</th>
               <th className="py-2.5 px-3">
                 {t('workoutLaps.distance', 'Distance')}
@@ -89,61 +89,61 @@ export const WorkoutLapsTable: React.FC<WorkoutLapsTableProps> = ({
                   unit: distanceUnit === 'miles' ? 'mi' : 'km',
                 })}
               </th>
-              <th className="py-2.5 px-3 text-rose-400 font-semibold">
+              <th className="py-2.5 px-3 text-rose-600 dark:text-rose-400 font-semibold">
                 <Heart className="inline h-3.5 w-3.5 mr-1" />
                 {t('workoutLaps.avgMaxHr', 'Avg / Max HR')}
               </th>
-              <th className="py-2.5 px-3 text-teal-400 font-semibold">
+              <th className="py-2.5 px-3 text-teal-600 dark:text-teal-400 font-semibold">
                 <Wind className="inline h-3.5 w-3.5 mr-1" />
                 {t('workoutLaps.resp', 'Resp (brpm)')}
               </th>
-              <th className="py-2.5 px-3 text-cyan-400 font-semibold">
+              <th className="py-2.5 px-3 text-cyan-600 dark:text-cyan-400 font-semibold">
                 <Gauge className="inline h-3.5 w-3.5 mr-1" />
                 {t('workoutLaps.cadence', 'Cadence')}
               </th>
-              <th className="py-2.5 px-3 text-amber-400 font-semibold">
+              <th className="py-2.5 px-3 text-amber-600 dark:text-amber-400 font-semibold">
                 <Zap className="inline h-3.5 w-3.5 mr-1" />
                 {t('workoutLaps.power', 'Power')}
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/60">
+          <tbody className="divide-y divide-border/50">
             {laps.map((lap) => (
               <tr
                 key={lap.id}
-                className="hover:bg-slate-800/40 transition-colors font-mono"
+                className="hover:bg-muted/40 transition-colors font-mono"
               >
-                <td className="py-2.5 px-3 font-bold text-slate-200">
+                <td className="py-2.5 px-3 font-bold text-foreground">
                   #{lap.lap_index}
                 </td>
-                <td className="py-2.5 px-3 text-slate-300 font-medium font-sans">
+                <td className="py-2.5 px-3 text-foreground/90 font-medium font-sans">
                   {lap.distance_meters != null
                     ? formatLapDistance(lap.distance_meters, distanceUnit)
                     : '--'}
                 </td>
-                <td className="py-2.5 px-3 text-slate-300">
+                <td className="py-2.5 px-3 text-foreground/90">
                   {formatDuration(lap.duration_seconds)}
                 </td>
-                <td className="py-2.5 px-3 text-indigo-300 font-semibold">
+                <td className="py-2.5 px-3 text-primary font-semibold">
                   {formatPace(
                     lap.distance_meters,
                     lap.duration_seconds,
                     distanceUnit
                   )}
                 </td>
-                <td className="py-2.5 px-3 text-rose-300">
+                <td className="py-2.5 px-3 text-rose-600 dark:text-rose-400">
                   {lap.avg_heart_rate ? `${lap.avg_heart_rate} bpm` : '--'}
                   {lap.max_heart_rate ? ` (${lap.max_heart_rate})` : ''}
                 </td>
-                <td className="py-2.5 px-3 text-teal-300">
+                <td className="py-2.5 px-3 text-teal-600 dark:text-teal-400">
                   {lap.avg_respiration_brpm != null
                     ? `${lap.avg_respiration_brpm.toFixed(1)}`
                     : '--'}
                 </td>
-                <td className="py-2.5 px-3 text-cyan-300">
+                <td className="py-2.5 px-3 text-cyan-600 dark:text-cyan-400">
                   {lap.avg_cadence ? `${lap.avg_cadence} rpm` : '--'}
                 </td>
-                <td className="py-2.5 px-3 text-amber-300">
+                <td className="py-2.5 px-3 text-amber-600 dark:text-amber-400">
                   {lap.avg_power_watts
                     ? `${Math.round(lap.avg_power_watts)} W`
                     : '--'}

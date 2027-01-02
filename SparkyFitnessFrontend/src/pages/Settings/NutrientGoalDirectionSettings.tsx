@@ -182,8 +182,8 @@ const GOAL_TYPE_OPTIONS: {
     descriptionKey: 'nutrientGoalDirection.minimumDescription',
     defaultDescription: 'More is better — progress fills toward the goal',
     activeClassName:
-      'bg-slate-200 text-slate-900 shadow-sm dark:bg-slate-700 dark:text-slate-50',
-    dotClassName: 'bg-slate-400',
+      'bg-card text-foreground shadow-xs ring-1 ring-border/80 font-semibold',
+    dotClassName: 'bg-muted-foreground',
   },
   {
     value: 'maximum',
@@ -192,8 +192,8 @@ const GOAL_TYPE_OPTIONS: {
     descriptionKey: 'nutrientGoalDirection.maximumDescription',
     defaultDescription: 'Less is better — stay at or under the goal',
     activeClassName:
-      'bg-amber-200 text-amber-900 shadow-sm dark:bg-amber-800 dark:text-amber-50',
-    dotClassName: 'bg-amber-400',
+      'bg-amber-500/20 text-amber-900 shadow-xs ring-1 ring-amber-500/35 dark:text-amber-200 font-semibold',
+    dotClassName: 'bg-amber-500',
   },
   {
     value: 'target',
@@ -202,15 +202,15 @@ const GOAL_TYPE_OPTIONS: {
     descriptionKey: 'nutrientGoalDirection.targetDescription',
     defaultDescription: 'Hit a band between a minimum and a maximum',
     activeClassName:
-      'bg-blue-200 text-blue-900 shadow-sm dark:bg-blue-800 dark:text-blue-50',
-    dotClassName: 'bg-blue-400',
+      'bg-primary/15 text-primary shadow-xs ring-1 ring-primary/35 font-semibold',
+    dotClassName: 'bg-primary',
   },
 ];
 
 const NutrientGoalDirectionLegend = () => {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-md bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+    <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
       {GOAL_TYPE_OPTIONS.map((opt) => (
         <span key={opt.value} className="inline-flex items-center gap-1.5">
           <span className={cn('h-2 w-2 rounded-full', opt.dotClassName)} />
@@ -231,12 +231,12 @@ const NutrientGoalDirectionGuidance = () => {
     <Collapsible
       open={open}
       onOpenChange={setOpen}
-      className="rounded-md border bg-blue-50/50 dark:bg-blue-950/20"
+      className="rounded-xl border border-primary/25 bg-primary/5"
     >
       <CollapsibleTrigger asChild>
         <button
           type="button"
-          className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-blue-700 dark:text-blue-300"
+          className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-sm font-medium text-primary"
         >
           <Info className="h-4 w-4 shrink-0" />
           <span className="flex-1">
@@ -265,7 +265,7 @@ const NutrientGoalDirectionGuidance = () => {
             {GUIDANCE_SCENARIOS.map((s) => (
               <div
                 key={s.titleKey}
-                className="rounded-md bg-background/60 px-3 py-2"
+                className="rounded-xl border border-border/60 bg-card/80 px-3 py-2"
               >
                 <dt className="text-xs font-semibold text-foreground">
                   {t(s.titleKey, s.defaultTitle)}
@@ -411,7 +411,7 @@ const NutrientGoalDirectionRow = ({
   const hint = GOAL_DEPENDENT_HINTS[nutrientKey];
 
   return (
-    <div className="rounded-lg border p-3 space-y-2 hover:bg-muted/40">
+    <div className="rounded-xl border border-border/80 bg-card p-3 space-y-2 hover:bg-muted/30 transition-colors">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1 min-w-0">
           <Label className="truncate min-w-0">
@@ -422,7 +422,7 @@ const NutrientGoalDirectionRow = ({
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  className="shrink-0 text-blue-500 hover:text-blue-600 dark:text-blue-400"
+                  className="shrink-0 text-primary hover:text-primary/80"
                   aria-label={t(
                     'nutrientGoalDirection.whyDependsLabel',
                     'Why this depends on your goal'
@@ -459,7 +459,7 @@ const NutrientGoalDirectionRow = ({
           'nutrientGoalDirection.goalTypeGroupLabel',
           'Goal direction'
         )}
-        className="grid grid-cols-3 gap-0.5 rounded-md border bg-muted/40 p-0.5"
+        className="grid grid-cols-3 gap-0.5 rounded-xl border border-border/60 bg-muted/40 p-0.5"
       >
         {GOAL_TYPE_OPTIONS.map((opt) => (
           <button
@@ -469,7 +469,7 @@ const NutrientGoalDirectionRow = ({
             title={t(opt.descriptionKey, opt.defaultDescription)}
             onClick={() => handleGoalTypeChange(opt.value)}
             className={cn(
-              'h-7 rounded-sm text-xs font-medium transition-colors',
+              'h-7 rounded-lg text-xs font-medium transition-colors',
               localGoalType === opt.value
                 ? opt.activeClassName
                 : 'text-muted-foreground hover:text-foreground'

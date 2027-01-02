@@ -211,7 +211,7 @@ const WarmupSettingsScreen: React.FC<WarmupSettingsScreenProps> = () => {
         </SettingsTarget>
 
         <SettingsTarget id="warmupMethod" spaced>
-          <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
             <Text className="text-base font-semibold text-text-primary">
               {t('warmupSettings.method', { defaultValue: 'Warmup Method' })}
             </Text>

@@ -735,7 +735,7 @@ const CustomFoodForm = ({
                     {t('customFoodForm.addUnit', 'Add Unit')}
                   </Button>
                 </div>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-muted-foreground">
                   {t(
                     'customFoodForm.unitVariantsHelp',
                     'Add different unit measurements for this food with specific nutrition values for each unit.'

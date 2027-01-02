@@ -93,7 +93,7 @@ const SocialNotificationsScreen: React.FC<Props> = ({ navigation }) => {
           }
           renderItem={({ item }) => (
             <Pressable
-              className="mb-2 flex-row items-center gap-3 rounded-xl bg-surface p-3"
+              className="mb-2 flex-row items-center gap-3 rounded-2xl bg-surface border border-border-subtle p-3"
               accessibilityRole="button"
               onPress={() => {
                 if (item.post_id) {

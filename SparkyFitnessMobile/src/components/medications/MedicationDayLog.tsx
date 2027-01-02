@@ -80,7 +80,7 @@ const MedicationDayLog: React.FC<MedicationDayLogProps> = ({
   };
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
       <Text className="text-base font-semibold text-text-primary">{title}</Text>
       <Text className="text-sm text-text-secondary mt-0.5 mb-2">
         {description}

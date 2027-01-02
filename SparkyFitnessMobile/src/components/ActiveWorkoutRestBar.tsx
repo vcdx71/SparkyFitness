@@ -89,12 +89,14 @@ function CompactRestRow() {
     selfTick: false,
   });
   useClockTick(state === 'resting');
-  const [accentPrimary, accentFill, textMuted, trackColor] = useCSSVariable([
-    '--color-accent-primary',
-    '--color-accent-fill',
-    '--color-text-muted',
-    '--color-progress-track',
-  ]) as [string, string, string, string];
+  const [accentPrimary, accentFill, onAccent, textMuted, trackColor] =
+    useCSSVariable([
+      '--color-accent-primary',
+      '--color-accent-fill',
+      '--color-on-accent',
+      '--color-text-muted',
+      '--color-progress-track',
+    ]) as [string, string, string, string, string];
 
   // The screen passes this only while a rest exists; a held keyboard bar can
   // outlive the rest by a moment.
@@ -197,7 +199,7 @@ function CompactRestRow() {
           className="h-8 w-8 rounded-full items-center justify-center"
           style={{ backgroundColor: accentFill }}
         >
-          <Icon name="skip-forward" size={14} color="#ffffff" weight="bold" />
+          <Icon name="skip-forward" size={14} color={onAccent} weight="bold" />
         </Pressable>
       </View>
     </View>

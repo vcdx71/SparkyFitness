@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { View, Text, Pressable, ActivityIndicator } from 'react-native';
+import { useCSSVariable } from 'uniwind';
 import {
   cardioSessionHeadline,
   daysBetween,
@@ -89,6 +90,8 @@ const headlineText = (
 const ExerciseSessionList: React.FC<ExerciseSessionListProps> = (props) => {
   const { sessions, today, hasMore, isLoadingMore, onLoadMore } = props;
   const { t } = useTranslation();
+  const textMuted =
+    (useCSSVariable('--color-text-muted') as string) || '#9ca3af';
   const energyUnit = useEnergyUnit();
   const locale = useAppLocale();
 
@@ -116,7 +119,7 @@ const ExerciseSessionList: React.FC<ExerciseSessionListProps> = (props) => {
           <Text className="text-text-secondary text-sm font-semibold mb-2">
             {group.label}
           </Text>
-          <View className="bg-surface rounded-xl shadow-sm overflow-hidden">
+          <View className="bg-surface border border-border-subtle rounded-2xl shadow-sm overflow-hidden">
             {group.items.map((session, index) => {
               const rowClassName = `px-4 py-3 flex-row items-center justify-between ${
                 index < group.items.length - 1
@@ -163,7 +166,7 @@ const ExerciseSessionList: React.FC<ExerciseSessionListProps> = (props) => {
                   style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
                 >
                   {content}
-                  <Icon name="chevron-forward" size={16} color="#999" />
+                  <Icon name="chevron-forward" size={16} color={textMuted} />
                 </Pressable>
               ) : (
                 <View key={session.id} className={rowClassName}>

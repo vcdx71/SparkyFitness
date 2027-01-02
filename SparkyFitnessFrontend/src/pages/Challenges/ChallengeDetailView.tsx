@@ -10,9 +10,12 @@ import {
 } from '@workspace/shared';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import ConfirmationDialog from '@/components/ui/ConfirmationDialog';
+import { PageHeader, SectionHeader } from '@/components/PageHeader';
+import { PILL_TAB_RAIL_CLASS } from '@/components/pageHeaderStyles';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import {
   useChallengeUnits,
@@ -81,78 +84,117 @@ const ChallengeDetailView = ({
   const daysToGo = challengeDaysToGo(challenge, now);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <Link
         to="/challenges"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
       >
         <ArrowLeft className="h-4 w-4" />
         {t('challenges.title', 'Challenges')}
       </Link>
 
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">
-            {challenge.emoji ? `${challenge.emoji} ` : ''}
-            {challenge.name}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {challenge.end_date
+      <div className="space-y-3">
+        <PageHeader
+          eyebrow={t('pageHeader.eyebrows.challenges', 'Group Progress')}
+          title={`${challenge.emoji ? `${challenge.emoji} ` : ''}${challenge.name}`}
+          description={
+            challenge.end_date
               ? t('challenges.dates', '{{start}} to {{end}}', {
                   start: day(challenge.start_date),
                   end: day(challenge.end_date),
                 })
               : t('challenges.datesOpen', 'From {{start}}', {
                   start: day(challenge.start_date),
-                })}
+                })
+          }
+          actions={
+            <div className="flex flex-wrap gap-2">
+              {challenge.is_host && !ended && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full h-9 px-4 bg-card"
+                  onClick={() => setEditing(true)}
+                >
+                  <Settings2 className="mr-1.5 h-4 w-4" />
+                  {t('challenges.rules.edit', 'Change the rules')}
+                </Button>
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-full h-9 px-4 bg-card"
+                onClick={() => setLeaving(true)}
+              >
+                <LogOut className="mr-1.5 h-4 w-4" />
+                {t('challenges.leave.button', 'Leave')}
+              </Button>
+            </div>
+          }
+        />
+
+        <div className="flex flex-wrap gap-2">
+          <Badge variant="secondary" className="rounded-full">
+            {metricLabel(t, rules.metric)}
+          </Badge>
+          <Badge variant="secondary" className="rounded-full">
+            {formatLabel(t, rules.format)}
+          </Badge>
+          <Badge variant="secondary" className="rounded-full">
+            {periodLabel(t, rules.period)}
+          </Badge>
+          <Badge variant="outline" className="rounded-full bg-card">
+            <Users className="mr-1 h-3 w-3" aria-hidden />
+            {t('challenges.memberCount', '{{count}} members', {
+              count: challenge.member_count,
+              defaultValue_one: '{{count}} member',
+              defaultValue_other: '{{count}} members',
+            })}
+          </Badge>
+          {challenge.is_host && (
+            <Badge className="rounded-full">
+              {t('challenges.host', 'Host')}
+            </Badge>
+          )}
+          <Badge
+            variant="outline"
+            className="rounded-full bg-card"
+            data-testid="challenge-state"
+          >
+            {challengeStateText(t, state, daysToGo)}
+          </Badge>
+        </div>
+        {challenge.description && (
+          <p className="text-sm text-muted-foreground">
+            {challenge.description}
           </p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <Badge variant="secondary">{metricLabel(t, rules.metric)}</Badge>
-            <Badge variant="secondary">{formatLabel(t, rules.format)}</Badge>
-            <Badge variant="secondary">{periodLabel(t, rules.period)}</Badge>
-            <Badge variant="outline">
-              <Users className="mr-1 h-3 w-3" aria-hidden />
-              {t('challenges.memberCount', '{{count}} members', {
-                count: challenge.member_count,
-                defaultValue_one: '{{count}} member',
-                defaultValue_other: '{{count}} members',
-              })}
-            </Badge>
-            {challenge.is_host && <Badge>{t('challenges.host', 'Host')}</Badge>}
-            <Badge variant="outline" data-testid="challenge-state">
-              {challengeStateText(t, state, daysToGo)}
-            </Badge>
-          </div>
-          {challenge.description && (
-            <p className="mt-2 text-sm">{challenge.description}</p>
-          )}
-        </div>
-        <div className="flex gap-2">
-          {challenge.is_host && !ended && (
-            <Button variant="outline" onClick={() => setEditing(true)}>
-              <Settings2 className="mr-2 h-4 w-4" />
-              {t('challenges.rules.edit', 'Change the rules')}
-            </Button>
-          )}
-          <Button variant="outline" onClick={() => setLeaving(true)}>
-            <LogOut className="mr-2 h-4 w-4" />
-            {t('challenges.leave.button', 'Leave')}
-          </Button>
-        </div>
+        )}
       </div>
 
       <Tabs defaultValue="standings">
-        <TabsList className="flex-wrap">
-          <TabsTrigger value="standings">
+        <TabsList className={cn(PILL_TAB_RAIL_CLASS, 'h-auto')}>
+          <TabsTrigger
+            value="standings"
+            className="shrink-0 whitespace-nowrap rounded-xl px-3.5 h-8 text-xs font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-border/75 data-[state=active]:font-semibold"
+          >
             {t('challenges.tabs.standings', 'Standings')}
           </TabsTrigger>
-          <TabsTrigger value="how">
+          <TabsTrigger
+            value="how"
+            className="shrink-0 whitespace-nowrap rounded-xl px-3.5 h-8 text-xs font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-border/75 data-[state=active]:font-semibold"
+          >
             {t('challenges.tabs.how', 'How points work')}
           </TabsTrigger>
-          <TabsTrigger value="log">
+          <TabsTrigger
+            value="log"
+            className="shrink-0 whitespace-nowrap rounded-xl px-3.5 h-8 text-xs font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-border/75 data-[state=active]:font-semibold"
+          >
             {t('challenges.tabs.log', 'Rule changes')}
           </TabsTrigger>
-          <TabsTrigger value="members">
+          <TabsTrigger
+            value="members"
+            className="shrink-0 whitespace-nowrap rounded-xl px-3.5 h-8 text-xs font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-border/75 data-[state=active]:font-semibold"
+          >
             {t('challenges.tabs.members', 'Members')}
           </TabsTrigger>
         </TabsList>
@@ -195,26 +237,31 @@ const ChallengeDetailView = ({
         </TabsContent>
         <TabsContent value="members" className="space-y-4">
           <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">
-                {t('challenges.tabs.members', 'Members')}
-              </CardTitle>
+            <CardHeader className="pb-4">
+              <SectionHeader
+                icon={Users}
+                tone="primary"
+                eyebrow={t('pageHeader.eyebrows.challenges', 'Group Progress')}
+                title={t('challenges.tabs.members', 'Members')}
+              />
             </CardHeader>
             <CardContent>
-              <ul className="divide-y text-sm">
+              <ul className="divide-y divide-border/60 text-sm">
                 {challenge.members.map((m) => (
                   <li
                     key={m.user_id}
-                    className="flex items-center justify-between py-2"
+                    className="flex items-center justify-between py-2.5"
                   >
-                    <span>
+                    <span className="font-medium text-foreground">
                       {m.display_name}
                       {m.user_id === currentUserId &&
                         ` (${t('challenges.leaderboard.you', 'You')})`}
                     </span>
-                    <span className="flex items-center gap-2 text-muted-foreground">
+                    <span className="flex items-center gap-2 text-xs text-muted-foreground">
                       {m.role === 'host' && (
-                        <Badge>{t('challenges.host', 'Host')}</Badge>
+                        <Badge className="rounded-full">
+                          {t('challenges.host', 'Host')}
+                        </Badge>
                       )}
                       {t('challenges.joined', 'Joined {{day}}', {
                         day: formatDateInUserTimezone(m.joined_at, 'MMM d'),
@@ -227,10 +274,13 @@ const ChallengeDetailView = ({
           </Card>
           {challenge.is_host && (
             <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">
-                  {t('challenges.invite.title', 'Invite people')}
-                </CardTitle>
+              <CardHeader className="pb-4">
+                <SectionHeader
+                  icon={Users}
+                  tone="emerald"
+                  eyebrow={t('challenges.host', 'Host')}
+                  title={t('challenges.invite.title', 'Invite people')}
+                />
               </CardHeader>
               <CardContent>
                 <InvitePanel

@@ -67,11 +67,12 @@ const ExerciseSetRestSheet = forwardRef<
   const { t } = useTranslation();
   const sheetRef = useRef<BottomSheetModal>(null);
   const { sheetStyle } = useSheetEdgeInsets();
-  const [surfaceBg, textMuted, accentPrimary] = useCSSVariable([
+  const [surfaceBg, borderSubtle, textMuted, accentPrimary] = useCSSVariable([
     '--color-surface',
+    '--color-border-subtle',
     '--color-text-muted',
     '--color-accent-primary',
-  ]) as [string, string, string];
+  ]) as [string, string, string, string];
 
   const [title, setTitle] = useState('');
   const [sets, setSets] = useState<ExerciseSetRestItem[]>([]);
@@ -251,7 +252,7 @@ const ExerciseSetRestSheet = forwardRef<
               'Set it for every set, or one set at a time. New exercises start from your default rest.',
           })}
         </Text>
-        <View className="overflow-hidden rounded-3xl bg-surface px-4">
+        <View className="overflow-hidden rounded-3xl bg-surface border border-border-subtle px-4">
           {rows.map((row, index) => {
             const selected = selectedKey === row.key;
             const allRow = row.key === ALL_KEY;
@@ -350,7 +351,11 @@ const ExerciseSetRestSheet = forwardRef<
       enableContentPanningGesture={Platform.OS !== 'android'}
       containerComponent={sheetContainer}
       backdropComponent={renderBackdrop}
-      backgroundStyle={{ backgroundColor: surfaceBg }}
+      backgroundStyle={{
+        backgroundColor: surfaceBg,
+        borderTopWidth: 1,
+        borderTopColor: borderSubtle,
+      }}
       handleIndicatorStyle={{ backgroundColor: textMuted }}
     >
       <SheetScrollBody className="px-5 pb-safe-or-8">

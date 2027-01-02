@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
+import { useCSSVariable } from 'uniwind';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -20,6 +21,7 @@ interface WorkoutCompleteHeroProps {
 }
 
 function HeroCheck() {
+  const [onAccent] = useCSSVariable(['--color-on-accent']) as [string];
   const reducedMotion = useReducedMotion();
   const scale = useSharedValue(reducedMotion ? 1 : 0.4);
   useEffect(() => {
@@ -33,7 +35,7 @@ function HeroCheck() {
       className="w-16 h-16 rounded-full bg-accent-primary items-center justify-center"
       style={animatedStyle}
     >
-      <Icon name="checkmark" size={32} color="#ffffff" />
+      <Icon name="checkmark" size={32} color={onAccent} />
     </Animated.View>
   );
 }

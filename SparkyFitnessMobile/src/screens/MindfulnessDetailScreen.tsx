@@ -44,10 +44,11 @@ const MindfulnessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const insets = useSafeAreaInsets();
   const activeWorkoutBarPadding = useActiveWorkoutBarPadding('stack');
   const { backColor } = useHeaderActionColors();
-  const [accentPrimary, textMuted] = useCSSVariable([
+  const [accentPrimary, textMuted, iconDanger] = useCSSVariable([
     '--color-accent-primary',
     '--color-text-muted',
-  ]) as [string, string];
+    '--color-icon-danger',
+  ]) as [string, string, string];
 
   const selectedDate =
     route.params?.selectedDate || toLocalDateString(new Date());
@@ -263,7 +264,7 @@ const MindfulnessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                 >
                   <View>
                     <Text className="text-3xl mb-2">🌊</Text>
-                    <Text className="text-blue-600 dark:text-blue-400 font-bold text-base">
+                    <Text className="text-cat-blue font-bold text-base">
                       {t('mindfulness.tools.breatheTitle', {
                         defaultValue: 'Paced Breathing',
                       })}
@@ -275,7 +276,7 @@ const MindfulnessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                     </Text>
                   </View>
                   <View className="mt-3 py-1.5 px-3 rounded-xl bg-blue-500/20 items-center">
-                    <Text className="text-blue-600 dark:text-blue-300 font-semibold text-xs">
+                    <Text className="text-cat-blue font-semibold text-xs">
                       {t('mindfulness.tools.startAction', {
                         defaultValue: 'Launch',
                       })}
@@ -291,7 +292,7 @@ const MindfulnessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                 >
                   <View>
                     <Text className="text-3xl mb-2">⏱️</Text>
-                    <Text className="text-purple-600 dark:text-purple-400 font-bold text-base">
+                    <Text className="text-cat-violet font-bold text-base">
                       {t('mindfulness.tools.timerTitle', {
                         defaultValue: 'Meditation Timer',
                       })}
@@ -303,7 +304,7 @@ const MindfulnessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                     </Text>
                   </View>
                   <View className="mt-3 py-1.5 px-3 rounded-xl bg-purple-500/20 items-center">
-                    <Text className="text-purple-600 dark:text-purple-300 font-semibold text-xs">
+                    <Text className="text-cat-violet font-semibold text-xs">
                       {t('mindfulness.tools.startAction', {
                         defaultValue: 'Launch',
                       })}
@@ -372,7 +373,7 @@ const MindfulnessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                     >
                       <View className="flex-1 mr-3">
                         <View className="flex-row items-center gap-2">
-                          <View className="w-8 h-8 rounded-xl bg-surface-elevated items-center justify-center">
+                          <View className="w-8 h-8 rounded-xl bg-raised items-center justify-center">
                             <Text className="text-base">
                               {mindfulnessSessionTypeEmoji(
                                 session.session_type
@@ -387,7 +388,7 @@ const MindfulnessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                           </Text>
                           {session.provider &&
                             session.provider !== 'manual' && (
-                              <View className="bg-surface-elevated border border-border-subtle px-1.5 py-0.5 rounded-md">
+                              <View className="bg-raised border border-border-subtle px-1.5 py-0.5 rounded-md">
                                 <Text className="text-[10px] text-text-muted capitalize">
                                   {session.provider.replace('_', ' ')}
                                 </Text>
@@ -402,7 +403,7 @@ const MindfulnessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                             </Text>
                           )}
                           {session.heart_rate_avg != null && (
-                            <Text className="text-rose-500 dark:text-rose-400 text-xs font-medium">
+                            <Text className="text-heart-rate text-xs font-medium">
                               ♥ {session.heart_rate_avg}{' '}
                               {t('mindfulness.card.bpmUnit', {
                                 defaultValue: 'bpm',
@@ -410,7 +411,7 @@ const MindfulnessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                             </Text>
                           )}
                           {session.hrv_rmssd != null && (
-                            <Text className="text-indigo-600 dark:text-indigo-400 text-xs font-medium">
+                            <Text className="text-cat-violet text-xs font-medium">
                               HRV {session.hrv_rmssd}{' '}
                               {t('mindfulness.card.msUnit', {
                                 defaultValue: 'ms',
@@ -421,7 +422,7 @@ const MindfulnessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
                         {breathLabel && (
                           <Text
-                            className="text-blue-600 dark:text-blue-400 text-xs font-medium mt-1"
+                            className="text-cat-blue text-xs font-medium mt-1"
                             numberOfLines={1}
                           >
                             {breathLabel}
@@ -450,13 +451,13 @@ const MindfulnessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                             })
                           }
                           hitSlop={8}
-                          className="p-1.5 rounded-lg bg-surface-elevated border border-border-subtle"
+                          className="p-1.5 rounded-lg bg-raised border border-border-subtle"
                           accessibilityRole="button"
                           accessibilityLabel={t('common.edit', {
                             defaultValue: 'Edit',
                           })}
                         >
-                          <Icon name="pencil" size={14} color="#9CA3AF" />
+                          <Icon name="pencil" size={14} color={textMuted} />
                         </TouchableOpacity>
                         <TouchableOpacity
                           onPress={() => handleDeleteSession(session.id)}
@@ -467,7 +468,7 @@ const MindfulnessDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                             defaultValue: 'Delete',
                           })}
                         >
-                          <Icon name="trash" size={14} color="#EF4444" />
+                          <Icon name="trash" size={14} color={iconDanger} />
                         </TouchableOpacity>
                       </View>
                     </View>

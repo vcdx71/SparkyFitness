@@ -141,7 +141,7 @@ export default function RecipeImportNutritionPreview({
   );
 
   return (
-    <View className="rounded-xl border border-border-subtle bg-surface-card p-3.5 gap-2">
+    <View className="rounded-2xl border border-border-subtle bg-surface p-3.5 gap-2">
       {complete ? (
         <>
           <View className="gap-0.5">

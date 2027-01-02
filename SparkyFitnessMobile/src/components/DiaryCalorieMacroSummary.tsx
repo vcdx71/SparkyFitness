@@ -378,7 +378,7 @@ const DiaryCalorieMacroSummary: React.FC<DiaryCalorieMacroSummaryProps> = ({
       >
         <View className="flex-row justify-between items-center mb-2">
           <View className="flex-1 flex-row flex-wrap items-center gap-x-2 gap-y-1">
-            <Text className="max-w-full text-md font-bold text-text-secondary">
+            <Text className="max-w-full text-base font-bold text-text-secondary">
               {t('diarySummary.title', { defaultValue: 'Summary' })}
             </Text>
             {cyclingLabel && (
@@ -418,7 +418,7 @@ const DiaryCalorieMacroSummary: React.FC<DiaryCalorieMacroSummaryProps> = ({
         )}
       </TouchableOpacity>
       {projection && (
-        <View className="mt-2 rounded-lg bg-surface px-3 py-2">
+        <View className="mt-2 rounded-xl border border-border-subtle bg-raised px-3 py-2">
           <Text className="text-xs font-semibold text-text-primary">
             {t('diarySummary.projectedTdeeWithUnit', {
               defaultValue: 'Projected TDEE: {{value}} {{unit}}',
@@ -453,7 +453,7 @@ const DiaryCalorieMacroSummary: React.FC<DiaryCalorieMacroSummaryProps> = ({
       )}
       {fatLossEstimate && (
         <View
-          className="mt-2 rounded-lg bg-surface px-3 py-2"
+          className="mt-2 rounded-xl border border-border-subtle bg-raised px-3 py-2"
           testID="fat-loss-estimate"
         >
           <View className="flex-row items-start justify-between gap-2">

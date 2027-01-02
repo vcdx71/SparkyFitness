@@ -141,7 +141,7 @@ function FocusEffortSheet({
     >
       <View className="flex-1 justify-end bg-black/60">
         <View
-          className="shrink gap-2 rounded-t-[28px] bg-surface px-4 pt-3"
+          className="shrink gap-2 rounded-t-[28px] border-t border-border-subtle bg-surface px-4 pt-3"
           style={{
             marginTop: insets.top,
             paddingBottom: Math.max(insets.bottom, 16),

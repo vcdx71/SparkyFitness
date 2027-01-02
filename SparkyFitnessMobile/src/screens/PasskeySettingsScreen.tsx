@@ -99,10 +99,12 @@ const PasskeySettingsScreen: React.FC<PasskeySettingsScreenProps> = () => {
   const activeWorkoutBarPadding = useActiveWorkoutBarPadding('stack');
   const usesNativeHeader = useNativeIOSHeadersActive();
 
-  const [accentPrimary, textMuted] = useCSSVariable([
+  const [accentPrimary, textMuted, onAccent, iconDanger] = useCSSVariable([
     '--color-accent-primary',
     '--color-text-muted',
-  ]) as [string, string];
+    '--color-on-accent',
+    '--color-icon-danger',
+  ]) as [string, string, string, string];
 
   const { activeConfig } = useServerConfigs();
 
@@ -470,7 +472,7 @@ const PasskeySettingsScreen: React.FC<PasskeySettingsScreenProps> = () => {
                           <Icon
                             name="remove-circle"
                             size={20}
-                            color="#ef4444"
+                            color={iconDanger}
                           />
                         </TouchableOpacity>
                       }
@@ -493,15 +495,15 @@ const PasskeySettingsScreen: React.FC<PasskeySettingsScreenProps> = () => {
                 {actionLoading ? (
                   <ActivityIndicator
                     size="small"
-                    color="#fff"
+                    color={onAccent}
                     style={{ marginRight: 8 }}
                   />
                 ) : (
                   <View style={{ marginRight: 8 }}>
-                    <Icon name="fingerprint" size={20} color="#fff" />
+                    <Icon name="fingerprint" size={20} color={onAccent} />
                   </View>
                 )}
-                <Text className="text-base font-semibold text-white">
+                <Text className="text-base font-semibold text-on-accent">
                   {t('passkeySettings.add', { defaultValue: 'Add Passkey' })}
                 </Text>
               </Button>

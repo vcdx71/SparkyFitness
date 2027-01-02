@@ -52,7 +52,7 @@ const GlobalProviderSettings = () => {
           </div>
 
           {globalSettings && (
-            <div className="flex items-center justify-between p-4 border rounded-md">
+            <div className="flex items-center justify-between p-4 rounded-xl border border-border/70">
               <div className="flex-1">
                 <Label
                   htmlFor="allow_private_network_food_providers"
@@ -87,7 +87,7 @@ const GlobalProviderSettings = () => {
           )}
 
           {globalSettings && (
-            <div className="flex items-center justify-between p-4 border rounded-md">
+            <div className="flex items-center justify-between p-4 rounded-xl border border-border/70">
               <div className="flex-1">
                 <Label htmlFor="mock_data_enabled" className="font-medium">
                   {t(

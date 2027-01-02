@@ -48,8 +48,8 @@ const Index: React.FC<IndexProps> = ({
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <p className="text-xl text-white">
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
+        <p className="text-lg font-medium text-muted-foreground animate-pulse">
           {t('common.loading', 'Loading...')}
         </p>
       </div>

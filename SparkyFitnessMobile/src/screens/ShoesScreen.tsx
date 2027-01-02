@@ -52,7 +52,7 @@ const ShoeCard: React.FC<{
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={title}
-      className={`bg-surface rounded-xl p-4 mb-3 shadow-sm ${
+      className={`bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm ${
         shoe.status === 'retired' ? 'opacity-60' : ''
       }`}
     >
@@ -76,7 +76,9 @@ const ShoeCard: React.FC<{
         {status ? (
           <Text
             className={`text-xs font-semibold ${
-              shoe.status === 'retired' ? 'text-text-secondary' : 'text-red-500'
+              shoe.status === 'retired'
+                ? 'text-text-secondary'
+                : 'text-icon-danger'
             }`}
           >
             {status}

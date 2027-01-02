@@ -178,7 +178,7 @@ const ShoeForm: React.FC<{
   };
 
   const errorText = (message: string) => (
-    <Text className="text-sm text-red-500 mt-1">{message}</Text>
+    <Text className="text-sm text-icon-danger mt-1">{message}</Text>
   );
 
   return (
@@ -190,7 +190,7 @@ const ShoeForm: React.FC<{
         }}
         keyboardShouldPersistTaps="handled"
       >
-        <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
           <FieldLabel title={t('shoes.name', { defaultValue: 'Name' })} />
           <FormInput
             value={name}
@@ -236,7 +236,7 @@ const ShoeForm: React.FC<{
           </View>
         </View>
 
-        <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
           <FieldLabel
             title={t('shoes.startingDistance', {
               defaultValue: 'Starting mileage ({{unit}})',
@@ -287,7 +287,7 @@ const ShoeForm: React.FC<{
           </View>
         </View>
 
-        <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
           <FieldLabel
             title={t('shoes.purchaseDate', { defaultValue: 'Purchase date' })}
           />

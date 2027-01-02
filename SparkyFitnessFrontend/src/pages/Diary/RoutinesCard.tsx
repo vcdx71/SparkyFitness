@@ -89,7 +89,7 @@ const RoutinesCard = ({ date }: RoutinesCardProps) => {
             </label>
             {routine.streak > 0 && (
               <span
-                className="text-xs text-muted-foreground"
+                className="text-xs tabular-nums text-muted-foreground"
                 aria-label={t(
                   'routines.streakAria',
                   'Streak of {{count}} days',
@@ -133,13 +133,13 @@ const RoutinesCard = ({ date }: RoutinesCardProps) => {
   return (
     <Card className="w-full">
       <CardHeader className="pb-2">
-        <CardTitle className="flex items-center gap-2 text-base">
-          <ListChecks className="h-4 w-4" />
+        <CardTitle className="flex items-center gap-2 text-base text-foreground">
+          <ListChecks className="h-4 w-4 text-primary" />
           {t('routines.title', 'Routines')}
           {!isActingOnBehalf && !!data?.routines.length && (
             <Link
               to="/settings?section=custom-categories"
-              className="text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground transition-colors"
               title={t('routines.editLink', 'Edit in Custom categories')}
               aria-label={t('routines.editLink', 'Edit in Custom categories')}
             >
@@ -188,19 +188,19 @@ const RoutinesCard = ({ date }: RoutinesCardProps) => {
                           {group.name}
                         </h3>
                       )}
-                      <ul className="divide-y">
+                      <ul className="divide-y divide-border/60">
                         {group.routines.map(renderRoutine)}
                       </ul>
                     </section>
                   ))
                 )}
                 {notDue.length > 0 && (
-                  <div className="border-t pt-2">
+                  <div className="border-t border-border/60 pt-2">
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="h-7 px-2 text-xs"
+                      className="h-7 rounded-full px-2.5 text-xs"
                       aria-expanded={showNotDue}
                       onClick={() => setShowNotDue((open) => !open)}
                     >
@@ -209,7 +209,7 @@ const RoutinesCard = ({ date }: RoutinesCardProps) => {
                       })}
                     </Button>
                     {showNotDue && (
-                      <ul className="mt-1 divide-y">
+                      <ul className="mt-1 divide-y divide-border/60">
                         {notDue.map(renderRoutine)}
                       </ul>
                     )}

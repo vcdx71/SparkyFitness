@@ -449,10 +449,10 @@
      6 Curated Accent Swatches (WCAG-tuned for Light & Dark)
      ========================================================================= */
   :root[data-theme-accent='ember'] {
-    --primary: 14 68% 54%;
+    --primary: 13 67% 45%;
     --primary-foreground: 0 0% 100%;
-    --ring: 14 68% 54%;
-    --sidebar-ring: 14 68% 54%;
+    --ring: 13 67% 45%;
+    --sidebar-ring: 13 67% 45%;
   }
   .dark[data-theme-accent='ember'] {
     --primary: 14 84% 64%;

@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import {
   Sparkles,
   RefreshCw,
@@ -36,34 +36,37 @@ export const DemoDisclaimerDialog: React.FC<DemoDisclaimerDialogProps> = ({
   const { t } = useTranslation();
   const [hasAgreed, setHasAgreed] = useState(false);
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
-      <Card className="w-full max-w-lg shadow-2xl border-primary/20 bg-card/95 backdrop-blur">
-        <CardHeader className="space-y-1">
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent className="sm:max-w-lg max-h-[88vh] flex flex-col overflow-hidden p-0 gap-0">
+        <DialogHeader className="shrink-0 px-6 pt-6 pb-4 border-b border-border/60 space-y-1.5 text-left">
           <div className="flex items-center space-x-2 text-primary">
-            <Sparkles className="h-5 w-5" />
-            <span className="text-xs font-semibold uppercase tracking-wider">
+            <Sparkles className="h-4 w-4" />
+            <span className="text-[11px] font-bold uppercase tracking-[0.12em]">
               {t('auth.demoSandbox', 'Public Demo Sandbox')}
             </span>
           </div>
-          <CardTitle className="text-xl font-bold">
+          <DialogTitle className="text-xl font-bold tracking-tight">
             {t('auth.demoWelcomeTitle', 'Welcome to SparkyFitness Demo')}
-          </CardTitle>
-          <CardDescription>
+          </DialogTitle>
+          <DialogDescription>
             {t(
               'auth.demoWelcomeSubtitle',
               'Please review and acknowledge the demo terms before entering.'
             )}
-          </CardDescription>
-        </CardHeader>
+          </DialogDescription>
+        </DialogHeader>
 
-        <CardContent className="space-y-4 text-sm text-muted-foreground max-h-[60vh] overflow-y-auto pr-2">
-          <div className="flex items-start space-x-3 p-3 rounded-lg bg-muted/50 border border-border/50">
-            <Scale className="h-5 w-5 text-indigo-500 shrink-0 mt-0.5" />
+        <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3 text-sm text-muted-foreground">
+          <div className="flex items-start space-x-3 p-3 rounded-xl bg-muted/40 border border-border/60">
+            <Scale className="h-5 w-5 text-indigo-500 dark:text-indigo-400 shrink-0 mt-0.5" />
             <div className="flex-1">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <p className="font-medium text-foreground">
                   {t('auth.demoLicenseTitle', 'License & Terms')}
                 </p>
@@ -86,8 +89,8 @@ export const DemoDisclaimerDialog: React.FC<DemoDisclaimerDialogProps> = ({
             </div>
           </div>
 
-          <div className="flex items-start space-x-3 p-3 rounded-lg bg-muted/50 border border-border/50">
-            <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
+          <div className="flex items-start space-x-3 p-3 rounded-xl bg-muted/40 border border-border/60">
+            <ShieldCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             <div>
               <p className="font-medium text-foreground">
                 {t(
@@ -104,8 +107,8 @@ export const DemoDisclaimerDialog: React.FC<DemoDisclaimerDialogProps> = ({
             </div>
           </div>
 
-          <div className="flex items-start space-x-3 p-3 rounded-lg bg-muted/50 border border-border/50">
-            <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
+          <div className="flex items-start space-x-3 p-3 rounded-xl bg-muted/40 border border-border/60">
+            <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
               <p className="font-medium text-foreground">
                 {t('auth.demoPrivacyTitle', 'Public Sandbox Notice')}
@@ -119,7 +122,7 @@ export const DemoDisclaimerDialog: React.FC<DemoDisclaimerDialogProps> = ({
             </div>
           </div>
 
-          <div className="flex items-start space-x-3 p-3 rounded-lg bg-muted/50 border border-border/50">
+          <div className="flex items-start space-x-3 p-3 rounded-xl bg-muted/40 border border-border/60">
             <RefreshCw className="h-5 w-5 text-primary shrink-0 mt-0.5" />
             <div>
               <p className="font-medium text-foreground">
@@ -134,8 +137,8 @@ export const DemoDisclaimerDialog: React.FC<DemoDisclaimerDialogProps> = ({
             </div>
           </div>
 
-          <div className="flex items-start space-x-3 p-3 rounded-lg bg-muted/50 border border-border/50">
-            <Lock className="h-5 w-5 text-blue-500 shrink-0 mt-0.5" />
+          <div className="flex items-start space-x-3 p-3 rounded-xl bg-muted/40 border border-border/60">
+            <Lock className="h-5 w-5 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
             <div>
               <p className="font-medium text-foreground">
                 {t('auth.demoLockedTitle', 'Protected Settings')}
@@ -155,7 +158,7 @@ export const DemoDisclaimerDialog: React.FC<DemoDisclaimerDialogProps> = ({
               id="demo-terms-checkbox"
               checked={hasAgreed}
               onChange={(e) => setHasAgreed(e.target.checked)}
-              className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+              className="h-4 w-4 rounded border-input accent-primary focus:ring-primary"
             />
             <span className="text-xs font-medium text-foreground">
               {t(
@@ -164,9 +167,9 @@ export const DemoDisclaimerDialog: React.FC<DemoDisclaimerDialogProps> = ({
               )}
             </span>
           </label>
-        </CardContent>
+        </div>
 
-        <CardFooter className="flex justify-end space-x-3 pt-4 border-t border-border/40">
+        <DialogFooter className="shrink-0 gap-2 sm:gap-0 px-6 py-4 border-t border-border/60 bg-card/95">
           <Button
             type="button"
             variant="outline"
@@ -193,8 +196,8 @@ export const DemoDisclaimerDialog: React.FC<DemoDisclaimerDialogProps> = ({
               </>
             )}
           </Button>
-        </CardFooter>
-      </Card>
-    </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };

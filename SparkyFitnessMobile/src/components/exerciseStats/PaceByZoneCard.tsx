@@ -148,7 +148,7 @@ const PaceByZoneCard: React.FC<PaceByZoneCardProps> = ({
   });
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
       <Text className="text-text-primary text-lg font-semibold">
         {t('exerciseStatistics.paceByZone.title', {
           defaultValue: 'Pace by Heart Rate Zone',

@@ -44,14 +44,15 @@ export default function ActiveWorkoutGuidedCard({
 }: Props) {
   const { t } = useTranslation();
   const { height: windowHeight } = useWindowDimensions();
-  const [textMuted, textPrimary, restColor, holdColor, holdText] =
+  const [textMuted, textPrimary, onAccent, restColor, holdColor, holdText] =
     useCSSVariable([
       '--color-text-muted',
       '--color-text-primary',
+      '--color-on-accent',
       '--color-rest',
       '--color-hold',
       '--color-hold-text',
-    ]) as [string, string, string, string, string];
+    ]) as [string, string, string, string, string, string];
   const { phase, finish, paused, pause, resume, replay } =
     useGuidedWorkout(onCompleteSet);
   const muted = useGuidedSpeechMuted();
@@ -191,7 +192,7 @@ export default function ActiveWorkoutGuidedCard({
           <Icon
             name={paused ? 'play' : 'pause'}
             size={16}
-            color={paused ? '#ffffff' : textPrimary}
+            color={paused ? onAccent : textPrimary}
           />
         </Pressable>
       </View>
@@ -332,7 +333,7 @@ export default function ActiveWorkoutGuidedCard({
             })}
             className="mt-2 bg-accent-fill rounded-2xl py-4 items-center active:opacity-80"
           >
-            <Text className="text-xl font-black text-white tracking-wider">
+            <Text className="text-xl font-black text-on-accent tracking-wider">
               {t('guidedWorkout.card.doneNext', {
                 defaultValue: 'DONE — NEXT',
               })}

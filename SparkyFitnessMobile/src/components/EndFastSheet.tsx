@@ -62,14 +62,23 @@ const EndFastSheet = forwardRef<EndFastSheetRef, EndFastSheetProps>(
 
     const use12Hours = is12HourTimeFormat(preferences?.time_format);
 
-    const [surfaceBg, textMuted, accentPrimary, textPrimary, textSecondary] =
-      useCSSVariable([
-        '--color-surface',
-        '--color-text-muted',
-        '--color-accent-primary',
-        '--color-text-primary',
-        '--color-text-secondary',
-      ]) as [string, string, string, string, string];
+    const [
+      surfaceBg,
+      borderSubtle,
+      textMuted,
+      accentPrimary,
+      onAccent,
+      textPrimary,
+      textSecondary,
+    ] = useCSSVariable([
+      '--color-surface',
+      '--color-border-subtle',
+      '--color-text-muted',
+      '--color-accent-primary',
+      '--color-on-accent',
+      '--color-text-primary',
+      '--color-text-secondary',
+    ]) as [string, string, string, string, string, string, string];
 
     const [fastId, setFastId] = useState<string | null>(null);
     const [startDate, setStartDate] = useState<Date>(() => new Date());
@@ -108,7 +117,7 @@ const EndFastSheet = forwardRef<EndFastSheetRef, EndFastSheetProps>(
     const pickerStyles = useMemo(
       () => ({
         selected: { backgroundColor: accentPrimary },
-        selected_label: { color: '#FFFFFF' },
+        selected_label: { color: onAccent },
         today: { borderColor: accentPrimary, borderWidth: 1 },
         day_label: { color: textPrimary },
         weekday_label: { color: textSecondary },
@@ -126,11 +135,11 @@ const EndFastSheet = forwardRef<EndFastSheetRef, EndFastSheetProps>(
         year_label: { color: textPrimary },
         time_label: { color: textPrimary },
         selected_month: { backgroundColor: accentPrimary },
-        selected_month_label: { color: '#FFFFFF' },
+        selected_month_label: { color: onAccent },
         selected_year: { backgroundColor: accentPrimary },
-        selected_year_label: { color: '#FFFFFF' },
+        selected_year_label: { color: onAccent },
       }),
-      [accentPrimary, textPrimary, textSecondary, textMuted]
+      [accentPrimary, onAccent, textPrimary, textSecondary, textMuted]
     );
 
     const pickerComponents = useMemo(
@@ -252,7 +261,11 @@ const EndFastSheet = forwardRef<EndFastSheetRef, EndFastSheetProps>(
         enableContentPanningGesture={Platform.OS !== 'android'}
         backdropComponent={renderBackdrop}
         containerComponent={sheetContainer}
-        backgroundStyle={{ backgroundColor: surfaceBg }}
+        backgroundStyle={{
+          backgroundColor: surfaceBg,
+          borderTopWidth: 1,
+          borderTopColor: borderSubtle,
+        }}
         handleIndicatorStyle={{ backgroundColor: textMuted }}
       >
         {/* bg-surface is a touch shield, not decoration: with content panning off

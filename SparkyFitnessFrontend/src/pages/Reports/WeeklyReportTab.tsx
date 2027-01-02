@@ -970,7 +970,7 @@ export default function WeeklyReportTab({
                               <div className="flex items-center justify-between gap-4 tabular-nums">
                                 <span className="flex items-center gap-1.5 text-muted-foreground">
                                   <span className="h-2 w-2 rounded-full bg-[#3889b5]" />
-                                  {t('common.protein', 'Protein')}
+                                  {t('nutrition.protein', 'Protein')}
                                 </span>
                                 <span className="font-semibold">
                                   {row.proteinGrams} g ({row.proteinEnergy}{' '}
@@ -980,7 +980,7 @@ export default function WeeklyReportTab({
                               <div className="flex items-center justify-between gap-4 tabular-nums">
                                 <span className="flex items-center gap-1.5 text-muted-foreground">
                                   <span className="h-2 w-2 rounded-full bg-[#c88d2c]" />
-                                  {t('common.carbs', 'Carbs')}
+                                  {t('nutrition.carbs', 'Carbs')}
                                 </span>
                                 <span className="font-semibold">
                                   {row.carbsGrams} g ({row.carbsEnergy}{' '}
@@ -990,7 +990,7 @@ export default function WeeklyReportTab({
                               <div className="flex items-center justify-between gap-4 tabular-nums">
                                 <span className="flex items-center gap-1.5 text-muted-foreground">
                                   <span className="h-2 w-2 rounded-full bg-[#c25279]" />
-                                  {t('common.fat', 'Fat')}
+                                  {t('nutrition.fat', 'Fat')}
                                 </span>
                                 <span className="font-semibold">
                                   {row.fatGrams} g ({row.fatEnergy}{' '}
@@ -1025,15 +1025,15 @@ export default function WeeklyReportTab({
                 <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
                   <span className="flex items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-full bg-[#3889b5]" />
-                    {t('common.protein', 'Protein')}
+                    {t('nutrition.protein', 'Protein')}
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-full bg-[#c88d2c]" />
-                    {t('common.carbs', 'Carbs')}
+                    {t('nutrition.carbs', 'Carbs')}
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-full bg-[#c25279]" />
-                    {t('common.fat', 'Fat')}
+                    {t('nutrition.fat', 'Fat')}
                   </span>
                 </div>
               </>

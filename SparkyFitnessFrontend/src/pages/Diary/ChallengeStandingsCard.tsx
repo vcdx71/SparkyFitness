@@ -33,10 +33,10 @@ const ChallengeStandingsLine = ({
   return (
     <Link
       to={`/challenges/${challenge.id}`}
-      className="block space-y-0.5 rounded px-1 py-1 hover:bg-accent/50"
+      className="block space-y-0.5 rounded-xl border border-border/60 bg-muted/25 px-3 py-2.5 transition-colors hover:border-primary/30 hover:bg-muted/45"
       data-testid="challenge-standings-line"
     >
-      <span className="block truncate text-sm font-medium">
+      <span className="block truncate text-sm font-semibold text-foreground">
         {challenge.emoji ? `${challenge.emoji} ` : ''}
         {challenge.name}
       </span>
@@ -81,18 +81,18 @@ const ChallengeStandingsCard = ({
   return (
     <Card className="h-full flex flex-col">
       <CardHeader className="pb-2">
-        <CardTitle className="flex items-center text-base dark:text-slate-300">
-          <Trophy className="w-4 h-4 mr-2" />
+        <CardTitle className="flex items-center text-base text-foreground">
+          <Trophy className="w-4 h-4 mr-2 text-amber-500" />
           {t('challenges.widget.title', 'Challenge standings')}
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-3 p-3 dark:text-slate-300">
+      <CardContent className="space-y-2.5 p-4 pt-2">
         {shown.map((c) => (
           <ChallengeStandingsLine key={c.id} challenge={c} />
         ))}
         <Link
           to="/challenges"
-          className="block text-xs text-muted-foreground hover:underline"
+          className="inline-block text-xs font-medium text-primary hover:underline"
         >
           {t('challenges.widget.all', 'All challenges')}
         </Link>

@@ -57,7 +57,7 @@ const BikePickerCard: React.FC<BikePickerCardProps> = ({ exerciseEntryId }) => {
   // until the entry loads.
   if (entryQuery.isError || !entryQuery.data || bikesError) {
     return (
-      <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
         <Text className="text-text-primary text-base font-bold mb-2">
           {t('bikes.bike', { defaultValue: 'Bike' })}
         </Text>
@@ -83,7 +83,7 @@ const BikePickerCard: React.FC<BikePickerCardProps> = ({ exerciseEntryId }) => {
   if (bikes.length === 0 && !currentBikeId) return null;
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
       <Text className="text-text-primary text-base font-bold mb-3">
         {t('bikes.bike', { defaultValue: 'Bike' })}
       </Text>

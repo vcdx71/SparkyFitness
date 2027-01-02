@@ -410,15 +410,23 @@ function ActiveWorkoutSetRow({
       ? isFocused
       : false;
 
-  const [accentPrimary, textMuted, rpeEasy, rpeModerate, rpeHard, rpeMax] =
-    useCSSVariable([
-      '--color-accent-primary',
-      '--color-text-muted',
-      RPE_TONE_VARS.easy,
-      RPE_TONE_VARS.moderate,
-      RPE_TONE_VARS.hard,
-      RPE_TONE_VARS.max,
-    ]) as [string, string, string, string, string, string];
+  const [
+    accentPrimary,
+    onAccent,
+    textMuted,
+    rpeEasy,
+    rpeModerate,
+    rpeHard,
+    rpeMax,
+  ] = useCSSVariable([
+    '--color-accent-primary',
+    '--color-on-accent',
+    '--color-text-muted',
+    RPE_TONE_VARS.easy,
+    RPE_TONE_VARS.moderate,
+    RPE_TONE_VARS.hard,
+    RPE_TONE_VARS.max,
+  ]) as [string, string, string, string, string, string, string];
 
   const [stopwatchRunningColor, surfaceColor] = useCSSVariable([
     '--color-icon-danger',
@@ -1180,7 +1188,7 @@ function ActiveWorkoutSetRow({
       <Icon
         name="checkmark"
         size={17}
-        color={done ? '#ffffff' : textMuted}
+        color={done ? onAccent : textMuted}
         weight="bold"
       />
     </Pressable>

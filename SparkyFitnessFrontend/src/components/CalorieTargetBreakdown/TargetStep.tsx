@@ -321,7 +321,7 @@ export const TargetStep = ({
           </ul>
         </div>
         {(isAdaptiveMethod || goalMode === 'weekly') && (
-          <div className="text-sm text-gray-500 italic mt-0.5">
+          <div className="text-sm text-muted-foreground italic mt-0.5">
             {/* computeCalorieTarget already decided this; re-deriving it here
                   drifts if the rounding or floor rules change. */}
             {effectiveSafetyFloor === null ? (
@@ -371,9 +371,9 @@ export const TargetStep = ({
         )}
         {isAdaptiveMethod &&
           daysOfCalorieLogs < ADAPTIVE_TDEE_GOAL_MIN_DAYS && (
-            <div className="flex items-start gap-1 mt-1 p-1 bg-yellow-100 dark:bg-yellow-900/30 rounded border border-yellow-200 dark:border-yellow-800 text-xs">
-              <Info className="w-3 h-3 text-yellow-600 dark:text-yellow-400 shrink-0 mt-0.5" />
-              <span className="text-yellow-700 dark:text-yellow-300">
+            <div className="flex items-start gap-1.5 mt-1 p-2 bg-amber-500/10 rounded-xl border border-amber-500/30 text-xs">
+              <Info className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <span className="text-amber-800 dark:text-amber-300">
                 {getTargetFallbackNotice(t, {
                   adaptiveTdeeData,
                   fallbackVal: Math.round(

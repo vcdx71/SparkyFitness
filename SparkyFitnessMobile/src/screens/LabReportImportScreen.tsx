@@ -459,7 +459,7 @@ const LabReportImportScreen: React.FC<Props> = ({ navigation, route }) => {
               {t('labs.import.takePhoto', { defaultValue: 'Take a photo' })}
             </Button>
             {(pickMessage || scan.isError) && (
-              <Text className="text-sm text-danger">
+              <Text className="text-sm text-icon-danger">
                 {pickMessage ??
                   scan.error?.message ??
                   t('labs.import.scanFailed', {
@@ -537,7 +537,7 @@ const LabReportImportScreen: React.FC<Props> = ({ navigation, route }) => {
               })}
             </Text>
 
-            <View className="bg-surface rounded-xl overflow-hidden">
+            <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden">
               {rows.map((row, index) => {
                 const rangeText = formatLabRange(
                   row.range.low,

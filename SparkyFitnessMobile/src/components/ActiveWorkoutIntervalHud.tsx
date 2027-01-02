@@ -423,7 +423,7 @@ export default function ActiveWorkoutIntervalHud({ getImageSource }: Props) {
             >
               <Text
                 className={`text-xs font-semibold ${
-                  splitClockEnabled ? 'text-white' : 'text-text-secondary'
+                  splitClockEnabled ? 'text-on-accent' : 'text-text-secondary'
                 }`}
               >
                 {t('splitClock.title', { defaultValue: 'Split clock' })}
@@ -453,7 +453,7 @@ export default function ActiveWorkoutIntervalHud({ getImageSource }: Props) {
               <Icon
                 name={isIntervalPaused ? 'play' : 'pause'}
                 size={14}
-                color={isIntervalPaused ? '#ffffff' : '#94a3b8'}
+                color={isIntervalPaused ? '#ffffff' : textMuted || '#94a3b8'}
               />
               <Text
                 className={`text-xs font-semibold ${
@@ -584,7 +584,9 @@ export default function ActiveWorkoutIntervalHud({ getImageSource }: Props) {
               >
                 <Text
                   className={`text-xs font-bold ${
-                    intervalStatus === 'rx' ? 'text-white' : 'text-text-muted'
+                    intervalStatus === 'rx'
+                      ? 'text-on-accent'
+                      : 'text-text-muted'
                   }`}
                 >
                   {t('interval.rx', { defaultValue: 'Rx' })}

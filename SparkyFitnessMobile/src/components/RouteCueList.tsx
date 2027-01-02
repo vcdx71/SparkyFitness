@@ -38,7 +38,7 @@ const RouteCueList: React.FC<Props> = ({ cues, unit }) => {
   const shown = expanded ? listed : listed.slice(0, COLLAPSED_COUNT);
 
   return (
-    <View className="bg-surface rounded-xl p-4 mt-4">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4">
       <Text className="text-text-primary text-base font-bold mb-2">
         {t('routes.turns', { defaultValue: 'Turns' })}
       </Text>

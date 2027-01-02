@@ -60,6 +60,22 @@ const statusColor = (
   }
 };
 
+const DARK_INK = '#0c1220';
+const LIGHT_INK = '#ffffff';
+
+const statusInkColor = (status: DayLogStatus, onAccent: string): string => {
+  switch (status) {
+    case 'all_taken':
+    case 'partial':
+    case 'mostly_skipped':
+      return DARK_INK;
+    case 'all_skipped':
+      return onAccent;
+    case 'snoozed_only':
+      return LIGHT_INK;
+  }
+};
+
 /**
  * A month of logged doses, one circle per day coloured by how complete the day was, with
  * a dose-count badge and dots for side-effect and general symptoms. Tapping a day selects
@@ -74,10 +90,10 @@ const MedicationLogCalendar: React.FC<MedicationLogCalendarProps> = ({
   const { t, i18n } = useTranslation();
   const { preferences } = usePreferences();
   const colors = useMedicationStatusColors();
-  const [textPrimary, accentPrimary, textOnFill] = useCSSVariable([
+  const [textPrimary, accentPrimary, onAccent] = useCSSVariable([
     '--color-text-primary',
     '--color-accent-primary',
-    '--color-accent-text',
+    '--color-on-accent',
   ]) as [string, string, string];
 
   const firstDayOfWeek =
@@ -242,7 +258,7 @@ const MedicationLogCalendar: React.FC<MedicationLogCalendarProps> = ({
   ].filter((item) => !symptomsOff || !item.dot);
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
       <Text className="text-base font-semibold text-text-primary mb-3">
         {subtype === 'supplements'
           ? t('medications.calendar.titleSupplements', {
@@ -411,7 +427,9 @@ const MedicationLogCalendar: React.FC<MedicationLogCalendarProps> = ({
                       style={{
                         fontSize: 14,
                         fontWeight: '500',
-                        color: fill ? textOnFill : textPrimary,
+                        color: status
+                          ? statusInkColor(status, onAccent || LIGHT_INK)
+                          : textPrimary,
                       }}
                     >
                       {dayNumber}
@@ -424,7 +442,7 @@ const MedicationLogCalendar: React.FC<MedicationLogCalendarProps> = ({
                       >
                         <Text
                           className="text-[9px] font-bold"
-                          style={{ color: textOnFill }}
+                          style={{ color: onAccent || LIGHT_INK }}
                         >
                           {total}
                         </Text>

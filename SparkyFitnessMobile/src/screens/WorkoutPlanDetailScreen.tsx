@@ -7,6 +7,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
 import Toast from 'react-native-toast-message';
 import { useActiveWorkoutBarPadding } from '../components/ActiveWorkoutBar';
 import { cardioTargetsText } from '../components/CardioSetTargets';
@@ -48,6 +49,7 @@ const WorkoutPlanDetailScreen: React.FC<WorkoutPlanDetailScreenProps> = ({
 }) => {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
+  const iconDecorative = useCSSVariable('--color-icon-decorative') as string;
   const activeWorkoutBarPadding = useActiveWorkoutBarPadding('stack');
   const { runNavigationAction } = useNavigationActionGuard(navigation);
   const { preferences } = usePreferences();
@@ -359,7 +361,7 @@ const WorkoutPlanDetailScreen: React.FC<WorkoutPlanDetailScreenProps> = ({
           <Icon
             name={isCollapsed ? 'chevron-down' : 'chevron-up'}
             size={18}
-            color="#6b7280"
+            color={iconDecorative}
           />
         </Pressable>
         {!isCollapsed ? (

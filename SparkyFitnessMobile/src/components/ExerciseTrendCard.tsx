@@ -211,7 +211,10 @@ const ExerciseTrendCard: React.FC<ExerciseTrendCardProps> = ({
       : weightUnit;
 
   return (
-    <View className="bg-surface rounded-xl p-4" testID="exercise-trend-card">
+    <View
+      className="bg-surface border border-border-subtle rounded-2xl p-4"
+      testID="exercise-trend-card"
+    >
       <View className="flex-row justify-between items-start">
         <View className="flex-1">
           <Text className="text-text-secondary text-xs">
@@ -268,7 +271,7 @@ const ExerciseTrendCard: React.FC<ExerciseTrendCardProps> = ({
           >
             <Text
               className={`text-xs font-medium ${
-                metric === key ? 'text-white' : 'text-text-primary'
+                metric === key ? 'text-on-accent' : 'text-text-primary'
               }`}
             >
               {metricLabel(key)}

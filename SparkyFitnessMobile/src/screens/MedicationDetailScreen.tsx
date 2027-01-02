@@ -259,7 +259,7 @@ const MedicationDetailScreen: React.FC<MedicationDetailScreenProps> = ({
             usesNativeHeader ? 'automatic' : 'never'
           }
         >
-          <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
             <Text className="text-2xl font-bold text-text-primary">
               {med.name}
             </Text>
@@ -298,7 +298,7 @@ const MedicationDetailScreen: React.FC<MedicationDetailScreenProps> = ({
           </View>
 
           {med.is_active && (
-            <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+            <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
               <Text className="text-sm font-semibold text-text-secondary mb-1">
                 {formatDateLabel(selectedDate, t, dateLocale)}
               </Text>
@@ -403,7 +403,7 @@ const MedicationDetailScreen: React.FC<MedicationDetailScreenProps> = ({
               }
               activeOpacity={0.6}
               accessibilityRole="button"
-              className="bg-surface rounded-xl p-4 mb-3 shadow-sm flex-row items-center"
+              className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm flex-row items-center"
             >
               <View className="flex-1">
                 <Text className="text-base font-semibold text-text-primary">
@@ -422,7 +422,7 @@ const MedicationDetailScreen: React.FC<MedicationDetailScreenProps> = ({
             </TouchableOpacity>
           )}
 
-          <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
             <View className="flex-row justify-between items-center mb-2">
               <Text className="text-sm font-semibold text-text-secondary">
                 {t('medications.detail.schedules', {
@@ -514,7 +514,7 @@ const MedicationDetailScreen: React.FC<MedicationDetailScreenProps> = ({
           </View>
 
           {med.is_supplement && nutrientRows.length > 0 && (
-            <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+            <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
               <Text className="text-sm font-semibold text-text-secondary mb-1">
                 {t('medications.supplement.nutritionTitle', {
                   defaultValue: 'Nutrition per serving',
@@ -531,7 +531,7 @@ const MedicationDetailScreen: React.FC<MedicationDetailScreenProps> = ({
           )}
 
           {(med.prescriber || med.pharmacy || med.rx_number || med.notes) && (
-            <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+            <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
               <Text className="text-sm font-semibold text-text-secondary mb-1">
                 {t('medications.detail.details', { defaultValue: 'Details' })}
               </Text>

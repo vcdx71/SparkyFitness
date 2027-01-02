@@ -192,7 +192,7 @@ export default function MealEstimateCard({
         }`}
         testID="meal-estimate-review"
       >
-        <Text className="text-white font-semibold">
+        <Text className="text-on-accent font-semibold">
           {t('chat.mealEstimate.review', { defaultValue: 'Review & log' })}
         </Text>
       </Pressable>

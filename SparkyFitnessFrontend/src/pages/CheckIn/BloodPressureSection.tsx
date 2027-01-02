@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Activity, HeartPulse, History, Pencil, Trash2 } from 'lucide-react';
 import {
   CartesianGrid,
   Legend,
@@ -26,13 +26,8 @@ import {
   type BloodPressureArm,
   type BloodPressureBodyPosition,
 } from '@workspace/shared';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -349,11 +344,13 @@ export const BloodPressureSection = ({
     label: string,
     average: { systolic: number; diastolic: number; count: number } | null
   ) => (
-    <div className="rounded-lg border p-3">
+    <div className="rounded-xl border border-border/70 bg-muted/25 p-3">
       <div className="text-xs text-muted-foreground">{label}</div>
       {average ? (
         <>
-          <div className="text-xl font-semibold">{readingText(average)}</div>
+          <div className="text-xl font-semibold tabular-nums">
+            {readingText(average)}
+          </div>
           <div className="text-xs text-muted-foreground">
             {t('bloodPressure.readingCount', '{{count}} readings', {
               count: average.count,
@@ -373,18 +370,21 @@ export const BloodPressureSection = ({
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader>
-          <CardTitle>
-            {editingId
-              ? t('bloodPressure.editTitle', 'Edit reading')
-              : t('bloodPressure.addTitle', 'Log a reading')}
-          </CardTitle>
-          <CardDescription>
-            {t(
+        <CardHeader className="pb-3">
+          <SectionHeader
+            icon={HeartPulse}
+            tone="rose"
+            eyebrow={t('checkIn.tabs.bloodPressure', 'Blood pressure')}
+            title={
+              editingId
+                ? t('bloodPressure.editTitle', 'Edit reading')
+                : t('bloodPressure.addTitle', 'Log a reading')
+            }
+            description={t(
               'bloodPressure.addDescription',
               'Logged on the selected day. mmHg.'
             )}
-          </CardDescription>
+          />
         </CardHeader>
         <CardContent>
           {isActingOnBehalf ? (
@@ -523,6 +523,7 @@ export const BloodPressureSection = ({
               <div className="col-span-2 flex gap-2 md:col-span-4">
                 <Button
                   type="submit"
+                  className="rounded-full"
                   disabled={
                     !formValid ||
                     createReading.isPending ||
@@ -534,7 +535,12 @@ export const BloodPressureSection = ({
                     : t('bloodPressure.save', 'Save reading')}
                 </Button>
                 {editingId && (
-                  <Button type="button" variant="outline" onClick={resetForm}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="rounded-full"
+                    onClick={resetForm}
+                  >
                     {t('common.cancel', 'Cancel')}
                   </Button>
                 )}
@@ -545,35 +551,38 @@ export const BloodPressureSection = ({
       </Card>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0">
-          <div>
-            <CardTitle>{t('bloodPressure.trendTitle', 'Trend')}</CardTitle>
-            <CardDescription>
-              {t(
-                'bloodPressure.disclaimer',
-                'For your information only, not a diagnosis. Talk to a clinician about your readings.'
-              )}
-            </CardDescription>
-          </div>
-          <Select
-            value={String(days)}
-            onValueChange={(value) =>
-              setDays(Number(value) as (typeof RANGE_DAYS)[number])
+        <CardHeader className="pb-3">
+          <SectionHeader
+            icon={Activity}
+            tone="rose"
+            eyebrow={t('pageHeader.sections.snapshot', 'Snapshot')}
+            title={t('bloodPressure.trendTitle', 'Trend')}
+            description={t(
+              'bloodPressure.disclaimer',
+              'For your information only, not a diagnosis. Talk to a clinician about your readings.'
+            )}
+            action={
+              <Select
+                value={String(days)}
+                onValueChange={(value) =>
+                  setDays(Number(value) as (typeof RANGE_DAYS)[number])
+                }
+              >
+                <SelectTrigger className="w-32 rounded-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {RANGE_DAYS.map((option) => (
+                    <SelectItem key={option} value={String(option)}>
+                      {t('bloodPressure.lastDays', 'Last {{count}} days', {
+                        count: option,
+                      })}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             }
-          >
-            <SelectTrigger className="w-32">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {RANGE_DAYS.map((option) => (
-                <SelectItem key={option} value={String(option)}>
-                  {t('bloodPressure.lastDays', 'Last {{count}} days', {
-                    count: option,
-                  })}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          />
         </CardHeader>
         <CardContent className="space-y-4">
           {isError ? (
@@ -584,7 +593,12 @@ export const BloodPressureSection = ({
                   'Could not load your blood pressure readings.'
                 )}
               </span>
-              <Button variant="outline" size="sm" onClick={() => refetch()}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-full"
+                onClick={() => refetch()}
+              >
                 {t('common.retry', 'Retry')}
               </Button>
             </div>
@@ -600,7 +614,7 @@ export const BloodPressureSection = ({
             <>
               {latest && (
                 <div className="flex items-center gap-3">
-                  <span className="text-3xl font-semibold">
+                  <span className="text-3xl font-semibold tabular-nums">
                     {readingText(latest)}
                   </span>
                   <span className="text-sm text-muted-foreground">mmHg</span>
@@ -646,25 +660,52 @@ export const BloodPressureSection = ({
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" />
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="hsl(var(--border))"
+                    />
                     <XAxis
                       dataKey="at"
                       type="number"
                       scale="time"
                       domain={['dataMin', 'dataMax']}
+                      tick={{
+                        fill: 'hsl(var(--muted-foreground))',
+                        fontSize: 11,
+                      }}
                       tickFormatter={(value: number) =>
                         instantToDay(value, timezone).slice(5)
                       }
                     />
-                    <YAxis domain={['dataMin - 10', 'dataMax + 10']} />
+                    <YAxis
+                      domain={['dataMin - 10', 'dataMax + 10']}
+                      tick={{
+                        fill: 'hsl(var(--muted-foreground))',
+                        fontSize: 11,
+                      }}
+                    />
                     <Tooltip
+                      contentStyle={{
+                        backgroundColor: 'hsl(var(--popover))',
+                        borderColor: 'hsl(var(--border))',
+                        borderRadius: '0.75rem',
+                        color: 'hsl(var(--popover-foreground))',
+                      }}
                       labelFormatter={(value) =>
                         `${instantToDay(Number(value), timezone)} ${formatTime(new Date(Number(value)).toISOString(), { asInstant: true })}`
                       }
                     />
                     <Legend />
-                    <ReferenceLine y={130} strokeDasharray="4 4" />
-                    <ReferenceLine y={80} strokeDasharray="4 4" />
+                    <ReferenceLine
+                      y={130}
+                      stroke="hsl(var(--muted-foreground))"
+                      strokeDasharray="4 4"
+                    />
+                    <ReferenceLine
+                      y={80}
+                      stroke="hsl(var(--muted-foreground))"
+                      strokeDasharray="4 4"
+                    />
                     <Line
                       type="monotone"
                       dataKey="systolic"
@@ -689,18 +730,23 @@ export const BloodPressureSection = ({
 
       {readings.length > 0 && (
         <Card>
-          <CardHeader>
-            <CardTitle>{t('bloodPressure.history', 'History')}</CardTitle>
+          <CardHeader className="pb-3">
+            <SectionHeader
+              icon={History}
+              tone="primary"
+              eyebrow={t('pageHeader.sections.recentLogs', 'Recent logs')}
+              title={t('bloodPressure.history', 'History')}
+            />
           </CardHeader>
           <CardContent className="space-y-2">
             {[...readings].reverse().map((reading) => (
               <div
                 key={reading.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/70 bg-muted/20 p-3"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold">
+                    <span className="font-semibold tabular-nums">
                       {readingText(reading)}
                     </span>
                     {categoryBadge(reading)}

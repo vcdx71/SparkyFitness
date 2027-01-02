@@ -27,6 +27,7 @@ import {
   useDeleteWorkout,
 } from '../hooks/useExerciseMutations';
 import { useEnergyUnit } from '../hooks/useEnergyUnit';
+import { withAlpha } from '../utils/colors';
 import Toast from 'react-native-toast-message';
 import { discardWaitingRun } from '../offline/waitingRuns';
 
@@ -244,7 +245,7 @@ const SwipeableExerciseRow: React.FC<SwipeableExerciseRowProps> = ({
                     <View
                       testID="waiting-to-upload-pill"
                       className="rounded-full px-1.5 py-0.5"
-                      style={{ backgroundColor: `${textMuted}20` }}
+                      style={{ backgroundColor: withAlpha(textMuted, 0.13) }}
                     >
                       <Text
                         className="text-xs font-medium"
@@ -260,7 +261,7 @@ const SwipeableExerciseRow: React.FC<SwipeableExerciseRowProps> = ({
                     <View
                       testID="calorie-not-counted-pill"
                       className="rounded-full px-1.5 py-0.5"
-                      style={{ backgroundColor: `${textMuted}20` }}
+                      style={{ backgroundColor: withAlpha(textMuted, 0.13) }}
                     >
                       <Text
                         className="text-xs font-medium"
@@ -279,7 +280,10 @@ const SwipeableExerciseRow: React.FC<SwipeableExerciseRowProps> = ({
                       <View
                         className="rounded-full px-1.5 py-0.5"
                         style={{
-                          backgroundColor: `${SESSION_STATUS_COLORS[session.status]}20`,
+                          backgroundColor: withAlpha(
+                            SESSION_STATUS_COLORS[session.status],
+                            0.13
+                          ),
                         }}
                       >
                         <Text
@@ -296,8 +300,8 @@ const SwipeableExerciseRow: React.FC<SwipeableExerciseRowProps> = ({
                     className="rounded-full px-1.5 py-0.5"
                     style={{
                       backgroundColor: canEdit
-                        ? `${accentPrimary}20`
-                        : `${textMuted}20`,
+                        ? withAlpha(accentPrimary, 0.13)
+                        : withAlpha(textMuted, 0.13),
                     }}
                   >
                     <Text

@@ -37,11 +37,12 @@ const WeekdaySheet = forwardRef<WeekdaySheetRef, WeekdaySheetProps>(
     const bottomSheetRef = useRef<BottomSheetModal>(null);
     const { sheetStyle } = useSheetEdgeInsets();
 
-    const [surfaceBg, textMuted, accentPrimary] = useCSSVariable([
+    const [surfaceBg, borderSubtle, textMuted, accentPrimary] = useCSSVariable([
       '--color-surface',
+      '--color-border-subtle',
       '--color-text-muted',
       '--color-accent-primary',
-    ]) as [string, string, string];
+    ]) as [string, string, string, string];
 
     useImperativeHandle(ref, () => ({
       present: () => bottomSheetRef.current?.present(),
@@ -67,7 +68,11 @@ const WeekdaySheet = forwardRef<WeekdaySheetRef, WeekdaySheetProps>(
         enableContentPanningGesture={Platform.OS !== 'android'}
         backdropComponent={renderBackdrop}
         containerComponent={sheetContainer}
-        backgroundStyle={{ backgroundColor: surfaceBg }}
+        backgroundStyle={{
+          backgroundColor: surfaceBg,
+          borderTopWidth: 1,
+          borderTopColor: borderSubtle,
+        }}
         handleIndicatorStyle={{ backgroundColor: textMuted }}
       >
         <SheetScrollBody className="pb-safe-or-5">

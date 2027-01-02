@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useCSSVariable } from 'uniwind';
 import Toast from 'react-native-toast-message';
 import type { MergeLabMarkersResponse } from '@workspace/shared';
 import Button from '../ui/Button';
@@ -29,6 +30,9 @@ const LabMarkerMergePanel: React.FC<LabMarkerMergePanelProps> = ({
   onMerged,
 }) => {
   const { t } = useTranslation();
+  const [accentPrimary] = useCSSVariable(['--color-accent-primary']) as [
+    string,
+  ];
   const merge = useMergeLabMarkers();
   const [targetId, setTargetId] = useState<string | null>(null);
   // A preview with the marker it was made for.
@@ -77,7 +81,7 @@ const LabMarkerMergePanel: React.FC<LabMarkerMergePanelProps> = ({
   };
 
   return (
-    <View className="bg-surface rounded-xl p-4 gap-3">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 gap-3">
       <Text className="text-text-primary text-base font-semibold">
         {t('labs.merge.into', {
           defaultValue: 'Merge {{name}} into…',
@@ -101,7 +105,9 @@ const LabMarkerMergePanel: React.FC<LabMarkerMergePanelProps> = ({
               accessibilityState={{ checked: active }}
             >
               <Text className="text-sm text-text-primary flex-1">{m.name}</Text>
-              {active && <Icon name="checkmark" size={18} color="#999" />}
+              {active && (
+                <Icon name="checkmark" size={18} color={accentPrimary} />
+              )}
             </Pressable>
           );
         })}
@@ -119,7 +125,7 @@ const LabMarkerMergePanel: React.FC<LabMarkerMergePanelProps> = ({
             })}
           </Text>
           {preview.unit_conflicts.map((conflict) => (
-            <Text key={conflict.unit} className="text-sm text-danger">
+            <Text key={conflict.unit} className="text-sm text-icon-danger">
               {t('labs.merge.unitConflict', {
                 defaultValue_one:
                   '{{count}} result is in {{unit}}, another unit. It is not converted, and the chart shows one unit at a time.',

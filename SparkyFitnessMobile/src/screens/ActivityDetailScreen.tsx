@@ -634,7 +634,7 @@ const ActivityDetailScreen: React.FC<Props> = ({ navigation, route }) => {
 
     const content = (
       <View
-        className={`bg-surface rounded-xl p-3 ${canEdit ? 'border' : ''}`}
+        className="bg-surface border border-border-subtle rounded-2xl p-3"
         style={
           canEdit
             ? { borderColor: isActive ? accentPrimary : borderSubtle }
@@ -880,7 +880,7 @@ const ActivityDetailScreen: React.FC<Props> = ({ navigation, route }) => {
 
         {!isEditing && canAddExercises && (
           <TouchableOpacity
-            className="bg-surface rounded-xl px-4 py-3 mt-4 shadow-sm flex-row items-center"
+            className="bg-surface border border-border-subtle rounded-2xl px-4 py-3 mt-4 shadow-sm flex-row items-center"
             onPress={() =>
               navigation.navigate('WorkoutAdd', {
                 date: normalizedDate,
@@ -921,7 +921,7 @@ const ActivityDetailScreen: React.FC<Props> = ({ navigation, route }) => {
           linkedBikeQuery.isError && (
             // Without the entry read the linked bike is unknown, so show no
             // picker rather than a shoe picker for a ride that has a bike.
-            <View className="mt-4 bg-surface rounded-xl p-4 shadow-sm">
+            <View className="mt-4 bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm">
               <Text className="text-sm text-text-secondary mb-3">
                 {t('bikes.activityLoadFailed', {
                   defaultValue: 'Could not load this activity.',

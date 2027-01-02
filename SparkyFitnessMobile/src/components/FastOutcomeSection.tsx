@@ -48,7 +48,7 @@ function Chip({
     >
       <Text
         className={`text-xs font-medium ${
-          selected ? 'text-white' : 'text-text-primary'
+          selected ? 'text-on-accent' : 'text-text-primary'
         }`}
       >
         {label}
@@ -205,7 +205,7 @@ export default function FastOutcomeSection({
                   <Text
                     className={`text-xs font-semibold ${
                       value.difficulty === n
-                        ? 'text-white'
+                        ? 'text-on-accent'
                         : 'text-text-primary'
                     }`}
                   >

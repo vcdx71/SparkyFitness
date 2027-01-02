@@ -57,7 +57,7 @@ interface Props {
 /** One rounded `bg-surface` group, its rows split by hairlines (the workout menu's cards). */
 function MenuCard({ children }: { children: React.ReactNode }) {
   return (
-    <View className="overflow-hidden rounded-3xl bg-surface">
+    <View className="overflow-hidden rounded-3xl bg-surface border border-border-subtle">
       {React.Children.toArray(children).map((child, index) => (
         <View
           key={index}
@@ -87,7 +87,7 @@ function Segment({
       className={`h-11 flex-1 items-center justify-center rounded-full ${selected ? 'bg-accent-primary' : ''} active:opacity-70`}
     >
       <Text
-        className={`text-[17px] font-bold ${selected ? 'text-white' : 'text-text-secondary'}`}
+        className={`text-[17px] font-bold ${selected ? 'text-on-accent' : 'text-text-secondary'}`}
       >
         {label}
       </Text>
@@ -208,12 +208,13 @@ function SetTypesPage({
 }) {
   const { t } = useTranslation();
   const weightUnit = useActiveWorkoutStore((s) => s.weightUnit);
-  const [warmup, drop, danger, secondary] = useCSSVariable([
+  const [warmup, drop, danger, secondary, onAccent] = useCSSVariable([
     '--color-cat-amber',
     '--color-cat-violet',
     '--color-icon-danger',
     '--color-text-secondary',
-  ]) as [string, string, string, string];
+    '--color-on-accent',
+  ]) as [string, string, string, string, string];
   const rows: { key: SetType; mark: string; color: string; body: string }[] = [
     {
       key: 'normal',
@@ -380,7 +381,7 @@ function SetTypesPage({
               </Text>
             </View>
             <View className="h-[34px] w-[34px] items-center justify-center rounded-[12px] bg-accent-primary">
-              <Icon name="checkmark" size={16} color="white" />
+              <Icon name="checkmark" size={16} color={onAccent} />
             </View>
           </View>
         ))}

@@ -49,7 +49,7 @@ const HeartRateWorkoutsSection: React.FC<HeartRateWorkoutsSectionProps> = ({
 
         {/* Exercise Filter Dropdown: "All Workouts" as default */}
         {relevantWorkouts.length > 0 && (
-          <div className="flex items-center gap-2 bg-muted/60 border border-border px-3 py-1.5 rounded-lg text-xs self-start sm:self-auto">
+          <div className="flex items-center gap-2 bg-muted/60 border border-border px-3 py-1.5 rounded-xl text-xs self-start sm:self-auto">
             <Dumbbell className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
             <span className="font-semibold text-foreground text-xs">
               {t('heartRate.filter', 'Filter')}:

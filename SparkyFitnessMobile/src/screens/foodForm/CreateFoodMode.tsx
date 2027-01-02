@@ -1217,7 +1217,7 @@ export function CreateFoodMode({
         onCustomNutrientsChange={setCustomNutrientValues}
       >
         {isLogEntryMode ? (
-          <View className="gap-4 bg-surface rounded-xl p-4 shadow-sm">
+          <View className="gap-4 bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm">
             <View className="flex-row items-start">
               {/* Date */}
               <TouchableOpacity
@@ -1369,7 +1369,7 @@ export function CreateFoodMode({
             {saveToDatabase ? shareRow : null}
           </View>
         ) : (
-          <View className="bg-surface rounded-xl p-4 shadow-sm">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm">
             {shareRow}
           </View>
         )}

@@ -84,7 +84,7 @@ const InjuriesScreen: React.FC<Props> = ({ navigation }) => {
             </Button>
           </View>
         ) : (
-          <View className="bg-surface rounded-xl overflow-hidden">
+          <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden">
             {records.map((injury, index) => (
               <Pressable
                 key={injury.id}

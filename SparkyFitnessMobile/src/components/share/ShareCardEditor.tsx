@@ -126,7 +126,7 @@ export function Chips<T extends string>({
             >
               <Text
                 className={`text-sm font-semibold ${
-                  selected ? 'text-white' : 'text-text-primary'
+                  selected ? 'text-on-accent' : 'text-text-primary'
                 }`}
               >
                 {option.label}

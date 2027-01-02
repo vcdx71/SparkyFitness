@@ -35,11 +35,12 @@ const FuelFoodSheet = forwardRef<FuelFoodSheetRef, FuelFoodSheetProps>(
     const sheetRef = useRef<BottomSheetModal>(null);
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState('');
-    const [surfaceBg, textMuted, textPrimary] = useCSSVariable([
+    const [surfaceBg, borderSubtle, textMuted, textPrimary] = useCSSVariable([
       '--color-surface',
+      '--color-border-subtle',
       '--color-text-muted',
       '--color-text-primary',
-    ]) as [string, string, string];
+    ]) as [string, string, string, string];
     const renderBackdrop = useSheetBackdrop();
 
     const { foods, isLoading, isError, loadMore, isFetchingNextPage } =
@@ -68,7 +69,11 @@ const FuelFoodSheet = forwardRef<FuelFoodSheetRef, FuelFoodSheetProps>(
         enableDynamicSizing={false}
         backdropComponent={renderBackdrop}
         containerComponent={sheetContainer}
-        backgroundStyle={{ backgroundColor: surfaceBg }}
+        backgroundStyle={{
+          backgroundColor: surfaceBg,
+          borderTopWidth: 1,
+          borderTopColor: borderSubtle,
+        }}
         handleIndicatorStyle={{ backgroundColor: textMuted }}
         keyboardBehavior="interactive"
         keyboardBlurBehavior="restore"

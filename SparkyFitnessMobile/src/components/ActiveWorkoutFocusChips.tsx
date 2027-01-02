@@ -105,11 +105,11 @@ function ActiveWorkoutFocusChips({
   vertical = false,
 }: Props) {
   const { t } = useTranslation();
-  const [accentPrimary, textPrimary, textSecondary, accentOn] = useCSSVariable([
+  const [accentPrimary, textPrimary, textSecondary, onAccent] = useCSSVariable([
     '--color-accent-primary',
     '--color-text-primary',
     '--color-text-secondary',
-    '--color-accent-text',
+    '--color-on-accent',
   ]) as [string, string, string, string | undefined];
   const scrollRef = useRef<ScrollViewInstance>(null);
   const viewportRef = useRef(0);
@@ -284,7 +284,7 @@ function ActiveWorkoutFocusChips({
                   className="h-full w-full items-center justify-center rounded-full"
                   style={{ backgroundColor: accentPrimary }}
                 >
-                  <Icon name="play" size={10} color={accentOn ?? '#ffffff'} />
+                  <Icon name="play" size={10} color={onAccent ?? '#ffffff'} />
                 </View>
               )}
             </View>

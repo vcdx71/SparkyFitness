@@ -244,7 +244,7 @@ const WorkoutFinderScreen: React.FC<Props> = ({ navigation }) => {
                     <Text
                       className={`text-sm ${
                         selected
-                          ? 'text-white font-semibold'
+                          ? 'text-on-accent font-semibold'
                           : 'text-text-primary'
                       }`}
                     >

@@ -75,7 +75,10 @@ import LabResultsByDate from './LabResultsByDate';
 import { LabFastingBadge } from './LabFastingControl';
 import { formatLabRange, labNumber, labResultText } from './labFormat';
 import { PageHeader, SectionHeader } from '@/components/PageHeader';
-import { secondaryChipClass } from '@/components/pageHeaderStyles';
+import {
+  PILL_TAB_RAIL_CLASS,
+  secondaryChipClass,
+} from '@/components/pageHeaderStyles';
 import { cn } from '@/lib/utils';
 
 type LabStatusFilter = 'all' | 'flagged' | 'in_range';
@@ -259,25 +262,12 @@ const Labs = () => {
         if (!latestDate || marker.latest.entry_date > latestDate) {
           latestDate = marker.latest.entry_date;
         }
-        const status = labResultStatus(marker.latest, {
-          ref_range_low: marker.ref_range_low,
-          ref_range_high: marker.ref_range_high,
-          ref_range_unit: marker.ref_range_unit,
-          markerKey: marker.markerKey,
-        });
+        const status = labResultStatus(marker.latest, marker);
         statusById.set(marker.id, status);
         if (status === 'in_range') inRangeCount += 1;
         else if (status === 'low' || status === 'high') flaggedCount += 1;
 
-        rangeById.set(
-          marker.id,
-          effectiveLabRange(marker.latest, {
-            ref_range_low: marker.ref_range_low,
-            ref_range_high: marker.ref_range_high,
-            ref_range_unit: marker.ref_range_unit,
-            markerKey: marker.markerKey,
-          })
-        );
+        rangeById.set(marker.id, effectiveLabRange(marker.latest, marker));
       }
     }
 
@@ -609,11 +599,17 @@ const Labs = () => {
               value={view}
               onValueChange={(next) => setView(next as 'marker' | 'date')}
             >
-              <TabsList>
-                <TabsTrigger value="marker">
+              <TabsList className={cn(PILL_TAB_RAIL_CLASS, 'h-auto')}>
+                <TabsTrigger
+                  value="marker"
+                  className="shrink-0 whitespace-nowrap rounded-xl px-3.5 h-8 text-xs font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-border/75 data-[state=active]:font-semibold"
+                >
                   {t('labs.view.byMarker', 'By marker')}
                 </TabsTrigger>
-                <TabsTrigger value="date">
+                <TabsTrigger
+                  value="date"
+                  className="shrink-0 whitespace-nowrap rounded-xl px-3.5 h-8 text-xs font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-border/75 data-[state=active]:font-semibold"
+                >
                   {t('labs.view.byDate', 'By date')}
                 </TabsTrigger>
               </TabsList>
@@ -836,43 +832,51 @@ const Labs = () => {
                       />
 
                       {/* Latest value hero + full reference range meter */}
-                      {selected.latest && (
-                        <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 space-y-3">
-                          <div className="flex flex-wrap items-baseline justify-between gap-3">
-                            <div className="flex items-baseline gap-2.5 flex-wrap">
-                              <span className="text-3xl font-bold tracking-tight tabular-nums text-foreground">
-                                {labResultText(selected.latest)}
-                              </span>
-                              <span className="text-xs text-muted-foreground tabular-nums">
-                                {selected.latest.entry_date}
-                              </span>
-                            </div>
-                            {selectedDelta && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground border border-border/60 tabular-nums">
-                                {selectedDelta.diff >= 0 ? (
-                                  <TrendingUp className="h-3.5 w-3.5 text-primary" />
-                                ) : (
-                                  <TrendingDown className="h-3.5 w-3.5 text-primary" />
+                      {selected.latest &&
+                        (() => {
+                          const latestRange = effectiveLabRange(
+                            selected.latest,
+                            fallback
+                          );
+                          const latestStatus = labResultStatus(
+                            selected.latest,
+                            fallback
+                          );
+                          return (
+                            <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 space-y-3">
+                              <div className="flex flex-wrap items-baseline justify-between gap-3">
+                                <div className="flex items-baseline gap-2.5 flex-wrap">
+                                  <span className="text-3xl font-bold tracking-tight tabular-nums text-foreground">
+                                    {labResultText(selected.latest)}
+                                  </span>
+                                  <span className="text-xs text-muted-foreground tabular-nums">
+                                    {selected.latest.entry_date}
+                                  </span>
+                                </div>
+                                {selectedDelta && (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground border border-border/60 tabular-nums">
+                                    {selectedDelta.diff >= 0 ? (
+                                      <TrendingUp className="h-3.5 w-3.5 text-primary" />
+                                    ) : (
+                                      <TrendingDown className="h-3.5 w-3.5 text-primary" />
+                                    )}
+                                    {selectedDelta.diff > 0 ? '+' : ''}
+                                    {labNumber(selectedDelta.diff)} vs{' '}
+                                    {selectedDelta.priorDay}
+                                  </span>
                                 )}
-                                {selectedDelta.diff > 0 ? '+' : ''}
-                                {labNumber(selectedDelta.diff)} vs{' '}
-                                {selectedDelta.priorDay}
-                              </span>
-                            )}
-                          </div>
-                          {selected.latest.value_numeric != null && (
-                            <LabRangeBar
-                              value={selected.latest.value_numeric}
-                              low={range.low}
-                              high={range.high}
-                              status={
-                                markerMeta.statusById.get(selected.id) ??
-                                'unknown'
-                              }
-                            />
-                          )}
-                        </div>
-                      )}
+                              </div>
+                              {selected.latest.value_numeric != null && (
+                                <LabRangeBar
+                                  value={selected.latest.value_numeric}
+                                  low={latestRange.low}
+                                  high={latestRange.high}
+                                  status={latestStatus}
+                                />
+                              )}
+                            </div>
+                          );
+                        })()}
 
                       {hasFasting && (
                         <div

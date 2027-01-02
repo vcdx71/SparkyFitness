@@ -15,6 +15,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useCSSVariable } from 'uniwind';
 import { useScreenHeader } from '../hooks/useScreenHeader';
 import Icon from '../components/Icon';
 import { useAppLocale } from '../localization';
@@ -63,6 +64,9 @@ export default function SymptomHistoryScreen({ navigation }: Props) {
   const [selectedSymptomFilter, setSelectedSymptomFilter] = useState<
     string | null
   >(null);
+  const onAccent = useCSSVariable('--color-on-accent') as string;
+  const textMuted =
+    (useCSSVariable('--color-text-muted') as string) || '#64748b';
 
   const { definitions, isLoaded: definitionsLoaded } = useSymptomDefinitions();
   const builtInLabels = getBuiltInSymptomLabels(t);
@@ -254,7 +258,7 @@ export default function SymptomHistoryScreen({ navigation }: Props) {
             <Text
               className={`text-xs font-semibold ${
                 selectedSymptomFilter === null
-                  ? 'text-white'
+                  ? 'text-on-accent'
                   : 'text-text-primary'
               }`}
             >
@@ -278,7 +282,7 @@ export default function SymptomHistoryScreen({ navigation }: Props) {
               >
                 <Text
                   className={`text-xs font-semibold ${
-                    isSelected ? 'text-white' : 'text-text-primary'
+                    isSelected ? 'text-on-accent' : 'text-text-primary'
                   }`}
                 >
                   {labelFor(d)}
@@ -296,7 +300,7 @@ export default function SymptomHistoryScreen({ navigation }: Props) {
             <Icon
               name={isTodaySymptomFree ? 'checkmark-circle-filled' : 'wellness'}
               size={20}
-              color={isTodaySymptomFree ? '#10b981' : '#6b7280'}
+              color={isTodaySymptomFree ? '#10b981' : textMuted}
             />
             <Text className="text-sm font-medium text-text-primary">
               {isTodaySymptomFree
@@ -472,7 +476,7 @@ export default function SymptomHistoryScreen({ navigation }: Props) {
           </View>
         ) : filteredEntries.length === 0 ? (
           <View className="py-16 items-center space-y-2">
-            <Icon name="document-text" size={40} color="#64748b" />
+            <Icon name="document-text" size={40} color={textMuted} />
             <Text className="text-base font-semibold text-text-muted">
               {t('symptoms.noHistory', {
                 defaultValue: 'No symptom logs found',
@@ -579,9 +583,9 @@ export default function SymptomHistoryScreen({ navigation }: Props) {
       {/* FAB to log symptom */}
       <TouchableOpacity
         onPress={() => navigation.navigate('SymptomLog')}
-        className="absolute bottom-6 right-6 bg-accent-fill w-14 h-14 rounded-full items-center justify-center shadow-lg border border-white/20"
+        className="absolute bottom-6 right-6 bg-accent-fill w-14 h-14 rounded-full items-center justify-center shadow-lg border border-border-subtle"
       >
-        <Icon name="add" size={24} color="#ffffff" />
+        <Icon name="add" size={24} color={onAccent} />
       </TouchableOpacity>
     </View>
   );

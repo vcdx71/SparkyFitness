@@ -60,10 +60,11 @@ const ExerciseSummary: React.FC<ExerciseSummaryProps> = ({
   waitingSessionIds,
 }) => {
   const { t } = useTranslation();
-  const [accentPrimary, textMuted] = useCSSVariable([
+  const [accentPrimary, onAccent, textMuted] = useCSSVariable([
     '--color-accent-primary',
+    '--color-on-accent',
     '--color-text-muted',
-  ]) as [string, string];
+  ]) as [string, string, string];
   const activeAccent = accentPrimary || '#3B82F6';
   const activeMuted = textMuted || '#6B7280';
   const { plans: activePlans } = useActiveWorkoutPlans(entryDate);
@@ -152,7 +153,7 @@ const ExerciseSummary: React.FC<ExerciseSummaryProps> = ({
           return (
             <View
               key={plan.id}
-              className="bg-surface rounded-xl p-4 mb-2 shadow-sm"
+              className="bg-surface border border-border-subtle rounded-2xl p-4 mb-2 shadow-sm"
             >
               <View className="flex-row items-center justify-between mb-2">
                 <View className="flex-row items-center gap-1.5 flex-1">
@@ -254,8 +255,8 @@ const ExerciseSummary: React.FC<ExerciseSummaryProps> = ({
                     className="px-3.5 py-1.5 rounded-lg flex-row items-center gap-1.5 active:opacity-80 shadow-sm"
                     style={{ backgroundColor: activeAccent }}
                   >
-                    <Icon name="play" size={13} color="#ffffff" />
-                    <Text className="text-white text-xs font-bold">
+                    <Icon name="play" size={13} color={onAccent} />
+                    <Text className="text-on-accent text-xs font-bold">
                       {t('exerciseSummary.startWorkout', {
                         defaultValue: 'Start',
                       })}
@@ -291,12 +292,12 @@ const ExerciseSummary: React.FC<ExerciseSummaryProps> = ({
             accessibilityLabel={t('exerciseSummary.addExercise', {
               defaultValue: 'Add exercise',
             })}
-            className="bg-surface rounded-xl p-4 mb-2 shadow-sm items-center py-6"
+            className="bg-surface border border-border-subtle rounded-2xl p-4 mb-2 shadow-sm items-center py-6"
           >
             {emptyContent}
           </Pressable>
         ) : (
-          <View className="bg-surface rounded-xl p-4 mb-2 shadow-sm items-center py-6">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-2 shadow-sm items-center py-6">
             {emptyContent}
           </View>
         )}
@@ -339,7 +340,7 @@ const ExerciseSummary: React.FC<ExerciseSummaryProps> = ({
   return (
     <View>
       {planBanners}
-      <View className="bg-surface rounded-xl p-4 mb-2 shadow-sm overflow-hidden">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-2 shadow-sm overflow-hidden">
         <View className="flex-row items-center gap-2 mb-2">
           <Icon name="exercise" size={18} color={accentPrimary} />
           <Text className="text-base font-bold text-text-secondary">

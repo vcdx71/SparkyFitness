@@ -41,10 +41,11 @@ const WorkoutDurationSheet = forwardRef<
   const { t } = useTranslation();
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const { sheetStyle } = useSheetEdgeInsets();
-  const [surfaceBg, textMuted] = useCSSVariable([
+  const [surfaceBg, borderSubtle, textMuted] = useCSSVariable([
     '--color-surface',
+    '--color-border-subtle',
     '--color-text-muted',
-  ]) as [string, string];
+  ]) as [string, string, string];
 
   const [currentValue, setCurrentValue] = useState<number>(60);
   const [maxMinutes, setMaxMinutes] = useState<number>(60);
@@ -109,7 +110,11 @@ const WorkoutDurationSheet = forwardRef<
       keyboardBlurBehavior="restore"
       android_keyboardInputMode="adjustPan"
       backdropComponent={renderBackdrop}
-      backgroundStyle={{ backgroundColor: surfaceBg }}
+      backgroundStyle={{
+        backgroundColor: surfaceBg,
+        borderTopWidth: 1,
+        borderTopColor: borderSubtle,
+      }}
       handleIndicatorStyle={{ backgroundColor: textMuted }}
     >
       <SheetScrollBody className="px-6 pb-safe-or-8">

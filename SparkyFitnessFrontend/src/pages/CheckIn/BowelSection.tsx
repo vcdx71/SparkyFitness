@@ -2,8 +2,10 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ChevronDown,
+  ClipboardList,
   Pencil,
   Plus,
+  Toilet,
   Trash2,
   Activity,
   CircleDashed,
@@ -39,13 +41,8 @@ import {
   type BowelContext,
   type BowelMovementResponse,
 } from '@workspace/shared';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
@@ -151,9 +148,9 @@ const Chip = ({
 );
 
 const Stat = ({ label, value }: { label: string; value: string }) => (
-  <div className="rounded-lg border p-3">
+  <div className="rounded-xl border border-border/70 bg-muted/25 p-3">
     <div className="text-xs text-muted-foreground">{label}</div>
-    <div className="text-xl font-semibold mt-1">{value}</div>
+    <div className="text-xl font-semibold tabular-nums mt-1">{value}</div>
   </div>
 );
 
@@ -395,40 +392,48 @@ export const BowelSection = ({
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="flex min-w-0 flex-col gap-6">
         <Card>
-          <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4 pb-3">
-            <div>
-              <CardTitle className="text-lg">
-                {t('bowel.title', 'Bowel movements')}
-              </CardTitle>
-              <CardDescription>
-                {t(
-                  'bowel.description',
-                  'Tap a type to save it now. Every detail is optional.'
-                )}
-              </CardDescription>
-            </div>
-            <div className="flex gap-2">
-              <Button
-                variant={summary?.no_movement ? 'secondary' : 'outline'}
-                size="sm"
-                aria-pressed={summary?.no_movement ?? false}
-                disabled={!summary || summary.count > 0 || noMovement.isPending}
-                onClick={() =>
-                  noMovement.mutate({
-                    date: selectedDate,
-                    marked: !summary?.no_movement,
-                  })
-                }
-              >
-                {isToday
-                  ? t('bowel.noMovementToday', 'No movement today')
-                  : t('bowel.noMovementDay', 'No movement this day')}
-              </Button>
-              <Button size="sm" className="gap-1" onClick={openCreate}>
-                <Plus className="h-4 w-4" />
-                {t('bowel.log', 'Log')}
-              </Button>
-            </div>
+          <CardHeader className="pb-3">
+            <SectionHeader
+              icon={Toilet}
+              tone="emerald"
+              eyebrow={t('checkIn.tabs.bowel', 'Bowel')}
+              title={t('bowel.title', 'Bowel movements')}
+              description={t(
+                'bowel.description',
+                'Tap a type to save it now. Every detail is optional.'
+              )}
+              action={
+                <div className="flex gap-2">
+                  <Button
+                    variant={summary?.no_movement ? 'secondary' : 'outline'}
+                    size="sm"
+                    className="rounded-full"
+                    aria-pressed={summary?.no_movement ?? false}
+                    disabled={
+                      !summary || summary.count > 0 || noMovement.isPending
+                    }
+                    onClick={() =>
+                      noMovement.mutate({
+                        date: selectedDate,
+                        marked: !summary?.no_movement,
+                      })
+                    }
+                  >
+                    {isToday
+                      ? t('bowel.noMovementToday', 'No movement today')
+                      : t('bowel.noMovementDay', 'No movement this day')}
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="gap-1 rounded-full"
+                    onClick={openCreate}
+                  >
+                    <Plus className="h-4 w-4" />
+                    {t('bowel.log', 'Log')}
+                  </Button>
+                </div>
+              }
+            />
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-3 gap-3">
@@ -459,15 +464,18 @@ export const BowelSection = ({
             </div>
 
             {summary && (
-              <div className="grid grid-cols-7 gap-1 text-center">
+              <div className="grid grid-cols-7 gap-1.5 text-center">
                 {summary.week.map((day) => {
                   const count = knownBowelCount(day);
                   return (
-                    <div key={day.date} className="rounded-md border py-1">
+                    <div
+                      key={day.date}
+                      className="rounded-xl border border-border/70 bg-muted/20 py-1.5"
+                    >
                       <div className="text-[10px] text-muted-foreground">
                         {formatDateInUserTimezone(day.date, 'EEE')}
                       </div>
-                      <div className="text-sm font-medium">
+                      <div className="text-sm font-medium tabular-nums">
                         {count === null ? (
                           <span className="text-muted-foreground/40">·</span>
                         ) : count === 0 ? (
@@ -499,7 +507,7 @@ export const BowelSection = ({
             </div>
 
             {!isActingOnBehalf && (importPreview?.available ?? 0) > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed p-3 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-border/70 bg-muted/20 p-3 text-sm">
                 <span>
                   {t(
                     'bowel.import.offer',
@@ -510,6 +518,7 @@ export const BowelSection = ({
                 <Button
                   variant="outline"
                   size="sm"
+                  className="rounded-full"
                   disabled={importEntries.isPending}
                   onClick={() => importEntries.mutate()}
                 >
@@ -522,9 +531,12 @@ export const BowelSection = ({
 
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-lg">
-              {t('bowel.entries', 'Entries')}
-            </CardTitle>
+            <SectionHeader
+              icon={ClipboardList}
+              tone="primary"
+              eyebrow={t('pageHeader.sections.recentLogs', 'Recent logs')}
+              title={t('bowel.entries', 'Entries')}
+            />
           </CardHeader>
           <CardContent>
             {isLoading ? (
@@ -536,7 +548,12 @@ export const BowelSection = ({
                 <p className="text-sm text-destructive">
                   {t('bowel.loadError', 'Failed to load this day.')}
                 </p>
-                <Button variant="outline" size="sm" onClick={() => refetch()}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full"
+                  onClick={() => refetch()}
+                >
                   {t('common.retry', 'Retry')}
                 </Button>
               </div>

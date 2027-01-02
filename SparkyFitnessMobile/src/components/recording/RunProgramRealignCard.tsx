@@ -276,7 +276,7 @@ const RunProgramRealignCard: React.FC<{
       outcome.preview.added + outcome.preview.repeated > 0;
     return (
       <View
-        className="bg-surface rounded-xl p-4 mt-4"
+        className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4"
         testID="run-program-realign"
       >
         <Text className="text-text-primary text-base font-semibold">
@@ -308,7 +308,7 @@ const RunProgramRealignCard: React.FC<{
   if (forced && outcome.continuePlan) {
     return (
       <View
-        className="bg-surface rounded-xl p-4 mt-4"
+        className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4"
         testID="run-program-realign"
       >
         <Text className="text-text-primary text-base font-semibold">
@@ -357,7 +357,7 @@ const RunProgramRealignCard: React.FC<{
   });
   return (
     <View
-      className="bg-surface rounded-xl p-4 mt-4"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4"
       testID="run-program-realign"
     >
       <Text className="text-text-primary text-base font-semibold">

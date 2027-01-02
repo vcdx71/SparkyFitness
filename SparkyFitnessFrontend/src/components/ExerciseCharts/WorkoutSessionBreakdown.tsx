@@ -297,7 +297,7 @@ export const WorkoutSessionBreakdown = ({
   };
 
   return (
-    <div className="workout-session-breakdown border rounded-xl p-4 sm:p-6 bg-card text-card-foreground shadow-sm mb-8 space-y-6">
+    <div className="workout-session-breakdown sf-card border border-border/80 rounded-2xl p-4 sm:p-6 bg-card text-card-foreground shadow-xs mb-8 space-y-6">
       <div className="flex border-b border-border space-x-2 sm:space-x-4">
         <button
           className={`pb-3 px-4 text-sm font-semibold transition-colors border-b-2 ${
@@ -740,8 +740,8 @@ const WorkoutSessionBodyMap: React.FC<{
             'Secondary Muscles'
           )}
         </span>
-        <span className="flex items-center gap-1.5 text-gray-400">
-          <span className="w-2.5 h-2.5 rounded-full bg-gray-400 inline-block" />{' '}
+        <span className="flex items-center gap-1.5 text-muted-foreground">
+          <span className="w-2.5 h-2.5 rounded-full bg-muted-foreground/60 inline-block" />{' '}
           {t(
             'exerciseCharts.workoutSessionBreakdown.untargetedMuscles',
             'Untargeted Muscles'

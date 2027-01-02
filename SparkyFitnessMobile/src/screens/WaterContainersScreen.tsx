@@ -72,10 +72,11 @@ const WaterContainersScreen: React.FC<WaterContainersScreenProps> = ({
 }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const [accentColor, starColor] = useCSSVariable([
+  const [accentColor, starColor, iconDanger] = useCSSVariable([
     '--color-accent-primary',
     '--color-cat-amber',
-  ]) as [string, string];
+    '--color-icon-danger',
+  ]) as [string, string, string];
   const [refreshing, setRefreshing] = useState(false);
   const { isConnected, isLoading: isConnectionLoading } = useServerConnection();
   const { containers, isLoading, isError, refetch } = useWaterContainersQuery({
@@ -291,7 +292,7 @@ const WaterContainersScreen: React.FC<WaterContainersScreenProps> = ({
       perServing: Boolean(item.is_quick_add),
     });
     return (
-      <View className="bg-surface rounded-xl px-4 py-4 mb-3 shadow-sm">
+      <View className="bg-surface border border-border-subtle rounded-2xl px-4 py-4 mb-3 shadow-sm">
         <Pressable
           accessibilityRole="button"
           onPress={() =>
@@ -393,7 +394,7 @@ const WaterContainersScreen: React.FC<WaterContainersScreenProps> = ({
               className="p-3"
               onPress={() => confirmDelete(item)}
             >
-              <Icon name="trash" size={20} color="#dc2626" />
+              <Icon name="trash" size={20} color={iconDanger} />
             </Pressable>
           </View>
         </View>
@@ -451,7 +452,7 @@ const WaterContainersScreen: React.FC<WaterContainersScreenProps> = ({
         }
         ListHeaderComponent={
           <>
-            <View className="bg-surface rounded-xl p-3 mb-4 shadow-sm">
+            <View className="bg-surface border border-border-subtle rounded-2xl p-3 mb-4 shadow-sm">
               <View className="flex-row items-center justify-between">
                 <Text className="text-base font-semibold text-text-primary">
                   {t('waterContainers.settings.displayUnit', {

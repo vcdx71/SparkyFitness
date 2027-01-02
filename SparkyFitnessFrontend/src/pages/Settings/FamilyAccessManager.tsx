@@ -265,14 +265,14 @@ const FamilyAccessManager = () => {
     // A request nobody has finished accepting is not "switched off".
     if (status === 'accepted') {
       return (
-        <span className="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">
+        <span className="bg-amber-500/15 text-amber-800 dark:text-amber-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
           {t('settings.familyAccess.statusAccepted', 'Waiting for you')}
         </span>
       );
     }
     if (!isActive && status !== 'pending') {
       return (
-        <span className="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">
+        <span className="bg-muted text-muted-foreground text-xs font-medium px-2.5 py-0.5 rounded-full">
           {t('settings.familyAccess.statusInactive', 'Inactive')}
         </span>
       );
@@ -281,19 +281,19 @@ const FamilyAccessManager = () => {
     switch (status) {
       case 'active':
         return (
-          <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">
+          <span className="bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
             {t('settings.familyAccess.statusActive', 'Active')}
           </span>
         );
       case 'pending':
         return (
-          <span className="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">
+          <span className="bg-amber-500/15 text-amber-800 dark:text-amber-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
             {t('settings.familyAccess.statusPending', 'Pending')}
           </span>
         );
       default:
         return (
-          <span className="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">
+          <span className="bg-muted text-muted-foreground text-xs font-medium px-2.5 py-0.5 rounded-full">
             {t('settings.familyAccess.statusUnknown', 'Unknown')}
           </span>
         );
@@ -804,43 +804,43 @@ const FamilyAccessManager = () => {
                     <TableCell>
                       <div className="flex gap-1 flex-wrap">
                         {access.access_permissions.can_manage_diary && (
-                          <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">
+                          <span className="bg-blue-500/15 text-blue-800 dark:text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
                             {permissionLabels.managesDiary}
                           </span>
                         )}
                         {access.access_permissions.can_view_food_library && (
-                          <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">
+                          <span className="bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
                             {permissionLabels.foodLibrary}
                           </span>
                         )}
                         {access.access_permissions
                           .can_view_exercise_library && (
-                          <span className="bg-teal-100 text-teal-800 text-xs px-2 py-1 rounded">
+                          <span className="bg-teal-500/15 text-teal-800 dark:text-teal-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
                             {permissionLabels.exerciseLibrary}
                           </span>
                         )}
                         {access.access_permissions.can_manage_checkin && (
-                          <span className="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded">
+                          <span className="bg-purple-500/15 text-purple-800 dark:text-purple-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
                             {permissionLabels.managesCheckin}
                           </span>
                         )}
                         {access.access_permissions.can_manage_medications && (
-                          <span className="bg-indigo-100 text-indigo-800 text-xs px-2 py-1 rounded">
+                          <span className="bg-indigo-500/15 text-indigo-800 dark:text-indigo-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
                             {permissionLabels.managesMedications}
                           </span>
                         )}
                         {access.access_permissions.can_manage_symptoms && (
-                          <span className="bg-rose-100 text-rose-800 text-xs px-2 py-1 rounded">
+                          <span className="bg-rose-500/15 text-rose-800 dark:text-rose-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
                             {permissionLabels.managesSymptoms}
                           </span>
                         )}
                         {access.access_permissions.can_view_reports && (
-                          <span className="bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded">
+                          <span className="bg-orange-500/15 text-orange-800 dark:text-orange-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
                             {permissionLabels.viewsReports}
                           </span>
                         )}
                         {access.access_permissions.can_view_social && (
-                          <span className="bg-sky-100 text-sky-800 text-xs px-2 py-1 rounded">
+                          <span className="bg-sky-500/15 text-sky-800 dark:text-sky-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
                             {t(
                               'settings.familyAccess.seesSocial',
                               'Sees family posts'
@@ -848,7 +848,7 @@ const FamilyAccessManager = () => {
                           </span>
                         )}
                         {access.access_permissions.share_external_providers && (
-                          <span className="bg-red-100 text-red-800 text-xs px-2 py-1 rounded">
+                          <span className="bg-destructive/15 text-destructive text-xs font-medium px-2.5 py-0.5 rounded-full">
                             {permissionLabels.sharesExternalProviders}
                           </span>
                         )}
@@ -955,43 +955,43 @@ const FamilyAccessManager = () => {
                     <TableCell>
                       <div className="flex gap-1 flex-wrap">
                         {access.access_permissions.can_manage_diary && (
-                          <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">
+                          <span className="bg-blue-500/15 text-blue-800 dark:text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
                             {permissionLabels.managesDiary}
                           </span>
                         )}
                         {access.access_permissions.can_view_food_library && (
-                          <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">
+                          <span className="bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
                             {permissionLabels.foodLibrary}
                           </span>
                         )}
                         {access.access_permissions
                           .can_view_exercise_library && (
-                          <span className="bg-teal-100 text-teal-800 text-xs px-2 py-1 rounded">
+                          <span className="bg-teal-500/15 text-teal-800 dark:text-teal-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
                             {permissionLabels.exerciseLibrary}
                           </span>
                         )}
                         {access.access_permissions.can_manage_checkin && (
-                          <span className="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded">
+                          <span className="bg-purple-500/15 text-purple-800 dark:text-purple-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
                             {permissionLabels.managesCheckin}
                           </span>
                         )}
                         {access.access_permissions.can_manage_medications && (
-                          <span className="bg-indigo-100 text-indigo-800 text-xs px-2 py-1 rounded">
+                          <span className="bg-indigo-500/15 text-indigo-800 dark:text-indigo-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
                             {permissionLabels.managesMedications}
                           </span>
                         )}
                         {access.access_permissions.can_manage_symptoms && (
-                          <span className="bg-rose-100 text-rose-800 text-xs px-2 py-1 rounded">
+                          <span className="bg-rose-500/15 text-rose-800 dark:text-rose-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
                             {permissionLabels.managesSymptoms}
                           </span>
                         )}
                         {access.access_permissions.can_view_reports && (
-                          <span className="bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded">
+                          <span className="bg-orange-500/15 text-orange-800 dark:text-orange-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
                             {permissionLabels.viewsReports}
                           </span>
                         )}
                         {access.access_permissions.can_view_social && (
-                          <span className="bg-sky-100 text-sky-800 text-xs px-2 py-1 rounded">
+                          <span className="bg-sky-500/15 text-sky-800 dark:text-sky-300 text-xs font-medium px-2.5 py-0.5 rounded-full">
                             {t(
                               'settings.familyAccess.seesSocial',
                               'Sees family posts'
@@ -999,7 +999,7 @@ const FamilyAccessManager = () => {
                           </span>
                         )}
                         {access.access_permissions.share_external_providers && (
-                          <span className="bg-red-100 text-red-800 text-xs px-2 py-1 rounded">
+                          <span className="bg-destructive/15 text-destructive text-xs font-medium px-2.5 py-0.5 rounded-full">
                             {permissionLabels.sharesExternalProviders}
                           </span>
                         )}

@@ -86,11 +86,11 @@ const CustomTooltip = ({
         : formatNutrientValue(nutrientName, nutrientValue, customNutrients);
 
     return (
-      <div className="bg-white dark:bg-gray-800 p-2 border border-gray-200 dark:border-gray-700 rounded shadow-lg">
-        <p className="text-xs font-medium text-gray-900 dark:text-gray-100">
+      <div className="bg-popover p-2.5 border border-border rounded-xl shadow-md">
+        <p className="text-xs font-semibold text-popover-foreground">
           {label ? formatDate(parseISO(label), 'MMM dd') : ''}
         </p>
-        <p className="text-xs text-gray-600 dark:text-gray-400">
+        <p className="text-xs text-muted-foreground tabular-nums">
           {getDisplayLabel(nutrientName)}: {displayValue} {unitString}
         </p>
       </div>
@@ -139,17 +139,17 @@ const MiniTrendChart = memo(
     return (
       <div className="space-y-1">
         <div className="flex justify-between items-center">
-          <span className="text-xs font-medium text-gray-600 dark:text-gray-400">
+          <span className="text-xs font-medium text-muted-foreground">
             {details.label}
           </span>
           <span
-            className="text-xs font-medium"
+            className="text-xs font-semibold tabular-nums"
             style={{ color: details.color }}
           >
             {displayValue} {unitDisplay}
           </span>
         </div>
-        <div className="h-6 w-full bg-gray-100 dark:bg-gray-800 rounded min-w-0">
+        <div className="h-6 w-full bg-muted/45 rounded-lg min-w-0">
           <ResponsiveContainer width="100%" height={24} debounce={100}>
             <LineChart data={data}>
               <XAxis dataKey="date" hide />
@@ -217,7 +217,7 @@ const MiniNutritionTrends = ({
 
   if (isLoading) {
     return (
-      <div className="mt-4 p-3 text-center text-sm text-gray-500 bg-gray-50 dark:bg-gray-800 rounded-lg">
+      <div className="mt-4 p-3 text-center text-sm text-muted-foreground bg-muted/30 border border-dashed border-border/60 rounded-xl">
         {t('diary.miniNutritionTrends.loadingCharts', 'Loading charts...')}
       </div>
     );
@@ -225,7 +225,7 @@ const MiniNutritionTrends = ({
 
   if (chartData.length === 0) {
     return (
-      <div className="mt-4 p-3 text-center text-sm text-gray-500 bg-gray-50 dark:bg-gray-800 rounded-lg">
+      <div className="mt-4 p-3 text-center text-sm text-muted-foreground bg-muted/30 border border-dashed border-border/60 rounded-xl">
         {t(
           'diary.miniNutritionTrends.noTrendDataAvailableFor',
           'No trend data available for the past 14 days'
@@ -260,7 +260,7 @@ const MiniNutritionTrends = ({
 
   return (
     <div className="mt-4 space-y-3">
-      <div className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+      <div className="text-xs font-bold uppercase tracking-[0.09em] text-muted-foreground mb-2">
         {t(
           'diary.miniNutritionTrends.n14DayNutritionTrends',
           '14-Day Nutrition Trends'

@@ -86,8 +86,15 @@ const OverviewNutritionCard: React.FC<OverviewNutritionCardProps> = ({
   const [cardWidth, setCardWidth] = useState(0);
   const { nutrientDisplayMode, setNutrientDisplayMode } =
     useFoodLoggingPreferences();
-  const [localMode, setLocalMode] = useState<NutrientDisplayMode | null>(null);
-  const activeMode = localMode ?? nutrientDisplayMode;
+  const [prevDisplayMode, setPrevDisplayMode] = useState(nutrientDisplayMode);
+  const [modeOverride, setModeOverride] = useState<NutrientDisplayMode | null>(
+    null
+  );
+  if (prevDisplayMode !== nutrientDisplayMode) {
+    setPrevDisplayMode(nutrientDisplayMode);
+    setModeOverride(null);
+  }
+  const activeMode = modeOverride ?? nutrientDisplayMode;
 
   const [
     progressTrackColor,
@@ -97,6 +104,7 @@ const OverviewNutritionCard: React.FC<OverviewNutritionCardProps> = ({
     proteinToken,
     carbsToken,
     fatToken,
+    fiberToken,
   ] = useCSSVariable([
     '--color-progress-track',
     '--color-accent-primary',
@@ -105,14 +113,15 @@ const OverviewNutritionCard: React.FC<OverviewNutritionCardProps> = ({
     '--color-macro-protein',
     '--color-macro-carbs',
     '--color-macro-fat',
-  ]) as [string, string, string, string, string, string, string];
+    '--color-macro-fiber',
+  ]) as [string, string, string, string, string, string, string, string];
 
   const cycleDisplayMode = () => {
     const idx = NUTRIENT_DISPLAY_MODES.indexOf(activeMode);
     const next =
       NUTRIENT_DISPLAY_MODES[(idx + 1) % NUTRIENT_DISPLAY_MODES.length] ??
       'consumed';
-    setLocalMode(next);
+    setModeOverride(next);
     setNutrientDisplayMode(next);
   };
 
@@ -217,7 +226,9 @@ const OverviewNutritionCard: React.FC<OverviewNutritionCardProps> = ({
             ? carbsToken || VIVID_NUTRIENT_COLORS.carbs
             : key === 'fat'
               ? fatToken || VIVID_NUTRIENT_COLORS.fat
-              : (VIVID_NUTRIENT_COLORS[key] ?? accentColor ?? '#3b82f6');
+              : key === 'dietary_fiber'
+                ? fiberToken || VIVID_NUTRIENT_COLORS.dietary_fiber
+                : (VIVID_NUTRIENT_COLORS[key] ?? accentColor ?? '#3b82f6');
 
       const exerciseNote =
         key === 'protein' || key === 'carbs' || key === 'fat'
@@ -252,6 +263,7 @@ const OverviewNutritionCard: React.FC<OverviewNutritionCardProps> = ({
     proteinToken,
     carbsToken,
     fatToken,
+    fiberToken,
     t,
   ]);
 

@@ -38,7 +38,7 @@ function ToggleCard({
   testID: string;
 }) {
   return (
-    <View className="bg-surface rounded-xl p-3 mb-4 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-3 mb-4 shadow-sm">
       <View className="flex-row justify-between items-center">
         <Text className="text-base font-semibold text-text-primary flex-shrink">
           {title}
@@ -204,7 +204,7 @@ const AiSettingsScreen: React.FC<AiSettingsScreenProps> = ({ navigation }) => {
                 return (
                   <View
                     key={server.id}
-                    className="bg-surface rounded-xl p-3 mb-2 flex-row justify-between items-center"
+                    className="bg-surface border border-border-subtle rounded-2xl p-3 mb-2 flex-row justify-between items-center"
                   >
                     <View className="flex-shrink">
                       <Text className="text-text-primary text-base">
@@ -240,7 +240,7 @@ const AiSettingsScreen: React.FC<AiSettingsScreenProps> = ({ navigation }) => {
         <Text className="text-text-primary text-base font-semibold mb-1">
           {t('aiSettings.server.inUseTitle', { defaultValue: 'In use now' })}
         </Text>
-        <View className="bg-surface rounded-xl p-3 mb-6 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-3 mb-6 shadow-sm">
           <Text
             testID="ai-settings-provider"
             className="text-text-primary text-base"
@@ -301,7 +301,7 @@ const AiSettingsScreen: React.FC<AiSettingsScreenProps> = ({ navigation }) => {
               />
             </>
           ) : onDeviceStatus === 'downloadable' ? (
-            <View className="bg-surface rounded-xl p-3 mb-4 shadow-sm">
+            <View className="bg-surface border border-border-subtle rounded-2xl p-3 mb-4 shadow-sm">
               <Text className="text-base font-semibold text-text-primary">
                 {t('aiSettings.onDevice.downloadable.title', {
                   defaultValue: 'Model download required',
@@ -326,7 +326,7 @@ const AiSettingsScreen: React.FC<AiSettingsScreenProps> = ({ navigation }) => {
           ) : onDeviceStatus === 'downloading' ? (
             <View
               testID="ai-on-device-downloading-card"
-              className="bg-surface rounded-xl p-3 mb-4 shadow-sm"
+              className="bg-surface border border-border-subtle rounded-2xl p-3 mb-4 shadow-sm"
             >
               <View className="flex-row items-center gap-2">
                 <ActivityIndicator size="small" />

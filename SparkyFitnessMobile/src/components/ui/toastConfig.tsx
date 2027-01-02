@@ -47,15 +47,18 @@ function ToastContent({
   onPress?: () => void;
 }) {
   const tokens = variantTokens[variant];
-  const [bgColor, textColor] = useCSSVariable([tokens.bg, tokens.text]) as [
-    string,
-    string,
-  ];
+  const [bgColor, textColor, borderColor] = useCSSVariable([
+    tokens.bg,
+    tokens.text,
+    tokens.border,
+  ]) as [string, string, string];
 
   const body = (
     <View
       style={{
         backgroundColor: bgColor,
+        borderWidth: 1,
+        borderColor,
         paddingHorizontal: 14,
         paddingVertical: 10,
         marginHorizontal: 16,
@@ -64,7 +67,7 @@ function ToastContent({
         shadowOpacity: 0.15,
         shadowRadius: 4,
         elevation: 4,
-        borderRadius: 8,
+        borderRadius: 16,
       }}
     >
       {text1 ? (

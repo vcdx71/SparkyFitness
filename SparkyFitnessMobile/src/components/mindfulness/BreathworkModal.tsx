@@ -58,6 +58,8 @@ export const BreathworkModal: React.FC<BreathworkModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const [textPrimary] = useCSSVariable(['--color-text-primary']) as [string];
+  const dangerColor =
+    (useCSSVariable('--color-icon-danger') as string) || '#ef4444';
   const { patterns, canSave, savePattern, deletePattern, isSaving } =
     useBreathingPatterns({ enabled: visible });
 
@@ -302,7 +304,7 @@ export const BreathworkModal: React.FC<BreathworkModalProps> = ({
                     onPress={() => setChoice(id)}
                     className={`max-w-full px-3 py-1.5 rounded-full border ${
                       isSelected
-                        ? 'bg-blue-500/20 border-blue-500'
+                        ? 'bg-cat-blue/20 border-cat-blue'
                         : 'bg-surface border-border-subtle'
                     }`}
                     accessibilityRole="button"
@@ -311,9 +313,7 @@ export const BreathworkModal: React.FC<BreathworkModalProps> = ({
                     <Text
                       numberOfLines={1}
                       className={`text-xs font-semibold ${
-                        isSelected
-                          ? 'text-blue-600 dark:text-blue-400'
-                          : 'text-text-secondary'
+                        isSelected ? 'text-cat-blue' : 'text-text-secondary'
                       }`}
                     >
                       {label}
@@ -345,8 +345,8 @@ export const BreathworkModal: React.FC<BreathworkModalProps> = ({
                 className="flex-row items-center gap-1.5 p-2"
                 accessibilityRole="button"
               >
-                <Icon name="trash" size={14} color="#EF4444" />
-                <Text className="text-red-500 text-sm">
+                <Icon name="trash" size={14} color={dangerColor} />
+                <Text className="text-icon-danger text-sm">
                   {t('mindfulness.breathwork.deletePattern', {
                     defaultValue: 'Delete pattern',
                   })}
@@ -383,7 +383,7 @@ export const BreathworkModal: React.FC<BreathworkModalProps> = ({
                     })}
               </Text>
               {isActive && (
-                <Text className="text-blue-600 dark:text-blue-400 text-4xl font-bold mt-2">
+                <Text className="text-cat-blue text-4xl font-bold mt-2">
                   {breath.secondsLeft}
                 </Text>
               )}

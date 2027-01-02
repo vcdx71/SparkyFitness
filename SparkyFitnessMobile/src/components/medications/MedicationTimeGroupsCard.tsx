@@ -65,7 +65,7 @@ const MedicationTimeGroupsCard: React.FC<MedicationTimeGroupsCardProps> = ({
   if (!historyKnown || groups.length === 0) return null;
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
       <Text className="text-base font-semibold text-text-primary">
         {t('medications.timeGroups.title', {
           defaultValue: 'Take at once',

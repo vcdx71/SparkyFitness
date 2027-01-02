@@ -79,11 +79,7 @@ export const OnboardingDialog = ({
 
   return (
     <Dialog open={isSavePresetOpen} onOpenChange={setIsSavePresetOpen}>
-      <DialogContent
-        style={
-          { '--color-ring': 'hsl(142.1 70.6% 45.3%)' } as React.CSSProperties
-        }
-      >
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>
             {t('goals.saveAsPreset', 'Save as Goal Preset')}

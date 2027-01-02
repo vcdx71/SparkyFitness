@@ -390,7 +390,7 @@ const HeartRateZonesSettingsScreen: React.FC<
             testID="heart-rate-zones-retry"
             accessibilityRole="button"
             onPress={() => refetch()}
-            className="bg-surface rounded-xl p-4 items-center"
+            className="bg-surface border border-border-subtle rounded-2xl p-4 items-center"
           >
             <Text className="text-text-primary">
               {t('heartRateZones.loadFailed', {
@@ -400,7 +400,7 @@ const HeartRateZonesSettingsScreen: React.FC<
           </Pressable>
         ) : (
           <>
-            <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+            <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
               <Text className="text-base font-semibold text-text-primary">
                 {t('heartRateZones.yourZones', { defaultValue: 'Your zones' })}
               </Text>
@@ -469,7 +469,7 @@ const HeartRateZonesSettingsScreen: React.FC<
             </View>
 
             <SettingsTarget id="zoneMethod" spaced>
-              <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+              <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
                 <Text className="text-base font-semibold text-text-primary mb-3">
                   {t('heartRateZones.method.title', {
                     defaultValue: 'How zones are worked out',
@@ -500,7 +500,7 @@ const HeartRateZonesSettingsScreen: React.FC<
             </SettingsTarget>
 
             <SettingsTarget id="displayZones">
-              <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+              <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
                 <Text className="text-base font-semibold text-text-primary mb-3">
                   {t('heartRateZones.display.title', {
                     defaultValue: 'Show',
@@ -522,7 +522,7 @@ const HeartRateZonesSettingsScreen: React.FC<
               </View>
             </SettingsTarget>
 
-            <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+            <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
               <SettingsTarget id="maxHeartRate">
                 <View className="flex-row items-center justify-between">
                   <Text className="text-base text-text-primary">
@@ -565,7 +565,7 @@ const HeartRateZonesSettingsScreen: React.FC<
             </View>
 
             {draft.method === 'custom' ? (
-              <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+              <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
                 <Text className="text-base font-semibold text-text-primary mb-2">
                   {t('heartRateZones.customFloors', {
                     defaultValue: 'Where each zone starts (bpm)',
@@ -605,8 +605,7 @@ const HeartRateZonesSettingsScreen: React.FC<
             {error ? (
               <Text
                 testID="heart-rate-zones-error"
-                className="text-sm mb-3"
-                style={{ color: '#ef4444' }}
+                className="text-sm text-icon-danger mb-3"
               >
                 {error}
               </Text>

@@ -169,9 +169,9 @@ const EditExerciseDatabaseDialog: React.FC<EditExerciseDatabaseDialogProps> = ({
   };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[625px] overflow-y-auto max-h-[90vh]">
-        <DialogHeader>
-          <DialogTitle>
+      <DialogContent className="sm:max-w-[740px] max-h-[88vh] flex flex-col overflow-hidden p-0 gap-0">
+        <DialogHeader className="shrink-0 px-6 pt-6 pb-4 border-b border-border/60">
+          <DialogTitle className="text-xl font-bold tracking-tight">
             {t('exerciseCard.editExerciseInDatabase', 'Edit Exercise')}
           </DialogTitle>
           <DialogDescription>
@@ -179,290 +179,272 @@ const EditExerciseDatabaseDialog: React.FC<EditExerciseDatabaseDialogProps> = ({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-4 py-4">
-          {/* Name */}
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="name" className="text-right">
-              {t('exerciseCard.name', 'Name')}
-            </Label>
-            <Input
-              id="name"
-              value={formData.name || ''}
-              onChange={(e) => handleFieldChange('name', e.target.value)}
-              className="col-span-3"
-            />
-          </div>
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+          {/* Section 1: Basics */}
+          <div className="rounded-2xl border border-border/65 bg-muted/20 p-4 sm:p-5 space-y-4">
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="name"
+                className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+              >
+                {t('exerciseCard.name', 'Name')}
+              </Label>
+              <Input
+                id="name"
+                value={formData.name || ''}
+                onChange={(e) => handleFieldChange('name', e.target.value)}
+              />
+            </div>
 
-          {/* Category */}
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">
-              {t('exerciseCard.category', 'Category')}
-            </Label>
-            <Select
-              value={exerciseCategorySelectValue(formData.category)}
-              onValueChange={(val) => handleFieldChange('category', val)}
-            >
-              <SelectTrigger className="col-span-3">
-                <SelectValue
-                  placeholder={t(
-                    'exerciseCard.selectCategory',
-                    'Select category'
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                  {t('exerciseCard.category', 'Category')}
+                </Label>
+                <Select
+                  value={exerciseCategorySelectValue(formData.category)}
+                  onValueChange={(val) => handleFieldChange('category', val)}
+                >
+                  <SelectTrigger>
+                    <SelectValue
+                      placeholder={t(
+                        'exerciseCard.selectCategory',
+                        'Select category'
+                      )}
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {EXERCISE_CATEGORIES.map(
+                      ({ value, labelKey, defaultLabel }) => (
+                        <SelectItem key={value} value={value}>
+                          {t(labelKey, defaultLabel)}
+                        </SelectItem>
+                      )
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                  {t(
+                    'exercise.addExerciseDialog.modalityLabel',
+                    'Tracking type'
                   )}
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {EXERCISE_CATEGORIES.map(
-                  ({ value, labelKey, defaultLabel }) => (
-                    <SelectItem key={value} value={value}>
-                      {t(labelKey, defaultLabel)}
-                    </SelectItem>
-                  )
-                )}
-              </SelectContent>
-            </Select>
-          </div>
+                </Label>
+                <Select
+                  value={resolveExerciseModality(
+                    formData.modality,
+                    formData.category
+                  )}
+                  onValueChange={(val) => {
+                    if (isExerciseModality(val))
+                      handleFieldChange('modality', val);
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {EXERCISE_MODALITY_OPTIONS.map(
+                      ({ value, labelKey, defaultLabel }) => (
+                        <SelectItem key={value} value={value}>
+                          {t(labelKey, defaultLabel)}
+                        </SelectItem>
+                      )
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
 
-          {/* Tracking type */}
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">
-              {t('exercise.addExerciseDialog.modalityLabel', 'Tracking type')}
-            </Label>
-            <Select
-              value={resolveExerciseModality(
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                  {t(
+                    'exerciseCard.caloriesPerHour',
+                    `Calories/Hour (${getEnergyUnitString(energyUnit)})`
+                  )}
+                </Label>
+                <Input
+                  type="number"
+                  value={Math.round(
+                    convertEnergy(
+                      formData.calories_per_hour || 0,
+                      'kcal',
+                      energyUnit
+                    )
+                  )}
+                  onChange={(e) =>
+                    handleFieldChange(
+                      'calories_per_hour',
+                      convertEnergy(Number(e.target.value), energyUnit, 'kcal')
+                    )
+                  }
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="db-health-activity-type"
+                  className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+                >
+                  {t(
+                    'exercise.addExerciseDialog.healthActivityTypeLabel',
+                    'Health activity type'
+                  )}
+                </Label>
+                <HealthActivityTypeSelect
+                  id="db-health-activity-type"
+                  value={healthActivityTypeSelectValue(
+                    formData.health_activity_type
+                  )}
+                  onChange={(val) =>
+                    handleFieldChange('health_activity_type', val)
+                  }
+                  exercise={{
+                    name: formData.name,
+                    category: formData.category,
+                    modality: formData.modality,
+                  }}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {t(
+                    'exercise.addExerciseDialog.healthActivityTypeHint',
+                    'Used when the mobile app writes your workouts to Apple Health or Health Connect.'
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <ExerciseLoadConventionField
+              id="diary-load-convention"
+              modality={resolveExerciseModality(
                 formData.modality,
                 formData.category
               )}
-              onValueChange={(val) => {
-                if (isExerciseModality(val)) handleFieldChange('modality', val);
-              }}
-            >
-              <SelectTrigger className="col-span-3">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {EXERCISE_MODALITY_OPTIONS.map(
-                  ({ value, labelKey, defaultLabel }) => (
-                    <SelectItem key={value} value={value}>
-                      {t(labelKey, defaultLabel)}
-                    </SelectItem>
-                  )
-                )}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Health activity type (#1750) */}
-          <div className="grid grid-cols-4 items-start gap-4">
-            <Label
-              htmlFor="db-health-activity-type"
-              className="text-right pt-2"
-            >
-              {t(
-                'exercise.addExerciseDialog.healthActivityTypeLabel',
-                'Health activity type'
-              )}
-            </Label>
-            <div className="col-span-3 space-y-1">
-              <HealthActivityTypeSelect
-                id="db-health-activity-type"
-                value={healthActivityTypeSelectValue(
-                  formData.health_activity_type
-                )}
-                onChange={(val) =>
-                  handleFieldChange('health_activity_type', val)
-                }
-                exercise={{
-                  name: formData.name,
-                  category: formData.category,
-                  modality: formData.modality,
-                }}
-              />
-              <p className="text-xs text-muted-foreground">
-                {t(
-                  'exercise.addExerciseDialog.healthActivityTypeHint',
-                  'Used when the mobile app writes your workouts to Apple Health or Health Connect.'
-                )}
-              </p>
-            </div>
-          </div>
-          <ExerciseLoadConventionField
-            id="diary-load-convention"
-            modality={resolveExerciseModality(
-              formData.modality,
-              formData.category
-            )}
-            value={formData.load_convention ?? 'total'}
-            onChange={(val) => handleFieldChange('load_convention', val)}
-            layout="row"
-          />
-          <ExerciseDistanceUnitField
-            id="diary-distance-unit"
-            modality={resolveExerciseModality(
-              formData.modality,
-              formData.category
-            )}
-            value={formData.distance_unit ?? null}
-            onChange={(val) => handleFieldChange('distance_unit', val)}
-            layout="row"
-          />
-          <BodyweightPercentageField
-            id="diary-bodyweight-percentage"
-            modality={resolveExerciseModality(
-              formData.modality,
-              formData.category
-            )}
-            value={Number(formData.bodyweight_percentage ?? 100)}
-            onChange={(val) => handleFieldChange('bodyweight_percentage', val)}
-            layout="row"
-          />
-
-          {/* Calories */}
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">
-              {t(
-                'exerciseCard.caloriesPerHour',
-                `Calories/Hour (${getEnergyUnitString(energyUnit)})`
-              )}
-            </Label>
-            <Input
-              type="number"
-              value={Math.round(
-                convertEnergy(
-                  formData.calories_per_hour || 0,
-                  'kcal',
-                  energyUnit
-                )
-              )}
-              onChange={(e) =>
-                handleFieldChange(
-                  'calories_per_hour',
-                  convertEnergy(Number(e.target.value), energyUnit, 'kcal')
-                )
-              }
-              className="col-span-3"
+              value={formData.load_convention ?? 'total'}
+              onChange={(val) => handleFieldChange('load_convention', val)}
             />
-          </div>
+            <ExerciseDistanceUnitField
+              id="diary-distance-unit"
+              modality={resolveExerciseModality(
+                formData.modality,
+                formData.category
+              )}
+              value={formData.distance_unit ?? null}
+              onChange={(val) => handleFieldChange('distance_unit', val)}
+            />
+            <BodyweightPercentageField
+              id="diary-bodyweight-percentage"
+              modality={resolveExerciseModality(
+                formData.modality,
+                formData.category
+              )}
+              value={Number(formData.bodyweight_percentage ?? 100)}
+              onChange={(val) =>
+                handleFieldChange('bodyweight_percentage', val)
+              }
+              layout="stacked"
+            />
 
-          {/* Level */}
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">
-              {t('exerciseCard.level', 'Level')}
-            </Label>
-            <Select
-              value={formData.level || undefined}
-              onValueChange={(val) => handleFieldChange('level', val)}
-            >
-              <SelectTrigger className="col-span-3">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="beginner">
-                  {t('exerciseCard.levelBeginner', 'Beginner')}
-                </SelectItem>
-                <SelectItem value="intermediate">
-                  {t('exerciseCard.levelIntermediate', 'Intermediate')}
-                </SelectItem>
-                <SelectItem value="expert">
-                  {t('exerciseCard.levelExpert', 'Expert')}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          {/* Force */}
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">
-              {t('exerciseCard.force', 'Force')}
-            </Label>
-            <Select
-              value={formData.force || undefined}
-              onValueChange={(val) => handleFieldChange('force', val)}
-            >
-              <SelectTrigger className="col-span-3">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="pull">
-                  {t('exerciseCard.forcePull', 'Pull')}
-                </SelectItem>
-                <SelectItem value="push">
-                  {t('exerciseCard.forcePush', 'Push')}
-                </SelectItem>
-                <SelectItem value="static">
-                  {t('exerciseCard.forceStatic', 'Static')}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Mechanic */}
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">
-              {t('exerciseCard.mechanic', 'Mechanic')}
-            </Label>
-            <Select
-              value={formData.mechanic || undefined}
-              onValueChange={(val) => handleFieldChange('mechanic', val)}
-            >
-              <SelectTrigger className="col-span-3">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="isolation">
-                  {t('exerciseCard.mechanicIsolation', 'Isolation')}
-                </SelectItem>
-                <SelectItem value="compound">
-                  {t('exerciseCard.mechanicCompound', 'Compound')}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Primary Muscles */}
-          <div className="grid grid-cols-4 items-start gap-4">
-            <Label htmlFor="db-primary-muscles" className="text-right mt-1">
-              {t('exerciseCard.primaryMuscles', 'Primary Muscles')}
-            </Label>
-            <div className="col-span-3">
-              <TagInput
-                id="db-primary-muscles"
-                value={formData.primary_muscles || []}
-                onChange={(tags) => handleFieldChange('primary_muscles', tags)}
-                suggestions={CANONICAL_MUSCLES}
-                resolveValue={resolveCanonicalOrCustomMuscle}
-                getLabel={(m) => localizeMuscle(t, m)}
-                isCanonical={isCanonicalMuscle}
-                showBodyMapHint
-              />
-            </div>
-          </div>
-
-          {/* Secondary Muscles */}
-          <div className="grid grid-cols-4 items-start gap-4">
-            <Label htmlFor="db-secondary-muscles" className="text-right mt-1">
-              {t('exerciseCard.secondaryMuscles', 'Secondary Muscles')}
-            </Label>
-            <div className="col-span-3">
-              <TagInput
-                id="db-secondary-muscles"
-                value={formData.secondary_muscles || []}
-                onChange={(tags) =>
-                  handleFieldChange('secondary_muscles', tags)
+            <div className="space-y-1.5">
+              <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                {t('exerciseCard.description', 'Description')}
+              </Label>
+              <Textarea
+                className="min-h-[72px] resize-none"
+                value={formData.description || ''}
+                onChange={(e) =>
+                  handleFieldChange('description', e.target.value)
                 }
-                suggestions={CANONICAL_MUSCLES}
-                resolveValue={resolveCanonicalOrCustomMuscle}
-                getLabel={(m) => localizeMuscle(t, m)}
-                isCanonical={isCanonicalMuscle}
-                showBodyMapHint
               />
             </div>
           </div>
 
-          {/* Equipment */}
-          <div className="grid grid-cols-4 items-start gap-4">
-            <Label htmlFor="db-equipment" className="text-right mt-1">
-              {t('exerciseCard.equipment', 'Equipment')}
-            </Label>
-            <div className="col-span-3">
+          {/* Section 2: Mechanics & Muscles */}
+          <div className="rounded-2xl border border-border/65 bg-muted/20 p-4 sm:p-5 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="space-y-1.5">
+                <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                  {t('exerciseCard.level', 'Level')}
+                </Label>
+                <Select
+                  value={formData.level || undefined}
+                  onValueChange={(val) => handleFieldChange('level', val)}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="beginner">
+                      {t('exerciseCard.levelBeginner', 'Beginner')}
+                    </SelectItem>
+                    <SelectItem value="intermediate">
+                      {t('exerciseCard.levelIntermediate', 'Intermediate')}
+                    </SelectItem>
+                    <SelectItem value="expert">
+                      {t('exerciseCard.levelExpert', 'Expert')}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                  {t('exerciseCard.force', 'Force')}
+                </Label>
+                <Select
+                  value={formData.force || undefined}
+                  onValueChange={(val) => handleFieldChange('force', val)}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pull">
+                      {t('exerciseCard.forcePull', 'Pull')}
+                    </SelectItem>
+                    <SelectItem value="push">
+                      {t('exerciseCard.forcePush', 'Push')}
+                    </SelectItem>
+                    <SelectItem value="static">
+                      {t('exerciseCard.forceStatic', 'Static')}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                  {t('exerciseCard.mechanic', 'Mechanic')}
+                </Label>
+                <Select
+                  value={formData.mechanic || undefined}
+                  onValueChange={(val) => handleFieldChange('mechanic', val)}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="isolation">
+                      {t('exerciseCard.mechanicIsolation', 'Isolation')}
+                    </SelectItem>
+                    <SelectItem value="compound">
+                      {t('exerciseCard.mechanicCompound', 'Compound')}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="db-equipment"
+                className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+              >
+                {t('exerciseCard.equipment', 'Equipment')}
+              </Label>
               <TagInput
                 id="db-equipment"
                 value={formData.equipment || []}
@@ -473,38 +455,80 @@ const EditExerciseDatabaseDialog: React.FC<EditExerciseDatabaseDialogProps> = ({
                 isCanonical={isCanonicalEquipment}
               />
             </div>
-          </div>
 
-          <ExerciseEquipmentLinkField
-            id="db-equipment-link"
-            value={equipmentLink.choice}
-            onChange={equipmentLink.setChoice}
-            layout="row"
-          />
-
-          {/* Instructions */}
-          <div className="grid grid-cols-4 items-start gap-4">
-            <Label className="text-right mt-1">
-              {t('exerciseCard.instructions', 'Instructions')}
-            </Label>
-            <Textarea
-              value={(formData.instructions || []).join('\n')}
-              onChange={(e) =>
-                handleFieldChange(
-                  'instructions',
-                  e.target.value.split('\n').map((s) => s.trim())
-                )
-              }
-              className="col-span-3"
+            <ExerciseEquipmentLinkField
+              id="db-equipment-link"
+              value={equipmentLink.choice}
+              onChange={equipmentLink.setChoice}
             />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="db-primary-muscles"
+                  className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+                >
+                  {t('exerciseCard.primaryMuscles', 'Primary Muscles')}
+                </Label>
+                <TagInput
+                  id="db-primary-muscles"
+                  value={formData.primary_muscles || []}
+                  onChange={(tags) =>
+                    handleFieldChange('primary_muscles', tags)
+                  }
+                  suggestions={CANONICAL_MUSCLES}
+                  resolveValue={resolveCanonicalOrCustomMuscle}
+                  getLabel={(m) => localizeMuscle(t, m)}
+                  isCanonical={isCanonicalMuscle}
+                  showBodyMapHint
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="db-secondary-muscles"
+                  className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+                >
+                  {t('exerciseCard.secondaryMuscles', 'Secondary Muscles')}
+                </Label>
+                <TagInput
+                  id="db-secondary-muscles"
+                  value={formData.secondary_muscles || []}
+                  onChange={(tags) =>
+                    handleFieldChange('secondary_muscles', tags)
+                  }
+                  suggestions={CANONICAL_MUSCLES}
+                  resolveValue={resolveCanonicalOrCustomMuscle}
+                  getLabel={(m) => localizeMuscle(t, m)}
+                  isCanonical={isCanonicalMuscle}
+                  showBodyMapHint
+                />
+              </div>
+            </div>
           </div>
 
-          {/* Images Logic */}
-          <div className="grid grid-cols-4 items-start gap-4">
-            <Label className="text-right mt-1">
-              {t('exerciseCard.images', 'Images')}
-            </Label>
-            <div className="col-span-3 space-y-2">
+          {/* Section 3: Instructions & Images */}
+          <div className="rounded-2xl border border-border/65 bg-muted/20 p-4 sm:p-5 space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                {t('exerciseCard.instructions', 'Instructions')}
+              </Label>
+              <Textarea
+                className="min-h-[96px]"
+                value={(formData.instructions || []).join('\n')}
+                onChange={(e) =>
+                  handleFieldChange(
+                    'instructions',
+                    e.target.value.split('\n').map((s) => s.trim())
+                  )
+                }
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                {t('exerciseCard.images', 'Images')}
+              </Label>
               <Input
                 type="file"
                 multiple
@@ -525,76 +549,83 @@ const EditExerciseDatabaseDialog: React.FC<EditExerciseDatabaseDialogProps> = ({
                   }
                 }}
               />
-              <div className="flex flex-wrap gap-2">
-                {(formData.images || []).map((url, index) => (
-                  <div key={`existing-${index}`} className="relative w-20 h-20">
-                    <img
-                      src={resolveExerciseImageSrc(url)}
-                      className="w-full h-full object-cover rounded"
-                      alt=""
-                    />
-                    <Button
-                      variant="destructive"
-                      size="icon"
-                      className="absolute -top-1 -right-1 h-5 w-5"
-                      onClick={() =>
-                        handleFieldChange(
-                          'images',
-                          formData.images?.filter((_, i) => i !== index)
-                        )
-                      }
+              {((formData.images && formData.images.length > 0) ||
+                imageUrls.length > 0) && (
+                <div className="flex flex-wrap gap-2.5 pt-1">
+                  {(formData.images || []).map((url, index) => (
+                    <div
+                      key={`existing-${index}`}
+                      className="relative w-20 h-20"
                     >
-                      <XCircle className="h-3 w-3" />
-                    </Button>
-                  </div>
-                ))}
-                {imageUrls.map((url, index) => (
-                  <div key={`new-${index}`} className="relative w-20 h-20">
-                    <img
-                      src={url}
-                      className="w-full h-full object-cover rounded border-2 border-green-500"
-                      alt=""
-                    />
-                    <Button
-                      variant="destructive"
-                      size="icon"
-                      className="absolute -top-1 -right-1 h-5 w-5"
-                      onClick={() => {
-                        setImageFiles((prev) =>
-                          prev.filter((_, i) => i !== index)
-                        );
-                        setImageUrls((prev) =>
-                          prev.filter((_, i) => i !== index)
-                        );
-                      }}
-                    >
-                      <XCircle className="h-3 w-3" />
-                    </Button>
-                  </div>
-                ))}
-              </div>
+                      <img
+                        src={resolveExerciseImageSrc(url)}
+                        className="w-full h-full object-cover rounded-xl border border-border/60"
+                        alt=""
+                      />
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="icon"
+                        className="absolute -top-1.5 -right-1.5 h-6 w-6 rounded-full"
+                        onClick={() =>
+                          handleFieldChange(
+                            'images',
+                            formData.images?.filter((_, i) => i !== index)
+                          )
+                        }
+                      >
+                        <XCircle className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  ))}
+                  {imageUrls.map((url, index) => (
+                    <div key={`new-${index}`} className="relative w-20 h-20">
+                      <img
+                        src={url}
+                        className="w-full h-full object-cover rounded-xl border-2 border-primary"
+                        alt=""
+                      />
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="icon"
+                        className="absolute -top-1.5 -right-1.5 h-6 w-6 rounded-full"
+                        onClick={() => {
+                          setImageFiles((prev) =>
+                            prev.filter((_, i) => i !== index)
+                          );
+                          setImageUrls((prev) =>
+                            prev.filter((_, i) => i !== index)
+                          );
+                        }}
+                      >
+                        <XCircle className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-          </div>
-
-          {/* Description */}
-          <div className="grid grid-cols-4 items-start gap-4">
-            <Label className="text-right mt-1">
-              {t('exerciseCard.description', 'Description')}
-            </Label>
-            <Textarea
-              value={formData.description || ''}
-              onChange={(e) => handleFieldChange('description', e.target.value)}
-              className="col-span-3"
-            />
           </div>
         </div>
 
-        <Button
-          onClick={handleSaveExerciseDatabaseEdit}
-          disabled={isSubmitting}
-        >
-          {t('exerciseCard.saveChanges', 'Save Changes')}
-        </Button>
+        <div className="shrink-0 flex justify-end gap-2 border-t border-border/60 bg-card/95 px-6 py-4">
+          <Button
+            type="button"
+            variant="outline"
+            className="rounded-full"
+            onClick={() => onOpenChange(false)}
+          >
+            {t('common.cancel', 'Cancel')}
+          </Button>
+          <Button
+            className="rounded-full px-5"
+            onClick={handleSaveExerciseDatabaseEdit}
+            disabled={isSubmitting}
+          >
+            {t('exerciseCard.saveChanges', 'Save Changes')}
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -309,9 +309,9 @@ const SleepTimelineEditor: React.FC<SleepTimelineEditorProps> = ({
   }, [isDragging, handleMouseUp]);
 
   return (
-    <div className="sleep-timeline-editor border p-4 rounded-lg my-4">
+    <div className="sleep-timeline-editor rounded-2xl border border-border/70 bg-muted/20 p-4 my-4">
       {entryDetails && (
-        <div className="mb-4 text-sm text-gray-600 grid grid-cols-2 gap-x-4 gap-y-1 md:grid-cols-4">
+        <div className="mb-4 text-sm text-muted-foreground grid grid-cols-2 gap-x-4 gap-y-1.5 md:grid-cols-4">
           {isEditing ? (
             <>
               <div>
@@ -442,45 +442,56 @@ const SleepTimelineEditor: React.FC<SleepTimelineEditorProps> = ({
         </div>
       )}
 
-      <h4 className="text-md font-semibold mb-2">
+      <h4 className="text-sm font-semibold text-foreground mb-2">
         {t('sleepTimelineEditor.sleepTimeline', 'Sleep Timeline')}
       </h4>
 
       {isEditing && ( // Conditionally render buttons for editing mode
         <div className="flex flex-wrap gap-2 mb-4">
           {(['awake', 'rem', 'light', 'deep', 'asleep'] as const).map(
-            (stageType) => (
-              <Button
-                key={stageType}
-                type="button"
-                variant="outline"
-                onClick={() => setSelectedStageType(stageType)}
-                style={{
-                  backgroundColor:
-                    selectedStageType === stageType
-                      ? SLEEP_STAGE_COLORS[stageType]
-                      : undefined,
-                }}
-                // The stage colours are light, so the chosen button needs dark
-                // text in both themes; the others follow the theme.
-                className={
-                  selectedStageType === stageType
-                    ? 'text-black hover:text-black'
-                    : undefined
-                }
-              >
-                {stageType === 'asleep'
-                  ? t('sleepAnalyticsCharts.asleep', 'Asleep (unspecified)')
-                  : t(
-                      `sleepTimelineEditor.${stageType}`,
-                      stageType.charAt(0).toUpperCase() + stageType.slice(1)
-                    )}
-              </Button>
-            )
+            (stageType) => {
+              const isSelected = selectedStageType === stageType;
+              const stageColor = SLEEP_STAGE_COLORS[stageType];
+              return (
+                <Button
+                  key={stageType}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSelectedStageType(stageType)}
+                  style={
+                    isSelected
+                      ? {
+                          backgroundColor: `${stageColor}26`,
+                          borderColor: stageColor,
+                        }
+                      : undefined
+                  }
+                  className={
+                    isSelected
+                      ? 'rounded-full text-foreground font-semibold ring-1 ring-border/70'
+                      : 'rounded-full text-muted-foreground hover:text-foreground'
+                  }
+                >
+                  <span
+                    className="mr-1.5 h-2.5 w-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: stageColor }}
+                    aria-hidden="true"
+                  />
+                  {stageType === 'asleep'
+                    ? t('sleepAnalyticsCharts.asleep', 'Asleep (unspecified)')
+                    : t(
+                        `sleepTimelineEditor.${stageType}`,
+                        stageType.charAt(0).toUpperCase() + stageType.slice(1)
+                      )}
+                </Button>
+              );
+            }
           )}
           <Button
             type="button"
             variant="outline"
+            size="sm"
             onClick={() => {
               setStageEvents([]); // Clear all stage events
               setSelectedStageType(null); // Set to clear mode
@@ -490,8 +501,8 @@ const SleepTimelineEditor: React.FC<SleepTimelineEditorProps> = ({
             }}
             className={
               selectedStageType === null
-                ? 'bg-gray-400 text-black hover:bg-gray-400 hover:text-black'
-                : undefined
+                ? 'rounded-full bg-secondary text-secondary-foreground border-border font-semibold hover:bg-secondary/90'
+                : 'rounded-full text-muted-foreground hover:text-foreground'
             }
           >
             {t('sleepTimelineEditor.clear', 'Clear')}
@@ -500,11 +511,11 @@ const SleepTimelineEditor: React.FC<SleepTimelineEditorProps> = ({
       )}
 
       {/* Sleep Stage Color Legend */}
-      <div className="flex flex-wrap gap-2 mb-4 text-sm">
+      <div className="flex flex-wrap gap-3 mb-4 text-xs text-muted-foreground">
         {Object.entries(SLEEP_STAGE_COLORS).map(([stage, color]) => (
           <div key={stage} className="flex items-center">
             <span
-              className="w-4 h-4 rounded-full mr-1"
+              className="w-3 h-3 rounded-full mr-1.5"
               style={{ backgroundColor: color }}
             ></span>
             <span>
@@ -521,14 +532,14 @@ const SleepTimelineEditor: React.FC<SleepTimelineEditorProps> = ({
 
       <div
         ref={timelineRef}
-        className={`relative h-12 bg-muted rounded-md ${isEditing ? 'cursor-crosshair' : ''}`}
+        className={`relative h-12 bg-muted/70 border border-border/60 rounded-xl overflow-hidden ${isEditing ? 'cursor-crosshair' : ''}`}
         onMouseDown={isEditing ? handleMouseDown : undefined}
         onMouseMove={isEditing ? handleMouseMove : undefined}
         onMouseUp={isEditing ? handleMouseUp : undefined}
         onMouseLeave={isEditing ? handleMouseUp : undefined}
       >
         {/* Time Axis - hourly markers */}
-        <div className="absolute inset-0 flex text-xs ">
+        <div className="absolute inset-0 flex text-xs text-muted-foreground">
           {Array.from({ length: totalDurationMinutes / 60 + 1 }).map((_, i) => {
             const hourTime = addMinutes(parsedBedtime, i * 60);
             const left = ((i * 60) / (totalDurationMinutes || 1)) * 100;

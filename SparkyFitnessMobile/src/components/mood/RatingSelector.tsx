@@ -41,7 +41,7 @@ const RatingSelector: React.FC<RatingSelectorProps> = ({
         >
           <Text
             className={`text-xs font-medium ${
-              value === n ? 'text-white' : 'text-text-secondary'
+              value === n ? 'text-on-accent' : 'text-text-secondary'
             }`}
           >
             {n}

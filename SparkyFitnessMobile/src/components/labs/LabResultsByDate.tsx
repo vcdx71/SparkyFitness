@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useCSSVariable } from 'uniwind';
 import { LAB_MARKER_PRESETS } from '@workspace/shared';
 import Button from '../ui/Button';
 import Icon from '../Icon';
@@ -45,6 +46,8 @@ const LabResultsByDate: React.FC<LabResultsByDateProps> = ({
   onOpenMarker,
 }) => {
   const { t } = useTranslation();
+  const textMuted =
+    (useCSSVariable('--color-text-muted') as string) || '#9ca3af';
   const catalogLabels = useLabMarkerLabels();
   const labels = namedLabels ?? catalogLabels;
   const all = useAllLabResults();
@@ -95,7 +98,7 @@ const LabResultsByDate: React.FC<LabResultsByDateProps> = ({
             >
               <Text
                 className={`text-sm ${
-                  active ? 'text-white font-semibold' : 'text-text-primary'
+                  active ? 'text-on-accent font-semibold' : 'text-text-primary'
                 }`}
               >
                 {formatDateWithYear(d.date)} · {d.results.length}
@@ -115,7 +118,7 @@ const LabResultsByDate: React.FC<LabResultsByDateProps> = ({
       )}
 
       {day && (
-        <View className="bg-surface rounded-xl overflow-hidden">
+        <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden">
           {day.results.map((result, index) => {
             const markerId = labResultMarkerId(result);
             const marker = markers.find((m) => m.id === markerId);
@@ -162,7 +165,7 @@ const LabResultsByDate: React.FC<LabResultsByDateProps> = ({
                     status={labResultStatus(result, marker ?? NO_RANGE)}
                   />
                 </View>
-                <Icon name="chevron-forward" size={20} color="#999" />
+                <Icon name="chevron-forward" size={20} color={textMuted} />
               </Pressable>
             );
           })}

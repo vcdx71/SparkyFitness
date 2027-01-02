@@ -20,15 +20,15 @@ const AchievementsCard = ({ overview }: { overview: AchievementsOverview }) => {
   return (
     <Card className="flex h-full flex-col">
       <CardHeader className="pb-2">
-        <CardTitle className="flex items-center text-base dark:text-slate-300">
-          <Award className="mr-2 h-4 w-4" aria-hidden />
+        <CardTitle className="flex items-center text-base text-foreground">
+          <Award className="mr-2 h-4 w-4 text-amber-500" aria-hidden />
           {t('achievements.title', 'Achievements')}
         </CardTitle>
       </CardHeader>
-      <CardContent className="p-3 dark:text-slate-300">
+      <CardContent className="p-4 pt-2">
         <Link
           to="/achievements"
-          className="flex items-center gap-4 rounded p-1 hover:bg-accent/50"
+          className="flex items-center gap-4 rounded-xl border border-border/60 bg-muted/25 p-3 transition-colors hover:border-primary/30 hover:bg-muted/45"
         >
           <ScoreRing
             size={76}
@@ -41,7 +41,7 @@ const AchievementsCard = ({ overview }: { overview: AchievementsOverview }) => {
             })}
           />
           <span className="min-w-0 space-y-0.5 text-sm">
-            <span className="block text-lg font-semibold">
+            <span className="block text-lg font-bold tracking-tight text-foreground">
               {rankName(t, level.rank)}
             </span>
             <span className="block tabular-nums">

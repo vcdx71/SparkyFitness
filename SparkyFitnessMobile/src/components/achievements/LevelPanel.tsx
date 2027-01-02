@@ -14,7 +14,8 @@ import { formatDate } from '../../utils/dateUtils';
 import Icon from '../Icon';
 import LevelRing from './LevelRing';
 
-const CARD = 'mb-3 rounded-xl bg-surface p-4 shadow-sm';
+const CARD =
+  'mb-3 rounded-2xl border border-border-subtle bg-surface p-4 shadow-sm';
 
 /** The level, and how far the next one is. */
 export const LevelPanel: React.FC<{
@@ -85,7 +86,10 @@ export const StreakPanel: React.FC<{ overview: AchievementsOverview }> = ({
   overview,
 }) => {
   const { t } = useTranslation();
-  const [accent] = useCSSVariable(['--color-accent-primary']) as [string];
+  const [accent, onAccent] = useCSSVariable([
+    '--color-accent-primary',
+    '--color-on-accent',
+  ]) as [string, string];
   const { streak, week } = overview;
   const missing = achievementRules().week.activeDays - week.active_days;
   const weekday = new Intl.DateTimeFormat(getAppLocale(), {
@@ -138,7 +142,7 @@ export const StreakPanel: React.FC<{ overview: AchievementsOverview }> = ({
                 }`}
               >
                 {active ? (
-                  <Icon name="checkmark" size={16} color="#fff" />
+                  <Icon name="checkmark" size={16} color={onAccent} />
                 ) : null}
               </View>
               <Text className="text-xs text-text-muted">

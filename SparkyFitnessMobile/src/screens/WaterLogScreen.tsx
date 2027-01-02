@@ -228,7 +228,7 @@ const WaterLogScreen: React.FC<WaterLogScreenProps> = ({ route }) => {
     return (
       <View
         testID="water-log-row"
-        className="flex-row items-center bg-surface rounded-xl px-4 py-3 mb-2 shadow-sm"
+        className="flex-row items-center bg-surface border border-border-subtle rounded-2xl px-4 py-3 mb-2 shadow-sm"
       >
         {canEditTime ? (
           <Pressable

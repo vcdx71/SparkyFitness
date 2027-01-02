@@ -130,7 +130,7 @@ const SyncRangeDialog = ({
       <DialogContent className="sm:max-w-[450px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <RefreshCw className="h-5 w-5 text-blue-500" />
+            <RefreshCw className="h-5 w-5 text-primary" />
             {t('syncRangeDialog.title', 'Sync {{provider}} Data', {
               provider: providerName,
             })}
@@ -145,9 +145,12 @@ const SyncRangeDialog = ({
         </DialogHeader>
 
         {providerType === 'polar' && (
-          <Alert variant="default" className="bg-blue-50 border-blue-200">
-            <AlertCircle className="h-4 w-4 text-blue-600" />
-            <AlertDescription className="text-xs text-blue-700">
+          <Alert
+            variant="default"
+            className="rounded-xl border-sky-500/30 bg-sky-500/10"
+          >
+            <AlertCircle className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+            <AlertDescription className="text-xs text-sky-800 dark:text-sky-200">
               {t(
                 'syncRangeDialog.polarWarning',
                 'Note: Polar gives up to 365 days of daily activity and heart rate, but only workouts uploaded after you connected your account to SparkyFitness.'
@@ -157,9 +160,12 @@ const SyncRangeDialog = ({
         )}
 
         {providerType === 'coros_mcp' && (
-          <Alert variant="default" className="bg-blue-50 border-blue-200">
-            <AlertCircle className="h-4 w-4 text-blue-600" />
-            <AlertDescription className="text-xs text-blue-700">
+          <Alert
+            variant="default"
+            className="rounded-xl border-sky-500/30 bg-sky-500/10"
+          >
+            <AlertCircle className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+            <AlertDescription className="text-xs text-sky-800 dark:text-sky-200">
               {t(
                 'syncRangeDialog.corosWarning',
                 'Note: COROS MCP supports syncing activities and workouts within a 90-day window per request. Daily FIT file downloads are subject to rate limits.'
@@ -170,10 +176,10 @@ const SyncRangeDialog = ({
 
         <Alert
           variant="default"
-          className="mt-2 bg-yellow-50 border-yellow-200"
+          className="mt-2 rounded-xl border-amber-500/30 bg-amber-500/10"
         >
-          <Info className="h-4 w-4 text-yellow-600" />
-          <AlertDescription className="text-[10px] leading-tight text-yellow-700">
+          <Info className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+          <AlertDescription className="text-xs leading-snug text-amber-800 dark:text-amber-200">
             {t(
               'syncRangeDialog.timeoutWarning',
               'For large date ranges, the browser may time out, but the server will continue syncing in the background.'
@@ -316,7 +322,7 @@ const SyncRangeDialog = ({
 
         {/* ZeppBridge's sync takes no capture or replay options, so the controls would do nothing. */}
         {mockDataEnabled && providerType !== 'zeppbridge' && (
-          <div className="grid gap-3 rounded-md border border-dashed p-3">
+          <div className="grid gap-3 rounded-xl border border-dashed border-border/80 bg-muted/20 p-3.5">
             <p className="text-xs font-semibold text-muted-foreground">
               {t('syncRangeDialog.troubleshooting', 'Troubleshooting')}
             </p>

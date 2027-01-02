@@ -307,7 +307,7 @@ const OidcSettings: React.FC = () => {
                           {provider.is_env_configured && (
                             <Badge
                               variant="outline"
-                              className="bg-blue-50 text-blue-700 border-blue-200"
+                              className="bg-primary/12 text-primary border-primary/30"
                             >
                               {t(
                                 'admin.oidcSettings.envConfigured',

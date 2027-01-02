@@ -179,7 +179,7 @@ export const TagInput: React.FC<TagInputProps> = ({
     >
       <div
         className={cn(
-          'flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-xs transition-colors focus-within:ring-1 focus-within:ring-ring focus-within:border-ring',
+          'flex min-h-10 w-full flex-wrap items-center gap-1.5 rounded-xl border border-input bg-background/80 px-3 py-1.5 text-sm ring-offset-background transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
           disabled && 'cursor-not-allowed opacity-50'
         )}
         onClick={() => inputRef.current?.focus()}
@@ -188,7 +188,7 @@ export const TagInput: React.FC<TagInputProps> = ({
           <Badge
             key={`${tag}-${index}`}
             variant="secondary"
-            className="flex items-center gap-1 text-xs px-2 py-0.5"
+            className="flex items-center gap-1 rounded-full border border-border/60 bg-secondary/80 text-secondary-foreground text-xs px-2.5 py-0.5"
           >
             <span>{getLabel(tag)}</span>
             {!disabled && (
@@ -241,14 +241,14 @@ export const TagInput: React.FC<TagInputProps> = ({
       </div>
 
       {isOpen && !disabled && totalDropdownItems > 0 && (
-        <div className="absolute top-full left-0 z-50 mt-1 max-h-60 w-full overflow-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
+        <div className="absolute top-full left-0 z-50 mt-1 max-h-60 w-full overflow-auto rounded-xl border border-border/80 bg-popover p-1 text-popover-foreground shadow-xl">
           {filteredSuggestions.map((suggestion, index) => {
             const isHighlighted = index === highlightedIndex;
             return (
               <div
                 key={suggestion}
                 className={cn(
-                  'relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground',
+                  'relative flex cursor-pointer select-none items-center rounded-lg px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground',
                   isHighlighted && 'bg-accent text-accent-foreground'
                 )}
                 onMouseDown={(e) => {
@@ -265,7 +265,7 @@ export const TagInput: React.FC<TagInputProps> = ({
           {hasCustomAdd && (
             <div
               className={cn(
-                'relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm text-primary outline-none transition-colors hover:bg-accent hover:text-accent-foreground',
+                'relative flex cursor-pointer select-none items-center rounded-lg px-2 py-1.5 text-sm text-primary outline-none transition-colors hover:bg-accent hover:text-accent-foreground',
                 highlightedIndex === filteredSuggestions.length &&
                   'bg-accent text-accent-foreground'
               )}

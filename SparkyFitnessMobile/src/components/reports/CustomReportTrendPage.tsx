@@ -63,7 +63,7 @@ const CustomReportTrendPage: React.FC<CustomReportTrendPageProps> = ({
 
   return (
     <View
-      className="bg-surface rounded-xl p-4 my-2 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm"
       testID={`custom-report-page-${report.id}`}
     >
       <Text

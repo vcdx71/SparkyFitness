@@ -487,7 +487,7 @@ const ExerciseFormBody: React.FC<ExerciseFormBodyProps> = ({
   );
 
   return (
-    <View className="bg-surface rounded-xl p-4 gap-4 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 gap-4 shadow-sm">
       <View className="gap-1.5">
         <Text className="text-text-secondary text-sm font-medium">
           {t('workout.nameRequired', { defaultValue: 'Name *' })}
@@ -556,7 +556,7 @@ const ExerciseFormBody: React.FC<ExerciseFormBodyProps> = ({
       {state.modality &&
       isBodyweightModality(state.modality as ExerciseModality) ? (
         <View className="gap-1.5">
-          <Text className="text-sm font-medium text-foreground">
+          <Text className="text-sm font-medium text-text-primary">
             {t('workout.bodyweightPercentage.label', {
               defaultValue: 'Bodyweight %',
             })}
@@ -571,9 +571,9 @@ const ExerciseFormBody: React.FC<ExerciseFormBodyProps> = ({
             }
             keyboardType="decimal-pad"
             placeholder="100"
-            className="rounded-lg border border-border bg-card px-3 py-2.5 text-sm text-foreground"
+            className="rounded-lg border border-border bg-surface px-3 py-2.5 text-sm text-text-primary"
           />
-          <Text className="text-xs text-muted-foreground">
+          <Text className="text-xs text-text-muted">
             {t('workout.bodyweightPercentage.help', {
               defaultValue:
                 'Percentage of your body weight moved (e.g. 65% for push-ups).',
@@ -1012,7 +1012,7 @@ const CreateExerciseMode: React.FC<CreateExerciseModeProps> = ({
         showCategory
         equipmentLink={equipmentLink}
       />
-      <View className="bg-surface rounded-xl p-4 shadow-sm mt-3">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm mt-3">
         <View className="flex-row items-center justify-between">
           <Text className="text-text-primary text-base flex-shrink">
             {t('workout.shareExercisePublicly', {

@@ -20,7 +20,7 @@ const ProgramWorkoutBadge: React.FC<{ entryId: string | undefined }> = ({
   if (!status) return null;
   return (
     <View
-      className="bg-surface rounded-xl px-4 py-3 mb-4 shadow-sm flex-row items-center gap-2"
+      className="bg-surface border border-border-subtle rounded-2xl px-4 py-3 mb-4 shadow-sm flex-row items-center gap-2"
       testID="program-workout-badge"
     >
       <Icon name="calendar" size={16} color={accent || '#3B82F6'} />

@@ -23,11 +23,11 @@ interface Props {
 const pad = (n: number) => String(n).padStart(2, '0');
 
 const DOT_CLASS: Record<BowelConsistency, string> = {
-  typical: 'bg-emerald-500',
-  hard: 'bg-amber-500',
-  loose: 'bg-sky-500',
+  typical: 'bg-cat-green',
+  hard: 'bg-cat-amber',
+  loose: 'bg-cat-blue',
 };
-const UNTYPED_DOT = 'bg-slate-400';
+const UNTYPED_DOT = 'bg-cat-slate';
 /** More movements than this show as a count beside the dots. */
 const MAX_DOTS = 4;
 
@@ -158,7 +158,7 @@ export const BowelCalendar = ({ selectedDate, onSelectDate }: Props) => {
   );
 
   return (
-    <View className="bg-surface rounded-xl p-3 mb-4 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-3 mb-4 shadow-sm">
       <View className="flex-row items-center justify-between mb-2">
         <Text className="text-base font-bold text-text-primary">
           {format(new Date(Date.UTC(year, month - 1, 1)), {

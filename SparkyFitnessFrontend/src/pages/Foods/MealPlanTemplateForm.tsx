@@ -589,8 +589,11 @@ const MealPlanTemplateForm: React.FC<MealPlanTemplateFormProps> = ({
                           );
 
                         return (
-                          <div key={mealType} className="p-4 border rounded-lg">
-                            <h4 className="font-semibold capitalize">
+                          <div
+                            key={mealType}
+                            className="p-4 border border-border/70 bg-card rounded-xl"
+                          >
+                            <h4 className="font-semibold capitalize text-foreground">
                               {mealType}
                             </h4>
                             <div className="space-y-2 mt-2">
@@ -620,10 +623,10 @@ const MealPlanTemplateForm: React.FC<MealPlanTemplateFormProps> = ({
                                 return (
                                   <div
                                     key={idx}
-                                    className="flex flex-col p-3 border rounded-md space-y-2 bg-gray-50 dark:bg-gray-800"
+                                    className="flex flex-col p-3 border border-border/60 rounded-xl space-y-2 bg-muted/35"
                                   >
                                     <div className="flex items-center justify-between">
-                                      <span className="font-medium">
+                                      <span className="font-medium text-foreground">
                                         {assignment.item_type === 'meal'
                                           ? assignment.meal_name
                                           : assignment.food_name}
@@ -632,6 +635,7 @@ const MealPlanTemplateForm: React.FC<MealPlanTemplateFormProps> = ({
                                         <Button
                                           variant="ghost"
                                           size="icon"
+                                          className="h-7 w-7 rounded-full"
                                           onClick={() =>
                                             handleEditAssignment(actualIndex)
                                           }
@@ -645,6 +649,7 @@ const MealPlanTemplateForm: React.FC<MealPlanTemplateFormProps> = ({
                                         <Button
                                           variant="ghost"
                                           size="icon"
+                                          className="h-7 w-7 rounded-full"
                                           onClick={() =>
                                             handleRemoveAssignment(actualIndex)
                                           }
@@ -657,7 +662,7 @@ const MealPlanTemplateForm: React.FC<MealPlanTemplateFormProps> = ({
                                         </Button>
                                       </div>
                                     </div>
-                                    <div className="flex flex-col sm:flex-row justify-between text-sm text-muted-foreground">
+                                    <div className="flex flex-col sm:flex-row justify-between text-sm text-muted-foreground tabular-nums">
                                       <div>
                                         {assignment.quantity || 1}{' '}
                                         {assignment.unit ||
@@ -668,21 +673,21 @@ const MealPlanTemplateForm: React.FC<MealPlanTemplateFormProps> = ({
                                       </div>
                                       <div className="flex space-x-3 mt-1 sm:mt-0">
                                         <span>{energyText(calories)}</span>
-                                        <span className="text-blue-500">
+                                        <span className="text-sky-600 dark:text-sky-400">
                                           {t(
                                             'mealPlanTemplateForm.pProteing',
                                             'P: {{protein}}g',
                                             { protein: protein.toFixed(1) }
                                           )}
                                         </span>
-                                        <span className="text-green-500">
+                                        <span className="text-emerald-600 dark:text-emerald-400">
                                           {t(
                                             'mealPlanTemplateForm.cCarbsg',
                                             'C: {{carbs}}g',
                                             { carbs: carbs.toFixed(1) }
                                           )}
                                         </span>
-                                        <span className="text-yellow-500">
+                                        <span className="text-amber-600 dark:text-amber-400">
                                           {t(
                                             'mealPlanTemplateForm.fFatg',
                                             'F: {{fat}}g',
@@ -696,7 +701,7 @@ const MealPlanTemplateForm: React.FC<MealPlanTemplateFormProps> = ({
                               })}
                             </div>
                             {assignmentsForMealType.length > 0 && (
-                              <div className="text-xs text-muted-foreground mt-2 p-2 bg-muted rounded">
+                              <div className="text-xs text-muted-foreground tabular-nums mt-2 p-2.5 bg-muted/50 rounded-lg">
                                 <Trans
                                   i18nKey="mealPlanTemplateForm.totalEnergyPGC"
                                   defaults={
@@ -717,10 +722,11 @@ const MealPlanTemplateForm: React.FC<MealPlanTemplateFormProps> = ({
                                 />
                               </div>
                             )}
-                            <div className="flex space-x-2 mt-2">
+                            <div className="flex space-x-2 mt-3">
                               <Button
                                 variant="outline"
                                 size="sm"
+                                className="rounded-full"
                                 onClick={() =>
                                   handleAddFood(dayIndex, mealType)
                                 }
@@ -733,18 +739,18 @@ const MealPlanTemplateForm: React.FC<MealPlanTemplateFormProps> = ({
                       })}
                     </div>
                     {hasDailyAssignments && (
-                      <div className="mt-4 p-3 bg-primary/5 rounded-lg border border-primary/20">
-                        <h4 className="font-semibold text-sm mb-2">
+                      <div className="mt-4 p-3.5 bg-primary/[0.06] rounded-xl border border-primary/20">
+                        <h4 className="font-semibold text-sm mb-1.5 text-foreground">
                           {t('mealPlanTemplateForm.dailyTotal', {
                             day,
                             defaultValue: `Daily Total for ${day}`,
                           })}
                         </h4>
-                        <div className="text-sm space-x-4">
-                          <span className="font-medium">
+                        <div className="text-sm tabular-nums space-x-4">
+                          <span className="font-semibold text-foreground">
                             {energyText(dailyTotals.totalCalories)}
                           </span>
-                          <span className="text-blue-500">
+                          <span className="text-sky-600 dark:text-sky-400">
                             {t(
                               'mealPlanTemplateForm.pTotalProteing',
                               'P: {{totalProtein}}g',
@@ -754,14 +760,14 @@ const MealPlanTemplateForm: React.FC<MealPlanTemplateFormProps> = ({
                               }
                             )}
                           </span>
-                          <span className="text-green-500">
+                          <span className="text-emerald-600 dark:text-emerald-400">
                             {t(
                               'mealPlanTemplateForm.cTotalCarbsg',
                               'C: {{totalCarbs}}g',
                               { totalCarbs: dailyTotals.totalCarbs.toFixed(1) }
                             )}
                           </span>
-                          <span className="text-yellow-500">
+                          <span className="text-amber-600 dark:text-amber-400">
                             {t(
                               'mealPlanTemplateForm.fTotalFatg',
                               'F: {{totalFat}}g',

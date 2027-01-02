@@ -20,13 +20,17 @@ export const RaceChip: React.FC<{
     onPress={onPress}
     accessibilityRole="button"
     accessibilityState={{ selected }}
-    className={`px-3 py-2 rounded-lg mr-2 mb-2 ${
-      selected ? 'bg-accent-primary' : 'bg-surface'
+    className={`px-3 py-2 rounded-lg mr-2 mb-2 border ${
+      selected
+        ? 'bg-accent-primary border-accent-primary'
+        : 'bg-surface border-border-subtle'
     }`}
     testID={testID}
   >
     <Text
-      className={selected ? 'text-white font-semibold' : 'text-text-primary'}
+      className={
+        selected ? 'text-on-accent font-semibold' : 'text-text-primary'
+      }
     >
       {label}
     </Text>
@@ -58,7 +62,9 @@ export const WeekdayCircles: React.FC<{
         testID={`${testID}-${day}`}
       >
         <Text
-          className={days.includes(day) ? 'text-white' : 'text-text-primary'}
+          className={
+            days.includes(day) ? 'text-on-accent' : 'text-text-primary'
+          }
         >
           {weekdayLabel(day, 'narrow')}
         </Text>

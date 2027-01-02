@@ -78,6 +78,8 @@ const NOT_LISTED: Record<string, string> = {
   'breastfeeding-override': 'listed as Breastfeeding calories',
   'coach-pause-until': 'listed as Pause coaches',
   'coach-pause-reason': 'listed as Pause coaches',
+  'appearance-custom-accent-picker': 'listed as Accent color',
+  'appearance-custom-accent-hex': 'listed as Accent color',
 };
 const page = fs.readFileSync(
   path.join(settingsDir, 'SettingsPage.tsx'),

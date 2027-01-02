@@ -33,7 +33,7 @@ export default function HealthSyncUpgradeNotice() {
 
   if (!visible) return null;
   return (
-    <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
       <Text className="text-base font-semibold text-text-primary">
         {t('syncScreen.writebackUpgrade.title', {
           defaultValue: 'Health export settings have changed',

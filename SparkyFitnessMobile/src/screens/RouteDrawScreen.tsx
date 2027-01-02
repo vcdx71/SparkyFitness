@@ -288,7 +288,7 @@ const RouteDrawScreen: React.FC<Props> = ({ navigation, route: nav }) => {
             styles have none. */}
         {canShowSatelliteMap() ? (
           <View
-            className="absolute right-3 bg-surface rounded-xl"
+            className="absolute right-3 bg-surface border border-border-subtle rounded-2xl"
             style={{ top: 12 }}
           >
             <Button variant="secondary" onPress={() => setSatellite((v) => !v)}>

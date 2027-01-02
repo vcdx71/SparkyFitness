@@ -31,6 +31,7 @@ import { RPE_TONE_VARS } from './ActiveWorkoutSetRow';
 import Icon from './Icon';
 import { formatLocalizedNumber } from '../localization';
 import { formatDateLabel } from '../utils/dateUtils';
+import { withAlpha } from '../utils/colors';
 import ExerciseEffortCard from './ExerciseEffortCard';
 import { buildExerciseEffortSummary } from '../utils/exerciseEffort';
 import { useEnergyUnit } from '../hooks/useEnergyUnit';
@@ -121,7 +122,7 @@ const RpePill: React.FC<{ rpe: number }> = ({ rpe }) => {
     <View
       testID="history-rpe"
       className="rounded-full px-2 py-0.5"
-      style={{ backgroundColor: `${color}26` }}
+      style={{ backgroundColor: withAlpha(color, 0.15) }}
     >
       <Text className="text-sm font-semibold" style={{ color }}>
         {formatLocalizedNumber(rpe, { maximumFractionDigits: 1 })}
@@ -328,7 +329,7 @@ const SessionCard: React.FC<{
   );
 
   return (
-    <View className="bg-surface rounded-xl p-4">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4">
       {onOpenSession ? (
         <Pressable
           testID="history-session-header"
@@ -390,7 +391,7 @@ const ExerciseHistoryList: React.FC<ExerciseHistoryListProps> = ({
 
   if (isLoading) {
     return (
-      <View className="bg-surface rounded-xl p-6 items-center">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-6 items-center">
         <ActivityIndicator />
       </View>
     );
@@ -398,7 +399,7 @@ const ExerciseHistoryList: React.FC<ExerciseHistoryListProps> = ({
 
   if (isError) {
     return (
-      <View className="bg-surface rounded-xl p-4 items-center">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 items-center">
         <Text className="text-text-secondary text-sm">
           {t('exerciseHistory.loadError', {
             defaultValue: "Couldn't load history.",
@@ -413,7 +414,7 @@ const ExerciseHistoryList: React.FC<ExerciseHistoryListProps> = ({
 
   if (sessions.length === 0) {
     return (
-      <View className="bg-surface rounded-xl p-4 items-center">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 items-center">
         <Text className="text-text-secondary text-sm">
           {t('exerciseHistory.empty', {
             defaultValue: 'No sessions logged yet.',

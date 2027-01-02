@@ -269,7 +269,7 @@ export default function SplitClock() {
             countdown ? 'opacity-40' : ''
           }`}
         >
-          <Text className="text-3xl font-black text-white">
+          <Text className="text-3xl font-black text-on-accent">
             {waiting
               ? t('splitClock.start', { defaultValue: 'Start' })
               : next != null

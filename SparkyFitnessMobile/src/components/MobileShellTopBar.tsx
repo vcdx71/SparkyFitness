@@ -129,7 +129,7 @@ const MobileShellTopBar: React.FC<MobileShellTopBarProps> = ({
   const dateControl = dateNav ? (
     <View
       testID="date-navigator"
-      className={`flex-row items-center ${isTopDrawerMode ? 'flex-1 min-w-0' : 'shrink'}`}
+      className={`flex-row items-center ${isTopDrawerMode && !title ? 'flex-1 min-w-0' : 'shrink'}`}
     >
       <TouchableOpacity
         onPress={dateNav.onPreviousDay}

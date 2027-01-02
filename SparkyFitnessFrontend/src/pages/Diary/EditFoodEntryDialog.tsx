@@ -478,7 +478,7 @@ const EditFoodEntryDialog = ({
             )}
           </DialogDescription>
           {isFoodFound && !keepsLoggedNutrition && (
-            <p className="text-sm text-red-500 mt-2">
+            <p className="text-sm text-destructive mt-2">
               {t(
                 'editFoodEntry.latestVariantNote',
                 "Note: The quantity, unit or serving changed, so saving refreshes this entry's nutrition from the food's current details instead of the logged values."
@@ -501,11 +501,11 @@ const EditFoodEntryDialog = ({
           <form onSubmit={handleSubmit}>
             <div className="space-y-4">
               <div>
-                <h3 className="text-lg font-semibold mb-2">
+                <h3 className="text-lg font-semibold mb-1 text-foreground">
                   {entry.food_name}
                 </h3>
                 {entry.brand_name && (
-                  <p className="text-sm text-gray-600 mb-4">
+                  <p className="text-sm text-muted-foreground mb-3">
                     {entry.brand_name}
                   </p>
                 )}
@@ -518,8 +518,8 @@ const EditFoodEntryDialog = ({
                 isSaving={imageDraft.isSaving}
               />
 
-              <div className="grid grid-cols-4 gap-4">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="space-y-1.5">
                   <Label htmlFor="quantity">
                     {t('editFoodEntry.quantity', 'Quantity')}
                   </Label>
@@ -537,7 +537,7 @@ const EditFoodEntryDialog = ({
                   />
                 </div>
 
-                <div>
+                <div className="space-y-1.5">
                   <Label htmlFor="unit">
                     {t('editFoodEntry.unit', 'Unit')}
                   </Label>
@@ -571,12 +571,12 @@ const EditFoodEntryDialog = ({
                       )}
                   </div>
                 </div>
-                <div>
+                <div className="space-y-1.5">
                   <Label htmlFor="meal">
                     {t('editFoodEntry.meal', 'Meal')}
                   </Label>
                   <Select value={mealId} onValueChange={setMealId}>
-                    <SelectTrigger>
+                    <SelectTrigger id="meal">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -590,7 +590,7 @@ const EditFoodEntryDialog = ({
                 </div>
 
                 {cookedSectionShown && selectedVariant && (
-                  <div className="col-span-4">
+                  <div className="sm:col-span-3">
                     <CookedWeightSection
                       key={selectedVariant.serving_unit}
                       unit={selectedVariant.serving_unit}
@@ -612,90 +612,92 @@ const EditFoodEntryDialog = ({
                   </div>
                 )}
 
-                {!entry.food_entry_meal_id && (
-                  <div className="col-span-4 space-y-1 max-w-[280px]">
-                    <Label htmlFor="entryDate">
-                      {t('editFoodEntry.date', 'Date')}
-                    </Label>
-                    <Input
-                      id="entryDate"
-                      type="date"
-                      required={!entry.food_entry_meal_id}
-                      value={entryDate}
-                      onChange={(e) => setEntryDate(e.target.value)}
+                <div className="sm:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {!entry.food_entry_meal_id && (
+                    <div className="space-y-1.5">
+                      <Label htmlFor="entryDate">
+                        {t('editFoodEntry.date', 'Date')}
+                      </Label>
+                      <Input
+                        id="entryDate"
+                        type="date"
+                        required={!entry.food_entry_meal_id}
+                        value={entryDate}
+                        onChange={(e) => setEntryDate(e.target.value)}
+                      />
+                    </div>
+                  )}
+
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Label id="entryTime-label">
+                        {t('editFoodEntry.timeOptional', 'Time (optional)')}
+                      </Label>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setEntryTime('')}
+                          disabled={!entryTime}
+                          className="inline-flex items-center gap-1 rounded-lg border border-input bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground shadow-xs hover:bg-destructive/10 hover:text-destructive transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                          title={t('editFoodEntry.clearTime', 'Clear time')}
+                        >
+                          <X className="h-3.5 w-3.5" />
+                          {t('editFoodEntry.clear', 'Clear')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const { hour, minute } = userHourMinute(timezone);
+                            setEntryTime(
+                              `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+                            );
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border border-input bg-background px-2.5 py-1 text-xs font-medium text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground transition-colors"
+                          title={t(
+                            'editFoodEntry.setCurrentTime',
+                            'Set to current local time'
+                          )}
+                        >
+                          <Clock className="h-3.5 w-3.5" />
+                          {t('editFoodEntry.now', 'Now')}
+                        </button>
+                        {(() => {
+                          const selectedMeal = availableMealTypes.find(
+                            (m) => m.id === mealId
+                          );
+                          const defaultTime = selectedMeal?.default_time;
+                          return defaultTime ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setEntryTime(toHourMinute(defaultTime) || '')
+                              }
+                              className="inline-flex items-center gap-1 rounded-lg border border-input bg-background px-2.5 py-1 text-xs font-medium text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground transition-colors"
+                              title={t('editFoodEntry.setMealDefault', {
+                                time: toHourMinute(defaultTime),
+                                defaultValue: `Set to meal default (${toHourMinute(defaultTime)})`,
+                              })}
+                            >
+                              <CalendarDays className="h-3.5 w-3.5" />
+                              {t('editFoodEntry.default', 'Default')}
+                            </button>
+                          ) : null;
+                        })()}
+                      </div>
+                    </div>
+                    <TimeInput
+                      id="entryTime"
+                      aria-labelledby="entryTime-label"
+                      value={entryTime}
+                      onChange={setEntryTime}
                     />
                   </div>
-                )}
-
-                <div className="col-span-4 space-y-1 max-w-[280px]">
-                  <div className="flex items-center justify-between">
-                    <Label id="entryTime-label">
-                      {t('editFoodEntry.timeOptional', 'Time (optional)')}
-                    </Label>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setEntryTime('')}
-                        disabled={!entryTime}
-                        className="inline-flex items-center gap-1 rounded-md border border-input bg-background px-3 py-1 text-sm font-medium text-muted-foreground shadow-sm hover:bg-destructive/10 hover:text-destructive transition-colors disabled:opacity-40 disabled:pointer-events-none"
-                        title={t('editFoodEntry.clearTime', 'Clear time')}
-                      >
-                        <X className="h-4 w-4" />
-                        {t('editFoodEntry.clear', 'Clear')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const { hour, minute } = userHourMinute(timezone);
-                          setEntryTime(
-                            `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
-                          );
-                        }}
-                        className="inline-flex items-center gap-1 rounded-md border border-input bg-background px-3 py-1 text-sm font-medium text-foreground shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors"
-                        title={t(
-                          'editFoodEntry.setCurrentTime',
-                          'Set to current local time'
-                        )}
-                      >
-                        <Clock className="h-4 w-4" />
-                        {t('editFoodEntry.now', 'Now')}
-                      </button>
-                      {(() => {
-                        const selectedMeal = availableMealTypes.find(
-                          (m) => m.id === mealId
-                        );
-                        const defaultTime = selectedMeal?.default_time;
-                        return defaultTime ? (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setEntryTime(toHourMinute(defaultTime) || '')
-                            }
-                            className="inline-flex items-center gap-1 rounded-md border border-input bg-background px-3 py-1 text-sm font-medium text-foreground shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors"
-                            title={t('editFoodEntry.setMealDefault', {
-                              time: toHourMinute(defaultTime),
-                              defaultValue: `Set to meal default (${toHourMinute(defaultTime)})`,
-                            })}
-                          >
-                            <CalendarDays className="h-4 w-4" />
-                            {t('editFoodEntry.default', 'Default')}
-                          </button>
-                        ) : null;
-                      })()}
-                    </div>
-                  </div>
-                  <TimeInput
-                    id="entryTime"
-                    aria-labelledby="entryTime-label"
-                    value={entryTime}
-                    onChange={setEntryTime}
-                  />
                 </div>
               </div>
 
               {/* Manual factor needed for incompatible standard units */}
               {pendingUnit && autoConversionFactor === null && (
-                <div className="border rounded-lg p-3 space-y-3 bg-muted/50">
+                <div className="border border-border/80 rounded-xl p-3.5 space-y-3 bg-muted/40">
                   <p className="text-sm text-muted-foreground">
                     {t('editFoodEntry.manualConversion', {
                       baseUnit: conversionBaseVariant?.serving_unit,
@@ -765,7 +767,7 @@ const EditFoodEntryDialog = ({
                   <Label>
                     {t('editFoodEntry.aboutThisFood', 'About this food')}
                   </Label>
-                  <div className="rounded-md border bg-muted/40 px-3 py-2 max-h-48 overflow-y-auto">
+                  <div className="rounded-xl border border-border/80 bg-muted/35 px-3.5 py-2.5 max-h-48 overflow-y-auto">
                     <MarkdownView images={notePhotoCandidates}>
                       {foodData.notes}
                     </MarkdownView>

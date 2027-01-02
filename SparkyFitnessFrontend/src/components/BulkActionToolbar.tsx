@@ -31,7 +31,7 @@ const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
   if (selectedCount === 0) return null;
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl px-4 py-3 flex items-center justify-between animate-in fade-in slide-in-from-bottom-8 duration-300">
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-2xl bg-card/95 backdrop-blur-md border border-border/80 rounded-2xl shadow-2xl px-4 py-3 flex items-center justify-between animate-in fade-in slide-in-from-bottom-8 duration-300">
       <div className="flex items-center gap-3">
         <Checkbox
           id="select-all-toolbar"
@@ -40,14 +40,14 @@ const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
           className="h-5 w-5 rounded-md"
         />
         <div className="flex flex-col">
-          <span className="text-sm font-bold text-gray-900 dark:text-gray-100">
+          <span className="text-sm font-bold text-foreground">
             {t('common.selectedCount', {
               count: selectedCount,
               selectedCount,
               defaultValue: `${selectedCount} selected`,
             })}
           </span>
-          <span className="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">
+          <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
             {t('common.outOfTotal', {
               count: totalCount,
               total: totalCount,
@@ -63,7 +63,7 @@ const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
           variant="ghost"
           size="sm"
           onClick={onClear}
-          className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+          className="text-muted-foreground hover:text-foreground"
         >
           <X className="h-4 w-4 mr-1.5" />
           {t('common.cancel', 'Cancel')}

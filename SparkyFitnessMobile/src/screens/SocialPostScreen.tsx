@@ -152,7 +152,7 @@ const SocialPostScreen: React.FC<Props> = ({ navigation, route }) => {
               >
                 <SocialAvatar person={comment.author} />
                 <View className="flex-1">
-                  <View className="rounded-xl bg-surface px-3 py-2">
+                  <View className="rounded-2xl bg-surface border border-border-subtle px-3 py-2">
                     <Text className="text-sm font-semibold text-text-primary">
                       {comment.author.display_name}
                     </Text>

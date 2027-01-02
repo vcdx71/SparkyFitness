@@ -96,21 +96,36 @@ const WorkoutPlaybackSummary = ({
         <Button
           type="button"
           variant="ghost"
-          className="w-fit gap-2"
+          className="w-fit rounded-full gap-2"
           onClick={onCloseKeepDraft}
         >
           <ArrowLeft className="h-4 w-4" />
           {t('common.back', 'Back')}
         </Button>
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" onClick={onCloseKeepDraft}>
+          <Button
+            type="button"
+            variant="outline"
+            className="rounded-full bg-card"
+            onClick={onCloseKeepDraft}
+          >
             <X className="mr-1 h-4 w-4" />
             {t('exercise.workoutPlaybackDialog.closeKeepDraft', 'Close')}
           </Button>
-          <Button type="button" variant="outline" onClick={onDiscard}>
+          <Button
+            type="button"
+            variant="outline"
+            className="rounded-full bg-card"
+            onClick={onDiscard}
+          >
             {t('exercise.workoutPlaybackDialog.discard', 'Discard')}
           </Button>
-          <Button type="button" onClick={onFinishWorkout} disabled={isSaving}>
+          <Button
+            type="button"
+            className="rounded-full px-5"
+            onClick={onFinishWorkout}
+            disabled={isSaving}
+          >
             <Flag className="mr-1 h-4 w-4" />
             {isSaving
               ? t('exercise.workoutPlaybackDialog.finishing', 'Saving...')
@@ -120,46 +135,48 @@ const WorkoutPlaybackSummary = ({
       </div>
 
       <Card className="border-0 bg-transparent shadow-none">
-        <CardHeader className="space-y-1 px-0 pb-2 pt-0">
-          <h1 className="text-sm font-semibold leading-tight">{draft.name}</h1>
-          <CardDescription className="text-[11px] leading-tight">
+        <CardHeader className="space-y-1 px-0 pb-3 pt-0">
+          <h1 className="text-lg font-bold tracking-tight leading-tight text-foreground">
+            {draft.name}
+          </h1>
+          <CardDescription className="text-xs leading-tight">
             {t(
               'exercise.workoutPlaybackPage.description',
               'Track your sets live, follow rest countdowns, and save when you finish.'
             )}
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-1 px-0 pt-0">
-          <div className="grid w-full grid-cols-2 gap-px overflow-hidden rounded-sm border border-border/60 bg-border text-center sm:grid-cols-4">
-            <div className="flex min-w-0 flex-col items-center justify-center bg-background px-1 py-2">
-              <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+        <CardContent className="space-y-2 px-0 pt-0">
+          <div className="grid w-full grid-cols-2 gap-px overflow-hidden rounded-xl border border-border/70 bg-border/60 text-center sm:grid-cols-4">
+            <div className="flex min-w-0 flex-col items-center justify-center bg-card px-2 py-2.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 {t('exercise.workoutPlaybackPage.elapsedTime', 'Duration')}
               </span>
-              <span className="mt-0.5 text-sm font-medium tabular-nums text-foreground">
+              <span className="mt-0.5 text-sm font-bold tabular-nums text-foreground">
                 {formatSecondsClock(elapsedSeconds)}
               </span>
             </div>
-            <div className="flex min-w-0 flex-col items-center justify-center bg-background px-1 py-2">
-              <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+            <div className="flex min-w-0 flex-col items-center justify-center bg-card px-2 py-2.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 {t('exercise.workoutPlaybackPage.volume', 'Volume')}
               </span>
-              <span className="mt-0.5 text-sm font-medium tabular-nums text-foreground">
+              <span className="mt-0.5 text-sm font-bold tabular-nums text-foreground">
                 {formatWorkoutVolume(totalVolume)}
               </span>
             </div>
-            <div className="flex min-w-0 flex-col items-center justify-center bg-background px-1 py-2">
-              <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+            <div className="flex min-w-0 flex-col items-center justify-center bg-card px-2 py-2.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 {t('exercise.workoutPlaybackPage.progress', 'Sets')}
               </span>
-              <span className="mt-0.5 text-sm font-medium tabular-nums text-foreground">
+              <span className="mt-0.5 text-sm font-bold tabular-nums text-foreground">
                 {stats?.completedSets ?? 0}/{stats?.totalSets ?? 0}
               </span>
             </div>
-            <div className="flex min-w-0 flex-col items-center justify-center bg-background px-1 py-2">
-              <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+            <div className="flex min-w-0 flex-col items-center justify-center bg-card px-2 py-2.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 {t('exercise.workoutPlaybackPage.restTimer', 'Rest')}
               </span>
-              <span className="mt-0.5 text-sm font-medium tabular-nums text-foreground">
+              <span className="mt-0.5 text-sm font-bold tabular-nums text-foreground">
                 {draft.rest_timer.state === 'idle'
                   ? DEFAULT_REST_DISPLAY
                   : restRemaining}
@@ -211,13 +228,13 @@ const WorkoutPlaybackSummary = ({
                     type="button"
                     onClick={() => onStartTimeChange('')}
                     disabled={!startTime}
-                    className="inline-flex items-center gap-1 rounded-md border border-input bg-background px-3 py-1 text-sm font-medium text-muted-foreground shadow-sm hover:bg-destructive/10 hover:text-destructive transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                    className="inline-flex items-center gap-1 rounded-full border border-input bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-xs hover:bg-destructive/10 hover:text-destructive transition-colors disabled:opacity-40 disabled:pointer-events-none"
                     title={t(
                       'diary.workoutPlaybackSummary.clearTime',
                       'Clear time'
                     )}
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-3.5 w-3.5" />
                     {t('diary.workoutPlaybackSummary.clear', 'Clear')}
                   </button>
                   <button
@@ -228,13 +245,13 @@ const WorkoutPlaybackSummary = ({
                         `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
                       );
                     }}
-                    className="inline-flex items-center gap-1 rounded-md border border-input bg-background px-3 py-1 text-sm font-medium text-foreground shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors"
+                    className="inline-flex items-center gap-1 rounded-full border border-input bg-card px-3 py-1 text-xs font-medium text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground transition-colors"
                     title={t(
                       'diary.workoutPlaybackSummary.setToCurrentLocalTime',
                       'Set to current local time'
                     )}
                   >
-                    <Clock className="h-4 w-4" />
+                    <Clock className="h-3.5 w-3.5" />
                     {t('diary.workoutPlaybackSummary.now', 'Now')}
                   </button>
                 </div>

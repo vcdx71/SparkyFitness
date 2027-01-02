@@ -113,12 +113,12 @@ const CustomNutrientsSettings: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold">
+      <h2 className="text-lg font-semibold tracking-tight text-foreground">
         {t('settings.customNutrients.title', 'Custom Nutrients Management')}
       </h2>
 
-      <div className="p-4 border rounded-md shadow-sm">
-        <h3 className="text-xl font-semibold mb-4">
+      <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm">
+        <h3 className="text-base font-semibold tracking-tight mb-4">
           {t('settings.customNutrients.addTitle', 'Add New Custom Nutrient')}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -178,8 +178,8 @@ const CustomNutrientsSettings: React.FC = () => {
         </Button>
       </div>
 
-      <div className="p-4 border rounded-md shadow-sm">
-        <h3 className="text-xl font-semibold mb-4">
+      <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm">
+        <h3 className="text-base font-semibold tracking-tight mb-4">
           {t('settings.customNutrients.existing', 'Existing Custom Nutrients')}
         </h3>
         {customNutrients && customNutrients.length === 0 ? (

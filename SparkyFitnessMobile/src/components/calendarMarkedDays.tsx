@@ -9,6 +9,7 @@ interface MarkedDayOptions {
   textPrimary: string;
   textMuted: string;
   accentPrimary: string;
+  onAccent?: string;
 }
 
 /**
@@ -25,8 +26,10 @@ export function useMarkedDayComponent({
   textPrimary,
   textMuted,
   accentPrimary,
+  onAccent = '#FFFFFF',
 }: MarkedDayOptions): { Day?: (day: CalendarDay) => React.ReactNode } {
   const markedSet = useMemo(() => new Set(markedDates ?? []), [markedDates]);
+  const onAccentColor = onAccent || '#FFFFFF';
 
   // The library keeps its own Pressable and container styling around an
   // overridden Day, so selection, today, range and disabled backgrounds still
@@ -45,13 +48,13 @@ export function useMarkedDayComponent({
       // Both ends of a range get the same solid accent fill a single selection
       // does, so the label and the dot have to invert there too or they vanish
       // into it.
-      const onAccent = day.isSelected || day.rangeStart || day.rangeEnd;
+      const isOnAccent = day.isSelected || day.rangeStart || day.rangeEnd;
       return (
         <View style={{ alignItems: 'center', justifyContent: 'center' }}>
           <Text
             style={{
-              color: onAccent
-                ? '#FFFFFF'
+              color: isOnAccent
+                ? onAccentColor
                 : day.isDisabled
                   ? textMuted
                   : textPrimary,
@@ -67,8 +70,8 @@ export function useMarkedDayComponent({
               borderRadius: 2,
               marginTop: 1,
               backgroundColor: marked
-                ? onAccent
-                  ? '#FFFFFF'
+                ? isOnAccent
+                  ? onAccentColor
                   : accentPrimary
                 : 'transparent',
             }}
@@ -76,7 +79,7 @@ export function useMarkedDayComponent({
         </View>
       );
     },
-    [markedSet, textPrimary, textMuted, accentPrimary]
+    [markedSet, textPrimary, textMuted, accentPrimary, onAccentColor]
   );
 
   return markedSet.size > 0 ? { Day: renderMarkedDay } : {};

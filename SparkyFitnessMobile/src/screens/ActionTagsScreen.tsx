@@ -102,7 +102,7 @@ const ActionTagsScreen: React.FC<ActionTagsScreenProps> = ({ navigation }) => {
     <Pressable
       accessibilityRole="button"
       onPress={() => navigation.navigate('ActionTagForm', { tagId: item.id })}
-      className="bg-surface rounded-xl px-4 py-4 mb-3 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl px-4 py-4 mb-3 shadow-sm"
       style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
     >
       <View className="flex-row items-center justify-between">
@@ -195,7 +195,7 @@ const ActionTagsScreen: React.FC<ActionTagsScreenProps> = ({ navigation }) => {
         }
         ListHeaderComponent={
           !supported ? (
-            <View className="bg-surface rounded-xl p-3 mb-4 shadow-sm">
+            <View className="bg-surface border border-border-subtle rounded-2xl p-3 mb-4 shadow-sm">
               <Text className="text-sm text-text-secondary">
                 {t('actionTags.unsupportedSubtitle', {
                   defaultValue: 'NFC tags need a phone with NFC.',

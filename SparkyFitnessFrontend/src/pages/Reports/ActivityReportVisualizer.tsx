@@ -46,6 +46,11 @@ import {
 } from '@/utils/nutritionCalculations';
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  PILL_TAB_RAIL_CLASS,
+  pillTabClass,
+} from '@/components/pageHeaderStyles';
+import { cn } from '@/lib/utils';
 import ActivityReportLapTable from './ActivityReportLapTable';
 import WorkoutSessionBreakdown from '@/components/ExerciseCharts/WorkoutSessionBreakdown';
 import { useLinkedExercisesEntry } from '@/hooks/Exercises/useLinkedExercisesEntry';
@@ -879,9 +884,11 @@ const ActivityReportVisualizer = ({
             )}
           </span>
         </div>
-        <h2 className="text-2xl font-bold">{displayTitle}</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground">
+          {displayTitle}
+        </h2>
         {exerciseCount > 0 && (
-          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">
+          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/12 text-sky-600 dark:text-sky-400">
             {exerciseCount} {exerciseCount === 1 ? 'exercise' : 'exercises'}
           </span>
         )}
@@ -977,28 +984,44 @@ const ActivityReportVisualizer = ({
       </div>
 
       {(allChartData.length > 0 || workoutHrSeries.length > 0) && (
-        <div className="mb-4">
-          <span className="mr-2">{t('reports.activityReport.xAxis')}</span>
-          <button
-            className={`px-3 py-1 rounded-md text-sm ${effectiveXAxisMode === 'timeOfDay' ? 'bg-blue-500 text-white' : 'bg-gray-700 text-white'}`}
-            onClick={() => setXAxisMode('timeOfDay')}
-          >
-            {t('reports.activityReport.timeOfDay')}
-          </button>
-          <button
-            className={`ml-2 px-3 py-1 rounded-md text-sm ${effectiveXAxisMode === 'activityDuration' ? 'bg-blue-500 text-white' : 'bg-gray-700 text-white'}`}
-            onClick={() => setXAxisMode('activityDuration')}
-          >
-            {t('reports.activityReport.duration')}
-          </button>
-          {hasDistanceData && (
+        <div className="mb-4 flex flex-wrap items-center gap-2.5">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {t('reports.activityReport.xAxis')}
+          </span>
+          <div className={PILL_TAB_RAIL_CLASS}>
             <button
-              className={`ml-2 px-3 py-1 rounded-md text-sm ${effectiveXAxisMode === 'distance' ? 'bg-blue-500 text-white' : 'bg-gray-700 text-white'}`}
-              onClick={() => setXAxisMode('distance')}
+              type="button"
+              className={cn(
+                pillTabClass(effectiveXAxisMode === 'timeOfDay'),
+                'h-8 px-3'
+              )}
+              onClick={() => setXAxisMode('timeOfDay')}
             >
-              {t('reports.activityReport.distance')}
+              {t('reports.activityReport.timeOfDay')}
             </button>
-          )}
+            <button
+              type="button"
+              className={cn(
+                pillTabClass(effectiveXAxisMode === 'activityDuration'),
+                'h-8 px-3'
+              )}
+              onClick={() => setXAxisMode('activityDuration')}
+            >
+              {t('reports.activityReport.duration')}
+            </button>
+            {hasDistanceData && (
+              <button
+                type="button"
+                className={cn(
+                  pillTabClass(effectiveXAxisMode === 'distance'),
+                  'h-8 px-3'
+                )}
+                onClick={() => setXAxisMode('distance')}
+              >
+                {t('reports.activityReport.distance')}
+              </button>
+            )}
+          </div>
         </div>
       )}
 

@@ -89,7 +89,7 @@ export default function RecipeImportSyncConfirmation({
       >
         <View
           accessibilityViewIsModal
-          className="bg-background rounded-2xl p-5 gap-4"
+          className="bg-surface border border-border-subtle rounded-2xl p-5 gap-4"
           style={{ maxHeight: '85%' }}
         >
           <Text
@@ -242,7 +242,7 @@ export default function RecipeImportSyncConfirmation({
               </View>
             )}
             {error && (
-              <Text accessibilityRole="alert" className="text-danger">
+              <Text accessibilityRole="alert" className="text-icon-danger">
                 {error.message}
               </Text>
             )}

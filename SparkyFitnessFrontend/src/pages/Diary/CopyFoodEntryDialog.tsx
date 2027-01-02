@@ -207,14 +207,14 @@ const CopyFoodEntryDialog = ({
                     )}
           </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">
+        <div className="space-y-4 py-2">
+          <div className="space-y-1.5">
+            <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
               {moving
                 ? t('diarySelection.moveTo', 'Move to')
                 : t('copyFoodEntryDialog.copyTo', 'Copy to')}
             </Label>
-            <div className="col-span-3 flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2">
               {quickTargets.map((target) => (
                 <Button
                   key={target}
@@ -229,16 +229,20 @@ const CopyFoodEntryDialog = ({
               ))}
             </div>
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="targetDate" className="text-right">
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="targetDate"
+              className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+            >
               {t('copyFoodEntryDialog.targetDate', 'Target Date')}
             </Label>
             <Popover>
               <PopoverTrigger asChild>
                 <Button
+                  id="targetDate"
                   variant={'outline'}
                   className={cn(
-                    'col-span-3 justify-start text-left font-normal',
+                    'w-full justify-start text-left font-normal',
                     !selectedDate && 'text-muted-foreground'
                   )}
                 >
@@ -266,8 +270,11 @@ const CopyFoodEntryDialog = ({
             </Popover>
           </div>
           {!isAllDayCopy && (
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="mealType" className="text-right">
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="mealType"
+                className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
+              >
                 {t('copyFoodEntryDialog.mealType', 'Meal Type')}
               </Label>
               <Select
@@ -277,7 +284,7 @@ const CopyFoodEntryDialog = ({
                 }}
                 value={selectedMealTypeId}
               >
-                <SelectTrigger className="col-span-3">
+                <SelectTrigger id="mealType">
                   <SelectValue
                     placeholder={t(
                       'copyFoodEntryDialog.selectMealTypePlaceholder',

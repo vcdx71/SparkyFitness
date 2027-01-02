@@ -50,7 +50,9 @@ const Chip: React.FC<{
     testID={testID}
   >
     <Text
-      className={selected ? 'text-white font-semibold' : 'text-text-primary'}
+      className={
+        selected ? 'text-on-accent font-semibold' : 'text-text-primary'
+      }
     >
       {label}
     </Text>

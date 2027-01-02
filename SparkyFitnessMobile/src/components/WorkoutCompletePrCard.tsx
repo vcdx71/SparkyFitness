@@ -28,7 +28,7 @@ export default function WorkoutCompletePrCard({
   if (prRows.length === 0) return null;
 
   return (
-    <View className="bg-surface rounded-xl shadow-sm mt-2 overflow-hidden">
+    <View className="bg-surface border border-border-subtle rounded-2xl shadow-sm mt-2 overflow-hidden">
       <View className="flex-row items-center gap-2.5 px-3.5 pt-3 pb-2.5">
         <View
           className="w-8 h-8 rounded-lg items-center justify-center"

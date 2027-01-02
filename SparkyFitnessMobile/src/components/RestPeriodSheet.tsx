@@ -47,11 +47,14 @@ const RestPeriodSheet = forwardRef<RestPeriodSheetRef, RestPeriodSheetProps>(
     const { t } = useTranslation();
     const bottomSheetRef = useRef<BottomSheetModal>(null);
     const { sheetStyle } = useSheetEdgeInsets();
-    const [accentPrimary, surfaceBg, textMuted] = useCSSVariable([
-      '--color-accent-primary',
-      '--color-surface',
-      '--color-text-muted',
-    ]) as [string, string, string];
+    const [accentPrimary, onAccent, surfaceBg, borderSubtle, textMuted] =
+      useCSSVariable([
+        '--color-accent-primary',
+        '--color-on-accent',
+        '--color-surface',
+        '--color-border-subtle',
+        '--color-text-muted',
+      ]) as [string, string, string, string, string];
 
     const [currentValue, setCurrentValue] = useState<number>(90);
     const [customOpen, setCustomOpen] = useState(false);
@@ -122,7 +125,11 @@ const RestPeriodSheet = forwardRef<RestPeriodSheetRef, RestPeriodSheetProps>(
         android_keyboardInputMode="adjustPan"
         containerComponent={sheetContainer}
         backdropComponent={renderBackdrop}
-        backgroundStyle={{ backgroundColor: surfaceBg }}
+        backgroundStyle={{
+          backgroundColor: surfaceBg,
+          borderTopWidth: 1,
+          borderTopColor: borderSubtle,
+        }}
         handleIndicatorStyle={{ backgroundColor: textMuted }}
       >
         <SheetScrollBody className="px-6 pb-safe-or-8">
@@ -149,7 +156,7 @@ const RestPeriodSheet = forwardRef<RestPeriodSheetRef, RestPeriodSheetProps>(
                 >
                   <Text
                     className="text-sm font-medium"
-                    style={{ color: selected ? '#fff' : textMuted }}
+                    style={{ color: selected ? onAccent : textMuted }}
                   >
                     {formatRestLabel(
                       preset,

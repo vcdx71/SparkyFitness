@@ -60,10 +60,11 @@ const TestEntrySheet = forwardRef<TestEntrySheetRef, TestEntrySheetProps>(
       preferences?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
     const sheetRef = useRef<ComponentRef<typeof BottomSheetModal>>(null);
     const { sheetStyle } = useSheetEdgeInsets();
-    const [surfaceBg, textMuted] = useCSSVariable([
+    const [surfaceBg, borderSubtle, textMuted] = useCSSVariable([
       '--color-surface',
+      '--color-border-subtle',
       '--color-text-muted',
-    ]) as [string, string];
+    ]) as [string, string, string];
 
     const [entryDate, setEntryDate] = useState('');
     const [entry, setEntry] = useState<SharedCycleTestEntry | null>(null);
@@ -232,7 +233,11 @@ const TestEntrySheet = forwardRef<TestEntrySheetRef, TestEntrySheetProps>(
         android_keyboardInputMode="adjustResize"
         backdropComponent={renderBackdrop}
         containerComponent={sheetContainer}
-        backgroundStyle={{ backgroundColor: surfaceBg }}
+        backgroundStyle={{
+          backgroundColor: surfaceBg,
+          borderTopWidth: 1,
+          borderTopColor: borderSubtle,
+        }}
         handleIndicatorStyle={{ backgroundColor: textMuted }}
         onChange={(index) => setIsOpen(index >= 0)}
         onDismiss={() => setIsOpen(false)}

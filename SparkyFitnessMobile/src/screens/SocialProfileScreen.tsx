@@ -100,7 +100,7 @@ const ProfileHeader: React.FC<{
   );
 
   return (
-    <View className="mb-3 rounded-xl bg-surface p-4">
+    <View className="mb-3 rounded-2xl bg-surface border border-border-subtle p-4">
       <View className="flex-row items-center gap-3">
         <SocialAvatar person={profile} large />
         <View className="flex-1">

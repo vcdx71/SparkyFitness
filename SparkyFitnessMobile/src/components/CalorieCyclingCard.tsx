@@ -416,7 +416,7 @@ const CalorieCyclingCard: React.FC<CalorieCyclingCardProps> = ({
           )}
 
           {showChart && selectedCycled && (
-            <View className="mt-4 rounded-xl bg-raised p-3">
+            <View className="mt-4 rounded-xl border border-border-subtle bg-raised p-3">
               {mode === 'custom' ? (
                 <View className="flex-row items-center justify-between">
                   <Text className="text-sm font-semibold text-text-primary flex-1 mr-2">
@@ -500,7 +500,7 @@ const CalorieCyclingCard: React.FC<CalorieCyclingCardProps> = ({
 
           {showChart && selectedCycled && (
             <View
-              className="mt-3 rounded-xl bg-raised p-4"
+              className="mt-3 rounded-xl border border-border-subtle bg-raised p-4"
               testID="calorie-cycling-day-card"
             >
               <Text className="text-text-secondary text-xs font-semibold uppercase">

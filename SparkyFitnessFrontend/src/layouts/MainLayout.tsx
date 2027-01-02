@@ -863,7 +863,17 @@ const MainLayout: React.FC<MainLayoutProps> = ({
   return (
     <div className="min-h-screen">
       <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8">
-        <div className="flex justify-between items-center mb-6">
+        <div
+          className={cn(
+            'flex justify-between items-center mb-6 rounded-xl transition-colors',
+            isTopDrawerMobile &&
+              selectedDateRelation === 'past' &&
+              'border border-date-past/50 bg-date-past/[0.06] px-2.5 py-2 md:border-transparent md:bg-transparent md:p-0',
+            isTopDrawerMobile &&
+              selectedDateRelation === 'future' &&
+              'border border-date-future/50 bg-date-future/[0.06] px-2.5 py-2 md:border-transparent md:bg-transparent md:p-0'
+          )}
+        >
           <div className="flex items-center gap-1">
             {isTopDrawerMobile && (
               <Button
@@ -882,7 +892,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
               width={54}
               height={72}
             />
-            <h1 className="text-xl sm:text-2xl font-bold text-foreground dark:text-slate-300">
+            <h1 className="text-xl sm:text-2xl font-bold text-foreground">
               SparkyFitness
             </h1>
             {!isMobile && (
@@ -965,7 +975,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
               className="flex items-center gap-2"
             >
               <LogOut className="h-4 w-4" />
-              <span className="hidden sm:inline dark:text-slate-300">
+              <span className="hidden sm:inline">
                 {t('auth.signOut', 'Sign Out')}
               </span>
             </Button>

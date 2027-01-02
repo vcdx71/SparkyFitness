@@ -31,6 +31,7 @@ import {
   type ImportedRecipeIngredient,
 } from '@workspace/shared';
 import { usableFoodImages } from '../utils/foodImages';
+import { withAlpha } from '../utils/colors';
 import StatusView from '../components/StatusView';
 import { FooterSaveBar } from '../components/FormScreenChrome';
 import Icon from '../components/Icon';
@@ -830,7 +831,7 @@ const MealAddScreen: React.FC<MealAddScreenProps> = ({ navigation, route }) => {
         contentContainerClassName="px-4 pt-4 pb-8 gap-4"
         keyboardShouldPersistTaps="handled"
       >
-        <View className="bg-surface rounded-xl p-4 gap-4 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 gap-4 shadow-sm">
           <FoodImagePicker
             items={pickerImages}
             onItemsChange={setPickerImages}
@@ -1023,7 +1024,7 @@ const MealAddScreen: React.FC<MealAddScreenProps> = ({ navigation, route }) => {
           />
         ) : null}
 
-        <View className="bg-surface rounded-xl p-4 gap-3 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 gap-3 shadow-sm">
           <View className="flex-row items-center justify-between gap-2">
             <View className="flex-row items-center gap-2">
               <Text className="text-text-primary text-lg font-semibold">
@@ -1156,7 +1157,9 @@ const MealAddScreen: React.FC<MealAddScreenProps> = ({ navigation, route }) => {
                           {ingredient.item_type === 'meal' ? (
                             <View
                               className="self-start rounded-full px-2 py-0.5 mt-1"
-                              style={{ backgroundColor: `${textMuted}1A` }}
+                              style={{
+                                backgroundColor: withAlpha(textMuted, 0.1),
+                              }}
                             >
                               <Text
                                 className="text-xs font-medium"
@@ -1244,7 +1247,7 @@ const MealAddScreen: React.FC<MealAddScreenProps> = ({ navigation, route }) => {
           this screen is for, and a full recipe above them would push them
           off-screen.
         */}
-        <View className="bg-surface rounded-xl p-4 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm">
           {showRecipeBook && (
             <RecipeDetailsFields
               value={recipeDraft}

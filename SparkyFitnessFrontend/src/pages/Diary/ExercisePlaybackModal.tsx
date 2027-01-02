@@ -398,36 +398,45 @@ const ExercisePlaybackModal: React.FC<ExercisePlaybackModalProps> = ({
         }
       }}
     >
-      <DialogContent className="sm:max-w-[800px] h-[90vh] flex flex-col">
-        <DialogHeader>
-          <DialogTitle>{exercise.name}</DialogTitle>
+      <DialogContent className="sm:max-w-[800px] max-h-[90vh] flex flex-col">
+        <DialogHeader className="border-b border-border/60 pb-4">
+          <DialogTitle className="text-xl font-bold tracking-tight">
+            {exercise.name}
+          </DialogTitle>
           <DialogDescription>
             {exercise.description ? (
               <LinkifiedText text={exercise.description} />
             ) : null}
           </DialogDescription>
         </DialogHeader>
-        <div className="flex-grow flex flex-col items-center justify-center p-4 space-y-4">
+        <div className="flex-1 overflow-y-auto flex flex-col items-center justify-center p-4 space-y-5">
           {currentImageSrc && (
             <img
               src={currentImageSrc}
               alt={exercise.name}
-              className="max-h-[50vh] object-contain rounded-md shadow-lg"
+              className="max-h-[45vh] object-contain rounded-2xl border border-border/60 shadow-lg"
             />
           )}
-          <div className="text-lg text-center font-medium">
+          <div className="text-base sm:text-lg text-center font-medium text-foreground max-w-xl">
             {instructions[currentInstructionIndex] ? (
               <LinkifiedText text={instructions[currentInstructionIndex]} />
             ) : null}
           </div>
-          <div className="flex items-center space-x-4 mt-4">
+          <div className="flex items-center gap-3 mt-2">
             <Button
+              variant="outline"
+              size="icon"
+              className="rounded-full h-11 w-11"
               onClick={handlePrevious}
               disabled={currentInstructionIndex === 0}
             >
               <SkipBack className="w-5 h-5" />
             </Button>
-            <Button onClick={togglePlayPause}>
+            <Button
+              size="icon"
+              className="rounded-full h-12 w-12"
+              onClick={togglePlayPause}
+            >
               {isPlaying ? (
                 <Pause className="w-5 h-5" />
               ) : (
@@ -435,12 +444,20 @@ const ExercisePlaybackModal: React.FC<ExercisePlaybackModalProps> = ({
               )}
             </Button>
             <Button
+              variant="outline"
+              size="icon"
+              className="rounded-full h-11 w-11"
               onClick={handleNext}
               disabled={currentInstructionIndex === instructions.length - 1}
             >
               <SkipForward className="w-5 h-5" />
             </Button>
-            <Button onClick={toggleMute}>
+            <Button
+              variant="outline"
+              size="icon"
+              className="rounded-full h-11 w-11"
+              onClick={toggleMute}
+            >
               {isMuted ? (
                 <VolumeX className="w-5 h-5" />
               ) : (
@@ -448,8 +465,11 @@ const ExercisePlaybackModal: React.FC<ExercisePlaybackModalProps> = ({
               )}
             </Button>
           </div>
-          <div className="flex items-center space-x-2 mt-2">
-            <Label htmlFor="voice-select" className="text-sm">
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
+            <Label
+              htmlFor="voice-select"
+              className="text-xs font-medium text-muted-foreground"
+            >
               {t('exercise.playbackModal.voiceLabel', 'Voice:')}
             </Label>
             <Select
@@ -470,7 +490,7 @@ const ExercisePlaybackModal: React.FC<ExercisePlaybackModalProps> = ({
                 }
               }}
             >
-              <SelectTrigger id="voice-select" className="w-[180px]">
+              <SelectTrigger id="voice-select" className="w-[200px]">
                 <SelectValue
                   placeholder={t(
                     'exercise.playbackModal.selectVoicePlaceholder',
@@ -487,7 +507,7 @@ const ExercisePlaybackModal: React.FC<ExercisePlaybackModalProps> = ({
               </SelectContent>
             </Select>
           </div>
-          <div className="text-sm text-gray-500 mt-2">
+          <div className="text-xs font-medium text-muted-foreground">
             {t(
               'exercise.playbackModal.stepCount',
               'Step {{currentInstructionIndex}} of {{totalInstructions}}',

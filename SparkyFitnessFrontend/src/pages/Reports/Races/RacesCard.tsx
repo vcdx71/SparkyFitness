@@ -14,7 +14,8 @@ import {
   type RaceRun,
 } from '@workspace/shared';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import { Switch } from '@/components/ui/switch';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
 import { useRaceMutations, useRaces } from '@/hooks/Reports/useRaces';
@@ -69,7 +70,7 @@ export const RacesCard = () => {
     <li key={race.id}>
       <button
         type="button"
-        className="flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left hover:bg-muted/50"
+        className="flex w-full items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/20 px-3.5 py-2.5 text-left transition-colors hover:bg-muted/45"
         onClick={() => setOpenId(race.id)}
       >
         <span className="min-w-0">
@@ -84,7 +85,9 @@ export const RacesCard = () => {
           </span>
           <span className="block text-xs text-muted-foreground">{sub}</span>
         </span>
-        <span className="shrink-0 text-sm font-semibold">{right}</span>
+        <span className="shrink-0 text-sm font-semibold tabular-nums">
+          {right}
+        </span>
       </button>
       {race.is_countdown && race.race_date >= data.today && (
         <Button
@@ -108,19 +111,27 @@ export const RacesCard = () => {
 
   return (
     <Card data-testid="races-card">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-        <CardTitle className="flex items-center text-base">
-          <Trophy className="mr-2 h-4 w-4" />
-          {t('races.title', 'Races')}
-        </CardTitle>
-        <Button size="sm" onClick={() => setForm({ race: null })}>
-          <Plus className="mr-1 h-4 w-4" />
-          {t('races.add', 'Add race')}
-        </Button>
+      <CardHeader className="pb-3">
+        <SectionHeader
+          icon={Trophy}
+          tone="amber"
+          eyebrow={t('pageHeader.eyebrows.reports', 'Reports')}
+          title={t('races.title', 'Races')}
+          action={
+            <Button
+              size="sm"
+              className="rounded-full"
+              onClick={() => setForm({ race: null })}
+            >
+              <Plus className="mr-1 h-4 w-4" />
+              {t('races.add', 'Add race')}
+            </Button>
+          }
+        />
       </CardHeader>
       <CardContent className="space-y-4">
         {prompted && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/40 bg-primary/5 p-3 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/40 bg-primary/8 p-3 text-sm">
             <span>
               {t('races.prompt.question', {
                 name: format.name(prompted),
@@ -130,6 +141,7 @@ export const RacesCard = () => {
             <span className="flex gap-2">
               <Button
                 size="sm"
+                className="rounded-full"
                 onClick={() =>
                   setForm({ race: prompted, run: data.result_prompt?.run })
                 }
@@ -139,6 +151,7 @@ export const RacesCard = () => {
               <Button
                 size="sm"
                 variant="ghost"
+                className="rounded-full"
                 onClick={() => dismissPrompt.mutate(prompted.id)}
               >
                 {t('races.prompt.dismiss', 'Not now')}
@@ -162,7 +175,7 @@ export const RacesCard = () => {
               <button
                 key={distance}
                 type="button"
-                className="rounded-lg border px-3 py-2 text-left hover:bg-muted/50"
+                className="rounded-xl border border-border/70 bg-muted/25 px-3 py-2.5 text-left transition-colors hover:bg-muted/50"
                 onClick={() => setOpenId(race.id)}
               >
                 <span className="block text-xs text-muted-foreground">
@@ -171,7 +184,7 @@ export const RacesCard = () => {
                     defaultValue: '{{distance}} best',
                   })}
                 </span>
-                <span className="block text-lg font-semibold">
+                <span className="block text-lg font-semibold tabular-nums">
                   {formatRaceTime(race.official_seconds ?? 0)}
                 </span>
               </button>

@@ -86,7 +86,7 @@ const IntervalCard: React.FC<Props> = ({
                 });
   return (
     <View
-      className="bg-surface rounded-xl p-4 mb-4"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4"
       accessibilityRole="timer"
       accessibilityLabel={position.done ? name : `${name} ${left}`}
     >

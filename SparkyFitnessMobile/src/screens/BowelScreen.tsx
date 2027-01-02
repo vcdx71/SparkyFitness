@@ -226,7 +226,7 @@ const BowelScreen: React.FC<Props> = ({ route, navigation }) => {
           </>
         ) : (
           <>
-            <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm gap-3">
+            <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm gap-3">
               <View className="flex-row justify-between">
                 <View>
                   <Text className="text-xs text-text-muted">
@@ -313,7 +313,7 @@ const BowelScreen: React.FC<Props> = ({ route, navigation }) => {
             <Text className="text-xs font-semibold uppercase text-text-secondary mb-2">
               {t('bowel.entries', { defaultValue: 'Entries' })}
             </Text>
-            <View className="bg-surface rounded-xl mb-4 overflow-hidden">
+            <View className="bg-surface border border-border-subtle rounded-2xl mb-4 overflow-hidden">
               {day.entries.length === 0 ? (
                 <Text className="text-sm text-text-muted p-4">
                   {day.no_movement

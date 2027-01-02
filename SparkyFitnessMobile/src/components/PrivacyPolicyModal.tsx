@@ -52,7 +52,7 @@ const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
           className="w-full grow-0"
           contentContainerClassName="items-center"
         >
-          <View className="w-full max-w-90 rounded-2xl p-6 bg-surface shadow-sm">
+          <View className="w-full max-w-90 rounded-2xl border border-border-subtle p-6 bg-surface shadow-sm">
             {/* Header */}
             <View className="items-center mb-5">
               <Icon name="shield-checkmark" size={48} color={primary} />

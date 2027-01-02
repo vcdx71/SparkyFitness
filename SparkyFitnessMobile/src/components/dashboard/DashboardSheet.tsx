@@ -50,7 +50,7 @@ export default function DashboardSheet({
         )}
         <View
           accessibilityViewIsModal
-          className="rounded-t-3xl bg-surface overflow-hidden"
+          className="rounded-t-3xl border-t border-border-subtle bg-surface overflow-hidden"
           style={{
             maxHeight: '96%',
             ...(full ? { flex: 1 } : {}),

@@ -29,84 +29,84 @@ export const NutrientGrid = ({
     [key: string]: { color: string; label: string; unit: string };
   } = {
     calories: {
-      color: 'text-gray-900 dark:text-gray-100',
+      color: 'text-foreground',
       label: getEnergyUnitString(energyUnit),
       unit: '',
     },
     protein: {
-      color: 'text-blue-600',
+      color: 'text-blue-600 dark:text-blue-400',
       label: t('foodSearch.nutrientGrid.protein', 'protein'),
       unit: 'g',
     },
     carbs: {
-      color: 'text-orange-600',
+      color: 'text-orange-600 dark:text-orange-400',
       label: showNetCarbs
         ? t('foodSearch.nutrientGrid.netCarbs', 'net carbs')
         : t('foodSearch.nutrientGrid.carbs', 'carbs'),
       unit: 'g',
     },
     fat: {
-      color: 'text-yellow-600',
+      color: 'text-amber-600 dark:text-amber-400',
       label: t('foodSearch.nutrientGrid.fat', 'fat'),
       unit: 'g',
     },
     dietary_fiber: {
-      color: 'text-green-600',
+      color: 'text-emerald-600 dark:text-emerald-400',
       label: t('foodSearch.nutrientGrid.fiber', 'fiber'),
       unit: 'g',
     },
     sugars: {
-      color: 'text-pink-500',
+      color: 'text-pink-600 dark:text-pink-400',
       label: t('foodSearch.nutrientGrid.sugar', 'sugar'),
       unit: 'g',
     },
     sodium: {
-      color: 'text-purple-500',
+      color: 'text-purple-600 dark:text-purple-400',
       label: t('foodSearch.nutrientGrid.sodium', 'sodium'),
       unit: 'mg',
     },
     cholesterol: {
-      color: 'text-indigo-500',
+      color: 'text-indigo-600 dark:text-indigo-400',
       label: t('foodSearch.nutrientGrid.cholesterol', 'cholesterol'),
       unit: 'mg',
     },
     saturated_fat: {
-      color: 'text-red-500',
+      color: 'text-rose-600 dark:text-rose-400',
       label: t('foodSearch.nutrientGrid.satFat', 'sat fat'),
       unit: 'g',
     },
     trans_fat: {
-      color: 'text-red-700',
+      color: 'text-red-700 dark:text-red-400',
       label: t('foodSearch.nutrientGrid.transFat', 'trans fat'),
       unit: 'g',
     },
     potassium: {
-      color: 'text-teal-500',
+      color: 'text-teal-600 dark:text-teal-400',
       label: t('foodSearch.nutrientGrid.potassium', 'potassium'),
       unit: 'mg',
     },
     vitamin_a: {
-      color: 'text-yellow-400',
+      color: 'text-amber-500 dark:text-amber-300',
       label: t('foodSearch.nutrientGrid.vitA', 'vit a'),
       unit: 'mcg',
     },
     vitamin_c: {
-      color: 'text-orange-400',
+      color: 'text-orange-500 dark:text-orange-300',
       label: t('foodSearch.nutrientGrid.vitC', 'vit c'),
       unit: 'mg',
     },
     iron: {
-      color: 'text-gray-500',
+      color: 'text-muted-foreground',
       label: t('foodSearch.nutrientGrid.iron', 'iron'),
       unit: 'mg',
     },
     calcium: {
-      color: 'text-blue-400',
+      color: 'text-sky-600 dark:text-sky-400',
       label: t('foodSearch.nutrientGrid.calcium', 'calcium'),
       unit: 'mg',
     },
     glycemic_index: {
-      color: 'text-purple-600',
+      color: 'text-purple-600 dark:text-purple-400',
       label: t('foodSearch.nutrientGrid.gi', 'GI'),
       unit: '',
     },
@@ -125,7 +125,7 @@ export const NutrientGrid = ({
 
   return (
     <div
-      className={`grid grid-cols-2 ${getGridClass(visibleNutrients.length)} gap-2 text-sm text-gray-600`}
+      className={`grid grid-cols-2 ${getGridClass(visibleNutrients.length)} gap-2 text-sm text-muted-foreground`}
     >
       {visibleNutrients.map((nutrient) => {
         const details = nutrientDetails[nutrient];

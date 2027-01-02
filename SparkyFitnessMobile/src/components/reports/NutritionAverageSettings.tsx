@@ -86,7 +86,7 @@ export default function NutritionAverageSettings({
   };
   const complete = t('nutritionReport.complete', { defaultValue: 'Complete' });
   return (
-    <View className="rounded-xl bg-surface p-4 my-2 gap-3">
+    <View className="rounded-2xl bg-surface border border-border-subtle p-4 my-2 gap-3">
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}

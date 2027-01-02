@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
+import { useCSSVariable } from 'uniwind';
 import { shareFormat, type ExercisePRMatrixResponse } from '@workspace/shared';
 import Icon from '../Icon';
 import type { RootStackParamList } from '../../types/navigation';
@@ -14,11 +15,13 @@ const StrengthRecords: React.FC<{
   records: ExercisePRMatrixResponse['strength1RMs'];
 }> = ({ records }) => {
   const { t } = useTranslation();
+  const textMuted =
+    (useCSSVariable('--color-text-muted') as string) || '#9ca3af';
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const format = shareFormat(useShareUnits());
   return (
-    <View className="bg-surface rounded-xl p-4 mb-4">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4">
       <Text className="text-text-primary text-base font-bold mb-2">
         {t('personalRecords.strength', { defaultValue: 'Strength' })}
       </Text>
@@ -48,7 +51,7 @@ const StrengthRecords: React.FC<{
           <Text className="text-text-primary text-base font-bold mr-3">
             {format.weight(record.weightKg)} × {record.reps}
           </Text>
-          <Icon name="share" size={18} color="#999" />
+          <Icon name="share" size={18} color={textMuted} />
         </Pressable>
       ))}
     </View>

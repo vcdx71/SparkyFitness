@@ -342,13 +342,13 @@ const BarcodeScanner: React.FC<BarcodeScannerProps> = ({
   };
 
   return (
-    <div className="relative bg-black rounded-lg overflow-hidden shadow-lg w-full max-w-lg mx-auto flex flex-col">
+    <div className="relative bg-black rounded-2xl overflow-hidden shadow-lg w-full max-w-lg mx-auto flex flex-col">
       {/* Height controlled here via inline style or class. Returning to h-80 (320px) or similar */}
       <div className="relative w-full h-[400px] bg-black">
         {/* Header Controls (Engine & Camera) */}
         <div className="absolute top-4 left-4 right-16 z-20 flex flex-col gap-2 pointer-events-auto">
           <Select value={selectedEngine} onValueChange={handleEngineChange}>
-            <SelectTrigger className="w-full max-w-[150px] bg-black/60 text-white border-gray-600 h-8 text-xs">
+            <SelectTrigger className="w-full max-w-[150px] bg-black/60 text-white border-white/15 h-8 text-xs">
               <SelectValue
                 placeholder={t('foodSearch.barcodeScanner.engine', 'Engine')}
               />
@@ -364,7 +364,7 @@ const BarcodeScanner: React.FC<BarcodeScannerProps> = ({
 
           {cameras.length > 0 && (
             <Select value={selectedCameraId} onValueChange={handleCameraChange}>
-              <SelectTrigger className="w-full max-w-[150px] bg-black/60 text-white border-gray-600 h-8 text-xs">
+              <SelectTrigger className="w-full max-w-[150px] bg-black/60 text-white border-white/15 h-8 text-xs">
                 <Camera className="w-3 h-3 mr-2" />
                 <SelectValue
                   placeholder={t('foodSearch.barcodeScanner.camera', 'Camera')}
@@ -475,7 +475,7 @@ const BarcodeScanner: React.FC<BarcodeScannerProps> = ({
                   setManualBarcodeError(false);
                 }}
                 aria-invalid={manualBarcodeError}
-                className="w-full bg-gray-700 text-white border-gray-600"
+                className="w-full bg-white/10 text-white border-white/20 placeholder:text-white/60"
               />
               {manualBarcodeError && (
                 <p role="alert" className="text-sm text-red-400">
@@ -485,10 +485,7 @@ const BarcodeScanner: React.FC<BarcodeScannerProps> = ({
                   )}
                 </p>
               )}
-              <Button
-                type="submit"
-                className="w-full bg-green-600 hover:bg-green-700"
-              >
+              <Button type="submit" className="w-full">
                 {t('barcodeScanner.manualInput.submitButton', 'Submit Barcode')}
               </Button>
             </form>
@@ -524,7 +521,7 @@ const BarcodeScanner: React.FC<BarcodeScannerProps> = ({
             {!showManualInput && (
               <button
                 onClick={() => setInternalContinuousMode((prev) => !prev)}
-                className={`pl-4 pr-2 py-2 rounded-full transition-colors backdrop-blur-sm flex items-center space-x-2 border border-white/10 ${internalContinuousMode ? 'bg-green-500/80 hover:bg-green-600/90 text-white' : 'bg-black/60 hover:bg-black/80 text-white'}`}
+                className={`pl-4 pr-2 py-2 rounded-full transition-colors backdrop-blur-sm flex items-center space-x-2 border border-white/10 ${internalContinuousMode ? 'bg-primary/90 hover:bg-primary text-primary-foreground' : 'bg-black/60 hover:bg-black/80 text-white'}`}
               >
                 <span className="text-xs font-medium">
                   {internalContinuousMode

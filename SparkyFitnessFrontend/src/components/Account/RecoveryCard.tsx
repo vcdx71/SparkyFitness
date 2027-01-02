@@ -169,7 +169,7 @@ export function RecoveryCard() {
                     email: contact.email,
                     defaultValue: 'Waiting period for {{email}}',
                   })}
-                  className="h-9 rounded-md border bg-background px-2"
+                  className="h-9 rounded-xl border border-input bg-background/80 px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:[color-scheme:dark]"
                   value={contact.wait_days}
                   disabled={updateContact.isPending}
                   onChange={(event) =>
@@ -218,7 +218,7 @@ export function RecoveryCard() {
                   </Label>
                   <select
                     id="recovery-wait"
-                    className="h-10 rounded-md border bg-background px-3"
+                    className="h-10 rounded-xl border border-input bg-background/80 px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:[color-scheme:dark]"
                     value={waitDays}
                     onChange={(event) =>
                       setWaitDays(Number(event.target.value))

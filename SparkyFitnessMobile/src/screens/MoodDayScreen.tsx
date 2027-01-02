@@ -191,7 +191,7 @@ function MoodDayContent({
         )
       ) : (
         <>
-          <View className="bg-surface rounded-xl p-3 gap-1.5">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-3 gap-1.5">
             <View className="flex-row justify-between">
               <Text className="text-xs font-medium uppercase text-text-muted">
                 {t('mood.dayAverage', { defaultValue: 'Day average' })}

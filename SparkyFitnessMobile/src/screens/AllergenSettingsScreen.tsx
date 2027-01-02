@@ -90,7 +90,7 @@ const AllergenSettingsScreen: React.FC<AllergenSettingsScreenProps> = () => {
           })}
         </Text>
 
-        <View className="bg-surface rounded-xl p-3 mb-4 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-3 mb-4 shadow-sm">
           <Text className="text-base font-semibold text-text-primary mb-3">
             {t('allergenSettings.common', { defaultValue: 'Common allergens' })}
           </Text>
@@ -143,7 +143,7 @@ const AllergenSettingsScreen: React.FC<AllergenSettingsScreenProps> = () => {
           </View>
         </View>
 
-        <View className="bg-surface rounded-xl p-3 mb-4 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-3 mb-4 shadow-sm">
           <Text className="text-base font-semibold text-text-primary mb-3">
             {t('allergenSettings.tracked', {
               defaultValue: 'Your tracked allergens',
@@ -180,7 +180,7 @@ const AllergenSettingsScreen: React.FC<AllergenSettingsScreenProps> = () => {
             ))
           )}
         </View>
-        <View className="bg-surface rounded-xl p-3 mb-4 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-3 mb-4 shadow-sm">
           <Text className="text-base font-semibold text-text-primary mb-1">
             {t('allergenSettings.sync.title', {
               defaultValue: 'Sync from OpenFoodFacts',

@@ -78,7 +78,7 @@ export default function RecipeDetailsFields({
   };
 
   return (
-    <View className="bg-surface rounded-xl p-4 shadow-sm gap-3">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm gap-3">
       <View className="gap-1">
         <Text className="text-text-primary text-base font-semibold">
           {t('recipes.editor.title', { defaultValue: 'Recipe (optional)' })}

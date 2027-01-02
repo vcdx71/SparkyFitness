@@ -140,7 +140,7 @@ const TrimEditor: React.FC<{
   );
 
   const figure = (label: string, value: string) => (
-    <View className="flex-1 bg-surface rounded-xl p-3">
+    <View className="flex-1 bg-surface border border-border-subtle rounded-2xl p-3">
       <Text className="text-xs text-text-secondary">{label}</Text>
       <Text className="text-lg font-semibold text-text-primary">{value}</Text>
     </View>
@@ -161,7 +161,7 @@ const TrimEditor: React.FC<{
         })}
       </Text>
       {!state.trimmed && state.suggestion ? (
-        <Text className="text-sm text-text-primary bg-surface rounded-xl p-3 mb-3">
+        <Text className="text-sm text-text-primary bg-surface border border-border-subtle rounded-2xl p-3 mb-3">
           {state.suggestion.reason === 'too_fast'
             ? t('trimActivity.suggestedTooFast', {
                 defaultValue:

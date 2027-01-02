@@ -307,6 +307,7 @@ const FocusSetRow = React.memo(function FocusSetRow({
   const scrollTargetRef = useContext(FocusScrollTargetContext)?.card;
   const [
     accentPrimary,
+    onAccent,
     textSecondary,
     warmupColor,
     dangerColor,
@@ -317,6 +318,7 @@ const FocusSetRow = React.memo(function FocusSetRow({
     rpeMax,
   ] = useCSSVariable([
     '--color-accent-primary',
+    '--color-on-accent',
     '--color-text-secondary',
     '--color-cat-amber',
     '--color-icon-danger',
@@ -326,6 +328,7 @@ const FocusSetRow = React.memo(function FocusSetRow({
     RPE_TONE_VARS.hard,
     RPE_TONE_VARS.max,
   ]) as [
+    string,
     string,
     string,
     string,
@@ -785,7 +788,7 @@ const FocusSetRow = React.memo(function FocusSetRow({
             className={`${stacked ? 'w-full' : 'flex-1'} min-h-11 items-center justify-center rounded-full bg-accent-fill active:opacity-80`}
             style={logLocked ? { opacity: LOG_LOCKED_OPACITY } : undefined}
           >
-            <Text className="text-lg font-bold text-white">
+            <Text className="text-lg font-bold text-on-accent">
               {t('activeWorkout.focus.hero.logSet', {
                 defaultValue: 'Log set',
               })}
@@ -1020,7 +1023,7 @@ const FocusSetRow = React.memo(function FocusSetRow({
         <Icon
           name="checkmark"
           size={17}
-          color={isDone ? '#ffffff' : textSecondary}
+          color={isDone ? onAccent : textSecondary}
           weight="bold"
         />
       </Pressable>

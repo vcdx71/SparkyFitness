@@ -393,7 +393,7 @@ const HealthTrendsPager: React.FC<HealthTrendsPagerProps> = ({
 
   if (pages.length === 0) {
     return (
-      <View className="bg-surface rounded-xl p-6 my-2 shadow-sm">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-6 my-2 shadow-sm">
         <Text className="text-text-muted text-sm text-center">
           {visibleTrends.length > 0
             ? t('charts.noTrendData', {

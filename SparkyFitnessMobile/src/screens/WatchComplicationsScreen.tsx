@@ -363,7 +363,7 @@ const WatchComplicationsScreen: React.FC<WatchComplicationsScreenProps> = ({
       <View
         key={definition.id}
         testID={`watch-complication-row-${definition.id}`}
-        className="bg-surface rounded-xl mb-3 shadow-sm flex-row items-center"
+        className="bg-surface border border-border-subtle rounded-2xl mb-3 shadow-sm flex-row items-center"
       >
         <Pressable
           accessibilityRole="button"
@@ -502,7 +502,7 @@ const WatchComplicationsScreen: React.FC<WatchComplicationsScreenProps> = ({
             <View
               key={key}
               testID={`watch-built-in-row-${key}`}
-              className="bg-surface rounded-xl mb-3 shadow-sm"
+              className="bg-surface border border-border-subtle rounded-2xl mb-3 shadow-sm"
             >
               <Pressable
                 accessibilityRole="button"
@@ -572,7 +572,7 @@ const WatchComplicationsScreen: React.FC<WatchComplicationsScreenProps> = ({
         {!isAndroid ? (
           <View
             testID="watch-built-in-row-dailyEnergy"
-            className="bg-surface rounded-xl mb-3 shadow-sm"
+            className="bg-surface border border-border-subtle rounded-2xl mb-3 shadow-sm"
           >
             <Pressable
               accessibilityRole="button"

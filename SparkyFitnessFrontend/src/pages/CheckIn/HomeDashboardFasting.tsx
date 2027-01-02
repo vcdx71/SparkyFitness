@@ -1,12 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-  CardDescription,
-} from '@/components/ui/card';
+import { Card, CardHeader, CardContent } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { DateTimeInput } from '@/components/ui/TimeInput';
@@ -151,54 +146,56 @@ const HomeDashboardFasting = () => {
     : 0;
 
   return (
-    <Card className="flex flex-col h-full bg-card/50 backdrop-blur-sm border-primary/20">
+    <Card className="flex flex-col h-full border-primary/20">
       <CardHeader className="pb-2">
-        <CardTitle className="flex items-center justify-between text-xl">
-          <div className="flex items-center gap-2">
-            <Timer className="w-5 h-5 text-primary" />
-            {t('fasting.checklistTitle', 'Fasting Timer')}
-          </div>
-          {activeFast?.is_eating_window ? (
-            <Badge
-              variant="secondary"
-              className="flex items-center gap-1 text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-            >
-              <Sparkles className="w-3 h-3" />
-              {t('fasting.eatingWindowOpen', 'Eating Window Open')}
-            </Badge>
-          ) : (
-            activeFast?.is_auto_calculated && (
+        <SectionHeader
+          icon={Timer}
+          tone="primary"
+          eyebrow={t('checkIn.tabs.fasting', 'Fasting & Mood')}
+          title={t('fasting.checklistTitle', 'Fasting Timer')}
+          description={
+            activeFast
+              ? activeFast.is_eating_window
+                ? t('fasting.eatingWindowDescription', {
+                    defaultValue: `Eating window open · ${Math.floor((activeFast.eating_window_remaining_minutes ?? 0) / 60)}h ${(activeFast.eating_window_remaining_minutes ?? 0) % 60}m remaining (closes at ${activeFast.target_end_time ? formatTimeWithPreference(parseISO(activeFast.target_end_time), timeFormat) : ''})`,
+                    remaining: `${Math.floor((activeFast.eating_window_remaining_minutes ?? 0) / 60)}h ${(activeFast.eating_window_remaining_minutes ?? 0) % 60}m`,
+                    endTime: activeFast.target_end_time
+                      ? formatTimeWithPreference(
+                          parseISO(activeFast.target_end_time),
+                          timeFormat
+                        )
+                      : '',
+                  })
+                : activeFast.is_auto_calculated && activeFast.start_meal_name
+                  ? t('fasting.currentlyFastingAfterMeal', {
+                      meal: activeFast.start_meal_name,
+                      defaultValue: `Fasting since ${activeFast.start_meal_name}`,
+                    })
+                  : t('fasting.currentlyFasting', 'You are currently fasting')
+              : t('fasting.readyToStart', 'Ready to start a new fast?')
+          }
+          action={
+            activeFast?.is_eating_window ? (
               <Badge
                 variant="secondary"
-                className="flex items-center gap-1 text-xs bg-primary/10 text-primary border-primary/20"
+                className="flex items-center gap-1 rounded-full text-xs bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
               >
                 <Sparkles className="w-3 h-3" />
-                {t('fasting.autoFromMeals', 'Auto (from meals)')}
+                {t('fasting.eatingWindowOpen', 'Eating Window Open')}
               </Badge>
+            ) : (
+              activeFast?.is_auto_calculated && (
+                <Badge
+                  variant="secondary"
+                  className="flex items-center gap-1 rounded-full text-xs bg-primary/12 text-primary border-primary/20"
+                >
+                  <Sparkles className="w-3 h-3" />
+                  {t('fasting.autoFromMeals', 'Auto (from meals)')}
+                </Badge>
+              )
             )
-          )}
-        </CardTitle>
-        <CardDescription>
-          {activeFast
-            ? activeFast.is_eating_window
-              ? t('fasting.eatingWindowDescription', {
-                  defaultValue: `Eating window open · ${Math.floor((activeFast.eating_window_remaining_minutes ?? 0) / 60)}h ${(activeFast.eating_window_remaining_minutes ?? 0) % 60}m remaining (closes at ${activeFast.target_end_time ? formatTimeWithPreference(parseISO(activeFast.target_end_time), timeFormat) : ''})`,
-                  remaining: `${Math.floor((activeFast.eating_window_remaining_minutes ?? 0) / 60)}h ${(activeFast.eating_window_remaining_minutes ?? 0) % 60}m`,
-                  endTime: activeFast.target_end_time
-                    ? formatTimeWithPreference(
-                        parseISO(activeFast.target_end_time),
-                        timeFormat
-                      )
-                    : '',
-                })
-              : activeFast.is_auto_calculated && activeFast.start_meal_name
-                ? t('fasting.currentlyFastingAfterMeal', {
-                    meal: activeFast.start_meal_name,
-                    defaultValue: `Fasting since ${activeFast.start_meal_name}`,
-                  })
-                : t('fasting.currentlyFasting', 'You are currently fasting')
-            : t('fasting.readyToStart', 'Ready to start a new fast?')}
-        </CardDescription>
+          }
+        />
       </CardHeader>
       <CardContent className="flex-1 flex flex-col gap-6">
         <div className="flex flex-col items-center justify-center">
@@ -208,7 +205,7 @@ const HomeDashboardFasting = () => {
                 🍽️
               </div>
               <div>
-                <div className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
+                <div className="text-2xl font-bold tracking-tight tabular-nums text-emerald-600 dark:text-emerald-400">
                   {Math.floor(dynamicEatingRemainingMinutes / 60)}h{' '}
                   {dynamicEatingRemainingMinutes % 60}m
                 </div>
@@ -244,7 +241,7 @@ const HomeDashboardFasting = () => {
                   setStartLocal(formatForLocalInput(new Date()));
                   setShowStartDialog(true);
                 }}
-                className="text-xs"
+                className="rounded-full text-xs"
               >
                 <Play className="w-3.5 h-3.5 mr-1" />
                 {t('fasting.startFastEarly', 'Start Fasting Now')}
@@ -270,7 +267,7 @@ const HomeDashboardFasting = () => {
                   setStartLocal(formatForLocalInput(new Date()));
                   setShowStartDialog(true);
                 }}
-                className="w-full gap-2 font-semibold"
+                className="w-full gap-2 rounded-full font-semibold"
               >
                 <Play className="w-4 h-4" />
                 {t('fasting.startFast', 'Start Fast')}
@@ -293,7 +290,7 @@ const HomeDashboardFasting = () => {
               variant="destructive"
               size="lg"
               onClick={() => setShowEndDialog(true)}
-              className="w-full shadow-md hover:shadow-lg transition-all"
+              className="w-full rounded-full shadow-md hover:shadow-lg transition-all"
             >
               <Square className="w-4 h-4 mr-2 fill-current" />
               {t('fasting.endFast', 'End Fast')}
@@ -304,7 +301,7 @@ const HomeDashboardFasting = () => {
                 variant="outline"
                 size="sm"
                 onClick={() => navigate('/')}
-                className="w-full gap-2 text-xs text-muted-foreground -mt-3"
+                className="w-full gap-2 rounded-full text-xs text-muted-foreground -mt-3"
               >
                 <Utensils className="w-3.5 h-3.5 mr-1" />
                 {t('fasting.logMealToEnd', 'Log Meal to End Fast')}
@@ -315,20 +312,20 @@ const HomeDashboardFasting = () => {
 
         {/* Mini Stats Row */}
         {stats && (
-          <div className="grid grid-cols-2 gap-4 pt-4 border-t">
-            <div className="flex flex-col items-center p-2 bg-secondary/20 rounded-lg">
-              <span className="text-xs text-muted-foreground uppercase font-bold tracking-wider">
+          <div className="grid grid-cols-2 gap-3 pt-4 border-t border-border/60">
+            <div className="flex flex-col items-center rounded-xl border border-border/60 bg-muted/25 p-3">
+              <span className="text-[11px] text-muted-foreground uppercase font-bold tracking-wider">
                 {t('fasting.totalFasts', 'Total Fasts')}
               </span>
-              <span className="text-xl font-bold">
+              <span className="text-xl font-bold tabular-nums">
                 {stats.total_completed_fasts}
               </span>
             </div>
-            <div className="flex flex-col items-center p-2 bg-secondary/20 rounded-lg">
-              <span className="text-xs text-muted-foreground uppercase font-bold tracking-wider">
+            <div className="flex flex-col items-center rounded-xl border border-border/60 bg-muted/25 p-3">
+              <span className="text-[11px] text-muted-foreground uppercase font-bold tracking-wider">
                 {t('fasting.avgDuration', 'Avg Duration')}
               </span>
-              <span className="text-xl font-bold">
+              <span className="text-xl font-bold tabular-nums">
                 {t('fasting.hoursShort', {
                   count: averageDurationHours,
                   defaultValue: `${averageDurationHours}h`,

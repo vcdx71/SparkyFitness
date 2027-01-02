@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
 import Toast from 'react-native-toast-message';
 import BottomSheetPicker from '../components/BottomSheetPicker';
 import FormInput from '../components/FormInput';
@@ -203,6 +204,7 @@ const CustomCategoryEditScreen: React.FC<CustomCategoryEditScreenProps> = ({
   const isSaving = isCreating || isUpdating;
 
   const timeSheetRef = useRef<TimeSheetRef>(null);
+  const iconDecorative = useCSSVariable('--color-icon-decorative') as string;
   const [editingReminderIndex, setEditingReminderIndex] = useState<
     number | null
   >(null);
@@ -710,7 +712,7 @@ const CustomCategoryEditScreen: React.FC<CustomCategoryEditScreenProps> = ({
                             <Text
                               className={`text-sm ${
                                 selected
-                                  ? 'text-white font-semibold'
+                                  ? 'text-on-accent font-semibold'
                                   : 'text-text-primary'
                               }`}
                             >
@@ -777,7 +779,7 @@ const CustomCategoryEditScreen: React.FC<CustomCategoryEditScreenProps> = ({
                 {form.reminderTimes.map((time, index) => (
                   <View
                     key={`${time}-${index}`}
-                    className="flex-row items-center justify-between bg-surface rounded-lg px-3 py-2.5 mb-2"
+                    className="flex-row items-center justify-between bg-surface border border-border-subtle rounded-xl px-3 py-2.5 mb-2"
                   >
                     <Pressable
                       accessibilityRole="button"
@@ -810,7 +812,7 @@ const CustomCategoryEditScreen: React.FC<CustomCategoryEditScreenProps> = ({
                         )
                       }
                     >
-                      <Icon name="close" size={18} color="#6b7280" />
+                      <Icon name="close" size={18} color={iconDecorative} />
                     </Pressable>
                   </View>
                 ))}

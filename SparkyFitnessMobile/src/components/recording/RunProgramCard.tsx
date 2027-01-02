@@ -545,7 +545,7 @@ const RunProgramCard: React.FC<Props> = ({
 
   if (!enabled || !status) {
     return (
-      <View className="bg-surface rounded-xl p-4 mt-4">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4">
         {header}
         <View className="mt-3">
           <BottomSheetPicker<string>
@@ -650,7 +650,7 @@ const RunProgramCard: React.FC<Props> = ({
 
   if (status.finished) {
     return (
-      <View className="bg-surface rounded-2xl p-4 mt-4">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4">
         {header}
         <View className="h-px bg-border-subtle mt-4" />
         <Text className="text-text-primary text-lg font-semibold mt-4">

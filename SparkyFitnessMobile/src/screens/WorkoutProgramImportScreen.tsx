@@ -92,7 +92,7 @@ const WorkoutProgramImportScreen: React.FC<Props> = ({ navigation, route }) => {
           })}
         </Text>
 
-        <View className="bg-surface rounded-xl p-4 mt-4">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4">
           {program.presets.map((preset) => (
             <Text
               key={preset.key}

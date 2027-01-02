@@ -23,7 +23,7 @@ const HeaderLinkPill: React.FC<HeaderLinkPillProps> = ({
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
-        'flex items-center gap-1 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-md text-sm text-gray-800 dark:text-gray-200 cursor-pointer',
+        'flex items-center gap-1.5 rounded-full border border-border/70 bg-muted/50 px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted transition-colors cursor-pointer',
         className
       )}
     >

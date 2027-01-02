@@ -197,13 +197,13 @@ function RecipeImportBrowser({
     );
   return (
     <div className="space-y-4">
-      <div>
+      <div className="space-y-1.5">
         <Label htmlFor="recipe-import-provider">
           {t('recipeImport.provider', 'Mealie provider')}
         </Label>
         <select
           id="recipe-import-provider"
-          className="w-full rounded-md border border-input bg-background p-2"
+          className="h-10 w-full rounded-xl border border-input bg-background/80 px-3 py-2 text-sm text-foreground ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:[color-scheme:dark]"
           value={providerId}
           onChange={(event) => {
             setInitialDismissed(true);

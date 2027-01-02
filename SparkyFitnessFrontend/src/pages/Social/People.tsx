@@ -36,6 +36,7 @@ export const PersonRow = ({
     <Button
       size="sm"
       variant={variant}
+      className="rounded-full px-3.5 text-xs"
       disabled={act.isPending}
       onClick={() => act.mutate(work)}
     >
@@ -144,7 +145,11 @@ export const PeopleList = ({
           <CardTitle className="text-base">{title}</CardTitle>
         </CardHeader>
       )}
-      <CardContent className={title ? 'divide-y' : 'divide-y pt-4'}>
+      <CardContent
+        className={
+          title ? 'divide-y divide-border/60' : 'divide-y divide-border/60 pt-4'
+        }
+      >
         {people.data.length === 0 && (
           <p className="text-sm text-muted-foreground">{empty}</p>
         )}
@@ -170,6 +175,7 @@ export const People = ({ isChild = false }: { isChild?: boolean }) => {
       <Input
         value={search}
         maxLength={60}
+        className="rounded-full bg-card"
         aria-label={t('social.search', 'Search people by name or handle')}
         placeholder={t('social.search', 'Search people by name or handle')}
         onChange={(event) => setSearch(event.target.value)}

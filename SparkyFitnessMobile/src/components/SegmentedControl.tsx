@@ -21,13 +21,15 @@ const SegmentedControl = <T extends string>({
   comfortable = false,
 }: SegmentedControlProps<T>) => (
   <View>
-    <View className="flex-row bg-raised p-1 rounded-lg">
+    <View className="flex-row bg-raised border border-border-subtle p-1 rounded-xl">
       {segments.map((segment) => (
         <TouchableOpacity
           key={segment.key}
           onPress={() => onSelect(segment.key)}
-          className={`flex-1 flex-row py-2 rounded-md items-center ${
-            activeKey === segment.key ? 'bg-surface' : ''
+          className={`flex-1 flex-row py-2 rounded-lg items-center ${
+            activeKey === segment.key
+              ? 'bg-surface border border-border-subtle shadow-xs'
+              : ''
           } justify-center gap-1.5 ${comfortable ? 'min-h-11' : ''}`}
           style={
             activeKey === segment.key && segment.color
@@ -50,12 +52,12 @@ const SegmentedControl = <T extends string>({
             />
           )}
           <Text
-            className={`shrink text-center text-sm font-medium ${
+            className={`shrink text-center text-sm ${
               activeKey === segment.key
-                ? 'text-text-primary'
+                ? 'font-semibold text-text-primary'
                 : comfortable
-                  ? 'text-text-secondary'
-                  : 'text-text-muted'
+                  ? 'font-medium text-text-secondary'
+                  : 'font-medium text-text-muted'
             }`}
           >
             {segment.label}

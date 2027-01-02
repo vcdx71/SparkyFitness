@@ -24,7 +24,10 @@ const RecordingVoiceCard: React.FC = () => {
   const title = t('speechVoice.title', { defaultValue: 'Voice' });
 
   return (
-    <View className="bg-surface rounded-xl p-4 mt-4" testID="recording-voice">
+    <View
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4"
+      testID="recording-voice"
+    >
       <View className="flex-row items-center justify-between">
         <Text className="text-text-primary text-sm font-semibold">{title}</Text>
         <BottomSheetPicker

@@ -79,7 +79,7 @@ export default function RecipeDetailsCard({
   };
 
   return (
-    <View className="bg-surface rounded-xl p-4 shadow-sm gap-3">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm gap-3">
       <Text className="text-text-secondary text-sm">
         {t('recipes.title', { defaultValue: 'Recipe' })}
       </Text>

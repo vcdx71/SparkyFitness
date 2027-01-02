@@ -187,12 +187,7 @@ export const OnBoardingForm = ({
   };
 
   return (
-    <div
-      className="min-h-screen bg-background flex flex-col"
-      style={
-        { '--color-ring': 'hsl(142.1 70.6% 45.3%)' } as React.CSSProperties
-      }
-    >
+    <div className="min-h-screen bg-background flex flex-col">
       <div className="px-4 pt-6 pb-2 flex items-center sticky top-0 bg-background z-10">
         {(step > 1 && step <= lastInputStep) || step === PLAN_STEP ? (
           <Button
@@ -210,7 +205,7 @@ export const OnBoardingForm = ({
         {step <= lastInputStep && (
           <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
             <div
-              className="h-full bg-green-500 transition-all duration-500 ease-out rounded-full"
+              className="h-full bg-primary transition-all duration-500 ease-out rounded-full"
               style={{ width: `${(inputPosition / inputSteps.length) * 100}%` }}
             />
           </div>

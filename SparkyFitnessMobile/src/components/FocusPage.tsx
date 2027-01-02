@@ -84,7 +84,7 @@ function FocusPage({
           />
           <View
             testID="focus-sheet"
-            className="rounded-t-3xl bg-background px-4 pt-2"
+            className="rounded-t-3xl border-t border-border-subtle bg-background px-4 pt-2"
             style={{
               // Capped by the usable height, not a share of the window: in the
               // Duo's wide pose a share of the window runs under the status strip.
@@ -231,7 +231,7 @@ export function FocusPageButton({
       className={`min-h-14 py-2 items-center justify-center rounded-full active:opacity-80 ${primary ? 'bg-accent-fill' : 'bg-raised'} ${disabled ? 'opacity-50' : ''}`}
     >
       <Text
-        className={`text-center text-[18px] font-bold ${primary ? 'text-white' : variant === 'danger' ? 'text-icon-danger' : 'text-text-primary'}`}
+        className={`text-center text-[18px] font-bold ${primary ? 'text-on-accent' : variant === 'danger' ? 'text-icon-danger' : 'text-text-primary'}`}
       >
         {label}
       </Text>

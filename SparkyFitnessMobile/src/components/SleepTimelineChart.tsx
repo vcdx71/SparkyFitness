@@ -354,7 +354,7 @@ const SleepTimelineChart: React.FC<SleepTimelineChartProps> = ({
   );
 
   return (
-    <View className="bg-surface rounded-xl p-4 my-2 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm">
       <ChartTitleRow
         title={t('charts.sleep.title', { defaultValue: 'Sleep' })}
         onSeeMore={onSeeMore}

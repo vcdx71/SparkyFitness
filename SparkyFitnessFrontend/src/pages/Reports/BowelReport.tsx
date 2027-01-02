@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download } from 'lucide-react';
+import { Activity, Download, Toilet } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -18,8 +18,9 @@ import {
   type BowelHistoryResponse,
   formatRaceTime,
 } from '@workspace/shared';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { SectionHeader } from '@/components/PageHeader';
 import { BowelWarning } from '@/components/bowel/BowelWarning';
 import { consistencyLabel } from '@/components/bowel/bowelLabels';
 import { usePreferences } from '@/contexts/PreferencesContext';
@@ -120,7 +121,12 @@ const BowelReport = ({ startDate, endDate }: BowelReportProps) => {
         <p className="text-sm text-destructive">
           {t('bowel.report.loadError', 'Failed to load the bowel report.')}
         </p>
-        <Button variant="outline" size="sm" onClick={() => refetch()}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="rounded-full"
+          onClick={() => refetch()}
+        >
           {t('common.retry', 'Retry')}
         </Button>
       </div>
@@ -194,7 +200,9 @@ const BowelReport = ({ startDate, endDate }: BowelReportProps) => {
           <Card key={tile.label}>
             <CardContent className="p-4">
               <div className="text-xs text-muted-foreground">{tile.label}</div>
-              <div className="text-xl font-semibold mt-1">{tile.value}</div>
+              <div className="text-xl font-semibold tabular-nums mt-1">
+                {tile.value}
+              </div>
               <div className="text-xs text-muted-foreground mt-1">
                 {tile.hint}
               </div>
@@ -204,24 +212,30 @@ const BowelReport = ({ startDate, endDate }: BowelReportProps) => {
       </div>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-2">
-          <CardTitle className="text-base">
-            {t('bowel.report.chart', 'Movements per day')}
-          </CardTitle>
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-1"
-            disabled={
-              data.entries.length === 0 && !data.days.some((d) => d.no_movement)
+        <CardHeader className="pb-3">
+          <SectionHeader
+            icon={Toilet}
+            tone="emerald"
+            eyebrow={t('checkIn.tabs.bowel', 'Bowel')}
+            title={t('bowel.report.chart', 'Movements per day')}
+            action={
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 rounded-full"
+                disabled={
+                  data.entries.length === 0 &&
+                  !data.days.some((d) => d.no_movement)
+                }
+                onClick={() =>
+                  downloadCsv(data, `bowel-movements-${from}-to-${endDate}.csv`)
+                }
+              >
+                <Download className="h-4 w-4" />
+                {t('bowel.report.export', 'Export CSV')}
+              </Button>
             }
-            onClick={() =>
-              downloadCsv(data, `bowel-movements-${from}-to-${endDate}.csv`)
-            }
-          >
-            <Download className="h-4 w-4" />
-            {t('bowel.report.export', 'Export CSV')}
-          </Button>
+          />
         </CardHeader>
         <CardContent>
           <div className="h-72">
@@ -233,17 +247,37 @@ const BowelReport = ({ startDate, endDate }: BowelReportProps) => {
               debounce={100}
             >
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="hsl(var(--border))"
+                />
                 <YearBoundaryLines points={datePoints} mode="point" />
                 <XAxis
                   dataKey="date"
+                  tick={{
+                    fill: 'hsl(var(--muted-foreground))',
+                    fontSize: 11,
+                  }}
                   tickFormatter={(date: string) =>
                     formatDateInUserTimezone(date, 'MMM d')
                   }
                   minTickGap={16}
                 />
-                <YAxis allowDecimals={false} />
+                <YAxis
+                  allowDecimals={false}
+                  tick={{
+                    fill: 'hsl(var(--muted-foreground))',
+                    fontSize: 11,
+                  }}
+                />
                 <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'hsl(var(--popover))',
+                    borderColor: 'hsl(var(--border))',
+                    borderRadius: '0.75rem',
+                    color: 'hsl(var(--popover-foreground))',
+                  }}
                   labelFormatter={(value) =>
                     formatDateInUserTimezone(String(value), 'MMM d, yyyy')
                   }
@@ -267,17 +301,20 @@ const BowelReport = ({ startDate, endDate }: BowelReportProps) => {
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">
-            {t('bowel.report.consistency', 'Consistency')}
-          </CardTitle>
+        <CardHeader className="pb-3">
+          <SectionHeader
+            icon={Activity}
+            tone="emerald"
+            eyebrow={t('checkIn.tabs.bowel', 'Bowel')}
+            title={t('bowel.report.consistency', 'Consistency')}
+          />
         </CardHeader>
         <CardContent className="space-y-3">
           {BOWEL_CONSISTENCIES.map((group) => (
             <div key={group} className="space-y-1">
               <div className="flex justify-between text-sm">
                 <span>{consistencyLabel(t, group)}</span>
-                <span className="text-muted-foreground">
+                <span className="tabular-nums text-muted-foreground">
                   {summary.consistency[group]} (
                   {share(summary.consistency[group])}%)
                 </span>

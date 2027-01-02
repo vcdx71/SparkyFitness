@@ -129,7 +129,7 @@ export function UnitCombobox({
 
   const optionClass = (optionValue: string) =>
     cn(
-      'flex w-full items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left text-sm',
+      'flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition-colors',
       optionValue === activeValue && 'bg-accent text-accent-foreground'
     );
 
@@ -180,7 +180,7 @@ export function UnitCombobox({
               : (selected?.label ?? (value || undefined))
           }
           className={cn(
-            'flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+            'flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-input bg-background/80 px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
             className
           )}
           onKeyDown={(event) => {
@@ -196,7 +196,7 @@ export function UnitCombobox({
           <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 p-1">
+      <PopoverContent align="start" className="w-64 rounded-xl p-1.5">
         <Input
           role="combobox"
           aria-expanded

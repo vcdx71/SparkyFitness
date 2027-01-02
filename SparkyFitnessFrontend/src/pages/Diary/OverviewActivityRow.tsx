@@ -26,6 +26,7 @@ import {
 } from '@workspace/shared';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
+import { useActiveUser } from '@/contexts/ActiveUserContext';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { useWaterContainer } from '@/contexts/WaterContainerContext';
 import {
@@ -37,6 +38,7 @@ import {
 } from '@/hooks/Diary/useWaterIntake';
 import { useDailyExerciseStats } from '@/hooks/Diary/useDailyProgress';
 import { useWorkoutPresets } from '@/hooks/Exercises/useWorkoutPresets';
+import { useTrainingBreaks } from '@/hooks/Exercises/useTrainingBreaks';
 import { useCreateMedicationEntryMutation } from '@/hooks/useMedications';
 import {
   convertMlToSelectedUnit,
@@ -80,6 +82,8 @@ const OverviewActivityRow = ({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { isActingOnBehalf } = useActiveUser();
+  const { data: timeOff } = useTrainingBreaks(!isActingOnBehalf);
   const {
     timezone,
     timeFormat,
@@ -641,7 +645,9 @@ const OverviewActivityRow = ({
         </div>
 
         <div className="mt-4 flex flex-1 flex-col space-y-2">
-          <TimeOffCard variant="diary" offerStart={false} />
+          {selectedDate === timeOff?.today && (
+            <TimeOffCard variant="diary" offerStart={false} />
+          )}
           {loggedSessions.map((session) => (
             <button
               key={session.id}

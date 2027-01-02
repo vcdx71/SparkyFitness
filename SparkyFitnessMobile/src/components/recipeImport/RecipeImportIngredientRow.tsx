@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useCSSVariable } from 'uniwind';
 import {
   recipeImportNutritionGaps,
   recipeImportSavedSuggestion,
@@ -68,6 +69,10 @@ export default function RecipeImportIngredientRow({
   onForgetSavedMapping,
 }: Props) {
   const { t } = useTranslation();
+  const dangerColor =
+    (useCSSVariable('--color-icon-danger') as string) || '#ef4444';
+  const textMuted =
+    (useCSSVariable('--color-text-muted') as string) || '#6b7280';
   const [forgotten, setForgotten] = useState(false);
   const [forgetting, setForgetting] = useState(false);
   const [forgetError, setForgetError] = useState<Error | null>(null);
@@ -163,7 +168,7 @@ export default function RecipeImportIngredientRow({
     ? '#10b981'
     : savedChoice || hasCandidate
       ? '#f59e0b'
-      : '#ef4444';
+      : dangerColor;
   const statusPillBg = mapping
     ? 'rgba(16, 185, 129, 0.14)'
     : savedChoice || hasCandidate
@@ -173,10 +178,10 @@ export default function RecipeImportIngredientRow({
     ? '#059669'
     : savedChoice || hasCandidate
       ? '#d97706'
-      : '#dc2626';
+      : dangerColor;
   return (
     <View
-      className="rounded-xl border border-border-subtle bg-surface-card p-3.5 gap-2"
+      className="rounded-2xl border border-border-subtle bg-surface p-3.5 gap-2"
       style={{ borderLeftWidth: 4, borderLeftColor: statusAccent }}
       accessibilityLabel={ingredient.name}
     >
@@ -218,7 +223,7 @@ export default function RecipeImportIngredientRow({
               hitSlop={8}
               className="p-1"
             >
-              <Ionicons name="trash-outline" size={16} color="#9ca3af" />
+              <Ionicons name="trash-outline" size={16} color={textMuted} />
             </Pressable>
           )}
         </View>
@@ -283,7 +288,7 @@ export default function RecipeImportIngredientRow({
           </Text>
         ))}
       {missingCore && (
-        <Text accessibilityRole="alert" className="text-danger">
+        <Text accessibilityRole="alert" className="text-icon-danger">
           {t('recipeImport.incompleteCoreNutrition', {
             defaultValue:
               'Core nutrition is incomplete. Choose a complete food variant.',
@@ -392,13 +397,13 @@ export default function RecipeImportIngredientRow({
             </Button>
           )}
           {forgetError && (
-            <Text accessibilityRole="alert" className="text-danger">
+            <Text accessibilityRole="alert" className="text-icon-danger">
               {forgetError.message}
             </Text>
           )}
           {food.error && (
             <>
-              <Text accessibilityRole="alert" className="text-danger">
+              <Text accessibilityRole="alert" className="text-icon-danger">
                 {t('recipeImport.foodUnavailable', {
                   defaultValue: 'Food details could not be loaded. Try again.',
                 })}
@@ -554,9 +559,13 @@ export default function RecipeImportIngredientRow({
                     className="flex-row items-center gap-1 py-1.5"
                   >
                     {showAlternatives ? (
-                      <Ionicons name="chevron-up" size={16} color="#6b7280" />
+                      <Ionicons name="chevron-up" size={16} color={textMuted} />
                     ) : (
-                      <Ionicons name="chevron-down" size={16} color="#6b7280" />
+                      <Ionicons
+                        name="chevron-down"
+                        size={16}
+                        color={textMuted}
+                      />
                     )}
                     <Text className="text-text-secondary text-sm">
                       {showAlternatives

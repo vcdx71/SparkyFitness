@@ -666,10 +666,10 @@ export const ConfirmAmountPicker: React.FC<{
                     key={mt.id}
                     accessibilityRole="button"
                     onPress={() => setMealTypeOverrideId(mt.id)}
-                    className={`px-3.5 py-2 rounded-full border ${active ? 'bg-primary border-primary' : 'bg-surface border-border'}`}
+                    className={`px-3.5 py-2 rounded-full border ${active ? 'bg-accent-primary border-accent-primary' : 'bg-surface border-border'}`}
                   >
                     <Text
-                      className={`text-xs font-semibold ${active ? 'text-white' : 'text-text-primary'}`}
+                      className={`text-xs font-semibold ${active ? 'text-on-accent' : 'text-text-primary'}`}
                     >
                       {getMealTypeDisplayLabel(mt, t)}
                     </Text>
@@ -697,7 +697,7 @@ export const ConfirmAmountPicker: React.FC<{
               maxLength={11}
             />
             {timeError ? (
-              <Text className="text-xs text-red-500 mt-1">{timeError}</Text>
+              <Text className="text-xs text-icon-danger mt-1">{timeError}</Text>
             ) : null}
           </View>
         ) : null}
@@ -710,7 +710,7 @@ export const ConfirmAmountPicker: React.FC<{
               })}
             </Text>
             {tapToLogEnabled ? (
-              <Text className="text-xs text-primary font-medium">
+              <Text className="text-xs text-accent-primary font-medium">
                 {t('actionTags.scan.tapToLogActive', {
                   defaultValue: 'Tap to log immediately',
                 })}
@@ -795,10 +795,10 @@ export const ConfirmAmountPicker: React.FC<{
                     key={unitOption}
                     accessibilityRole="button"
                     onPress={() => handleSelectUnit(unitOption)}
-                    className={`px-3 py-1.5 rounded-lg border ${chosen ? 'bg-primary border-primary' : 'bg-surface border-border'}`}
+                    className={`px-3 py-1.5 rounded-lg border ${chosen ? 'bg-accent-primary border-accent-primary' : 'bg-surface border-border'}`}
                   >
                     <Text
-                      className={`text-xs font-medium ${chosen ? 'text-white' : 'text-text-primary'}`}
+                      className={`text-xs font-medium ${chosen ? 'text-on-accent' : 'text-text-primary'}`}
                     >
                       {unitOption}
                     </Text>

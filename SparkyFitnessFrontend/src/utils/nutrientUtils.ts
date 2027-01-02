@@ -90,7 +90,7 @@ export const getNutrientMetadata = (
     label: key,
     defaultLabel: key,
     unit: '',
-    color: 'text-gray-500',
+    color: 'text-muted-foreground',
     chartColor: '#6b7280', // gray-500 for unknown nutrient charts
     decimals: 1,
     group: 'custom',

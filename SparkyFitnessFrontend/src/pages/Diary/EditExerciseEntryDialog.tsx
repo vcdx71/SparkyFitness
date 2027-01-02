@@ -1020,7 +1020,7 @@ const EditExerciseEntryDialog = ({
         {showCaloriesWarning && (
           <Alert
             variant="default"
-            className="bg-yellow-100 border-yellow-400 text-yellow-700 relative py-2"
+            className="rounded-xl border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200 relative py-2.5 pr-9"
           >
             <AlertDescription>
               {t(
@@ -1029,8 +1029,9 @@ const EditExerciseEntryDialog = ({
               )}
             </AlertDescription>
             <button
+              type="button"
               onClick={() => setShowCaloriesWarning(false)}
-              className="absolute top-1/2 right-2 -translate-y-1/2"
+              className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-1 hover:bg-amber-500/15 transition-colors"
             >
               <X className="h-4 w-4" />
             </button>
@@ -1196,7 +1197,7 @@ const EditExerciseEntryDialog = ({
                   type="button"
                   onClick={() => setEntryTime('')}
                   disabled={!entryTime}
-                  className="inline-flex items-center gap-1 rounded-md border border-input bg-background px-3 py-1 text-sm font-medium text-muted-foreground shadow-sm hover:bg-destructive/10 hover:text-destructive transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                  className="inline-flex items-center gap-1 rounded-lg border border-input bg-background/80 px-3 py-1 text-sm font-medium text-muted-foreground shadow-xs hover:bg-destructive/10 hover:text-destructive transition-colors disabled:opacity-40 disabled:pointer-events-none"
                   title={t(
                     'diary.editExerciseEntryDialog.clearTime',
                     'Clear time'
@@ -1213,7 +1214,7 @@ const EditExerciseEntryDialog = ({
                       `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
                     );
                   }}
-                  className="inline-flex items-center gap-1 rounded-md border border-input bg-background px-3 py-1 text-sm font-medium text-foreground shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors"
+                  className="inline-flex items-center gap-1 rounded-lg border border-input bg-background/80 px-3 py-1 text-sm font-medium text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground transition-colors"
                   title={t(
                     'diary.editExerciseEntryDialog.setToCurrentLocalTime',
                     'Set to current local time'

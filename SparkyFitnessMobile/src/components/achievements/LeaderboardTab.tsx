@@ -33,7 +33,7 @@ const Join: React.FC<{ socialHandle: string | null }> = ({ socialHandle }) => {
       join.mutate(socialHandle ? undefined : handle);
   };
   return (
-    <View className="gap-3 rounded-xl bg-surface p-4 shadow-sm">
+    <View className="gap-3 rounded-2xl bg-surface border border-border-subtle p-4 shadow-sm">
       <Text className="text-lg font-semibold text-text-primary">
         {t('achievements.leaderboard.joinTitle', {
           defaultValue: 'Join the leaderboard',
@@ -113,7 +113,7 @@ const Board: React.FC = () => {
       ) : !data ? (
         <LoadFailed onRetry={() => void refetch()} />
       ) : (
-        <View className="overflow-hidden rounded-xl bg-surface shadow-sm">
+        <View className="overflow-hidden rounded-2xl bg-surface border border-border-subtle shadow-sm">
           {data.rows.map((row, i) => (
             <View
               key={row.handle}

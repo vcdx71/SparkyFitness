@@ -146,7 +146,7 @@ function RoutineFieldsEditor({
   };
 
   return (
-    <div className="space-y-3 rounded-md border p-3">
+    <div className="space-y-3 rounded-xl border border-border/70 bg-muted/20 p-3.5">
       <div className="flex items-center justify-between gap-2">
         <Label htmlFor={`${idPrefix}-is-routine`}>
           {t(
@@ -682,7 +682,7 @@ const CustomCategoryManager = () => {
                   )}
                   maxLength={50}
                 />
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   {t(
                     'customCategoryManager.nameHelp',
                     'Internal identifier used for syncing'
@@ -711,7 +711,7 @@ const CustomCategoryManager = () => {
                   )}
                   maxLength={100}
                 />
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   {t(
                     'customCategoryManager.displayNameHelp',
                     'Optional custom name shown in the app'
@@ -842,7 +842,7 @@ const CustomCategoryManager = () => {
         </Dialog>
       </div>
       {categories.length === 0 ? (
-        <p className="text-gray-500 text-center py-4">
+        <p className="text-muted-foreground text-center py-4">
           {t(
             'customCategoryManager.noCustomCategories',
             'No custom categories yet. Add one to get started!'
@@ -853,21 +853,23 @@ const CustomCategoryManager = () => {
           {activeCategories.map((category, index) => (
             <div
               key={category.id || `UNDEFINED_ID-${index}`}
-              className="flex items-center justify-between p-3 border rounded"
+              className="flex items-center justify-between p-3.5 border border-border/80 rounded-xl bg-card"
             >
               <div>
-                <div className="font-medium">
+                <div className="font-medium text-foreground">
                   {category.display_name || category.name}
                 </div>
                 {category.display_name && (
-                  <div className="text-xs text-gray-400">({category.name})</div>
+                  <div className="text-xs text-muted-foreground">
+                    ({category.name})
+                  </div>
                 )}
-                <div className="text-sm text-gray-500">
+                <div className="text-sm text-muted-foreground">
                   {category.measurement_type} • {category.frequency} •{' '}
                   <span>{category.data_type}</span>
                 </div>
                 {categoryRoutineSummary(category) ? (
-                  <div className="text-sm text-gray-600">
+                  <div className="text-sm text-muted-foreground">
                     {categoryRoutineSummary(category)}
                   </div>
                 ) : null}
@@ -1069,7 +1071,7 @@ const CustomCategoryManager = () => {
                   maxLength={50}
                   disabled
                 />
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   {t(
                     'customCategoryManager.nameHelp',
                     'Internal identifier used for syncing'
@@ -1098,7 +1100,7 @@ const CustomCategoryManager = () => {
                   )}
                   maxLength={100}
                 />
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   {t(
                     'customCategoryManager.displayNameHelp',
                     'Optional custom name shown in the app'

@@ -51,7 +51,12 @@ export default function TreatmentsSection({
   onChange,
 }: TreatmentsSectionProps) {
   const { t } = useTranslation();
-  const [textMuted] = useCSSVariable(['--color-text-muted']) as [string];
+  const [textMuted, onAccent] = useCSSVariable([
+    '--color-text-muted',
+    '--color-on-accent',
+  ]) as [string, string];
+  const dangerColor =
+    (useCSSVariable('--color-icon-danger') as string) || '#ef4444';
   const [newTreatmentName, setNewTreatmentName] = useState('');
   const [newTreatmentKind, setNewTreatmentKind] = useState<
     'medication' | 'relief'
@@ -122,7 +127,7 @@ export default function TreatmentsSection({
               </Text>
             </View>
             <TouchableOpacity onPress={() => handleRemove(idx)} className="p-1">
-              <Icon name="close" size={16} color="#ef4444" />
+              <Icon name="close" size={16} color={dangerColor} />
             </TouchableOpacity>
           </View>
 
@@ -148,7 +153,11 @@ export default function TreatmentsSection({
                 >
                   <Text
                     className={`text-[10px] font-bold ${
-                      isSelected ? 'text-white' : 'text-text-muted'
+                      isSelected
+                        ? opt.value === 'unknown'
+                          ? 'text-on-accent'
+                          : 'text-white'
+                        : 'text-text-muted'
                     }`}
                   >
                     {renderEffectivenessLabel(opt.value)}
@@ -181,7 +190,11 @@ export default function TreatmentsSection({
                 : 'bg-raised opacity-50'
             }`}
           >
-            <Icon name="add" size={18} color="#ffffff" />
+            <Icon
+              name="add"
+              size={18}
+              color={newTreatmentName.trim() ? onAccent : textMuted}
+            />
           </TouchableOpacity>
         </View>
 

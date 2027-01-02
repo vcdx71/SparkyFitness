@@ -16,7 +16,7 @@ const ReportInsights: React.FC<{ lines: string[]; testIDPrefix: string }> = ({
   const { t } = useTranslation();
   if (lines.length === 0) return null;
   return (
-    <View className="bg-surface rounded-xl p-4 my-2 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm">
       <Text className="text-text-primary text-lg font-semibold mb-2">
         {t('reports.insights', { defaultValue: 'What stood out' })}
       </Text>

@@ -204,7 +204,7 @@ const RunProgramWorkoutScreen: React.FC<Props> = ({ navigation, route }) => {
         </View>
 
         <View className="flex-row gap-3 mt-4">
-          <View className="flex-1 bg-surface rounded-xl p-3">
+          <View className="flex-1 bg-surface border border-border-subtle rounded-2xl p-3">
             <Text className="text-text-muted text-xs">
               {t('runPrograms.detail.totalTime', {
                 defaultValue: 'Total time',
@@ -219,7 +219,7 @@ const RunProgramWorkoutScreen: React.FC<Props> = ({ navigation, route }) => {
           </View>
           {/* A ride is all riding, so the total says it. */}
           {status.program.activity !== 'ride' ? (
-            <View className="flex-1 bg-surface rounded-xl p-3">
+            <View className="flex-1 bg-surface border border-border-subtle rounded-2xl p-3">
               <Text className="text-text-muted text-xs">
                 {status.program.activity === 'walk'
                   ? t('runPrograms.detail.briskTime', {
@@ -240,7 +240,7 @@ const RunProgramWorkoutScreen: React.FC<Props> = ({ navigation, route }) => {
         </View>
 
         {item.rating != null ? (
-          <View className="bg-surface rounded-xl p-3 mt-3">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-3 mt-3">
             <Text className="text-text-muted text-xs">
               {t('runPrograms.detail.howHard', {
                 defaultValue: 'How hard it felt',
@@ -258,7 +258,10 @@ const RunProgramWorkoutScreen: React.FC<Props> = ({ navigation, route }) => {
           </View>
         ) : null}
 
-        <View className="bg-surface rounded-xl p-4 mt-3" testID="workout-steps">
+        <View
+          className="bg-surface border border-border-subtle rounded-2xl p-4 mt-3"
+          testID="workout-steps"
+        >
           <Text className="text-text-primary text-base font-semibold">
             {t('runPrograms.detail.steps', { defaultValue: 'Steps' })}
           </Text>

@@ -1238,7 +1238,7 @@ function FocusSupersetPage({
                           opacity: logLocked ? LOG_LOCKED_OPACITY : 1,
                         }}
                       >
-                        <Text className="text-[19px] font-bold text-white">
+                        <Text className="text-[19px] font-bold text-on-accent">
                           {logLabel}
                         </Text>
                       </Pressable>

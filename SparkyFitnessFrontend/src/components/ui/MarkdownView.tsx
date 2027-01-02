@@ -103,19 +103,19 @@ const buildMarkdownComponents = (
   ),
   code: ({ ...props }) => (
     <code
-      className="bg-muted px-1 py-0.5 rounded font-mono text-[0.85em]"
+      className="bg-muted/80 px-1.5 py-0.5 rounded-md font-mono text-[0.85em]"
       {...props}
     />
   ),
   pre: ({ ...props }) => (
     <pre
-      className="bg-muted p-2 rounded overflow-x-auto my-2 font-mono text-xs border"
+      className="bg-muted/60 p-3 rounded-xl overflow-x-auto my-2 font-mono text-xs border border-border/60"
       {...props}
     />
   ),
   blockquote: ({ ...props }) => (
     <blockquote
-      className="border-l-2 border-muted-foreground/30 pl-3 italic my-2 text-muted-foreground"
+      className="border-l-2 border-primary/40 pl-3 italic my-2 text-muted-foreground"
       {...props}
     />
   ),
@@ -125,13 +125,18 @@ const buildMarkdownComponents = (
     </div>
   ),
   th: ({ ...props }) => (
-    <th className="border-b px-2 py-1 font-semibold" {...props} />
+    <th
+      className="border-b border-border/60 px-2 py-1 font-semibold"
+      {...props}
+    />
   ),
-  td: ({ ...props }) => <td className="border-b px-2 py-1" {...props} />,
+  td: ({ ...props }) => (
+    <td className="border-b border-border/60 px-2 py-1" {...props} />
+  ),
   a: ({ href, children, ...props }) => (
     <a
       href={href}
-      className="text-blue-500 hover:underline font-medium"
+      className="text-primary hover:underline font-medium"
       target="_blank"
       rel="noopener noreferrer"
       {...props}
@@ -142,7 +147,7 @@ const buildMarkdownComponents = (
   del: ({ ...props }) => (
     <del className="line-through text-muted-foreground" {...props} />
   ),
-  hr: ({ ...props }) => <hr className="my-3 border-muted" {...props} />,
+  hr: ({ ...props }) => <hr className="my-3 border-border/60" {...props} />,
   // GFM renders task-list items as a disabled checkbox. Style it as a marker
   // rather than a control, so it does not invite a click that cannot work:
   // ticking one would need per-note checkbox state, which notes do not have.
@@ -171,7 +176,7 @@ const buildMarkdownComponents = (
           src={safeSrc}
           alt={alt ?? ''}
           loading="lazy"
-          className="my-2 max-h-64 rounded-md border object-contain"
+          className="my-2 max-h-64 rounded-xl border border-border/60 object-contain"
           {...props}
         />
       );
@@ -179,7 +184,7 @@ const buildMarkdownComponents = (
     const host = blockedImageLabel(typeof src === 'string' ? src : undefined);
     return (
       <span
-        className="inline-flex items-center gap-1 rounded border border-dashed px-1.5 py-0.5 my-1 text-xs text-muted-foreground align-middle"
+        className="inline-flex items-center gap-1 rounded-lg border border-dashed border-border/80 px-1.5 py-0.5 my-1 text-xs text-muted-foreground align-middle"
         title={
           host
             ? t('markdownView.imageBlockedFrom', {

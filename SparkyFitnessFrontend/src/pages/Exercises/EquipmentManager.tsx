@@ -20,6 +20,7 @@ import {
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import ConfirmationDialog from '@/components/ui/ConfirmationDialog';
+import { SectionHeader } from '@/components/PageHeader';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import {
   useCreateShoeMutation,
@@ -121,7 +122,7 @@ const ShoeCard: React.FC<{
         {!readOnly && shoe.status === 'active' && shoe.is_worn_out && (
           <div
             role="status"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-2 text-sm"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-destructive/40 bg-destructive/10 p-2.5 text-sm"
           >
             <span>
               {t(
@@ -129,18 +130,33 @@ const ShoeCard: React.FC<{
                 'This pair has reached its limit. Retire it?'
               )}
             </span>
-            <Button size="sm" variant="destructive" onClick={onToggleRetired}>
+            <Button
+              size="sm"
+              variant="destructive"
+              className="rounded-full"
+              onClick={onToggleRetired}
+            >
               {t('shoes.retire', 'Retire')}
             </Button>
           </div>
         )}
         {!readOnly && (
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" onClick={onEdit}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-full"
+              onClick={onEdit}
+            >
               <Pencil className="mr-1 h-3.5 w-3.5" />
               {t('common.edit', 'Edit')}
             </Button>
-            <Button size="sm" variant="outline" onClick={onToggleRetired}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-full"
+              onClick={onToggleRetired}
+            >
               {shoe.status === 'retired'
                 ? t('shoes.reactivate', 'Reactivate')
                 : t('shoes.retire', 'Retire')}
@@ -148,6 +164,7 @@ const ShoeCard: React.FC<{
             <Button
               size="sm"
               variant="ghost"
+              className="rounded-full text-muted-foreground hover:text-destructive"
               onClick={onDelete}
               aria-label={t('common.delete', 'Delete')}
             >
@@ -192,6 +209,7 @@ const PlateInventorySection: React.FC<{ canWrite: boolean }> = ({
           <Button
             size="sm"
             variant="outline"
+            className="rounded-full"
             disabled={isLoading || loadFailed}
             onClick={() => setOpen(true)}
           >
@@ -334,30 +352,40 @@ const EquipmentManager: React.FC = () => {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 pb-4">
-        <div className="min-w-0">
-          <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight">
-            {t('equipment.title', 'Equipment')}
-          </CardTitle>
-          <CardDescription>
-            {t(
-              'equipment.subtitle',
-              'Your running shoes, bikes, plates and bars, and gym machines.'
-            )}
-          </CardDescription>
-        </div>
-        {canWrite && (
-          <div className="flex shrink-0 flex-wrap gap-2">
-            <Button onClick={openAdd}>
-              <Plus className="mr-1 h-4 w-4" />
-              {t('shoes.addShoe', 'Add shoe')}
-            </Button>
-            <Button onClick={() => openMachineDialog(null)}>
-              <Plus className="mr-1 h-4 w-4" />
-              {t('machines.addMachine', 'Add machine')}
-            </Button>
-          </div>
-        )}
+      <CardHeader className="pb-4">
+        <SectionHeader
+          icon={Dumbbell}
+          tone="amber"
+          eyebrow={t('pageHeader.eyebrows.exercises', 'Training Library')}
+          title={t('equipment.title', 'Equipment')}
+          description={t(
+            'equipment.subtitle',
+            'Your running shoes, bikes, plates and bars, and gym machines.'
+          )}
+          action={
+            canWrite ? (
+              <div className="flex shrink-0 flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  className="rounded-full px-3.5"
+                  onClick={openAdd}
+                >
+                  <Plus className="mr-1 h-4 w-4" />
+                  {t('shoes.addShoe', 'Add shoe')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="rounded-full bg-card px-3.5"
+                  onClick={() => openMachineDialog(null)}
+                >
+                  <Plus className="mr-1 h-4 w-4" />
+                  {t('machines.addMachine', 'Add machine')}
+                </Button>
+              </div>
+            ) : undefined
+          }
+        />
       </CardHeader>
       <CardContent className="space-y-4">
         <h3 className="flex items-center gap-2 text-lg font-semibold">

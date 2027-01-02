@@ -76,7 +76,7 @@ const LabMarkerSearch: React.FC<LabMarkerSearchProps> = ({
           defaultValue: 'Search markers (HbA1c, LDL, ...)',
         })}
       />
-      <View className="bg-surface rounded-xl overflow-hidden">
+      <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden">
         {canCreateCustom && (
           <TouchableOpacity
             onPress={() => onChoose({ kind: 'new', name: customName })}

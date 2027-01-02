@@ -119,10 +119,11 @@ const ExpenditureLineChart: React.FC<ExpenditureLineChartProps> = ({
   const energyUnit = useEnergyUnit();
   const unitText = energyUnitLabel(energyUnit, t);
   const font = useChartFont(CHART_LABEL_FONT_SIZE);
-  const [accentColor, textMuted] = useCSSVariable([
+  const [accentColor, textMuted, borderSubtle] = useCSSVariable([
     '--color-accent-primary',
     '--color-text-muted',
-  ]) as [string, string];
+    '--color-border-subtle',
+  ]) as [string, string, string];
   const [showIntake, setShowIntake] = useState(true);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [touchLayout, setTouchLayout] = useState<ChartTouchLayout>(
@@ -275,7 +276,7 @@ const ExpenditureLineChart: React.FC<ExpenditureLineChartProps> = ({
 
   return (
     <View
-      className="bg-surface rounded-xl p-4 my-2 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm"
       testID={`${testIDPrefix}-chart`}
     >
       <ChartTitleRow
@@ -353,6 +354,7 @@ const ExpenditureLineChart: React.FC<ExpenditureLineChartProps> = ({
                 font,
                 tickCount: X_TICK_COUNT[xLabels],
                 labelColor: textMuted,
+                lineColor: borderSubtle,
                 formatXLabel: X_LABEL[xLabels],
               }}
               yAxis={[
@@ -360,6 +362,7 @@ const ExpenditureLineChart: React.FC<ExpenditureLineChartProps> = ({
                   font,
                   tickCount: yAxisScale?.tickValues.length ?? 5,
                   labelColor: textMuted,
+                  lineColor: borderSubtle,
                   tickValues: yAxisScale?.tickValues,
                 },
               ]}

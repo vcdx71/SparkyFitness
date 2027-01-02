@@ -7,14 +7,15 @@ import {
 import type React from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { TimeInput } from '@/components/ui/TimeInput';
 import { Label } from '@/components/ui/label';
+import { SectionHeader } from '@/components/PageHeader';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { debug, info, warn, error } from '@/utils/logging';
-import { Trash2, Edit, Save, X } from 'lucide-react';
+import { Trash2, Edit, Save, X, Moon } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import {
   formatSecondsToHHMM,
@@ -262,19 +263,30 @@ const SleepEntrySection: React.FC<SleepEntrySectionProps> = ({
     }
   };
 
-  if (loading) return <div>{t('common.loading', 'Loading...')}</div>;
+  if (loading)
+    return (
+      <div className="text-sm text-muted-foreground">
+        {t('common.loading', 'Loading...')}
+      </div>
+    );
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>
-          {t('sleepEntrySection.sleepTracking', 'Sleep Tracking')}
-        </CardTitle>
+      <CardHeader className="pb-4">
+        <SectionHeader
+          icon={Moon}
+          tone="violet"
+          eyebrow={t('checkIn.tabs.sleep', 'Sleep')}
+          title={t('sleepEntrySection.sleepTracking', 'Sleep Tracking')}
+        />
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSleepSubmit} className="space-y-4">
           {sleepSessions.map((session, index) => (
-            <div key={index} className="border p-4 rounded-lg space-y-4">
-              <h4 className="text-md font-semibold">
+            <div
+              key={index}
+              className="rounded-xl border border-border/70 bg-muted/20 p-4 space-y-4"
+            >
+              <h4 className="text-sm font-semibold text-foreground">
                 {t('sleepEntrySection.sleepSession', {
                   sessionNumber: index + 1,
                   defaultValue: `Sleep Session ${index + 1}`,
@@ -346,19 +358,25 @@ const SleepEntrySection: React.FC<SleepEntrySectionProps> = ({
                 })()}
             </div>
           ))}
-          <div className="flex justify-center space-x-2">
+          <div className="flex flex-wrap justify-center gap-2">
             <Button
               type="button"
               onClick={handleAddSleepSession}
               variant="outline"
               size="sm"
+              className="rounded-full"
             >
               {t(
                 'sleepEntrySection.addAnotherSleepSession',
                 'Add Another Sleep Session'
               )}
             </Button>
-            <Button type="submit" disabled={loading} size="sm">
+            <Button
+              type="submit"
+              disabled={loading}
+              size="sm"
+              className="rounded-full px-5"
+            >
               {loading
                 ? t('sleepEntrySection.savingSleep', 'Saving Sleep...')
                 : t('sleepEntrySection.saveSleep', 'Save Sleep')}
@@ -367,19 +385,22 @@ const SleepEntrySection: React.FC<SleepEntrySectionProps> = ({
         </form>
 
         {sleepEntries.length > 0 && (
-          <div className="space-y-2 mt-6">
+          <div className="space-y-3 mt-6">
             {sleepEntries.map((entry) => (
-              <div key={entry.id} className="border p-3 rounded-lg mb-2">
-                <div className="flex items-center justify-between">
+              <div
+                key={entry.id}
+                className="rounded-xl border border-border/70 bg-card p-4"
+              >
+                <div className="flex items-center justify-between gap-2">
                   <div>
-                    <p className="text-md font-semibold">
+                    <p className="text-sm font-semibold text-foreground">
                       {t('sleepEntrySection.sleepEntryFor', {
                         date: formatDateInUserTimezone(entry.entry_date, 'PPP'),
                         defaultValue: `Sleep Entry for ${formatDateInUserTimezone(entry.entry_date, 'PPP')}`,
                       })}
                     </p>
                   </div>
-                  <div className="flex space-x-2">
+                  <div className="flex gap-1.5">
                     {editingEntryId === entry.id ? (
                       <>
                         <TooltipProvider>

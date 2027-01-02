@@ -26,7 +26,7 @@ const WeekdayPicker: React.FC<WeekdayPickerProps> = ({ days, onToggle }) => (
         >
           <Text
             className={`text-xs ${
-              on ? 'text-white font-bold' : 'text-text-muted font-semibold'
+              on ? 'text-on-accent font-bold' : 'text-text-muted font-semibold'
             }`}
           >
             {weekdayLabel(day, 'narrow')}

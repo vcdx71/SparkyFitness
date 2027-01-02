@@ -86,7 +86,7 @@ const CorrelationCard: React.FC<CorrelationCardProps> = ({ c }) => {
   const max = Math.max(...c.byPhase.map((p) => p.mean), 1);
 
   return (
-    <View className="bg-surface rounded-xl p-4 border-0 shadow-sm gap-3 mb-3">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm gap-3 mb-3">
       <View className="flex-row items-center gap-1.5">
         <Icon name="measurements" size={18} color={accentColor} />
         <Text className="flex-1 text-text-primary text-sm font-semibold">
@@ -191,7 +191,7 @@ const CorrelationCards: React.FC = () => {
 
   if (usable.length === 0 && flags.length === 0) {
     return (
-      <View className="bg-surface rounded-xl p-6 border-none items-center gap-2">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-6 items-center gap-2">
         <Icon name="wellness" size={24} color={textMuted} />
         <Text className="text-text-primary font-semibold text-sm">
           {t('cycleCorrelations.noDataTitle', {
@@ -213,7 +213,7 @@ const CorrelationCards: React.FC = () => {
       {flags.map((f) => (
         <View
           key={f.key}
-          className="flex-row items-start p-3 bg-surface rounded-xl border-none shadow-sm"
+          className="flex-row items-start p-3 bg-surface border border-border-subtle rounded-2xl shadow-sm"
         >
           <View className="mr-2 mt-0.5">
             <Icon name="warning" size={18} color={warningColor} />

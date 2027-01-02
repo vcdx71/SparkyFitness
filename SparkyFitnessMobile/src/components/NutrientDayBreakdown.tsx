@@ -43,7 +43,7 @@ const NutrientDayBreakdown: React.FC<NutrientDayBreakdownProps> = ({
 
   if (!summary) {
     return (
-      <View className="bg-surface rounded-xl p-4 shadow-sm">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm">
         <Text className="text-text-primary text-base font-semibold mb-2">
           {t('nutrientTrends.day.loadFailed', {
             defaultValue: 'Failed to load this day',
@@ -62,7 +62,7 @@ const NutrientDayBreakdown: React.FC<NutrientDayBreakdownProps> = ({
 
   return (
     <>
-      <View className="bg-surface rounded-xl p-4 shadow-sm">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm">
         <Text className="text-text-secondary text-sm font-medium mb-1">
           {nutrientLabel}
         </Text>

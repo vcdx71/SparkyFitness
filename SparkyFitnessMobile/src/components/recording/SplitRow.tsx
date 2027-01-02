@@ -41,7 +41,7 @@ export const Stat: React.FC<{
   const { fontScale } = useWindowDimensions();
   return (
     <View
-      className={`grow shrink bg-surface rounded-xl py-3 mx-1 items-center ${value.length > 6 ? 'px-0.5' : 'px-3'}`}
+      className={`grow shrink bg-surface border border-border-subtle rounded-2xl py-3 mx-1 items-center ${value.length > 6 ? 'px-0.5' : 'px-3'}`}
       style={{
         flexBasis:
           (fontScale > 1.15 && value.length > 6 ? 110 : 76) * fontScale,

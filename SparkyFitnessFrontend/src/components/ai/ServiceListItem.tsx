@@ -76,7 +76,7 @@ export const ServiceListItem = ({
     };
 
     return (
-      <div className="border rounded-lg p-4">
+      <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
         <ServiceForm
           formData={formData}
           onFormDataChange={(data) => {
@@ -96,14 +96,16 @@ export const ServiceListItem = ({
   }
 
   return (
-    <div className="border rounded-lg p-4">
+    <div className="rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <h4 className="font-medium">{service.service_name}</h4>
+              <h4 className="font-medium text-foreground">
+                {service.service_name}
+              </h4>
               {showGlobalBadge && service.is_public && (
-                <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">
+                <span className="px-2.5 py-0.5 bg-primary/12 text-primary rounded-full text-xs font-medium">
                   {t(`${translationPrefix}.global`)}
                 </span>
               )}
@@ -139,7 +141,7 @@ export const ServiceListItem = ({
             <Label className="text-xs">
               {t(`${translationPrefix}.systemPrompt`)}:
             </Label>
-            <p className="text-sm text-muted-foreground mt-1 p-2 bg-muted rounded">
+            <p className="text-sm text-muted-foreground mt-1 p-2.5 bg-muted/50 rounded-xl border border-border/60">
               {service.system_prompt}
             </p>
           </div>

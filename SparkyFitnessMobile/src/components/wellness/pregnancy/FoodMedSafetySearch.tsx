@@ -13,9 +13,9 @@ import {
 } from '../../../utils/pregnancySafetyLocalization';
 
 const STATUS_STYLE: Record<SafetyStatus, { bg: string; text: string }> = {
-  safe: { bg: 'bg-green-100', text: 'text-green-700' },
-  caution: { bg: 'bg-amber-100', text: 'text-amber-800' },
-  avoid: { bg: 'bg-red-100', text: 'text-red-700' },
+  safe: { bg: 'bg-bg-success', text: 'text-text-success' },
+  caution: { bg: 'bg-bg-warning', text: 'text-text-warning' },
+  avoid: { bg: 'bg-bg-danger-subtle', text: 'text-text-danger-subtle' },
 };
 
 const DEBOUNCE_MS = 200;
@@ -43,7 +43,7 @@ const FoodMedSafetySearch: React.FC = () => {
   }, [debouncedQuery, category, t]);
 
   return (
-    <View className="bg-surface rounded-xl p-4 shadow-sm gap-3">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm gap-3">
       <Text className="text-base font-bold text-text-secondary">
         {t('pregnancySafety.title', {
           defaultValue: 'Food & Medication Safety',

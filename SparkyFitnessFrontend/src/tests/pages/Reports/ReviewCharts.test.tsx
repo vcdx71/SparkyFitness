@@ -142,7 +142,7 @@ test('orders fasting daily bars and aggregates multiple fasts without moving the
     />
   );
   const chart = (await findByText('Daily Fasting Duration')).closest(
-    '.rounded-lg.border'
+    '.rounded-2xl.border, .rounded-xl.border, .rounded-lg.border'
   );
   expect(chart).not.toBeNull();
   if (!chart) {

@@ -31,7 +31,7 @@ const Tile: React.FC<{
   children?: React.ReactNode;
 }> = ({ art, name, detail, onPress, children }) => (
   <Pressable
-    className="grow basis-[45%] items-center gap-1 rounded-xl bg-surface p-4 shadow-sm"
+    className="grow basis-[45%] items-center gap-1 rounded-2xl bg-surface border border-border-subtle p-4 shadow-sm"
     style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
     onPress={onPress}
     accessibilityRole="button"

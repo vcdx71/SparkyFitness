@@ -35,7 +35,7 @@ const EffortScale: React.FC<{
           >
             <Text
               className={`text-base font-semibold ${
-                rating === n ? 'text-white' : 'text-text-primary'
+                rating === n ? 'text-on-accent' : 'text-text-primary'
               }`}
             >
               {n}

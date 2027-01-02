@@ -1,16 +1,10 @@
 import React, { useContext, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  Text,
-  View,
-  useColorScheme,
-} from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { QueryClientContext, useQuery } from '@tanstack/react-query';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Svg, { Circle } from 'react-native-svg';
-import { useCSSVariable } from 'uniwind';
+import { useCSSVariable, useUniwind } from 'uniwind';
 import { addDays } from '@workspace/shared';
 import { fetchCoreReports } from '../../services/api/reportsApi';
 import { fetchGoalsRange } from '../../services/api/goalsApi';
@@ -20,7 +14,6 @@ import { useMobileFeatures } from '../../hooks/useMobileFeatures';
 import { usePreferences } from '../../hooks/usePreferences';
 import { useServerConnection } from '../../hooks/useServerConnection';
 import { useToday } from '../../hooks/useDeviceClock';
-import { useThemeAppearance } from '../../services/themeService';
 import { formatLocalizedNumber } from '../../localization';
 import { energyUnitLabel } from '../../utils/energyUnit';
 import {
@@ -114,11 +107,8 @@ const WeeklyReportContent: React.FC<WeeklyReportSectionProps> = ({
   const { t, i18n } = useTranslation();
   const locale = i18n.language.startsWith('pl') ? 'pl-PL' : 'en-US';
   const today = useToday();
-  const systemScheme = useColorScheme();
-  const appearance = useThemeAppearance();
-  const isLightTheme =
-    appearance.mode === 'Light' ||
-    (appearance.mode === 'System' && systemScheme !== 'dark');
+  const uniwind = useUniwind();
+  const isLightTheme = uniwind?.theme === 'light';
 
   const [rangeKey, setRangeKey] = useState<WeeklyRangeKey>('7d');
   const [selectedDayIndex, setSelectedDayIndex] = useState<number | null>(null);
@@ -158,7 +148,7 @@ const WeeklyReportContent: React.FC<WeeklyReportSectionProps> = ({
     '--color-macro-carbs',
     '--color-macro-fat',
     '--color-icon-success',
-    '--color-bg-danger',
+    '--color-icon-danger',
     '--color-date-past',
     '--color-cat-violet',
     '--color-cat-blue',

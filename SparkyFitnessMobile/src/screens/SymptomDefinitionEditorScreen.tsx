@@ -238,7 +238,7 @@ export default function SymptomDefinitionEditorScreen({
                 >
                   <Text
                     className={`text-xs font-semibold ${
-                      isSelected ? 'text-white' : 'text-text-primary'
+                      isSelected ? 'text-on-accent' : 'text-text-primary'
                     }`}
                   >
                     {getTemplateLabel(tmpl)}

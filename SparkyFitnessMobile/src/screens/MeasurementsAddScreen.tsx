@@ -1685,7 +1685,7 @@ const MeasurementsAddScreen: React.FC<Props> = ({ navigation, route }) => {
             }
             activeOpacity={0.7}
             accessibilityRole="button"
-            className="bg-surface rounded-xl px-4 py-3 mb-4 flex-row items-center gap-3"
+            className="bg-surface border border-border-subtle rounded-2xl px-4 py-3 mb-4 flex-row items-center gap-3"
           >
             <Icon name="document-text" size={24} color={accentPrimary} />
             <View className="flex-1">

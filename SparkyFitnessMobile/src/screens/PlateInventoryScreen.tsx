@@ -225,7 +225,7 @@ const PlateInventoryForm: React.FC<{
       }}
       keyboardShouldPersistTaps="handled"
     >
-      <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
         <SectionTitle
           title={t('plates.startFrom', { defaultValue: 'Start from' })}
         />
@@ -251,7 +251,7 @@ const PlateInventoryForm: React.FC<{
         </Text>
       </View>
 
-      <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
         <SectionTitle
           title={t('plates.platesHeading', {
             defaultValue: 'Plates ({{unit}})',
@@ -326,7 +326,7 @@ const PlateInventoryForm: React.FC<{
               })}
               className="w-10 h-10 items-center justify-center"
             >
-              <Text className="text-lg text-red-500">✕</Text>
+              <Text className="text-lg text-icon-danger">✕</Text>
             </Pressable>
           </View>
         ))}
@@ -345,7 +345,7 @@ const PlateInventoryForm: React.FC<{
         </Button>
       </View>
 
-      <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
         <SectionTitle
           title={t('plates.barsHeading', {
             defaultValue: 'Bars ({{unit}})',
@@ -388,7 +388,7 @@ const PlateInventoryForm: React.FC<{
                 >
                   <Text
                     className={`text-sm ${
-                      canRemove ? 'text-red-500' : 'text-text-muted'
+                      canRemove ? 'text-icon-danger' : 'text-text-muted'
                     }`}
                   >
                     {t('plates.removeBarShort', { defaultValue: 'Remove' })}
@@ -465,7 +465,7 @@ const PlateInventoryForm: React.FC<{
         />
       </SettingsRowGroup>
       {draft.collarsEnabled && (
-        <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
           <SectionTitle
             title={t('plates.collarWeight', {
               defaultValue: 'Weight of one collar ({{unit}})',
@@ -485,7 +485,7 @@ const PlateInventoryForm: React.FC<{
         </View>
       )}
 
-      {error && <Text className="text-sm text-red-500 mb-3">{error}</Text>}
+      {error && <Text className="text-sm text-icon-danger mb-3">{error}</Text>}
 
       {hasSaved && (
         <View className="mt-3">

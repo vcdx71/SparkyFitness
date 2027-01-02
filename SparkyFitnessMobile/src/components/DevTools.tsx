@@ -443,7 +443,7 @@ const DevTools: React.FC = () => {
   };
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
       <Text className="text-lg font-bold mb-3 text-text-primary">
         {t('devTools.title', { defaultValue: 'Dev Tools' })}
       </Text>
@@ -512,7 +512,7 @@ const DevTools: React.FC = () => {
           onPress={() => handleSeedData(14)}
           disabled={isSeeding}
         >
-          <Text className="text-white text-base font-bold">
+          <Text className="text-on-accent text-base font-bold">
             {t('devTools.seed.fourteenDays', { defaultValue: '14 Days' })}
           </Text>
         </Button>
@@ -523,7 +523,7 @@ const DevTools: React.FC = () => {
           onPress={() => handleSeedData(30)}
           disabled={isSeeding}
         >
-          <Text className="text-white text-base font-bold">
+          <Text className="text-on-accent text-base font-bold">
             {t('devTools.seed.thirtyDays', { defaultValue: '30 Days' })}
           </Text>
         </Button>
@@ -534,7 +534,7 @@ const DevTools: React.FC = () => {
           onPress={handleSeedHistoricalSteps}
           disabled={isSeeding}
         >
-          <Text className="text-white text-base font-bold text-center">
+          <Text className="text-on-accent text-base font-bold text-center">
             {t('devTools.seed.oneYear', { defaultValue: '1 Year' })}
             {'\n'}
             {t('devTools.seed.steps', { defaultValue: '(Steps)' })}
@@ -547,7 +547,7 @@ const DevTools: React.FC = () => {
           onPress={handleSeedOldData}
           disabled={isSeeding}
         >
-          <Text className="text-white text-base font-bold text-center">
+          <Text className="text-on-accent text-base font-bold text-center">
             {t('devTools.seed.oldData', { defaultValue: 'Old Data' })}
             {'\n'}
             {t('devTools.seed.oldRange', { defaultValue: '(1-3 Years)' })}
@@ -561,7 +561,7 @@ const DevTools: React.FC = () => {
             onPress={handleSeedRichWorkout}
             disabled={isSeeding}
           >
-            <Text className="text-white text-base font-bold text-center">
+            <Text className="text-on-accent text-base font-bold text-center">
               {t('devTools.seed.richWorkout', { defaultValue: 'Rich Workout' })}
               {'\n'}
               {t('devTools.seed.richWorkoutDetail', {
@@ -578,7 +578,7 @@ const DevTools: React.FC = () => {
             onPress={handleSeedRichStrengthWorkout}
             disabled={isSeeding}
           >
-            <Text className="text-white text-base font-bold text-center">
+            <Text className="text-on-accent text-base font-bold text-center">
               {t('devTools.seed.richStrength', {
                 defaultValue: 'Rich Strength',
               })}
@@ -597,7 +597,7 @@ const DevTools: React.FC = () => {
             onPress={handleSeedRichWorkoutIOS}
             disabled={isSeeding}
           >
-            <Text className="text-white text-base font-bold text-center">
+            <Text className="text-on-accent text-base font-bold text-center">
               {t('devTools.seed.richWorkout', { defaultValue: 'Rich Workout' })}
               {'\n'}
               {t('devTools.seed.richWorkoutIosDetail', {
@@ -614,7 +614,7 @@ const DevTools: React.FC = () => {
             onPress={handleSeedRichStrengthWorkoutIOS}
             disabled={isSeeding}
           >
-            <Text className="text-white text-base font-bold text-center">
+            <Text className="text-on-accent text-base font-bold text-center">
               {t('devTools.seed.richStrength', {
                 defaultValue: 'Rich Strength',
               })}
@@ -632,7 +632,7 @@ const DevTools: React.FC = () => {
             className="bg-accent-fill py-2 px-4 rounded-lg my-1 items-center self-center min-w-20"
             onPress={() => openHealthConnectSettings()}
           >
-            <Text className="text-white text-base font-bold">
+            <Text className="text-on-accent text-base font-bold">
               {t('devTools.healthConnect.title', {
                 defaultValue: 'Health Connect',
               })}
@@ -642,7 +642,7 @@ const DevTools: React.FC = () => {
             className="bg-accent-fill py-2 px-4 rounded-lg my-1 items-center self-center min-w-20"
             onPress={() => openHealthConnectDataManagement()}
           >
-            <Text className="text-white text-base font-bold">
+            <Text className="text-on-accent text-base font-bold">
               {t('devTools.healthConnect.data', {
                 defaultValue: 'Health Connect Data',
               })}
@@ -675,7 +675,7 @@ const DevTools: React.FC = () => {
               className="py-2 px-4 rounded-lg my-1 self-center min-w-30"
               onPress={handleCheckBackgroundPermissions}
             >
-              <Text className="text-white text-base font-bold">
+              <Text className="text-on-accent text-base font-bold">
                 {t('devTools.sync.checkPermission', {
                   defaultValue: 'Check BG Permission',
                 })}
@@ -753,7 +753,7 @@ const DevTools: React.FC = () => {
               notifySessionExpired(config?.id ?? 'dev-test');
             }}
           >
-            <Text className="text-white text-base font-bold">
+            <Text className="text-on-accent text-base font-bold">
               {t('devTools.auth.reauth', { defaultValue: 'Show ReauthModal' })}
             </Text>
           </Button>
@@ -785,7 +785,7 @@ const DevTools: React.FC = () => {
               });
             }}
           >
-            <Text className="text-white text-base font-bold">
+            <Text className="text-on-accent text-base font-bold">
               {t('devTools.whatsNew.reset', { defaultValue: 'Reset Banner' })}
             </Text>
           </Button>
@@ -829,7 +829,7 @@ const DevTools: React.FC = () => {
               }
             }}
           >
-            <Text className="text-white text-base font-bold">
+            <Text className="text-on-accent text-base font-bold">
               {t('devTools.announcement.reset', {
                 defaultValue: 'Reset Announcement',
               })}

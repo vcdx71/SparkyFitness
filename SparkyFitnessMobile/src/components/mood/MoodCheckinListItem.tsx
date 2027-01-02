@@ -91,7 +91,7 @@ export default function MoodCheckinListItem({
       <Text className="w-16 pt-3 text-sm font-semibold text-text-secondary">
         {time}
       </Text>
-      <View className="flex-1 bg-surface rounded-xl p-3 gap-1.5">
+      <View className="flex-1 bg-surface border border-border-subtle rounded-2xl p-3 gap-1.5">
         <View className="flex-row flex-wrap gap-x-3 gap-y-1">
           {mood && (
             <Text className="text-sm font-medium text-text-primary">

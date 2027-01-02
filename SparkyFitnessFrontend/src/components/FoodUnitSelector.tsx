@@ -1146,7 +1146,7 @@ const FoodUnitSelector = ({
                         type="button"
                         onClick={() => setEntryTime('')}
                         disabled={!entryTime}
-                        className="inline-flex items-center gap-1 rounded-md border border-input bg-background px-3 py-1 text-sm font-medium text-muted-foreground shadow-sm hover:bg-destructive/10 hover:text-destructive transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                        className="inline-flex items-center gap-1 rounded-lg border border-input bg-background/80 px-3 py-1 text-sm font-medium text-muted-foreground shadow-xs hover:bg-destructive/10 hover:text-destructive transition-colors disabled:opacity-40 disabled:pointer-events-none"
                         title={t('foodUnitSelector.clearTime', 'Clear time')}
                       >
                         <X className="h-4 w-4" />
@@ -1155,7 +1155,7 @@ const FoodUnitSelector = ({
                       <button
                         type="button"
                         onClick={handleSetCurrentTime}
-                        className="inline-flex items-center gap-1 rounded-md border border-input bg-background px-3 py-1 text-sm font-medium text-foreground shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors"
+                        className="inline-flex items-center gap-1 rounded-lg border border-input bg-background/80 px-3 py-1 text-sm font-medium text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground transition-colors"
                         title={t(
                           'foodUnitSelector.setCurrentTime',
                           'Set to current local time'
@@ -1168,7 +1168,7 @@ const FoodUnitSelector = ({
                         <button
                           type="button"
                           onClick={handleSetDefaultTime}
-                          className="inline-flex items-center gap-1 rounded-md border border-input bg-background px-3 py-1 text-sm font-medium text-foreground shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors"
+                          className="inline-flex items-center gap-1 rounded-lg border border-input bg-background/80 px-3 py-1 text-sm font-medium text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground transition-colors"
                           title={t('foodUnitSelector.setMealDefault', {
                             time: toHourMinute(resolvedDefaultMealTime),
                             defaultValue: `Set to meal default (${toHourMinute(resolvedDefaultMealTime)})`,
@@ -1381,7 +1381,7 @@ const FoodUnitSelector = ({
                   <Label>
                     {t('foodUnitSelector.foodNotes', 'About this food')}
                   </Label>
-                  <div className="rounded-md border bg-muted/40 px-3 py-2 max-h-48 overflow-y-auto">
+                  <div className="rounded-xl border border-border/80 bg-muted/30 px-3.5 py-2.5 max-h-48 overflow-y-auto">
                     <MarkdownView images={foodImagePaths}>
                       {food.notes}
                     </MarkdownView>

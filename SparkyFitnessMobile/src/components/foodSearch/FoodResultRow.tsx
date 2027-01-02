@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useCSSVariable } from 'uniwind';
+import { withAlpha } from '../../utils/colors';
 import Icon from '../Icon';
 import AllergenBadges from '../AllergenBadges';
 import ShareStatusBadge from '../ShareStatusBadge';
@@ -90,7 +91,7 @@ const FoodResultRow: React.FC<FoodResultRowProps> = ({
         isSelected && selection
           ? {
               borderColor: selection.accentColor,
-              backgroundColor: `${selection.accentColor}10`,
+              backgroundColor: withAlpha(selection.accentColor, 0.08),
             }
           : undefined
       }

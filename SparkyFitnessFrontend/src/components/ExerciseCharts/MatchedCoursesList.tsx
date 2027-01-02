@@ -66,7 +66,7 @@ export const MatchedCoursesList = ({
                 <span className="font-semibold text-sm">
                   {exerciseDisplayLabel(course.courseName, t, false)}
                 </span>
-                <span className="bg-indigo-100 text-indigo-800 text-[10px] px-2 py-0.5 rounded-full font-medium">
+                <span className="bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 text-[10px] px-2 py-0.5 rounded-full font-medium">
                   {t('exerciseAnalytics.matchedCourses.runs', {
                     defaultValue_one: '{{count}} run',
                     defaultValue_other: '{{count}} runs',

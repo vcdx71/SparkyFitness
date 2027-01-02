@@ -137,7 +137,7 @@ const AchievementsScreen: React.FC<RootStackScreenProps<'Achievements'>> = ({
               >
                 <Text
                   className={`text-sm font-semibold ${
-                    selected ? 'text-white' : 'text-text-primary'
+                    selected ? 'text-on-accent' : 'text-text-primary'
                   }`}
                 >
                   {label}

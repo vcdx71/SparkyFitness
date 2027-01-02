@@ -164,7 +164,7 @@ export function YesterdayChoiceModal({
     <Modal transparent animationType="slide" onRequestClose={() => onClose()}>
       <View className="flex-1 justify-end bg-black/50">
         <ScrollView
-          className="max-h-[85%] rounded-t-3xl bg-surface"
+          className="max-h-[85%] rounded-t-3xl border-t border-border-subtle bg-surface"
           contentContainerClassName="gap-4 px-5 pt-6 pb-12"
         >
           <Text className="text-lg font-semibold text-text-primary">

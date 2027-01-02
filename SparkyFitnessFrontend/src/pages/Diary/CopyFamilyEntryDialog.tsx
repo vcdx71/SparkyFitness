@@ -234,12 +234,12 @@ const CopyFamilyEntryDialog = ({
               </TabsTrigger>
             </TabsList>
 
-            <div className="grid gap-4 py-4 mt-2">
+            <div className="space-y-4 py-3 mt-1">
               {/* Family Member Select */}
-              <div className="grid grid-cols-4 items-center gap-4">
+              <div className="space-y-1.5">
                 <Label
                   htmlFor="familyMember"
-                  className="text-right text-xs font-semibold"
+                  className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground"
                 >
                   {t('diary.copyFamilyMemberLabel', 'Family Member')}
                 </Label>
@@ -247,7 +247,7 @@ const CopyFamilyEntryDialog = ({
                   value={activeFamilyMember}
                   onValueChange={setSelectedFamilyMember}
                 >
-                  <SelectTrigger className="col-span-3">
+                  <SelectTrigger id="familyMember">
                     <SelectValue
                       placeholder={t(
                         'diary.copyFamilyMemberPlaceholder',
@@ -279,70 +279,72 @@ const CopyFamilyEntryDialog = ({
               </div>
 
               {/* Source Details */}
-              <div className="border rounded-lg p-3 bg-muted/40 space-y-3">
-                <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+              <div className="rounded-2xl border border-border/70 bg-muted/25 p-4 space-y-3">
+                <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.1em] flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-primary" />
                   {activeTab === 'from'
                     ? t('diary.copySourceTitleFamily', 'Source (Family)')
                     : t('diary.copySourceTitleSelf', 'Source (You)')}
                 </div>
 
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label className="text-right text-xs">
-                    {t('common.date', 'Date')}
-                  </Label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className={cn(
-                          'col-span-3 justify-start text-left font-normal text-xs',
-                          !sourceDate && 'text-muted-foreground'
-                        )}
-                      >
-                        <CalendarIcon className="mr-2 h-3.5 w-3.5" />
-                        {sourceDate ? (
-                          <span>{formatDate(sourceDate)}</span>
-                        ) : (
-                          <span>{t('common.pickADate', 'Pick a date')}</span>
-                        )}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
-                      <Calendar
-                        mode="single"
-                        selected={sourceDate}
-                        onSelect={setSourceDate}
-                      />
-                    </PopoverContent>
-                  </Popover>
-                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-muted-foreground">
+                      {t('common.date', 'Date')}
+                    </Label>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          className={cn(
+                            'w-full justify-start text-left font-normal text-xs',
+                            !sourceDate && 'text-muted-foreground'
+                          )}
+                        >
+                          <CalendarIcon className="mr-2 h-3.5 w-3.5 shrink-0" />
+                          {sourceDate ? (
+                            <span>{formatDate(sourceDate)}</span>
+                          ) : (
+                            <span>{t('common.pickADate', 'Pick a date')}</span>
+                          )}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0">
+                        <Calendar
+                          mode="single"
+                          selected={sourceDate}
+                          onSelect={setSourceDate}
+                        />
+                      </PopoverContent>
+                    </Popover>
+                  </div>
 
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label className="text-right text-xs">
-                    {t('diary.copyFamilyMealType', 'Meal Type')}
-                  </Label>
-                  <Select
-                    value={sourceMealTypeState}
-                    onValueChange={setSourceMealTypeState}
-                  >
-                    <SelectTrigger className="col-span-3 text-xs">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {availableMealTypes?.map((meal) => (
-                        <SelectItem key={meal.id} value={meal.name}>
-                          {getDisplayName(meal.name)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-muted-foreground">
+                      {t('diary.copyFamilyMealType', 'Meal Type')}
+                    </Label>
+                    <Select
+                      value={sourceMealTypeState}
+                      onValueChange={setSourceMealTypeState}
+                    >
+                      <SelectTrigger className="text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {availableMealTypes?.map((meal) => (
+                          <SelectItem key={meal.id} value={meal.name}>
+                            {getDisplayName(meal.name)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
               </div>
 
               {/* Arrow Indicator */}
-              <div className="flex justify-center -my-2">
-                <div className="bg-primary/10 text-primary p-1.5 rounded-full border border-primary/20">
+              <div className="flex justify-center -my-1">
+                <div className="bg-primary/12 text-primary p-1.5 rounded-full border border-primary/25">
                   <ArrowRightLeft
                     className={cn(
                       'h-4 w-4 transition-transform duration-300',
@@ -353,64 +355,66 @@ const CopyFamilyEntryDialog = ({
               </div>
 
               {/* Target Details */}
-              <div className="border rounded-lg p-3 bg-muted/40 space-y-3">
-                <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
+              <div className="rounded-2xl border border-border/70 bg-muted/25 p-4 space-y-3">
+                <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.1em] flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
                   {activeTab === 'from'
                     ? t('diary.copyTargetTitleSelf', 'Target (You)')
                     : t('diary.copyTargetTitleFamily', 'Target (Family)')}
                 </div>
 
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label className="text-right text-xs">
-                    {t('common.date', 'Date')}
-                  </Label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className={cn(
-                          'col-span-3 justify-start text-left font-normal text-xs',
-                          !targetDate && 'text-muted-foreground'
-                        )}
-                      >
-                        <CalendarIcon className="mr-2 h-3.5 w-3.5" />
-                        {targetDate ? (
-                          <span>{formatDate(targetDate)}</span>
-                        ) : (
-                          <span>{t('common.pickADate', 'Pick a date')}</span>
-                        )}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
-                      <Calendar
-                        mode="single"
-                        selected={targetDate}
-                        onSelect={setTargetDate}
-                      />
-                    </PopoverContent>
-                  </Popover>
-                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-muted-foreground">
+                      {t('common.date', 'Date')}
+                    </Label>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          className={cn(
+                            'w-full justify-start text-left font-normal text-xs',
+                            !targetDate && 'text-muted-foreground'
+                          )}
+                        >
+                          <CalendarIcon className="mr-2 h-3.5 w-3.5 shrink-0" />
+                          {targetDate ? (
+                            <span>{formatDate(targetDate)}</span>
+                          ) : (
+                            <span>{t('common.pickADate', 'Pick a date')}</span>
+                          )}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0">
+                        <Calendar
+                          mode="single"
+                          selected={targetDate}
+                          onSelect={setTargetDate}
+                        />
+                      </PopoverContent>
+                    </Popover>
+                  </div>
 
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label className="text-right text-xs">
-                    {t('diary.copyFamilyMealType', 'Meal Type')}
-                  </Label>
-                  <Select
-                    value={targetMealTypeState}
-                    onValueChange={setTargetMealTypeState}
-                  >
-                    <SelectTrigger className="col-span-3 text-xs">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {availableMealTypes?.map((meal) => (
-                        <SelectItem key={meal.id} value={meal.name}>
-                          {getDisplayName(meal.name)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-muted-foreground">
+                      {t('diary.copyFamilyMealType', 'Meal Type')}
+                    </Label>
+                    <Select
+                      value={targetMealTypeState}
+                      onValueChange={setTargetMealTypeState}
+                    >
+                      <SelectTrigger className="text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {availableMealTypes?.map((meal) => (
+                          <SelectItem key={meal.id} value={meal.name}>
+                            {getDisplayName(meal.name)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
               </div>
             </div>

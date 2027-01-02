@@ -174,7 +174,10 @@ const SeasonPlanForm: React.FC<Props> = ({
         </>
       ) : null}
 
-      <View className="bg-surface rounded-xl p-4 mt-4" testID="season-preview">
+      <View
+        className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4"
+        testID="season-preview"
+      >
         {preview.problem === 'tooFewDays' ? (
           <Text className="text-text-secondary text-sm">
             {t('runPrograms.race.tooFewDays', {

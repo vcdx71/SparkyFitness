@@ -29,6 +29,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/use-toast';
 import { useWebFeatures } from '@/hooks/Settings/useWebFeatures';
 import { useSocialStatus } from '@/hooks/Social/useSocial';
@@ -626,12 +627,11 @@ export function ShareDialog({
               )}
             </div>
             {showText && model && (
-              <textarea
+              <Textarea
                 readOnly
                 rows={6}
                 value={cardText()}
                 aria-label={t('share.copyText', 'Copy text')}
-                className="w-full rounded-md border bg-background p-2 text-sm"
                 onFocus={(event) => event.target.select()}
               />
             )}

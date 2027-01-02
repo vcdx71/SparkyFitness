@@ -567,7 +567,7 @@ export function useDashboardCards({
                   })
                 }
               >
-                <Text className="text-md font-bold text-text-primary mb-4">
+                <Text className="text-base font-bold text-text-primary mb-4">
                   {t('dashboard.food', { defaultValue: 'Food' })}
                 </Text>
                 <Text className="text-text-muted text-sm text-center mb-4">
@@ -640,7 +640,7 @@ export function useDashboardCards({
                 })
               }
             >
-              <Text className="text-md font-bold text-text-primary mb-4">
+              <Text className="text-base font-bold text-text-primary mb-4">
                 {t('dashboard.food', { defaultValue: 'Food' })}
               </Text>
               <Text className="text-text-muted text-sm text-center mb-4">
@@ -772,11 +772,23 @@ export function useDashboardCards({
               weightUnit={weightUnit}
               showFasting={isFeatureOn('fasting')}
               visibleTrends={visibleTrends}
-              onPressSleep={() => navigation.navigate('SleepAnalytics')}
-              onPressSteps={() => navigation.navigate('MeasurementsReport')}
-              onPressWeight={() => navigation.navigate('MeasurementsReport')}
+              onPressSleep={() =>
+                navigation.navigate('SleepAnalytics', { range: trendsRange })
+              }
+              onPressSteps={() =>
+                navigation.navigate('MeasurementsReport', {
+                  range: trendsRange,
+                })
+              }
+              onPressWeight={() =>
+                navigation.navigate('MeasurementsReport', {
+                  range: trendsRange,
+                })
+              }
               onPressFasting={() => navigation.navigate('FastingDetail')}
-              onPressHeartRate={() => navigation.navigate('HeartRateReport')}
+              onPressHeartRate={() =>
+                navigation.navigate('HeartRateReport', { range: trendsRange })
+              }
             />
             {(visibleTrends.length > 0 || pinnedCustomReports.length > 0) && (
               <SegmentedControl

@@ -54,12 +54,21 @@ const CopyFromYesterdaySheet = forwardRef<
   const presentation = useRef(0);
   const { sheetStyle } = useSheetEdgeInsets();
 
-  const [surfaceBg, textMuted, accentPrimary, textPrimary] = useCSSVariable([
+  const [
+    surfaceBg,
+    borderSubtle,
+    textMuted,
+    accentPrimary,
+    onAccent,
+    textPrimary,
+  ] = useCSSVariable([
     '--color-surface',
+    '--color-border-subtle',
     '--color-text-muted',
     '--color-accent-primary',
+    '--color-on-accent',
     '--color-text-primary',
-  ]) as [string, string, string, string];
+  ]) as [string, string, string, string, string, string];
 
   const [targetDate, setTargetDate] = useState<string>('');
   const copyTime = useCopyTime('yesterday');
@@ -218,7 +227,11 @@ const CopyFromYesterdaySheet = forwardRef<
       enableContentPanningGesture={Platform.OS !== 'android'}
       backdropComponent={renderBackdrop}
       containerComponent={sheetContainer}
-      backgroundStyle={{ backgroundColor: surfaceBg }}
+      backgroundStyle={{
+        backgroundColor: surfaceBg,
+        borderTopWidth: 1,
+        borderTopColor: borderSubtle,
+      }}
       handleIndicatorStyle={{ backgroundColor: textMuted }}
       onAnimate={handleAnimate}
       onChange={handleChange}
@@ -295,7 +308,7 @@ const CopyFromYesterdaySheet = forwardRef<
                           }}
                         >
                           {isChecked ? (
-                            <Icon name="checkmark" size={14} color="#FFFFFF" />
+                            <Icon name="checkmark" size={14} color={onAccent} />
                           ) : null}
                         </View>
                         <Text

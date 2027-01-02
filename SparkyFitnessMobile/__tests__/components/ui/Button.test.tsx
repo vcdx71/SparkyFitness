@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react-native';
 import Button from '../../../src/components/ui/Button';
 
 describe('Button', () => {
-  it('draws the primary variant as a white label on the accent fill', () => {
+  it('draws the primary variant using the theme on-accent label on the accent fill', () => {
     render(
       <Button variant="primary" testID="primary">
         Save
@@ -13,6 +13,8 @@ describe('Button', () => {
     expect(screen.getByTestId('primary').props.className).toContain(
       'bg-accent-fill'
     );
-    expect(screen.getByText('Save').props.className).toContain('text-white');
+    expect(screen.getByText('Save').props.className).toContain(
+      'text-on-accent'
+    );
   });
 });

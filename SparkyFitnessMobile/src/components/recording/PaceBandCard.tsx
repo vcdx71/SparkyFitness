@@ -103,7 +103,7 @@ const PaceBandCard: React.FC<Props> = ({
         onValueChange={onEnabledChange}
       />
       {enabled ? (
-        <View className="bg-surface rounded-xl p-4 mt-2">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 mt-2">
           {row(
             'fastest',
             t('recordActivity.paceBand.fastest', { defaultValue: 'Fastest' })

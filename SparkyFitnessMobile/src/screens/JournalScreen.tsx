@@ -475,7 +475,7 @@ const JournalScreen: React.FC = () => {
               accessibilityRole="button"
               onPress={() => confirmDelete(entry)}
             >
-              <Text className="text-xs font-medium text-red-500">
+              <Text className="text-xs font-medium text-icon-danger">
                 {t('journal.delete', { defaultValue: 'Delete' })}
               </Text>
             </TouchableOpacity>
@@ -723,7 +723,9 @@ const JournalScreen: React.FC = () => {
                     >
                       <Text
                         className={`text-xs font-medium ${
-                          tag === item.tag ? 'text-white' : 'text-text-primary'
+                          tag === item.tag
+                            ? 'text-on-accent'
+                            : 'text-text-primary'
                         }`}
                       >
                         {item.tag}
@@ -835,7 +837,7 @@ const JournalScreen: React.FC = () => {
               onPress={() => openNew()}
               className="mt-4 rounded-lg bg-accent-fill px-4 py-2"
             >
-              <Text className="text-sm font-semibold text-white">
+              <Text className="text-sm font-semibold text-on-accent">
                 {showDayEmpty
                   ? t('journal.writeForDay', {
                       defaultValue: 'Write for this day',

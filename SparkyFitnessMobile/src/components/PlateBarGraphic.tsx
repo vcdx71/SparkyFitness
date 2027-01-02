@@ -61,7 +61,10 @@ const PlateSide: React.FC<{ load: PlateLoad; barWeight: number }> = ({
               paddingHorizontal: 2,
             }}
           >
-            <Text className="text-white font-semibold" style={{ fontSize: 10 }}>
+            <Text
+              className="text-on-accent font-semibold"
+              style={{ fontSize: 10 }}
+            >
               {formatPlateWeight(plate.weight)}
             </Text>
           </View>

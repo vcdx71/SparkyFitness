@@ -38,7 +38,7 @@ export default function OAuthConsent() {
       : null;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4 py-12">
+    <div className="min-h-screen flex items-center justify-center bg-background text-foreground px-4 py-12">
       <Card className="w-full max-w-lg">
         <CardHeader className="text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
@@ -87,7 +87,7 @@ export default function OAuthConsent() {
                 </AlertDescription>
               </Alert>
 
-              <div className="rounded-md border bg-muted/30 p-4 text-sm">
+              <div className="rounded-xl border border-border/60 bg-muted/30 p-4 text-sm">
                 <p className="font-medium">
                   {t(
                     'auth.oauth.clientWillBeAbleTo',

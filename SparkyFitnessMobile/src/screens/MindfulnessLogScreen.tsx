@@ -221,7 +221,7 @@ export default function MindfulnessLogScreen({ navigation, route }: Props) {
               >
                 <Text className="text-2xl">🌊</Text>
                 <View className="flex-1">
-                  <Text className="text-blue-600 dark:text-blue-400 font-bold text-sm">
+                  <Text className="text-cat-blue font-bold text-sm">
                     {t('mindfulness.tools.breatheTitle', {
                       defaultValue: 'Paced Breathing',
                     })}
@@ -244,7 +244,7 @@ export default function MindfulnessLogScreen({ navigation, route }: Props) {
               >
                 <Text className="text-2xl">⏱️</Text>
                 <View className="flex-1">
-                  <Text className="text-purple-600 dark:text-purple-400 font-bold text-sm">
+                  <Text className="text-cat-violet font-bold text-sm">
                     {t('mindfulness.tools.timerTitle', {
                       defaultValue: 'Meditation Timer',
                     })}
@@ -282,7 +282,7 @@ export default function MindfulnessLogScreen({ navigation, route }: Props) {
                 className={`px-3 py-1.5 rounded-xl border ${
                   isSelected
                     ? 'bg-accent-primary/20 border-accent-primary'
-                    : 'bg-surface-elevated border-border-subtle'
+                    : 'bg-raised border-border-subtle'
                 }`}
               >
                 <Text

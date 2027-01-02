@@ -739,7 +739,7 @@ const ActionTagFormScreen: React.FC<ActionTagFormScreenProps> = ({
               }
               // Leaving mid-save would make the save's goBack pop the search.
               disabled={isSaving}
-              className="flex-row items-center justify-between bg-surface rounded-xl px-4 py-3 shadow-sm"
+              className="flex-row items-center justify-between bg-surface border border-border-subtle rounded-2xl px-4 py-3 shadow-sm"
               style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
             >
               <View className="flex-1 flex-row items-center gap-1.5 mr-3">
@@ -992,7 +992,7 @@ const ActionTagFormScreen: React.FC<ActionTagFormScreenProps> = ({
               className="py-4 items-center"
               style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
             >
-              <Text className="text-base font-semibold text-red-600">
+              <Text className="text-base font-semibold text-icon-danger">
                 {t('actionTags.form.delete', {
                   defaultValue: 'Remove this tag',
                 })}

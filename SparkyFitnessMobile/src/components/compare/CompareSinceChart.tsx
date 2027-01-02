@@ -65,7 +65,7 @@ const CompareSinceChart: React.FC<CompareSinceChartProps> = ({ response }) => {
   const metric = COMPARE_METRIC_LABELS[key](t);
   if (!chart.rows.some((row) => row.value !== null)) {
     return (
-      <View className="bg-surface rounded-xl p-4 my-2 shadow-sm">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm">
         <Text className="text-text-muted text-sm text-center">
           {t('compareReport.chart.noOverTime', {
             defaultValue: 'Nothing logged in this range',
@@ -117,7 +117,7 @@ const CompareSinceChart: React.FC<CompareSinceChartProps> = ({ response }) => {
     ];
 
   return (
-    <View className="bg-surface rounded-xl p-4 my-2 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm">
       <View className="flex-row flex-wrap gap-x-4 gap-y-1 mb-2">
         {legend.map((item) => (
           <View key={item.id} className="flex-row items-center gap-1.5">

@@ -319,7 +319,7 @@ export default function PlateCalculatorSheet({
       </View>
 
       {shown && (bar || machine) && (
-        <View className="rounded-3xl bg-surface px-2 pb-3 pt-3.5">
+        <View className="rounded-3xl bg-surface border border-border-subtle px-2 pb-3 pt-3.5">
           <Text className={`mb-1 text-center ${eyebrow}`}>
             {machine
               ? t('plates.oneHorn', {
@@ -370,7 +370,7 @@ export default function PlateCalculatorSheet({
                 className={`h-9 justify-center rounded-full px-3 active:opacity-70 ${selected ? 'bg-accent-primary' : 'bg-control'}`}
               >
                 <Text
-                  className={`text-[14px] font-bold ${selected ? 'text-white' : 'text-text-primary'}`}
+                  className={`text-[14px] font-bold ${selected ? 'text-on-accent' : 'text-text-primary'}`}
                 >
                   {`${barLabel(t, option)} ${formatPlateWeight(option.weight)} ${unitLabel}`}
                 </Text>
@@ -388,7 +388,7 @@ export default function PlateCalculatorSheet({
                 className={`h-9 justify-center rounded-full px-3 active:opacity-70 ${selected ? 'bg-accent-primary' : 'bg-control'}`}
               >
                 <Text
-                  className={`text-[14px] font-bold ${selected ? 'text-white' : 'text-text-primary'}`}
+                  className={`text-[14px] font-bold ${selected ? 'text-on-accent' : 'text-text-primary'}`}
                 >
                   {gymMachineTitle(option)}
                 </Text>
@@ -490,7 +490,7 @@ export default function PlateCalculatorSheet({
       )}
 
       {result?.status === 'inexact' && (
-        <View className="gap-1.5 rounded-3xl bg-surface p-4">
+        <View className="gap-1.5 rounded-3xl bg-surface border border-border-subtle p-4">
           <Text className={eyebrow}>
             {t('plates.cantBeMade', {
               defaultValue: "When the weight can't be made",

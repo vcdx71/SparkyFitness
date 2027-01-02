@@ -185,7 +185,12 @@ export const BloodAlcoholCard = ({ date }: BloodAlcoholCardProps) => {
         </p>
         <div className="flex flex-wrap gap-2">
           {missingProfile.length > 0 && (
-            <Button asChild variant="outline" size="sm">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="rounded-full"
+            >
               <Link to="/settings?section=profile-information">
                 {t('diary.bloodAlcohol.openProfile', {
                   defaultValue: 'Set your {{inputs}} in your profile',
@@ -195,7 +200,12 @@ export const BloodAlcoholCard = ({ date }: BloodAlcoholCardProps) => {
             </Button>
           )}
           {missing.some((input) => CHECK_IN_INPUTS.includes(input)) && (
-            <Button asChild variant="outline" size="sm">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="rounded-full"
+            >
               <Link to="/checkin">
                 {t(
                   'diary.bloodAlcohol.openCheckIn',
@@ -261,11 +271,11 @@ export const BloodAlcoholCard = ({ date }: BloodAlcoholCardProps) => {
     <>
       <div className="grid grid-cols-2 gap-3">
         {isToday && (
-          <div className="flex flex-col p-3 rounded-lg bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200/50 dark:border-indigo-900/40">
+          <div className="flex flex-col p-3 rounded-xl bg-indigo-500/[0.08] border border-indigo-500/20">
             <span className="text-xs text-muted-foreground">
               {t('diary.bloodAlcohol.estimatedNow', 'Estimated now')}
             </span>
-            <div className="flex items-baseline gap-1 mt-1">
+            <div className="flex items-baseline gap-1 mt-1 tabular-nums">
               <span className="text-2xl font-bold text-indigo-700 dark:text-indigo-300">
                 {formatBac(bloodAlcoholAt(doses, model, nowMs))}
               </span>
@@ -273,12 +283,12 @@ export const BloodAlcoholCard = ({ date }: BloodAlcoholCardProps) => {
             </div>
           </div>
         )}
-        <div className="flex flex-col p-3 rounded-lg bg-muted/40 border">
+        <div className="flex flex-col p-3 rounded-xl bg-muted/35 border border-border/60">
           <span className="text-xs text-muted-foreground">
             {t('diary.bloodAlcohol.peak', 'Estimated peak')}
           </span>
-          <div className="flex items-baseline gap-1 mt-1">
-            <span className="text-2xl font-bold">
+          <div className="flex items-baseline gap-1 mt-1 tabular-nums">
+            <span className="text-2xl font-bold text-foreground">
               {formatBac(peak?.permille ?? 0)}
             </span>
             <span className="text-xs text-muted-foreground">{symbol}</span>
@@ -339,7 +349,7 @@ export const BloodAlcoholCard = ({ date }: BloodAlcoholCardProps) => {
           </span>
           {nowInWindow && (
             <span className="flex items-center gap-1">
-              <span className="h-3 w-0 border-l-2 border-slate-600 dark:border-slate-400" />
+              <span className="h-3 w-0 border-l-2 border-foreground/60" />
               {t('diary.bloodAlcohol.legendNow', 'Now')}
             </span>
           )}

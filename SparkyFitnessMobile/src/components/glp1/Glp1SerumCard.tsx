@@ -51,7 +51,7 @@ const Glp1SerumCard: React.FC<{ medicationId: string; title: string }> = ({
   }
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
       <View className="flex-row justify-between items-center mb-2">
         <Text className="text-base font-semibold text-text-primary flex-1 mr-2">
           {t('medications.glp1.serum.title', {

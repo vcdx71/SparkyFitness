@@ -55,7 +55,7 @@ const RunEffortPrompt: React.FC<{ date: string; today: string }> = ({
 
   return (
     <View
-      className="bg-surface rounded-xl p-4 mb-2 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-2 shadow-sm"
       testID="run-effort-prompt"
     >
       <Text className="text-xs font-semibold text-text-secondary mb-2">

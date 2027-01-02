@@ -81,18 +81,20 @@ const AllergenSettings: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold">
-        {t('settings.allergens.title', 'Allergen Preferences')}
-      </h2>
-      <p className="text-sm text-muted-foreground">
-        {t(
-          'settings.allergens.description',
-          'Add the allergens you want to be warned about. When a food contains one of these, a warning badge will appear on food cards and search results.'
-        )}
-      </p>
+      <div className="space-y-1">
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">
+          {t('settings.allergens.title', 'Allergen Preferences')}
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          {t(
+            'settings.allergens.description',
+            'Add the allergens you want to be warned about. When a food contains one of these, a warning badge will appear on food cards and search results.'
+          )}
+        </p>
+      </div>
 
-      <div className="p-4 border rounded-md shadow-sm space-y-4">
-        <h3 className="text-xl font-semibold">
+      <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm space-y-4">
+        <h3 className="text-base font-semibold tracking-tight">
           {t('settings.allergens.common', 'Common Allergens')}
         </h3>
         <div className="flex flex-wrap gap-2">
@@ -137,8 +139,8 @@ const AllergenSettings: React.FC = () => {
         </div>
       </div>
 
-      <div className="p-4 border rounded-md shadow-sm space-y-2">
-        <h3 className="text-xl font-semibold">
+      <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm space-y-2">
+        <h3 className="text-base font-semibold tracking-tight">
           {t('settings.allergens.syncTitle', 'Sync from OpenFoodFacts')}
         </h3>
         <p className="text-sm text-muted-foreground">
@@ -161,8 +163,8 @@ const AllergenSettings: React.FC = () => {
         </Button>
       </div>
 
-      <div className="p-4 border rounded-md shadow-sm">
-        <h3 className="text-xl font-semibold mb-4">
+      <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm">
+        <h3 className="text-base font-semibold tracking-tight mb-4">
           {t('settings.allergens.tracked', 'Your Tracked Allergens')}
         </h3>
         {!preferences || preferences.length === 0 ? (

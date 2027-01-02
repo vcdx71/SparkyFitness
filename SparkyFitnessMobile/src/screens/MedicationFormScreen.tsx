@@ -1128,7 +1128,7 @@ const MedicationFormScreen: React.FC<MedicationFormScreenProps> = ({
 
               {/* Schedule & Dosing times (only when creating a new medication) */}
               {!medicationId && (
-                <View className="gap-2.5 p-3 rounded-xl bg-card border border-chrome-border">
+                <View className="gap-2.5 p-3 rounded-2xl bg-surface border border-border-subtle">
                   <Text className="text-text-primary text-base font-semibold">
                     {t('medications.form.scheduleAndFrequency', {
                       defaultValue: 'Schedule & Times',
@@ -1207,7 +1207,9 @@ const MedicationFormScreen: React.FC<MedicationFormScreenProps> = ({
                         >
                           <Text
                             className={`text-xs font-medium ${
-                              isSelected ? 'text-white' : 'text-text-primary'
+                              isSelected
+                                ? 'text-on-accent'
+                                : 'text-text-primary'
                             }`}
                           >
                             {item.label}

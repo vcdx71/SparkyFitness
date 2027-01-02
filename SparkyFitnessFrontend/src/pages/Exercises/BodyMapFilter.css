@@ -10,38 +10,63 @@
   height: auto;
 }
 
-/* Default muscle styling */
+/* Default muscle styling (light mode defaults) */
 #body-map-container path {
-  fill: #757575; /* Default muscle color */
-  stroke: black;
+  fill: #e5e7eb;
+  stroke: #9ca3af;
   stroke-width: 0.5;
-  transition: fill 0.2s ease-in-out;
+  transition:
+    fill 0.2s ease-in-out,
+    stroke 0.15s ease-in-out;
 }
 
 /* Enabled muscles (those with exercises) */
 #body-map-container path.enabled {
-  fill: #bdbdbd; /* Lighter grey for enabled but not selected */
+  fill: #cbd5e1;
+  stroke: #64748b;
   cursor: pointer;
-}
-
-/* Hover effect for enabled muscles */
-#body-map-container path.enabled.hover {
-  fill: #69b0ee; /* Blue on hover */
-}
-
-/* Active (selected) muscles */
-#body-map-container path.enabled.active {
-  fill: #228be6; /* Darker blue when active */
 }
 
 /* Disabled muscles (no exercises) */
 #body-map-container path.disabled {
-  fill: #424242; /* Darker grey for disabled */
+  fill: #f3f4f6;
+  stroke: #d1d5db;
   cursor: not-allowed;
 }
 
+/* Dark mode overrides */
+.dark #body-map-container path {
+  fill: #374151;
+  stroke: #6b7280;
+}
+
+.dark #body-map-container path.enabled {
+  fill: #4b5563;
+  stroke: #9ca3af;
+}
+
+.dark #body-map-container path.disabled {
+  fill: #1f2937;
+  stroke: #374151;
+}
+
+/* Hover effect for enabled muscles */
+#body-map-container path.enabled.hover,
+.dark #body-map-container path.enabled.hover {
+  fill: hsl(var(--primary) / 0.65);
+  stroke: hsl(var(--primary));
+}
+
+/* Active (selected) muscles */
+#body-map-container path.enabled.active,
+.dark #body-map-container path.enabled.active {
+  fill: hsl(var(--primary));
+  stroke: hsl(var(--primary));
+}
+
 /* Ensure muscleContainer paths are clickable */
-#body-map-container path.muscleContainer {
+#body-map-container path.muscleContainer,
+.dark #body-map-container path.muscleContainer {
   fill: transparent; /* Make the overlay transparent */
   stroke: transparent; /* Hide the stroke */
   stroke-width: 0;
@@ -49,10 +74,14 @@
 }
 
 /* Hover and active states for muscleContainer to ensure they work */
-#body-map-container path.muscleContainer.enabled:hover {
-  fill: rgba(105, 176, 238, 0.3); /* Light blue overlay on hover */
+#body-map-container path.muscleContainer.enabled:hover,
+#body-map-container path.muscleContainer.enabled.hover,
+.dark #body-map-container path.muscleContainer.enabled:hover,
+.dark #body-map-container path.muscleContainer.enabled.hover {
+  fill: hsl(var(--primary) / 0.25);
 }
 
-#body-map-container path.muscleContainer.enabled.active {
-  fill: rgba(34, 139, 230, 0.5); /* Darker blue overlay when active */
+#body-map-container path.muscleContainer.enabled.active,
+.dark #body-map-container path.muscleContainer.enabled.active {
+  fill: hsl(var(--primary) / 0.45);
 }

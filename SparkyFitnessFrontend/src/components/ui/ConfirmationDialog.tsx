@@ -4,11 +4,13 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 import { useTranslation } from 'react-i18next';
 interface ConfirmationDialogProps {
@@ -39,23 +41,44 @@ const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
   onSecondaryAction,
 }) => {
   const { t } = useTranslation();
+  const isDestructive = variant === 'destructive';
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <div className="text-sm text-muted-foreground">{description}</div>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader className="space-y-3">
+          <div className="flex items-start gap-3">
+            <span
+              className={cn(
+                'grid h-10 w-10 shrink-0 place-items-center rounded-xl',
+                isDestructive
+                  ? 'bg-destructive/12 text-destructive'
+                  : 'bg-amber-500/12 text-amber-600 dark:text-amber-400'
+              )}
+            >
+              <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1 space-y-1.5 text-left">
+              <DialogTitle className="text-base font-bold leading-snug tracking-tight">
+                {title}
+              </DialogTitle>
+              <DialogDescription asChild>
+                <div className="text-sm text-muted-foreground leading-relaxed">
+                  {description}
+                </div>
+              </DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
         {!!warning && (
-          <Alert variant="destructive">
-            <Terminal className="h-4 w-4" />
+          <Alert variant="destructive" className="rounded-xl">
+            <AlertTriangle className="h-4 w-4" />
             <AlertTitle>
               {t('ui.confirmationDialog.warning', 'Warning')}
             </AlertTitle>
             <AlertDescription>{warning}</AlertDescription>
           </Alert>
         )}
-        <DialogFooter>
+        <DialogFooter className="gap-2 sm:gap-0">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t('common.cancel', 'Cancel')}
           </Button>
@@ -65,7 +88,7 @@ const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
             </Button>
           )}
           <Button
-            variant={variant === 'destructive' ? 'destructive' : 'default'}
+            variant={isDestructive ? 'destructive' : 'default'}
             onClick={onConfirm}
             disabled={confirmDisabled}
           >

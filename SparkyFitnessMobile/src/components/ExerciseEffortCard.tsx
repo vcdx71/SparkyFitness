@@ -63,7 +63,10 @@ const ExerciseEffortCard: React.FC<ExerciseEffortCardProps> = ({
     })} ${unitLabel}`;
 
   return (
-    <View testID="exercise-effort-card" className="bg-surface rounded-xl p-4">
+    <View
+      testID="exercise-effort-card"
+      className="bg-surface border border-border-subtle rounded-2xl p-4"
+    >
       <Text className="text-text-primary text-base font-semibold">
         {t('exerciseEffort.title', { defaultValue: 'Effort' })}
       </Text>

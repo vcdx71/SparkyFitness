@@ -27,6 +27,7 @@ import { usePreferences } from '../hooks/usePreferences';
 import { useDailySummary } from '../hooks/useDailySummary';
 import { getTodayDate } from '../utils/dateUtils';
 import { energyUnitLabel, roundedEnergy } from '../utils/energyUnit';
+import { withAlpha } from '../utils/colors';
 import { updatePreferences } from '../services/api/preferencesApi';
 import { useNativeIOSHeadersActive } from '../services/nativeTabBarPreference';
 import { useScreenHeader } from '../hooks/useScreenHeader';
@@ -675,7 +676,7 @@ const CalorieSettingsScreen: React.FC<CalorieSettingsScreenProps> = () => {
       >
         {/* Energy unit */}
         <SettingsTarget id="energyUnit" spaced>
-          <View className="bg-surface rounded-xl p-3 mb-4 shadow-sm">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-3 mb-4 shadow-sm">
             <Text className="text-base font-semibold text-text-primary mb-3">
               {t('calorieSettings.energyUnitLabel', {
                 defaultValue: 'Energy Unit',
@@ -719,7 +720,7 @@ const CalorieSettingsScreen: React.FC<CalorieSettingsScreenProps> = () => {
             !showNegativeAdjustment && 'allowNegative',
           ]}
         >
-          <View className="bg-surface rounded-xl p-3 mb-4 shadow-sm">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-3 mb-4 shadow-sm">
             <View className="flex-row items-center justify-between">
               <Text className="text-base font-semibold text-text-primary">
                 {t('calorieSettings.modeLabel', {
@@ -801,7 +802,7 @@ const CalorieSettingsScreen: React.FC<CalorieSettingsScreenProps> = () => {
 
         {/* Options */}
         <Animated.View
-          className="bg-surface rounded-xl p-4 mb-4 shadow-sm"
+          className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm"
           layout={optionsLayout}
         >
           <View className="mb-4">
@@ -1046,7 +1047,7 @@ const CalorieSettingsScreen: React.FC<CalorieSettingsScreenProps> = () => {
 
         {/* Goal Mode */}
         <Animated.View
-          className="bg-surface rounded-xl p-4 mb-4 shadow-sm"
+          className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm"
           layout={optionsLayout}
         >
           <SettingsTarget id="goalMode">
@@ -1145,7 +1146,7 @@ const CalorieSettingsScreen: React.FC<CalorieSettingsScreenProps> = () => {
         </Animated.View>
 
         <Animated.View
-          className="bg-surface rounded-xl p-4 mb-4 shadow-sm"
+          className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm"
           layout={optionsLayout}
         >
           <SettingsTarget id="safetyFloor">
@@ -1214,7 +1215,7 @@ const CalorieSettingsScreen: React.FC<CalorieSettingsScreenProps> = () => {
         </Animated.View>
 
         <Animated.View
-          className="bg-surface rounded-xl p-4 mb-4 shadow-sm"
+          className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm"
           layout={optionsLayout}
         >
           <CalorieCyclingCard
@@ -1246,7 +1247,7 @@ const CalorieSettingsScreen: React.FC<CalorieSettingsScreenProps> = () => {
 
         <SettingsTarget id="weeklyBudget" spaced>
           <Animated.View
-            className="bg-surface rounded-xl p-4 mb-4 shadow-sm"
+            className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm"
             layout={optionsLayout}
             testID="weekly-calorie-budget-settings"
           >
@@ -1326,7 +1327,7 @@ const CalorieSettingsScreen: React.FC<CalorieSettingsScreenProps> = () => {
         </SettingsTarget>
 
         <Animated.View
-          className="bg-surface rounded-xl p-4 mb-4 shadow-sm"
+          className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm"
           layout={optionsLayout}
         >
           <BreastfeedingCard
@@ -1344,7 +1345,7 @@ const CalorieSettingsScreen: React.FC<CalorieSettingsScreenProps> = () => {
         <Animated.View
           className="rounded-xl p-4 mb-4"
           layout={pipelineLayout}
-          style={{ backgroundColor: `${accentPrimary}15` }}
+          style={{ backgroundColor: withAlpha(accentPrimary, 0.08) }}
         >
           <View className="flex-row items-center mb-4">
             <Icon name="info-circle" size={18} color={accentPrimary} />
@@ -1420,7 +1421,7 @@ const CalorieSettingsScreen: React.FC<CalorieSettingsScreenProps> = () => {
             Deliberately worded identically: one setting under two different names
             across clients is worse than a slightly less platform-native label. */}
         <SettingsTarget id="externalBmr" spaced>
-          <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
             <View className="flex-row justify-between items-center">
               <Text className="text-base font-semibold text-text-primary flex-1 mr-3">
                 {t('calorieSettings.useExternalBmr', {
@@ -1458,7 +1459,7 @@ const CalorieSettingsScreen: React.FC<CalorieSettingsScreenProps> = () => {
             iPhone sync reads it. */}
         {Platform.OS === 'ios' && (
           <SettingsTarget id="moveRing" spaced>
-            <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+            <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
               <View className="flex-row justify-between items-center">
                 <Text className="text-base font-semibold text-text-primary flex-1 mr-3">
                   {t('calorieSettings.useMoveRingActiveCalories', {

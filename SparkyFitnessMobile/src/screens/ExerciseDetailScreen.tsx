@@ -124,7 +124,7 @@ const StatTile: React.FC<{ label: string; value: string; sub?: string }> = ({
   value,
   sub,
 }) => (
-  <View className="bg-surface rounded-xl p-3 flex-1">
+  <View className="bg-surface border border-border-subtle rounded-2xl p-3 flex-1">
     <Text className="text-text-secondary text-xs">{label}</Text>
     <Text
       className="text-text-primary text-base font-semibold mt-1"
@@ -469,7 +469,7 @@ const ExerciseDetailScreen: React.FC<ExerciseDetailScreenProps> = ({
           sourceMayHaveTransparency(imageSources[0].uri)
             ? 'bg-white'
             : 'bg-surface'
-        } rounded-xl overflow-hidden`}
+        } border border-border-subtle rounded-2xl overflow-hidden`}
       >
         <SafeImage
           source={imageSources[0]}
@@ -485,7 +485,7 @@ const ExerciseDetailScreen: React.FC<ExerciseDetailScreenProps> = ({
       !reducedMotion &&
       pairAspectMatch !== false ? (
       <View
-        className="bg-surface rounded-xl overflow-hidden"
+        className="bg-surface border border-border-subtle rounded-2xl overflow-hidden"
         style={{ width: '100%', aspectRatio: IMAGE_ASPECT_RATIO }}
       >
         <ExerciseImageCrossfade
@@ -496,7 +496,7 @@ const ExerciseDetailScreen: React.FC<ExerciseDetailScreenProps> = ({
     ) : imageSources.length > 1 ? (
       <View>
         <View
-          className="bg-surface rounded-xl overflow-hidden"
+          className="bg-surface border border-border-subtle rounded-2xl overflow-hidden"
           style={{ width: '100%', aspectRatio: IMAGE_ASPECT_RATIO }}
         >
           <PagerView
@@ -766,7 +766,7 @@ const ExerciseDetailScreen: React.FC<ExerciseDetailScreenProps> = ({
               {imageGallery}
 
               {instructionSteps.length > 0 ? (
-                <View className="bg-surface rounded-xl p-4">
+                <View className="bg-surface border border-border-subtle rounded-2xl p-4">
                   <Text className="text-text-secondary text-sm mb-2">
                     {t('exerciseDetail.instructions', {
                       defaultValue: 'Instructions',
@@ -796,7 +796,7 @@ const ExerciseDetailScreen: React.FC<ExerciseDetailScreenProps> = ({
                       ? () => setDescriptionExpanded((prev) => !prev)
                       : undefined
                   }
-                  className="bg-surface rounded-xl p-4"
+                  className="bg-surface border border-border-subtle rounded-2xl p-4"
                 >
                   <Text className="text-text-secondary text-sm">
                     {t('exerciseDetail.description', {
@@ -895,7 +895,7 @@ const ExerciseDetailScreen: React.FC<ExerciseDetailScreenProps> = ({
               {equipmentText.length > 0 ||
               primaryMusclesText.length > 0 ||
               secondaryMusclesText.length > 0 ? (
-                <View className="bg-surface rounded-xl p-4">
+                <View className="bg-surface border border-border-subtle rounded-2xl p-4">
                   {equipmentText.length > 0 ? (
                     <View>
                       <Text className="text-text-secondary text-sm">
@@ -945,7 +945,7 @@ const ExerciseDetailScreen: React.FC<ExerciseDetailScreenProps> = ({
                 <TouchableOpacity
                   activeOpacity={0.7}
                   onPress={() => setDetailsExpanded((prev) => !prev)}
-                  className="bg-surface rounded-xl p-4"
+                  className="bg-surface border border-border-subtle rounded-2xl p-4"
                 >
                   <View className="flex-row items-center justify-between">
                     <Text className="text-text-primary text-base font-semibold">
@@ -1049,7 +1049,7 @@ const ExerciseDetailScreen: React.FC<ExerciseDetailScreenProps> = ({
                     onPress={handleStartWorkout}
                     disabled={isStarting}
                   >
-                    <Text className="text-white text-base font-semibold">
+                    <Text className="text-on-accent text-base font-semibold">
                       {isStarting
                         ? t('exerciseDetail.starting', {
                             defaultValue: 'Starting…',

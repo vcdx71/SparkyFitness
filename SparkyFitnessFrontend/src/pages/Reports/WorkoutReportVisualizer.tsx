@@ -183,32 +183,32 @@ const WorkoutReportVisualizer = ({
   return (
     <>
       <div className="mb-8">
-        <h3 className="text-xl font-semibold mb-2">
+        <h3 className="text-lg font-bold tracking-tight text-foreground mb-3">
           {t('workoutReport.workoutStats', 'Workout Stats')}
         </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
-              <CardTitle className="text-sm font-medium">
+              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {t('workoutReport.sport', 'Sport')}
               </CardTitle>
-              <FaDumbbell className="h-5 w-5 text-blue-500" />
+              <FaDumbbell className="h-4 w-4 text-sky-600 dark:text-sky-400" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="text-2xl font-bold tabular-nums text-foreground">
                 {sportType?.sportTypeKey || t('common.notApplicable', 'N/A')}
               </div>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
-              <CardTitle className="text-sm font-medium">
+              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {t('workoutReport.estDuration', 'Est. Duration')}
               </CardTitle>
-              <FaClock className="h-5 w-5 text-green-500" />
+              <FaClock className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="text-2xl font-bold tabular-nums text-foreground">
                 {estimatedDurationInSecs
                   ? `${(estimatedDurationInSecs / 60).toFixed(0)} min`
                   : t('common.notApplicable', 'N/A')}
@@ -217,26 +217,26 @@ const WorkoutReportVisualizer = ({
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
-              <CardTitle className="text-sm font-medium">
+              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {t('workoutReport.totalVolume', 'Total Volume')}
               </CardTitle>
-              <FaWeightHanging className="h-5 w-5 text-purple-500" />
+              <FaWeightHanging className="h-4 w-4 text-violet-600 dark:text-violet-400" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="text-2xl font-bold tabular-nums text-foreground">
                 {formatWeight(totalVolume, weightUnit)}
               </div>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
-              <CardTitle className="text-sm font-medium">
+              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {t('workoutReport.totalReps', 'Total Reps')}
               </CardTitle>
-              <FaRedo className="h-5 w-5 text-orange-500" />
+              <FaRedo className="h-4 w-4 text-amber-600 dark:text-amber-400" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="text-2xl font-bold tabular-nums text-foreground">
                 {formatNumber(Math.round(totalReps))}
               </div>
             </CardContent>
@@ -246,43 +246,43 @@ const WorkoutReportVisualizer = ({
 
       {description && (
         <div className="mb-8">
-          <h3 className="text-xl font-semibold mb-2">
+          <h3 className="text-lg font-bold tracking-tight text-foreground mb-2">
             {t('workoutReport.description', 'Description')}
           </h3>
-          <p>{description}</p>
+          <p className="text-sm text-muted-foreground">{description}</p>
         </div>
       )}
 
       {allExecutableSteps.length > 0 && (
         <div className="mb-8">
-          <h3 className="text-xl font-semibold mb-2">
+          <h3 className="text-lg font-bold tracking-tight text-foreground mb-3">
             {t('workoutReport.workoutSteps', 'Workout Steps')}
           </h3>
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+          <div className="overflow-x-auto rounded-2xl border border-border/80 bg-card shadow-xs">
+            <table className="min-w-full divide-y divide-border/60">
+              <thead className="bg-muted/35">
                 <tr>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-5 py-3 text-left text-[11px] font-bold text-muted-foreground uppercase tracking-wider"
                   >
                     {t('workoutReport.step', 'Step')}
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-5 py-3 text-left text-[11px] font-bold text-muted-foreground uppercase tracking-wider"
                   >
                     {t('workoutReport.exercise', 'Exercise')}
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-5 py-3 text-left text-[11px] font-bold text-muted-foreground uppercase tracking-wider"
                   >
                     {t('workoutReport.target', 'Target')}
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    className="px-5 py-3 text-left text-[11px] font-bold text-muted-foreground uppercase tracking-wider"
                   >
                     {t('workoutReport.weight2', 'Weight ({{weightUnit}})', {
                       weightUnit,
@@ -290,22 +290,25 @@ const WorkoutReportVisualizer = ({
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className="bg-card divide-y divide-border/60">
                 {allExecutableSteps.map((step: WorkoutStep, index: number) => (
-                  <tr key={index}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                  <tr
+                    key={index}
+                    className="transition-colors hover:bg-muted/25"
+                  >
+                    <td className="px-5 py-3.5 whitespace-nowrap text-sm font-semibold tabular-nums text-foreground">
                       {index + 1}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-5 py-3.5 whitespace-nowrap text-sm font-medium text-foreground">
                       {step.exerciseName ||
                         step.category ||
                         t('common.notApplicable', 'N/A')}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-5 py-3.5 whitespace-nowrap text-sm tabular-nums text-muted-foreground">
                       <span>{step.endConditionValue}</span>{' '}
                       <span>{step.endCondition?.conditionTypeKey}</span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-5 py-3.5 whitespace-nowrap text-sm tabular-nums text-muted-foreground">
                       {hasStepWeight(step)
                         ? formatWeight(
                             convertWeight(
@@ -367,12 +370,12 @@ const WorkoutReportVisualizer = ({
                 {data.map((pr, index) => (
                   <div
                     key={index}
-                    className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-2"
+                    className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-2"
                   >
                     {pr.oneRM > 0 && (
-                      <div className="flex flex-col items-center justify-center p-2 border rounded-lg">
-                        <FaTrophy className="h-5 w-5 text-yellow-500 mb-1" />
-                        <span className="text-lg font-bold">
+                      <div className="flex flex-col items-center justify-center p-3 border border-border/60 bg-muted/25 rounded-xl">
+                        <FaTrophy className="h-5 w-5 text-amber-500 mb-1" />
+                        <span className="text-lg font-bold tabular-nums text-foreground">
                           {formatWeight(pr.oneRM, weightUnit)}
                         </span>
                         <span className="text-xs text-muted-foreground">
@@ -380,18 +383,18 @@ const WorkoutReportVisualizer = ({
                         </span>
                       </div>
                     )}
-                    <div className="flex flex-col items-center justify-center p-2 border rounded-lg">
-                      <FaWeight className="h-5 w-5 text-red-500 mb-1" />
-                      <span className="text-lg font-bold">
+                    <div className="flex flex-col items-center justify-center p-3 border border-border/60 bg-muted/25 rounded-xl">
+                      <FaWeight className="h-5 w-5 text-rose-500 mb-1" />
+                      <span className="text-lg font-bold tabular-nums text-foreground">
                         {formatWeight(pr.weight, weightUnit)}
                       </span>
                       <span className="text-xs text-muted-foreground">
                         {t('workoutReport.maxWeight', 'Max Weight')}
                       </span>
                     </div>
-                    <div className="flex flex-col items-center justify-center p-2 border rounded-lg">
-                      <FaChartLine className="h-5 w-5 text-green-500 mb-1" />
-                      <span className="text-lg font-bold">
+                    <div className="flex flex-col items-center justify-center p-3 border border-border/60 bg-muted/25 rounded-xl">
+                      <FaChartLine className="h-5 w-5 text-emerald-500 mb-1" />
+                      <span className="text-lg font-bold tabular-nums text-foreground">
                         {t('workoutReport.reps2', '{{reps}} reps', {
                           reps: formatNumber(Math.round(pr.reps)),
                         })}

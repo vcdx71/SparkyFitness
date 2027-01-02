@@ -300,15 +300,15 @@ const WaterIntake = ({ selectedDate }: WaterIntakeProps) => {
   return (
     <Card className="h-full flex flex-col">
       <CardHeader className="pb-2">
-        <CardTitle className="flex items-center text-base dark:text-slate-300">
-          <Droplet className="w-4 h-4 mr-2" />
+        <CardTitle className="flex items-center text-base text-foreground">
+          <Droplet className="w-4 h-4 mr-2 text-sky-500" />
           {t('foodDiary.waterIntake.title', 'Water Intake')}
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex-1 flex flex-col justify-between p-3 dark:text-slate-300">
+      <CardContent className="flex-1 flex flex-col justify-between p-3">
         {/* Water count display */}
         <div className="text-center mb-3">
-          <div className="text-xl font-bold">
+          <div className="text-xl font-bold tabular-nums text-foreground">
             {(() => {
               const activeUnit = currentContainer?.unit || water_display_unit;
               const val = convertMlToSelectedUnit(waterMl, activeUnit);
@@ -318,7 +318,7 @@ const WaterIntake = ({ selectedDate }: WaterIntakeProps) => {
               return `${parseFloat(val.toFixed(decimals))} / ${parseFloat(goalVal.toFixed(decimals))}`;
             })()}
           </div>
-          <div className="text-gray-500 text-xs">
+          <div className="text-muted-foreground text-xs">
             {currentContainer?.unit || water_display_unit}
           </div>
           {foodWaterMl > 0 && (
@@ -426,19 +426,19 @@ const WaterIntake = ({ selectedDate }: WaterIntakeProps) => {
         </div>
 
         {/* Container Toggle (Source) */}
-        <div className="flex items-center justify-center mt-3 pt-2 border-t border-gray-100 dark:border-slate-800 space-x-1">
+        <div className="flex items-center justify-center mt-3 pt-2 border-t border-border/60 space-x-1">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => cycleContainer('prev')}
             disabled={standardContainers.length <= 1}
-            className="h-6 w-6 text-gray-400 hover:text-gray-600"
+            className="h-6 w-6 text-muted-foreground hover:text-foreground"
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
 
           <div className="flex items-center justify-center space-x-1 px-1">
-            <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest truncate max-w-[110px]">
+            <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest truncate max-w-[110px]">
               {currentContainer?.name ||
                 t('foodDiary.waterIntake.defaultContainer', 'Container')}
             </div>
@@ -450,7 +450,7 @@ const WaterIntake = ({ selectedDate }: WaterIntakeProps) => {
                 )}
                 className="inline-flex items-center"
               >
-                <Utensils className="w-2.5 h-2.5 text-blue-500 shrink-0" />
+                <Utensils className="w-2.5 h-2.5 text-sky-500 shrink-0" />
               </span>
             )}
             {currentContainer?.is_primary && (
@@ -463,7 +463,7 @@ const WaterIntake = ({ selectedDate }: WaterIntakeProps) => {
             size="icon"
             onClick={() => cycleContainer('next')}
             disabled={standardContainers.length <= 1}
-            className="h-6 w-6 text-gray-400 hover:text-gray-600"
+            className="h-6 w-6 text-muted-foreground hover:text-foreground"
           >
             <ChevronRight className="h-4 w-4" />
           </Button>
@@ -517,10 +517,10 @@ const WaterIntake = ({ selectedDate }: WaterIntakeProps) => {
 
         {/* Drink History Log */}
         {logEntries.length > 0 && (
-          <div className="mt-3 pt-2 border-t border-gray-100 dark:border-slate-800">
+          <div className="mt-3 pt-2 border-t border-border/60">
             <button
               onClick={() => setShowLog(!showLog)}
-              className="flex items-center justify-between w-full text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
+              className="flex items-center justify-between w-full text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
               <span>
                 {t(
@@ -541,7 +541,7 @@ const WaterIntake = ({ selectedDate }: WaterIntakeProps) => {
                 {logEntries.map((entry) => (
                   <div
                     key={entry.id}
-                    className="flex items-center justify-between py-1 px-1.5 rounded text-xs bg-gray-50 dark:bg-slate-800/50 group"
+                    className="flex items-center justify-between py-1 px-2 rounded-lg text-xs bg-muted/35 group"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       {editingTimeId === entry.id ? (
@@ -550,7 +550,7 @@ const WaterIntake = ({ selectedDate }: WaterIntakeProps) => {
                             'foodDiary.waterIntake.logTime',
                             'Drink time'
                           )}
-                          className="h-auto w-auto text-xs bg-white dark:bg-slate-700 border border-blue-300 dark:border-blue-600 rounded px-1 py-0.5 text-gray-700 dark:text-gray-200 focus-within:ring-1 focus-within:ring-blue-400 focus-within:ring-offset-0"
+                          className="h-auto w-auto text-xs bg-background border border-primary/50 rounded px-1 py-0.5 text-foreground focus-within:ring-1 focus-within:ring-ring focus-within:ring-offset-0"
                           defaultValue={getTimeInputValue(
                             entry.logged_at || entry.created_at
                           )}
@@ -577,7 +577,7 @@ const WaterIntake = ({ selectedDate }: WaterIntakeProps) => {
                       ) : (
                         <button
                           onClick={() => setEditingTimeId(entry.id)}
-                          className="text-gray-400 dark:text-gray-500 tabular-nums shrink-0 hover:text-blue-500 dark:hover:text-blue-400 hover:underline cursor-pointer transition-colors"
+                          className="text-muted-foreground tabular-nums shrink-0 hover:text-primary hover:underline cursor-pointer transition-colors"
                           title={t(
                             'foodDiary.waterIntake.editTime',
                             'Click to change time'
@@ -586,7 +586,7 @@ const WaterIntake = ({ selectedDate }: WaterIntakeProps) => {
                           {formatLogTime(entry.logged_at || entry.created_at)}
                         </button>
                       )}
-                      <span className="text-gray-600 dark:text-gray-300 truncate">
+                      <span className="text-foreground/90 truncate">
                         {entry.container_name ||
                           t(
                             'foodDiary.waterIntake.defaultContainer',
@@ -601,14 +601,14 @@ const WaterIntake = ({ selectedDate }: WaterIntakeProps) => {
                           )}
                           className="inline-flex items-center"
                         >
-                          <Utensils className="w-3 h-3 text-blue-500 shrink-0" />
+                          <Utensils className="w-3 h-3 text-sky-500 shrink-0" />
                         </span>
                       )}
                       {/* Synced entries are labelled so it's clear why the "-"
                           control can't remove them; manual rows stay unlabelled
                           to keep the common case uncluttered. */}
                       {!isManualSource(entry.source) && (
-                        <span className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium bg-gray-100 text-gray-600 dark:bg-slate-800 dark:text-gray-300">
+                        <span className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium bg-muted text-muted-foreground">
                           {prettifySource(entry.source)}
                         </span>
                       )}
@@ -629,7 +629,7 @@ const WaterIntake = ({ selectedDate }: WaterIntakeProps) => {
                           {t('foodDiary.waterIntake.noWaterCredit', 'no water')}
                         </span>
                       ) : (
-                        <span className="font-medium text-blue-600 dark:text-blue-400">
+                        <span className="font-medium tabular-nums text-sky-600 dark:text-sky-400">
                           {(() => {
                             const val = convertMlToSelectedUnit(
                               Number(entry.water_ml),
@@ -653,7 +653,7 @@ const WaterIntake = ({ selectedDate }: WaterIntakeProps) => {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+                          className="h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                           onClick={() => deleteLogEntry(entry.id)}
                           disabled={deleting}
                           title={t(

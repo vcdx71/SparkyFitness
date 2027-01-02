@@ -83,14 +83,14 @@ export default function SymptomsCard({ navigation, date }: SymptomsCardProps) {
         bgColor = 'bg-emerald-500/15 border border-emerald-500/30';
       } else if (maxSeverity !== null) {
         if (maxSeverity <= 3) {
-          bgColor = 'bg-amber-500/20 border border-amber-500/30';
-          textColor = 'text-amber-600 dark:text-amber-400';
+          bgColor = 'bg-cat-amber/20 border border-cat-amber/30';
+          textColor = 'text-cat-amber';
         } else if (maxSeverity <= 6) {
-          bgColor = 'bg-orange-500/20 border border-orange-500/30';
-          textColor = 'text-orange-600 dark:text-orange-400';
+          bgColor = 'bg-cat-orange/20 border border-cat-orange/30';
+          textColor = 'text-cat-orange';
         } else {
-          bgColor = 'bg-red-500/20 border border-red-500/30';
-          textColor = 'text-red-600 dark:text-red-400';
+          bgColor = 'bg-icon-danger/20 border border-icon-danger/30';
+          textColor = 'text-icon-danger';
         }
       }
 
@@ -220,10 +220,10 @@ export default function SymptomsCard({ navigation, date }: SymptomsCardProps) {
           )}
         </View>
       ) : isTodaySymptomFree ? (
-        <View className="flex-row items-center justify-between p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 mb-3">
+        <View className="flex-row items-center justify-between p-2.5 rounded-lg bg-icon-success/10 border border-icon-success/20 mb-3">
           <View className="flex-row items-center flex-1 mr-2">
             <Icon name="checkmark-circle-filled" size={18} color="#10b981" />
-            <Text className="text-sm font-medium text-emerald-600 dark:text-emerald-400 ml-2">
+            <Text className="text-sm font-medium text-icon-success ml-2">
               {t('symptoms.markedSymptomFreeToday', {
                 defaultValue: 'Marked symptom-free today',
               })}
@@ -263,7 +263,7 @@ export default function SymptomsCard({ navigation, date }: SymptomsCardProps) {
               }
               className="px-3 py-1.5 rounded-full bg-accent-fill ml-1.5"
             >
-              <Text className="text-xs font-semibold text-white">
+              <Text className="text-xs font-semibold text-on-accent">
                 {t('symptoms.logShort', { defaultValue: '+ Log' })}
               </Text>
             </TouchableOpacity>

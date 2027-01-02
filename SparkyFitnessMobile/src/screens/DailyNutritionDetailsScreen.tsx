@@ -89,8 +89,15 @@ const DailyNutritionDetailsScreen: React.FC<
     nutrientDisplayMode = 'consumed',
     setNutrientDisplayMode,
   } = useFoodLoggingPreferences();
-  const [localMode, setLocalMode] = useState<NutrientDisplayMode | null>(null);
-  const activeMode = localMode ?? nutrientDisplayMode;
+  const [prevDisplayMode, setPrevDisplayMode] = useState(nutrientDisplayMode);
+  const [modeOverride, setModeOverride] = useState<NutrientDisplayMode | null>(
+    null
+  );
+  if (prevDisplayMode !== nutrientDisplayMode) {
+    setPrevDisplayMode(nutrientDisplayMode);
+    setModeOverride(null);
+  }
+  const activeMode = modeOverride ?? nutrientDisplayMode;
   const energyUnit = useEnergyUnit();
   const showNetCarbs =
     userPreferences?.show_net_carbs === true ||
@@ -108,13 +115,14 @@ const DailyNutritionDetailsScreen: React.FC<
     '--color-progress-track',
     '--color-icon-danger',
   ]) as [string, string, string];
+  const fiberColor = useCSSVariable('--color-macro-fiber') as string;
 
   const cycleDisplayMode = () => {
     const idx = NUTRIENT_DISPLAY_MODES.indexOf(activeMode);
     const next =
       NUTRIENT_DISPLAY_MODES[(idx + 1) % NUTRIENT_DISPLAY_MODES.length] ??
       'consumed';
-    setLocalMode(next);
+    setModeOverride(next);
     setNutrientDisplayMode?.(next);
   };
 
@@ -332,7 +340,9 @@ const DailyNutritionDetailsScreen: React.FC<
       ? Math.min(Math.round((item.consumed / goal) * 100), 100)
       : 0;
     const barColor =
-      VIVID_NUTRIENT_COLORS[item.key] ?? accentColor ?? '#3b82f6';
+      item.key === 'dietary_fiber'
+        ? fiberColor || VIVID_NUTRIENT_COLORS.dietary_fiber
+        : (VIVID_NUTRIENT_COLORS[item.key] ?? accentColor ?? '#3b82f6');
     const leftVal = hasGoal ? Math.max(0, goal - item.consumed) : 0;
 
     return (

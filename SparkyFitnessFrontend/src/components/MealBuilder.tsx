@@ -2058,7 +2058,7 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
               return (
                 <div
                   key={index}
-                  className="flex flex-col p-3 border rounded-md space-y-2"
+                  className="flex flex-col p-3.5 border border-border/75 bg-card/70 rounded-xl space-y-2"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -2428,7 +2428,7 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
                       type="button"
                       onClick={() => setEntryTime('')}
                       disabled={!entryTime}
-                      className="inline-flex items-center gap-1 rounded-md border border-input bg-background px-3 py-1 text-sm font-medium text-muted-foreground shadow-sm hover:bg-destructive/10 hover:text-destructive transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                      className="inline-flex items-center gap-1 rounded-lg border border-input bg-background/80 px-3 py-1 text-sm font-medium text-muted-foreground shadow-xs hover:bg-destructive/10 hover:text-destructive transition-colors disabled:opacity-40 disabled:pointer-events-none"
                       title={t('mealBuilder.clearTime', {
                         defaultValue: 'Clear time',
                       })}
@@ -2444,7 +2444,7 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
                           `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
                         );
                       }}
-                      className="inline-flex items-center gap-1 rounded-md border border-input bg-background px-3 py-1 text-sm font-medium text-foreground shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors"
+                      className="inline-flex items-center gap-1 rounded-lg border border-input bg-background/80 px-3 py-1 text-sm font-medium text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground transition-colors"
                       title={t('mealBuilder.setToCurrentTime', {
                         defaultValue: 'Set to current local time',
                       })}
@@ -2737,7 +2737,7 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
       {templateNotes ? (
         <div className="space-y-2">
           <Label>{t('mealBuilder.templateNotes', 'About this meal')}</Label>
-          <div className="rounded-md border bg-muted/40 px-3 py-2 max-h-48 overflow-y-auto">
+          <div className="rounded-xl border border-border/80 bg-muted/30 px-3.5 py-2.5 max-h-48 overflow-y-auto">
             <MarkdownView images={templateImages}>{templateNotes}</MarkdownView>
           </div>
         </div>
@@ -2764,7 +2764,7 @@ const MealBuilder: React.FC<MealBuilderProps> = ({
         templateYieldRetryError && (
           <div
             role="alert"
-            className="flex items-center justify-between gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+            className="flex items-center justify-between gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-xs text-destructive"
           >
             <span>
               {t(

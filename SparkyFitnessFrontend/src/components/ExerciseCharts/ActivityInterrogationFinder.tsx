@@ -231,7 +231,7 @@ export const ActivityInterrogationFinder = ({
                       {exerciseDisplayLabel(item.exerciseName, t, false)}
                     </span>
                     {item.category && (
-                      <span className="bg-blue-100 text-blue-800 text-[10px] px-2 py-0.5 rounded-full font-medium capitalize">
+                      <span className="bg-blue-500/12 text-blue-700 dark:text-blue-300 text-[10px] px-2 py-0.5 rounded-full font-medium capitalize">
                         {exerciseDisplayLabel(item.category, t)}
                       </span>
                     )}

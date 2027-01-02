@@ -3,6 +3,7 @@ import Toast from 'react-native-toast-message';
 import { ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
 import InjuryCheckinSection from '../components/InjuryCheckinSection';
 import Button from '../components/ui/Button';
 import FormInput from '../components/FormInput';
@@ -74,6 +75,7 @@ const RunSummaryScreen: React.FC<Props> = ({ navigation, route }) => {
   const { t } = useTranslation();
   const energyUnit = useEnergyUnit();
   const insets = useSafeAreaInsets();
+  const onAccent = useCSSVariable('--color-on-accent') as string;
   const summary = route.params;
   const miles = summary.distanceUnit === 'miles';
   const unitMeters = miles ? METERS_PER_MILE : METERS_PER_KM;
@@ -331,7 +333,7 @@ const RunSummaryScreen: React.FC<Props> = ({ navigation, route }) => {
       >
         <View className="items-center mb-4">
           <View className="w-14 h-14 rounded-full bg-accent-primary items-center justify-center">
-            <Icon name="checkmark" size={28} color="#ffffff" />
+            <Icon name="checkmark" size={28} color={onAccent} />
           </View>
           <Text className="text-text-primary text-xl font-bold mt-3">
             {title}
@@ -427,7 +429,7 @@ const RunSummaryScreen: React.FC<Props> = ({ navigation, route }) => {
         ) : null}
 
         {summary.editableDistance && summary.entryId ? (
-          <View className="bg-surface rounded-xl p-4 mb-4">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4">
             <Text className="text-text-primary text-base font-bold">
               {t('runSummary.treadmillDistance', {
                 defaultValue: 'Treadmill distance',
@@ -490,7 +492,7 @@ const RunSummaryScreen: React.FC<Props> = ({ navigation, route }) => {
         {summary.waitingToUpload ? (
           <View
             testID="run-summary-waiting"
-            className="bg-surface rounded-xl p-4 mb-4"
+            className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4"
           >
             <Text className="text-text-secondary text-sm">
               {t('runSummary.waitingToUpload', {
@@ -503,7 +505,7 @@ const RunSummaryScreen: React.FC<Props> = ({ navigation, route }) => {
 
         {newRecords.length > 0 ? (
           <View
-            className="bg-surface rounded-xl p-4 mb-4"
+            className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4"
             accessibilityRole="summary"
           >
             <Text className="text-text-primary text-base font-bold">
@@ -539,7 +541,7 @@ const RunSummaryScreen: React.FC<Props> = ({ navigation, route }) => {
         ) : null}
 
         {summary.program ? (
-          <View className="bg-surface rounded-xl p-4 mb-4">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4">
             <Text className="text-text-primary text-base font-bold">
               {summary.program.finished
                 ? t('runSummary.programDone', {
@@ -654,7 +656,7 @@ const RunSummaryScreen: React.FC<Props> = ({ navigation, route }) => {
         ) : null}
 
         {paceSeries.length >= 2 ? (
-          <View className="bg-surface rounded-xl p-4 mb-4">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4">
             <Text className="text-text-primary text-base font-bold mb-2">
               {isRide
                 ? t('exerciseStatistics.cardio.speed', {
@@ -679,7 +681,7 @@ const RunSummaryScreen: React.FC<Props> = ({ navigation, route }) => {
         ) : null}
 
         {rows.length > 0 ? (
-          <View className="bg-surface rounded-xl p-4 mb-4">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4">
             <Text className="text-text-primary text-base font-bold mb-2">
               {usesLaps
                 ? t('recordActivity.laps', { defaultValue: 'Laps' })

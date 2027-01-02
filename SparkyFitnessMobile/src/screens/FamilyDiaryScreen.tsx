@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
 import { useTranslation } from 'react-i18next';
 import { useActiveWorkoutBarPadding } from '../components/ActiveWorkoutBar';
 import CalendarSheet, {
@@ -33,6 +34,7 @@ const FamilyDiaryScreen: React.FC<FamilyDiaryScreenProps> = ({
   route,
 }) => {
   const { familyUser, date } = route.params;
+  const iconDecorative = useCSSVariable('--color-icon-decorative') as string;
   const { t, i18n } = useTranslation();
   const energyUnit = useEnergyUnit();
   const insets = useSafeAreaInsets();
@@ -150,7 +152,7 @@ const FamilyDiaryScreen: React.FC<FamilyDiaryScreenProps> = ({
               meal: group.mealTypeName,
               defaultValue: 'Open {{meal}} meal',
             })}
-            className="mb-3 rounded-2xl bg-surface p-4"
+            className="mb-3 rounded-2xl bg-surface border border-border-subtle p-4"
             onPress={() =>
               navigation.navigate('FamilyMealDetail', {
                 familyUser,
@@ -174,7 +176,7 @@ const FamilyDiaryScreen: React.FC<FamilyDiaryScreenProps> = ({
                   })}
                 </Text>
               </View>
-              <Icon name="chevron-forward" size={20} color="#6B7280" />
+              <Icon name="chevron-forward" size={20} color={iconDecorative} />
             </View>
             <View className="mt-3 gap-1">
               {group.entries.map((entry) => (

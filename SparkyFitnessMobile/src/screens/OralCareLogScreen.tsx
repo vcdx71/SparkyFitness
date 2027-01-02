@@ -214,7 +214,7 @@ export default function OralCareLogScreen({ navigation, route }: Props) {
               <Icon name="timer" size={22} color={TIMER_TINT} />
             </View>
             <View className="flex-1">
-              <Text className="text-sky-600 dark:text-sky-400 font-bold text-base">
+              <Text className="text-cat-blue font-bold text-base">
                 {t('oralCare.log.timerTitle', {
                   defaultValue: 'Brush with the timer',
                 })}
@@ -248,7 +248,7 @@ export default function OralCareLogScreen({ navigation, route }: Props) {
                 className={`px-3 py-1.5 rounded-xl border ${
                   selected
                     ? 'bg-accent-primary/20 border-accent-primary'
-                    : 'bg-surface-elevated border-border-subtle'
+                    : 'bg-raised border-border-subtle'
                 }`}
               >
                 <Text
@@ -288,7 +288,7 @@ export default function OralCareLogScreen({ navigation, route }: Props) {
                     key={label}
                     onPress={() => setCustomLabel(label)}
                     accessibilityRole="button"
-                    className="px-3 py-1 rounded-xl border bg-surface-elevated border-border-subtle"
+                    className="px-3 py-1 rounded-xl border bg-raised border-border-subtle"
                   >
                     <Text className="text-xs text-text-secondary">{label}</Text>
                   </TouchableOpacity>
@@ -346,7 +346,7 @@ export default function OralCareLogScreen({ navigation, route }: Props) {
           </View>
         </View>
         {durationTooLong && (
-          <Text className="text-xs text-danger mb-2">
+          <Text className="text-xs text-icon-danger mb-2">
             {t('oralCare.log.tooLong', {
               defaultValue: 'A session can be at most 60 minutes.',
             })}

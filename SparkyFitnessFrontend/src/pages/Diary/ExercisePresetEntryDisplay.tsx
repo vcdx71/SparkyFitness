@@ -66,14 +66,10 @@ import { SessionShare } from '@/components/share/DiaryShares';
  * plus finished_at; see deriveWorkoutSessionStatus in @workspace/shared.
  */
 const SESSION_STATUS_BADGE_CLASSES: Record<string, string> = {
-  planned:
-    'bg-slate-100 text-slate-600 dark:bg-slate-800/60 dark:text-slate-300 border border-slate-200 dark:border-slate-700',
-  in_progress:
-    'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300',
-  partial:
-    'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200',
-  completed:
-    'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300',
+  planned: 'bg-muted/70 text-muted-foreground border border-border/70',
+  in_progress: 'bg-sky-500/12 text-sky-600 dark:text-sky-400',
+  partial: 'bg-amber-500/12 text-amber-700 dark:text-amber-300',
+  completed: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
 };
 
 const SESSION_STATUS_FALLBACK_LABELS: Record<string, string> = {
@@ -374,11 +370,11 @@ const ExercisePresetEntryDisplay: React.FC<ExercisePresetEntryDisplayProps> = ({
     : null;
 
   return (
-    <Card className="overflow-hidden border-0 shadow-md bg-white dark:bg-gray-900 rounded-xl">
+    <Card className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs">
       {/* Accent bar + header */}
       <div className="flex">
         {/* Left accent stripe */}
-        <div className="w-1 flex-shrink-0 bg-gradient-to-b from-blue-500 to-indigo-600 rounded-l-xl" />
+        <div className="w-1 flex-shrink-0 bg-gradient-to-b from-primary to-primary/65 rounded-l-2xl" />
 
         <div className="flex-1 min-w-0">
           {/* Header row */}
@@ -393,8 +389,8 @@ const ExercisePresetEntryDisplay: React.FC<ExercisePresetEntryDisplayProps> = ({
                 className={`flex-shrink-0 flex items-center justify-center w-7 h-7 rounded-full border-2 transition-all duration-200
                   ${
                     isExpanded
-                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400'
-                      : 'border-gray-200 dark:border-gray-700 text-gray-400 group-hover:border-blue-400 group-hover:text-blue-500'
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border/70 text-muted-foreground group-hover:border-primary/50 group-hover:text-primary'
                   }`}
               >
                 <ChevronDown
@@ -404,12 +400,12 @@ const ExercisePresetEntryDisplay: React.FC<ExercisePresetEntryDisplayProps> = ({
 
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-semibold text-gray-900 dark:text-gray-50 text-base leading-tight truncate">
+                  <span className="font-semibold text-foreground text-base leading-tight truncate">
                     {presetEntry.name ||
                       t('exerciseCard.workoutPreset', 'Workout Preset')}
                   </span>
                   {earliestTime && (
-                    <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full dark:bg-blue-900/30 dark:text-blue-300 font-medium">
+                    <span className="text-xs bg-sky-500/12 text-sky-600 dark:text-sky-400 px-2 py-0.5 rounded-full font-medium tabular-nums">
                       {formatTimeOfDayString(earliestTime, timeFormat)}
                     </span>
                   )}
@@ -425,13 +421,13 @@ const ExercisePresetEntryDisplay: React.FC<ExercisePresetEntryDisplayProps> = ({
                     </span>
                   )}
                   {exerciseCount > 0 && (
-                    <span className="flex-shrink-0 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">
+                    <span className="flex-shrink-0 text-[10px] font-medium px-2 py-0.5 rounded-full bg-sky-500/12 text-sky-700 dark:text-sky-300">
                       {exerciseCount}{' '}
                       {exerciseCount === 1 ? 'exercise' : 'exercises'}
                     </span>
                   )}
                   {effort != null && (
-                    <span className="flex-shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">
+                    <span className="flex-shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-500/12 text-violet-700 dark:text-violet-300">
                       {t('exerciseCard.effortValue', {
                         defaultValue: 'Effort {{rating}}/10',
                         rating: effort,
@@ -498,7 +494,7 @@ const ExercisePresetEntryDisplay: React.FC<ExercisePresetEntryDisplayProps> = ({
                     }
 
                     return (
-                      <span className="flex-shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700/50">
+                      <span className="flex-shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/25">
                         {format}
                         {scoreStr ? ` • ${scoreStr}` : ''}
                         {` (${isRx ? 'Rx' : 'Scaled'})`}
@@ -507,7 +503,7 @@ const ExercisePresetEntryDisplay: React.FC<ExercisePresetEntryDisplayProps> = ({
                   })()}
                 </div>
                 {presetEntry.exercise_snapshot?.category && (
-                  <p className="text-[10px] font-medium uppercase tracking-widest text-gray-400 dark:text-gray-500 mt-0.5">
+                  <p className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground mt-0.5">
                     {presetEntry.exercise_snapshot.category}
                   </p>
                 )}
@@ -524,7 +520,7 @@ const ExercisePresetEntryDisplay: React.FC<ExercisePresetEntryDisplayProps> = ({
                       size="icon"
                       disabled={isResuming}
                       onClick={handleResumeWorkout}
-                      className="flex-shrink-0 h-8 w-8 text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-colors"
+                      className="flex-shrink-0 h-8 w-8 rounded-full text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
                     >
                       <Play className="w-3.5 h-3.5" />
                     </Button>
@@ -544,7 +540,7 @@ const ExercisePresetEntryDisplay: React.FC<ExercisePresetEntryDisplayProps> = ({
                 aria-label={t('exercise.addToSynced.title', 'Add exercises')}
                 title={t('exercise.addToSynced.title', 'Add exercises')}
                 onClick={() => onAddExercises(addableEntryId)}
-                className="flex-shrink-0 h-8 w-8 text-gray-400 hover:text-emerald-600"
+                className="flex-shrink-0 h-8 w-8 rounded-full text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/10"
               >
                 <ListPlus className="w-3.5 h-3.5" />
               </Button>
@@ -561,7 +557,7 @@ const ExercisePresetEntryDisplay: React.FC<ExercisePresetEntryDisplayProps> = ({
                         'Link a synced workout'
                       )}
                       onClick={() => onLink(linkableEntryId)}
-                      className="flex-shrink-0 h-8 w-8 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors"
+                      className="flex-shrink-0 h-8 w-8 rounded-full text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors"
                     >
                       <Link2 className="w-3.5 h-3.5" />
                     </Button>
@@ -588,7 +584,7 @@ const ExercisePresetEntryDisplay: React.FC<ExercisePresetEntryDisplayProps> = ({
                       'Copy workout as text'
                     )}
                     onClick={handleCopyAsText}
-                    className="flex-shrink-0 h-8 w-8 text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-colors"
+                    className="flex-shrink-0 h-8 w-8 rounded-full text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
                   >
                     <Copy className="w-3.5 h-3.5" />
                   </Button>
@@ -618,7 +614,7 @@ const ExercisePresetEntryDisplay: React.FC<ExercisePresetEntryDisplayProps> = ({
                     variant="ghost"
                     size="icon"
                     onClick={() => handleDelete(presetEntry.id)}
-                    className="flex-shrink-0 h-8 w-8 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors"
+                    className="flex-shrink-0 h-8 w-8 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </Button>
@@ -639,7 +635,7 @@ const ExercisePresetEntryDisplay: React.FC<ExercisePresetEntryDisplayProps> = ({
             <div className="px-4 pb-2 space-y-0.5">
               {presetEntry.location && (
                 <p
-                  className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400"
+                  className="inline-flex items-center gap-1 text-xs text-muted-foreground"
                   title={t('exerciseCard.workoutLocation', 'Gym / Location')}
                 >
                   <MapPin className="w-3 h-3" />
@@ -647,12 +643,12 @@ const ExercisePresetEntryDisplay: React.FC<ExercisePresetEntryDisplayProps> = ({
                 </p>
               )}
               {presetEntry.description && (
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-muted-foreground">
                   {presetEntry.description}
                 </p>
               )}
               {presetEntry.notes && (
-                <p className="text-xs text-gray-400 dark:text-gray-500 italic">
+                <p className="text-xs text-muted-foreground italic">
                   {presetEntry.notes}
                 </p>
               )}
@@ -661,7 +657,7 @@ const ExercisePresetEntryDisplay: React.FC<ExercisePresetEntryDisplayProps> = ({
 
           {/* Stats strip */}
           {hasExercises && (
-            <div className="mx-4 mb-4 mt-1 grid grid-cols-5 divide-x divide-gray-100 dark:divide-gray-800 bg-gray-50 dark:bg-gray-800/60 rounded-lg overflow-hidden">
+            <div className="mx-4 mb-4 mt-1 grid grid-cols-5 divide-x divide-border/60 bg-muted/35 border border-border/50 rounded-xl overflow-hidden">
               <StatCell
                 icon={<Layers className="w-3 h-3" />}
                 value={String(totalSets)}
@@ -704,7 +700,7 @@ const ExercisePresetEntryDisplay: React.FC<ExercisePresetEntryDisplayProps> = ({
 
       {/* Expanded exercise list */}
       {isExpanded && (
-        <CardContent className="px-4 pb-4 pt-0 space-y-2 border-t border-gray-100 dark:border-gray-800">
+        <CardContent className="px-4 pb-4 pt-0 space-y-2 border-t border-border/60">
           {splitSummary && (
             <div className="pt-3">
               <SplitResult
@@ -733,7 +729,7 @@ const ExercisePresetEntryDisplay: React.FC<ExercisePresetEntryDisplayProps> = ({
                 />
               ))
             ) : (
-              <p className="text-sm text-center text-gray-400 dark:text-gray-500 py-4">
+              <p className="text-sm text-center text-muted-foreground py-4">
                 {t(
                   'exerciseCard.noExercisesInPreset',
                   'No exercises in this preset.'

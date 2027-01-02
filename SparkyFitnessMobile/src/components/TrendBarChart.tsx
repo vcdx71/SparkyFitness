@@ -96,10 +96,11 @@ function TrendBarChart<TPoint extends { day: string }>({
 }: TrendBarChartProps<TPoint>) {
   const { t } = useTranslation();
   const font = useChartFont(CHART_LABEL_FONT_SIZE);
-  const [accentColor, textMuted] = useCSSVariable([
+  const [accentColor, textMuted, borderSubtle] = useCSSVariable([
     '--color-accent-primary',
     '--color-text-muted',
-  ]) as [string, string];
+    '--color-border-subtle',
+  ]) as [string, string, string];
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [touchLayout, setTouchLayout] = useState<ChartTouchLayout>(
     EMPTY_CHART_TOUCH_LAYOUT
@@ -182,7 +183,7 @@ function TrendBarChart<TPoint extends { day: string }>({
   }, []);
 
   return (
-    <View className="bg-surface rounded-xl p-4 my-2 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm">
       <ChartTitleRow title={title} onSeeMore={onSeeMore} />
 
       <TrendTooltip text={tooltipText} />
@@ -213,6 +214,7 @@ function TrendBarChart<TPoint extends { day: string }>({
               font,
               tickCount: X_TICK_COUNT[range],
               labelColor: textMuted,
+              lineColor: borderSubtle,
               formatXLabel,
             }}
             yAxis={[
@@ -223,6 +225,7 @@ function TrendBarChart<TPoint extends { day: string }>({
                 // value in the middle.
                 tickCount: yAxisScale.tickValues.length,
                 labelColor: textMuted,
+                lineColor: borderSubtle,
                 formatYLabel,
                 tickValues: yAxisScale.tickValues,
               },

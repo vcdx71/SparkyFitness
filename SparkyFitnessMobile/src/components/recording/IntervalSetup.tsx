@@ -215,7 +215,7 @@ const IntervalSetup: React.FC<Props> = ({
     Math.min(MAX_INTERVAL_ROUNDS, Math.max(1, rounds));
 
   return (
-    <View className="bg-surface rounded-xl p-4 mt-4">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4">
       <Text className="text-text-primary text-sm font-semibold">
         {t('recordActivity.intervals.title', { defaultValue: 'Intervals' })}
       </Text>

@@ -45,7 +45,7 @@ const FitnessTestPanel: React.FC<FitnessTestPanelProps> = ({
   if (!latest && compact) {
     return (
       <View
-        className="bg-surface rounded-xl px-4 mb-4"
+        className="bg-surface border border-border-subtle rounded-2xl px-4 mb-4"
         testID="fitness-test-panel-empty"
       >
         <ProgramActionRow
@@ -65,7 +65,7 @@ const FitnessTestPanel: React.FC<FitnessTestPanelProps> = ({
   if (!latest) {
     return (
       <View
-        className="bg-surface rounded-xl p-4 mb-4"
+        className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4"
         testID="fitness-test-panel-empty"
       >
         <Text className="text-text-primary text-base font-semibold">
@@ -98,7 +98,7 @@ const FitnessTestPanel: React.FC<FitnessTestPanelProps> = ({
   return (
     <View className="mb-4" testID="fitness-test-panel">
       <FitnessRetestPrompt today={today} onRetest={onOpenTests} />
-      <View className="bg-surface rounded-xl p-4">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4">
         <Text className="text-text-primary text-base font-semibold">
           {t('fitnessTest.panel.title', { defaultValue: 'Your fitness test' })}
         </Text>

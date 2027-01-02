@@ -423,7 +423,7 @@ const WatchComplicationEditScreen: React.FC<
           <View
             key={index}
             testID={`watch-complication-extra-${index}`}
-            className="bg-surface rounded-xl p-3 mb-3"
+            className="bg-surface border border-border-subtle rounded-2xl p-3 mb-3"
           >
             <View className="flex-row items-center justify-between mb-2">
               <Text className="text-sm font-semibold text-text-primary">

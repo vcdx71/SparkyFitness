@@ -68,7 +68,7 @@ export default function MealNutritionCard({
   ];
 
   return (
-    <View className="bg-surface rounded-xl p-4 gap-4 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 gap-4 shadow-sm">
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-1 gap-1">
           <Text className="text-xs font-semibold uppercase text-text-muted">

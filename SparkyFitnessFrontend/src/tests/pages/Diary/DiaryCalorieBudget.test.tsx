@@ -14,7 +14,9 @@ let mockWidgetKeys: string[] = [];
 jest.mock('@/contexts/ActiveUserContext', () => ({
   useActiveUser: () => ({
     activeUserId: 'test-user',
+    activeUserName: 'Test User',
     isActingOnBehalf: mockIsActingOnBehalf,
+    hasPermission: () => true,
     hasWritePermission: () => true,
   }),
 }));
@@ -24,6 +26,8 @@ jest.mock('@/contexts/PreferencesContext', () => ({
     loggingLevel: 'SILENT',
     energyUnit: 'kcal',
     convertEnergy: (value: number) => value,
+    getDateRelationToToday: () => 'today',
+    formatDateInUserTimezone: (d: string) => d,
   }),
 }));
 jest.mock('@/hooks/Settings/useNutrientGoalPreferences', () => ({
@@ -105,6 +109,13 @@ jest.mock('@/hooks/Reports/useReports', () => ({
 jest.mock('@/hooks/Reports/useRecoveryV4', () => ({
   useRecoveryV4: () => ({ data: undefined }),
 }));
+jest.mock('@/hooks/useMedications', () => ({
+  useMedications: () => ({ data: [] }),
+  useMedicationEntries: () => ({ data: [] }),
+}));
+jest.mock('@/pages/Diary/OverviewNutritionRow', () => () => null);
+jest.mock('@/pages/Diary/OverviewActivityRow', () => () => null);
+jest.mock('@/pages/Diary/OverviewTrendsCard', () => () => null);
 jest.mock('@/pages/Diary/DiaryWidgetGrid', () => ({
   __esModule: true,
   default: ({ widgets }: { widgets: DiaryWidget[] }) => {

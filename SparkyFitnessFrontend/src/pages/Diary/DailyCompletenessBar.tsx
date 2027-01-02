@@ -147,12 +147,12 @@ const DailyCompletenessBar = ({
   return (
     <div
       className={cn(
-        'flex flex-col gap-2 rounded-xl border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between',
+        'sf-card flex flex-col gap-2.5 rounded-2xl border border-border/80 bg-card px-4 py-3 shadow-xs sm:flex-row sm:items-center sm:justify-between',
         className
       )}
       data-testid="daily-completeness-bar"
     >
-      <span className="text-sm font-medium text-muted-foreground">
+      <span className="text-xs font-bold uppercase tracking-[0.1em] text-muted-foreground">
         {t('diary.completeness.title', 'Day completeness')}
       </span>
       <div

@@ -17,7 +17,8 @@ import {
   Zap,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardContent } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import {
@@ -361,22 +362,25 @@ export function DailyHealthMetricsCard({
       className="@container/wearable w-full wrap-anywhere tabular-nums"
     >
       <CardHeader className="p-4 pb-3 @min-[40rem]/wearable:p-5 @min-[40rem]/wearable:pb-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-base leading-tight">
-            {t('dailyHealthMetrics.title', 'Wearable summary')}
-          </CardTitle>
-          {!isLoading && hasContent && metrics?.source_provider && (
-            <Badge
-              variant="secondary"
-              className="max-w-full gap-1.5 font-medium"
-            >
-              <Watch aria-hidden="true" className="size-3.5 shrink-0" />
-              <span className="min-w-0">
-                {sourceDisplayName(metrics.source_provider)}
-              </span>
-            </Badge>
-          )}
-        </div>
+        <SectionHeader
+          icon={Watch}
+          tone="sky"
+          eyebrow={t('pageHeader.eyebrows.checkIn', 'Daily Check-In')}
+          title={t('dailyHealthMetrics.title', 'Wearable summary')}
+          action={
+            !isLoading && hasContent && metrics?.source_provider ? (
+              <Badge
+                variant="secondary"
+                className="max-w-full gap-1.5 rounded-full font-medium"
+              >
+                <Watch aria-hidden="true" className="size-3.5 shrink-0" />
+                <span className="min-w-0">
+                  {sourceDisplayName(metrics.source_provider)}
+                </span>
+              </Badge>
+            ) : undefined
+          }
+        />
       </CardHeader>
       <CardContent
         className="space-y-4 px-4 pb-4 @min-[40rem]/wearable:px-5 @min-[40rem]/wearable:pb-5"
@@ -455,8 +459,11 @@ export function DailyHealthMetricsCard({
             )}
             {runningDetails.length > 0 &&
               (summary ? (
-                <details className="group border-t" key={metrics?.entry_date}>
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                <details
+                  className="group border-t border-border/60"
+                  key={metrics?.entry_date}
+                >
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                     {runningTitle}
                     <ChevronDown
                       aria-hidden="true"

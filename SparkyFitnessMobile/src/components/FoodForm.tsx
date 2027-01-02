@@ -1480,7 +1480,7 @@ const FoodForm: React.FC<FoodFormProps> = ({
         keyboardShouldPersistTaps="handled"
       >
         {headerChildren}
-        <View className="bg-surface rounded-xl p-4 gap-4 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 gap-4 shadow-sm">
           {/* Food info */}
           {renderTextField(
             t('foodForm.foodName', { defaultValue: 'Food Name' }),
@@ -1802,7 +1802,7 @@ const FoodForm: React.FC<FoodFormProps> = ({
               });
               if (!mismatch) return null;
               return (
-                <Text className="text-xs text-amber-600 dark:text-amber-400">
+                <Text className="text-xs text-cat-amber">
                   {t('foodForm.macroCalorieMismatch', {
                     defaultValue:
                       'Entered energy does not match macros (~{{expected}} {{unit}}).',

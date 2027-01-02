@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ArrowLeft } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, CalendarDays } from 'lucide-react';
 import {
   buildMonthGrid,
   calendarItemsByDay,
@@ -15,7 +15,8 @@ import {
 import MonthCalendar, { type DayCellRender } from '@/components/MonthCalendar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { PageHeader, SectionHeader } from '@/components/PageHeader';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { useCustomRunPrograms } from '@/hooks/Exercises/useRunProgram';
@@ -159,22 +160,19 @@ const TrainingCalendar = () => {
     <div className="space-y-6">
       <Link
         to="/exercises"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
       >
         <ArrowLeft className="h-4 w-4" />
         {t('trainingCalendar.back', 'Exercises')}
       </Link>
-      <div>
-        <h1 className="text-2xl font-bold">
-          {t('trainingCalendar.title', 'Training calendar')}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {t(
-            'trainingCalendar.intro',
-            'Your training program and workout plans on one calendar, next to what you did.'
-          )}
-        </p>
-      </div>
+      <PageHeader
+        eyebrow={t('pageHeader.eyebrows.exercises', 'Training Library')}
+        title={t('trainingCalendar.title', 'Training calendar')}
+        description={t(
+          'trainingCalendar.intro',
+          'Your training program and workout plans on one calendar, next to what you did.'
+        )}
+      />
 
       {isError ? (
         <Card>
@@ -183,7 +181,12 @@ const TrainingCalendar = () => {
               'trainingCalendar.loadFailed',
               'Could not load your training calendar.'
             )}
-            <Button variant="outline" size="sm" onClick={() => void refetch()}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full"
+              onClick={() => void refetch()}
+            >
               {t('trainingCalendar.retry', 'Try again')}
             </Button>
           </CardContent>
@@ -212,10 +215,13 @@ const TrainingCalendar = () => {
         />
 
         <Card data-testid="training-day-detail">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg">
-              {formatDayLabel(selected, locale, 'long')}
-            </CardTitle>
+          <CardHeader className="pb-4">
+            <SectionHeader
+              icon={CalendarDays}
+              tone="primary"
+              eyebrow={t('pageHeader.sections.calendarEyebrow', 'Calendar')}
+              title={formatDayLabel(selected, locale, 'long')}
+            />
           </CardHeader>
           <CardContent className="space-y-3">
             {isLoading ? (
@@ -230,10 +236,12 @@ const TrainingCalendar = () => {
             {detail.planned.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center justify-between gap-3 rounded-lg border p-3"
+                className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/25 p-3"
               >
                 <div>
-                  <p className="text-sm font-medium">{plannedTitle(item)}</p>
+                  <p className="text-sm font-medium text-foreground">
+                    {plannedTitle(item)}
+                  </p>
                   <p className="text-xs text-muted-foreground">
                     {[
                       sportGroupLabel(t, item.sport),
@@ -245,7 +253,10 @@ const TrainingCalendar = () => {
                       .join(' · ')}
                   </p>
                 </div>
-                <Badge variant="outline" className="gap-1.5">
+                <Badge
+                  variant="outline"
+                  className="gap-1.5 rounded-full bg-card"
+                >
                   <span
                     aria-hidden
                     className="h-2 w-2 rounded-full"
@@ -260,7 +271,7 @@ const TrainingCalendar = () => {
               return (
                 <div
                   key={`${tip.kind}-${tip.day}`}
-                  className="flex gap-3 rounded-lg bg-muted p-3"
+                  className="flex gap-3 rounded-xl border border-border/60 bg-muted/35 p-3"
                   data-testid={`training-tip-${tip.kind}`}
                 >
                   <AlertTriangle

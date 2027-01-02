@@ -1491,7 +1491,7 @@ const GoalsForm: React.FC<GoalsFormProps> = ({
         });
         if (!mismatch) return null;
         return (
-          <Text className="text-xs text-amber-600 dark:text-amber-400">
+          <Text className="text-xs text-cat-amber">
             {t('goals.macroCalorieMismatch', {
               defaultValue:
                 'Calories do not match macros (~{{expected}} {{unit}}).',
@@ -1617,8 +1617,8 @@ const GoalsForm: React.FC<GoalsFormProps> = ({
         t('goals.sections.meals', { defaultValue: 'Meal calorie distribution' })
       )}
       {(isCycling || isAdaptive) && isAdjustedError && (
-        <View className="flex-row items-center justify-between rounded-lg bg-red-50 p-3 dark:bg-red-950/30">
-          <Text className="flex-1 text-sm text-red-600 dark:text-red-400">
+        <View className="flex-row items-center justify-between rounded-xl bg-bg-danger-subtle p-3">
+          <Text className="flex-1 text-sm text-text-danger-subtle">
             {t('goals.adjustedGoalFailed', {
               defaultValue: 'Could not load today’s adjusted goal target.',
             })}

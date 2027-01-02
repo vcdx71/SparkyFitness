@@ -141,8 +141,13 @@ import { getCalorieBudget } from '@/utils/calorieBudget';
 
 const Diary = () => {
   const { t } = useTranslation();
-  const { activeUserId, activeUserName, isActingOnBehalf, hasWritePermission } =
-    useActiveUser();
+  const {
+    activeUserId,
+    activeUserName,
+    isActingOnBehalf,
+    hasPermission,
+    hasWritePermission,
+  } = useActiveUser();
   const location = useLocation();
   const navigate = useNavigate();
   const {
@@ -280,35 +285,6 @@ const Diary = () => {
   const requestedOverviewDialog = navState?.openOverviewDialog ?? null;
   const highlightFoodId = searchParams.get('highlight');
   const [handledHighlight, setHandledHighlight] = useState<string | null>(null);
-
-  // When arriving from DeleteFoodDialog ("/?date=...&highlight=<foodId>"),
-  // open the matching meal modal automatically so the highlighted entry is
-  // revealed even when classic per-meal widgets are hidden on Overview.
-  useOnChange(
-    [highlightFoodId, selectedDate, availableMealTypes, fetchedFoodEntries],
-    () => {
-      if (!highlightFoodId || !availableMealTypes?.length) return;
-      const key = `${selectedDate}:${highlightFoodId}`;
-      if (handledHighlight === key) return;
-
-      const match = (fetchedFoodEntries ?? []).find(
-        (entry) =>
-          entry.food_id === highlightFoodId || entry.id === highlightFoodId
-      );
-      const targetMealId = match?.meal_type_id ?? null;
-      const targetMealName = match?.meal_type ?? null;
-      const matchedMeal = availableMealTypes.find(
-        (mt) =>
-          (targetMealId && mt.id === targetMealId) ||
-          (targetMealName &&
-            mt.name.toLowerCase() === targetMealName.toLowerCase())
-      );
-      if (matchedMeal) {
-        setHandledHighlight(key);
-        setActiveMealModalId(matchedMeal.id);
-      }
-    }
-  );
 
   // Set which meal or quick-log dialog should open. Quick-log food adds open
   // the top-level Food Search dialog directly without stacking the meal detail
@@ -520,6 +496,47 @@ const Diary = () => {
     [availableMealTypes]
   );
 
+  // When arriving from DeleteFoodDialog ("/?date=...&highlight=<foodId>"),
+  // open the matching meal modal automatically so the highlighted entry is
+  // revealed even when classic per-meal widgets are hidden on Overview.
+  const highlightMatchedMealId = useMemo(() => {
+    if (!highlightFoodId || !availableMealTypes?.length) return null;
+    const match =
+      foodEntries.find(
+        (entry) =>
+          entry.food_id === highlightFoodId || entry.id === highlightFoodId
+      ) ??
+      (fetchedFoodEntries ?? []).find(
+        (entry) =>
+          entry.food_id === highlightFoodId || entry.id === highlightFoodId
+      );
+    const targetMealId = match?.meal_type_id ?? null;
+    const targetMealName = match?.meal_type ?? null;
+    const matchesTarget = (mt: { id: string; name: string }) =>
+      (targetMealId && mt.id === targetMealId) ||
+      (targetMealName &&
+        mt.name.toLowerCase() === targetMealName.toLowerCase());
+    return (
+      visibleMealTypes.find(matchesTarget)?.id ??
+      availableMealTypes.find(matchesTarget)?.id ??
+      null
+    );
+  }, [
+    highlightFoodId,
+    availableMealTypes,
+    visibleMealTypes,
+    foodEntries,
+    fetchedFoodEntries,
+  ]);
+
+  useOnChange([highlightFoodId, selectedDate, highlightMatchedMealId], () => {
+    if (!highlightFoodId || !highlightMatchedMealId) return;
+    const key = `${selectedDate}:${highlightFoodId}`;
+    if (handledHighlight === key) return;
+    setHandledHighlight(key);
+    setActiveMealModalId(highlightMatchedMealId);
+  });
+
   const [selection, setSelection] = useState<DiarySelection>({
     rows: null,
     busy: false,
@@ -692,9 +709,11 @@ const Diary = () => {
   const activeMealObj = useMemo(
     () =>
       activeMealModalId
-        ? (visibleMealTypes.find((m) => m.id === activeMealModalId) ?? null)
+        ? (visibleMealTypes.find((m) => m.id === activeMealModalId) ??
+          (availableMealTypes ?? []).find((m) => m.id === activeMealModalId) ??
+          null)
         : null,
-    [activeMealModalId, visibleMealTypes]
+    [activeMealModalId, visibleMealTypes, availableMealTypes]
   );
 
   const foodSearchMealObj = useMemo(
@@ -908,22 +927,24 @@ const Diary = () => {
       ),
     });
 
-    list.push({
-      key: 'overviewTrends',
-      title: t('diary.overview.trendsTitle', '14-Day Trends'),
-      icon: TrendingUp,
-      seamless: true,
-      rail: false,
-      render: () => (
-        <OverviewTrendsCard
-          selectedDate={selectedDate}
-          stepsGoal={effectiveGoals.target_steps}
-          caffeineMg={dayTotals.caffeine_mg}
-          isActingOnBehalf={isActingOnBehalf}
-          showFasting={fastingEnabled}
-        />
-      ),
-    });
+    if (!isActingOnBehalf || hasPermission('checkin')) {
+      list.push({
+        key: 'overviewTrends',
+        title: t('diary.overview.trendsTitle', '14-Day Trends'),
+        icon: TrendingUp,
+        seamless: true,
+        rail: false,
+        render: () => (
+          <OverviewTrendsCard
+            selectedDate={selectedDate}
+            stepsGoal={effectiveGoals.target_steps}
+            caffeineMg={dayTotals.caffeine_mg}
+            isActingOnBehalf={isActingOnBehalf}
+            showFasting={fastingEnabled}
+          />
+        ),
+      });
+    }
 
     list.push({
       key: 'dayCompleteness',
@@ -1043,6 +1064,7 @@ const Diary = () => {
     todaysHealthMetrics,
     loadingHealthMetrics,
     isActingOnBehalf,
+    hasPermission,
     customReports,
     myChallenges,
     shownAchievements,

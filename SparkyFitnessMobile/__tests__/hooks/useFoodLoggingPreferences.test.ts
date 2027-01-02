@@ -29,6 +29,8 @@ describe('useFoodLoggingPreferences', () => {
       shareExercisesPublic: true,
       carbDisplayBasis: 'total',
       foodServingUnit: 'metric',
+      nutrientDisplayMode: 'consumed',
+      setNutrientDisplayMode: expect.any(Function),
     });
   });
 
@@ -48,6 +50,8 @@ describe('useFoodLoggingPreferences', () => {
       shareExercisesPublic: false,
       carbDisplayBasis: 'total',
       foodServingUnit: 'metric',
+      nutrientDisplayMode: 'consumed',
+      setNutrientDisplayMode: expect.any(Function),
     });
   });
 
@@ -58,6 +62,8 @@ describe('useFoodLoggingPreferences', () => {
       shareExercisesPublic: false,
       carbDisplayBasis: 'total',
       foodServingUnit: 'metric',
+      nutrientDisplayMode: 'consumed',
+      setNutrientDisplayMode: expect.any(Function),
     });
   });
 

@@ -145,7 +145,7 @@ const FamilyDashboardView: React.FC<FamilyDashboardViewProps> = ({
         />
       }
     >
-      <View className="mb-3 rounded-xl bg-surface px-4 py-3">
+      <View className="mb-3 rounded-2xl border border-border-subtle bg-surface px-4 py-3 shadow-sm">
         <Text className="text-sm font-semibold text-text-primary">
           {t('familyDiary.viewingDashboard', {
             name: displayName,

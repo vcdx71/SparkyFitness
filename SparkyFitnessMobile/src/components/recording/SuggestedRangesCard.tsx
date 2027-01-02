@@ -75,7 +75,7 @@ const SuggestedRangesCard: React.FC<SuggestedRangesCardProps> = ({
   return (
     <View
       testID="suggested-ranges-card"
-      className="bg-surface rounded-xl p-4 mt-4"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4"
     >
       <Text className="text-text-primary text-base font-semibold">
         {t('recordActivity.suggestedRanges.title', {
@@ -187,7 +187,7 @@ const SuggestedRangesCard: React.FC<SuggestedRangesCardProps> = ({
         activeOpacity={0.7}
         className="self-start mt-3 bg-accent-fill rounded-lg px-4 py-2"
       >
-        <Text className="text-white font-semibold">
+        <Text className="text-on-accent font-semibold">
           {t('recordActivity.suggestedRanges.use', {
             defaultValue: 'Use these',
           })}

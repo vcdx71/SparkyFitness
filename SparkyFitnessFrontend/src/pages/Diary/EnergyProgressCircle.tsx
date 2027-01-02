@@ -40,7 +40,7 @@ export const EnergyCircle = ({
       <div className="relative w-32 h-32">
         <svg className="w-32 h-32 transform -rotate-90" viewBox="0 0 36 36">
           <path
-            className="text-gray-200 dark:text-slate-400"
+            className="text-muted"
             stroke="currentColor"
             strokeWidth="3"
             fill="transparent"
@@ -56,13 +56,13 @@ export const EnergyCircle = ({
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <div className="text-xl font-bold text-gray-900 dark:text-gray-50 flex items-center gap-1">
+          <div className="text-xl font-bold tabular-nums text-foreground flex items-center gap-1">
             {remaining}
             {targetBand !== undefined && inRange && (
-              <CheckCircle2 className="h-4 w-4 text-green-600" />
+              <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             )}
           </div>
-          <div className="text-xs text-gray-500 dark:text-gray-400">
+          <div className="text-xs text-muted-foreground">
             {t(
               'exercise.dailyProgress.remaining2',
               'remaining {{energyUnitString}}',
@@ -70,7 +70,7 @@ export const EnergyCircle = ({
             )}
           </div>
           {targetBand !== undefined && (
-            <div className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">
+            <div className="text-[10px] text-muted-foreground tabular-nums mt-0.5">
               {t(
                 'exercise.dailyProgress.targetBand',
                 'target {{min}}–{{max}}',

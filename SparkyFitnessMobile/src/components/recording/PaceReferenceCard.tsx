@@ -96,7 +96,7 @@ const PaceReferenceCard: React.FC<PaceReferenceCardProps> = ({
   if (!open) {
     return (
       <View
-        className="bg-surface rounded-xl px-4 mt-4"
+        className="bg-surface border border-border-subtle rounded-2xl px-4 mt-4"
         testID="pace-reference-card"
       >
         <ProgramActionRow
@@ -128,7 +128,7 @@ const PaceReferenceCard: React.FC<PaceReferenceCardProps> = ({
 
   return (
     <View
-      className="bg-surface rounded-xl p-4 mt-4"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4"
       testID="pace-reference-card"
     >
       <Text className="text-text-primary text-base font-semibold">

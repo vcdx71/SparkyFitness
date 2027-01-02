@@ -52,7 +52,7 @@ export default function CoachThreadChips({
             }`}
           >
             <Text
-              className={`text-sm ${selected ? 'text-white' : 'text-text-primary'}`}
+              className={`text-sm ${selected ? 'text-on-accent' : 'text-text-primary'}`}
             >
               {option.label}
             </Text>

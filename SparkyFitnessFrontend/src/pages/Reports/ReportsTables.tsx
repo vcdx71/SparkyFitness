@@ -613,7 +613,7 @@ const ReportsTables = ({
                                   (entry.foods?.name as string)}
                               </div>
                               {(entry.brand_name || entry.foods?.brand) && (
-                                <div className="text-sm text-gray-500">
+                                <div className="text-xs text-muted-foreground">
                                   {(entry.brand_name as string) ||
                                     (entry.foods?.brand as string)}
                                 </div>
@@ -777,7 +777,7 @@ const ReportsTables = ({
                       <React.Fragment key={entry.id}>
                         <TableRow
                           className={
-                            isPr ? 'bg-yellow-100 dark:bg-yellow-900' : ''
+                            isPr ? 'bg-amber-500/12 dark:bg-amber-500/15' : ''
                           }
                         >
                           <TableCell>
@@ -842,7 +842,7 @@ const ReportsTables = ({
                           entry.sets.map((set, setIndex) => (
                             <TableRow
                               key={`${entry.id}-set-${set.id || setIndex}`}
-                              className="bg-gray-50 dark:bg-gray-800"
+                              className="bg-muted/35"
                             >
                               <TableCell></TableCell>
                               <TableCell></TableCell>

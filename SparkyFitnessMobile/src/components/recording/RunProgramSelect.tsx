@@ -34,7 +34,7 @@ const RunProgramSelect: React.FC<Props> = ({
   if (!status || !status.workout) {
     return (
       <View
-        className="flex-row items-center justify-between bg-surface rounded-xl p-4 mt-4"
+        className="flex-row items-center justify-between bg-surface border border-border-subtle rounded-2xl p-4 mt-4"
         testID="run-program-select"
       >
         <Text className="text-text-primary text-sm font-semibold flex-1 mr-3">
@@ -49,7 +49,7 @@ const RunProgramSelect: React.FC<Props> = ({
 
   return (
     <View
-      className="bg-surface rounded-xl p-4 mt-4"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4"
       testID="run-program-select"
     >
       <Text className="text-text-secondary text-xs">

@@ -109,7 +109,7 @@ const FilterChip: React.FC<FilterChipProps> = ({
   onPress,
 }) => {
   const accentPrimary = useCSSVariable('--color-accent-primary') as string;
-  const accentText = useCSSVariable('--color-accent-text') as string;
+  const onAccent = useCSSVariable('--color-on-accent') as string;
   const borderSubtle = useCSSVariable('--color-border-subtle') as string;
   const textSecondary = useCSSVariable('--color-text-secondary') as string;
 
@@ -135,11 +135,7 @@ const FilterChip: React.FC<FilterChipProps> = ({
   }));
 
   const labelStyle = useAnimatedStyle(() => ({
-    color: interpolateColor(
-      progress.value,
-      [0, 1],
-      [textSecondary, accentText]
-    ),
+    color: interpolateColor(progress.value, [0, 1], [textSecondary, onAccent]),
   }));
 
   const dotStyle = useAnimatedStyle(() => {
@@ -358,7 +354,7 @@ const LogScreen: React.FC<LogScreenProps> = ({ navigation }) => {
         ListHeaderComponent={ListHeader}
         renderItem={({ item }: { item: LogEntry }) => (
           <TouchableOpacity
-            className="bg-surface rounded-xl p-4 mb-3 flex-row items-center w-full shadow-sm"
+            className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 flex-row items-center w-full shadow-sm"
             onPress={() => handleCopyLogToClipboard(item)}
             activeOpacity={0.7}
           >

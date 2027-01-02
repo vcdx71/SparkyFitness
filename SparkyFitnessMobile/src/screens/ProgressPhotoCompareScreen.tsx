@@ -177,7 +177,7 @@ const ProgressPhotoCompareScreen: React.FC<Props> = ({ navigation, route }) => {
           accessibilityLabel={t('progressPhotos.openPhotoA11y', {
             defaultValue: 'View this photo full screen',
           })}
-          className="bg-surface rounded-xl overflow-hidden"
+          className="bg-surface border border-border-subtle rounded-2xl overflow-hidden"
           style={{ aspectRatio: 3 / 4 }}
         >
           <SafeImage
@@ -256,7 +256,7 @@ const ProgressPhotoCompareScreen: React.FC<Props> = ({ navigation, route }) => {
             between it: a middle column would take ~64pt off photos that are
             the whole point of this screen. */}
         {(deltaKg != null || (spanDays != null && spanDays > 0)) && (
-          <View className="bg-surface rounded-xl px-4 py-3 mt-3 flex-row items-center justify-center gap-3 shadow-sm">
+          <View className="bg-surface border border-border-subtle rounded-2xl px-4 py-3 mt-3 flex-row items-center justify-center gap-3 shadow-sm">
             {deltaKg != null && (
               <Text
                 className="text-lg font-bold"

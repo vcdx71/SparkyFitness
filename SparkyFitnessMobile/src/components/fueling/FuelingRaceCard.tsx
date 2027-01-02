@@ -109,7 +109,10 @@ const FuelingRaceCard: React.FC<FuelingRaceCardProps> = ({
   })();
 
   return (
-    <View testID="fueling-race-card" className="bg-surface rounded-xl p-4 mb-4">
+    <View
+      testID="fueling-race-card"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4"
+    >
       <Text className="text-text-primary text-base font-semibold">
         {raceName
           ? t('fuelingPlan.race.title', {

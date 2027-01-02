@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AppState, useColorScheme } from 'react-native';
+import { AppState } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
+import { useUniwind } from 'uniwind';
 import {
   SEASONAL_EFFECT_SECONDS,
   seasonForDay,
@@ -109,7 +110,8 @@ function SeasonalDay({
   const route = useCurrentRouteName();
   const active = useIsAppActive();
   const reducedMotion = useReducedMotion();
-  const isDark = useColorScheme() === 'dark';
+  const uniwind = useUniwind();
+  const isDark = uniwind?.theme === 'dark' || uniwind?.theme === 'amoled';
   const userId = profile?.id;
   const shownDay = useAppPreferencesStore((s) =>
     userId ? s.seasonalGreetingShown[userId] : undefined

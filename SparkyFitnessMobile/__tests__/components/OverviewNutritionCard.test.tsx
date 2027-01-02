@@ -80,7 +80,9 @@ describe('OverviewNutritionCard', () => {
     );
 
     expect(screen.getByText('Calories & macros')).toBeOnTheScreen();
-    expect(screen.getAllByText('1,850').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('1,850')).toBeOnTheScreen();
+    expect(screen.getByText('240')).toBeOnTheScreen();
+    expect(screen.getByText('Remaining')).toBeOnTheScreen();
     expect(screen.getByText('+237')).toBeOnTheScreen();
     expect(screen.getByText('2,090')).toBeOnTheScreen();
     expect(screen.getByText('155g')).toBeOnTheScreen();
@@ -92,6 +94,32 @@ describe('OverviewNutritionCard', () => {
 
     fireEvent.press(screen.getByTestId('overview-nutrition-card'));
     expect(onOpenDetails).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens NutrientTrends directly when an individual nutrient bar is tapped', () => {
+    const onOpenDetails = jest.fn();
+    const onOpenNutrient = jest.fn();
+    render(
+      <OverviewNutritionCard
+        summary={sampleSummary}
+        nutrientKeys={['protein', 'carbs']}
+        customNutrients={[]}
+        showNetCarbs={false}
+        onOpenDetails={onOpenDetails}
+        onOpenNutrient={onOpenNutrient}
+      />
+    );
+
+    fireEvent.press(screen.getByTestId('dashboard-nutrient-protein'), {
+      stopPropagation: jest.fn(),
+    });
+    expect(onOpenNutrient).toHaveBeenCalledWith(
+      expect.objectContaining({
+        nutrientKey: 'protein',
+        initialDay: '2026-12-31',
+      })
+    );
+    expect(onOpenDetails).not.toHaveBeenCalled();
   });
 
   it('cycles View: Eaten -> View: Left -> View: Both without navigating away', () => {

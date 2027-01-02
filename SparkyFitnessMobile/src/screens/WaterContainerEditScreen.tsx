@@ -4,6 +4,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
 import Toast from 'react-native-toast-message';
 import { FooterSaveBar } from '../components/FormScreenChrome';
 import FormInput from '../components/FormInput';
@@ -122,6 +123,10 @@ const WaterContainerEditScreen: React.FC<WaterContainerEditScreenProps> = ({
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const usesNativeHeader = useNativeIOSHeadersActive();
+  const [iconDecorative, iconDanger] = useCSSVariable([
+    '--color-icon-decorative',
+    '--color-icon-danger',
+  ]) as [string, string];
   const containerId = route.params?.containerId;
   const isEditing = containerId !== undefined;
   const defaultQuickAdd = Boolean(route.params?.defaultQuickAdd);
@@ -535,7 +540,7 @@ const WaterContainerEditScreen: React.FC<WaterContainerEditScreenProps> = ({
         }}
         keyboardShouldPersistTaps="handled"
       >
-        <View className="flex-row bg-surface rounded-xl p-1 mb-4">
+        <View className="flex-row bg-surface border border-border-subtle rounded-xl p-1 mb-4">
           {(['water', 'food'] as const).map((option) => (
             <Pressable
               key={option}
@@ -677,7 +682,7 @@ const WaterContainerEditScreen: React.FC<WaterContainerEditScreenProps> = ({
                 defaultValue: 'Linked food or meal',
               })}
             </Text>
-            <View className="bg-surface rounded-xl overflow-hidden shadow-sm">
+            <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden shadow-sm">
               <View className="flex-row items-center justify-between px-4 py-3">
                 <Pressable
                   accessibilityRole="button"
@@ -724,10 +729,14 @@ const WaterContainerEditScreen: React.FC<WaterContainerEditScreenProps> = ({
                     }}
                     style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
                   >
-                    <Icon name="close" size={20} color="#dc2626" />
+                    <Icon name="close" size={20} color={iconDanger} />
                   </Pressable>
                 ) : (
-                  <Icon name="chevron-forward" size={20} color="#999" />
+                  <Icon
+                    name="chevron-forward"
+                    size={20}
+                    color={iconDecorative}
+                  />
                 )}
               </View>
             </View>
@@ -864,7 +873,7 @@ const WaterContainerEditScreen: React.FC<WaterContainerEditScreenProps> = ({
             className="flex-row items-center justify-center mt-8 py-3"
             style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
           >
-            <Icon name="trash" size={18} color="#dc2626" />
+            <Icon name="trash" size={18} color={iconDanger} />
             <Text className="text-icon-danger text-base font-semibold ml-2">
               {t('waterContainerEdit.delete', {
                 defaultValue: 'Delete container',

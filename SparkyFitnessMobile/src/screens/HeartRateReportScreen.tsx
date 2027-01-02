@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text } from 'react-native';
+import { useCSSVariable } from 'uniwind';
 import { CartesianChart } from 'victory-native';
 import { resolvedHeartRateZonesFromResponse } from '@workspace/shared';
 
@@ -71,8 +72,10 @@ const HeartRateReportScreen: React.FC<HeartRateReportScreenProps> = ({
   });
 
   const font = useChartFont(CHART_LABEL_FONT_SIZE);
-  const textMuted = '#9ca3af';
-  const heartRateColor = '#f43f5e';
+  const textMuted =
+    (useCSSVariable('--color-text-muted') as string) || '#9ca3af';
+  const heartRateColor =
+    (useCSSVariable('--color-heart-rate') as string) || '#f43f5e';
   const [pickedDay, setPickedDay] = useState<string | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [touchLayout, setTouchLayout] = useState<ChartTouchLayout>(
@@ -270,7 +273,7 @@ const HeartRateReportScreen: React.FC<HeartRateReportScreenProps> = ({
 
       {/* 1. Multi-Day Resting HR Trend Chart */}
       {hasRestingData && isSectionShown('heartRate.restingHrChart') && (
-        <View className="bg-surface rounded-xl p-4 my-2 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm">
           <Text className="text-text-primary text-lg font-semibold mb-1">
             {t('reports.restingHeartRateTrend', {
               defaultValue: 'Resting Heart Rate Trend',
@@ -361,7 +364,7 @@ const HeartRateReportScreen: React.FC<HeartRateReportScreenProps> = ({
 
       {/* Heart Rate Zones Guide */}
       {isSectionShown('heartRate.zones') && (
-        <View className="bg-surface rounded-xl p-4 my-2 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm">
           <Text className="text-text-primary text-lg font-semibold mb-3">
             {t('reports.heartRateZones', {
               defaultValue: 'Heart Rate Zones',
@@ -388,7 +391,7 @@ const HeartRateReportScreen: React.FC<HeartRateReportScreenProps> = ({
 
       {/* 4. Insights & Health Guidance Card */}
       {report && hasRestingData && isSectionShown('heartRate.insights') && (
-        <View className="bg-surface rounded-xl p-4 my-2 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm">
           <Text className="text-text-primary text-lg font-semibold mb-2">
             {t('reports.heartRateInsights', {
               defaultValue: 'Resting Heart Rate Insights',

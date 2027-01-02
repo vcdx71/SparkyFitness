@@ -47,7 +47,7 @@ const ComponentCard: React.FC<{
   const title = componentTypeLabel(t, component.component_type);
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
       <Pressable
         onPress={onEdit}
         accessibilityRole="button"
@@ -188,7 +188,7 @@ const BikeDetailScreen: React.FC<Props> = ({ navigation, route }) => {
             paddingBottom: insets.bottom + 24 + activeWorkoutBarPadding,
           }}
         >
-          <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
             {bike.brand || bike.model ? (
               <Text className="text-sm text-text-secondary mb-2">
                 {[bike.brand, bike.model].filter(Boolean).join(' ')}
@@ -273,7 +273,7 @@ const BikeDetailScreen: React.FC<Props> = ({ navigation, route }) => {
                   }
                   accessibilityRole="button"
                   accessibilityLabel={component.name}
-                  className="bg-surface rounded-xl p-3 mb-2 opacity-70"
+                  className="bg-surface border border-border-subtle rounded-2xl p-3 mb-2 opacity-70"
                 >
                   <Text className="text-sm font-medium text-text-primary">
                     {component.name} ·{' '}

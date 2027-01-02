@@ -56,6 +56,9 @@ import {
   useDeleteMindfulnessSessionMutation,
 } from '@/hooks/CheckIn/useMindfulness';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
+import { SectionHeader } from '@/components/PageHeader';
+import { secondaryChipClass } from '@/components/pageHeaderStyles';
+import { cn } from '@/lib/utils';
 import { BreathingPacer } from './BreathingPacer';
 import { sessionBreathPatternLabel } from './breathingPatternLabels';
 import type {
@@ -228,13 +231,13 @@ export const MindfulnessSection: React.FC<MindfulnessSectionProps> = ({
     <div className="space-y-6">
       {/* Overview Metric Header */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-background border-indigo-500/20">
+        <Card className="border-violet-500/20 bg-gradient-to-br from-violet-500/[0.08] via-card to-card">
           <CardHeader className="pb-2">
-            <CardDescription className="flex items-center gap-2 text-indigo-400 font-medium">
+            <CardDescription className="flex items-center gap-2 text-violet-600 dark:text-violet-400 font-semibold">
               <Sparkles className="w-4 h-4" />
               {t('mindfulness.stats.totalMinutes', 'Mindful Minutes Today')}
             </CardDescription>
-            <CardTitle className="text-3xl font-bold tracking-tight text-foreground">
+            <CardTitle className="text-3xl font-bold tracking-tight tabular-nums text-foreground">
               {summary?.total_mindful_minutes ?? 0}{' '}
               <span className="text-sm font-normal text-muted-foreground">
                 min
@@ -242,7 +245,7 @@ export const MindfulnessSection: React.FC<MindfulnessSectionProps> = ({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground tabular-nums">
               {summary?.session_count ?? 0}{' '}
               {summary?.session_count === 1
                 ? t('mindfulness.stats.recorded_one', 'session recorded')
@@ -252,13 +255,13 @@ export const MindfulnessSection: React.FC<MindfulnessSectionProps> = ({
         </Card>
 
         {/* Quick Tool Launchers */}
-        <Card className="flex flex-col justify-between border-blue-500/20 bg-blue-500/5">
+        <Card className="flex flex-col justify-between border-sky-500/20 bg-gradient-to-br from-sky-500/[0.06] via-card to-card">
           <CardHeader className="pb-2">
-            <CardDescription className="flex items-center gap-2 text-blue-400 font-medium">
+            <CardDescription className="flex items-center gap-2 text-sky-600 dark:text-sky-400 font-semibold">
               <Wind className="w-4 h-4" />
               {t('mindfulness.pacer.title', 'Paced Breathing')}
             </CardDescription>
-            <CardTitle className="text-lg font-semibold">
+            <CardTitle className="text-lg font-bold tracking-tight">
               {t('mindfulness.pacer.subtitle', 'Breathwork Guide')}
             </CardTitle>
           </CardHeader>
@@ -269,7 +272,7 @@ export const MindfulnessSection: React.FC<MindfulnessSectionProps> = ({
               onClick={() =>
                 setActiveTool(activeTool === 'breathe' ? 'none' : 'breathe')
               }
-              className="w-full border-blue-500/30 hover:bg-blue-500/10 text-blue-400"
+              className="w-full rounded-full border-sky-500/30 bg-card hover:bg-sky-500/10 text-sky-600 dark:text-sky-400"
             >
               {activeTool === 'breathe'
                 ? t('mindfulness.pacer.hide', 'Hide Pacer')
@@ -278,13 +281,13 @@ export const MindfulnessSection: React.FC<MindfulnessSectionProps> = ({
           </CardContent>
         </Card>
 
-        <Card className="flex flex-col justify-between border-purple-500/20 bg-purple-500/5">
+        <Card className="flex flex-col justify-between border-violet-500/20 bg-gradient-to-br from-violet-500/[0.06] via-card to-card">
           <CardHeader className="pb-2">
-            <CardDescription className="flex items-center gap-2 text-purple-400 font-medium">
+            <CardDescription className="flex items-center gap-2 text-violet-600 dark:text-violet-400 font-semibold">
               <Timer className="w-4 h-4" />
               {t('mindfulness.timer.title', 'Meditation Timer')}
             </CardDescription>
-            <CardTitle className="text-lg font-semibold">
+            <CardTitle className="text-lg font-bold tracking-tight">
               {t('mindfulness.timer.subtitle', 'Open / Timed Session')}
             </CardTitle>
           </CardHeader>
@@ -295,7 +298,7 @@ export const MindfulnessSection: React.FC<MindfulnessSectionProps> = ({
               onClick={() =>
                 setActiveTool(activeTool === 'timer' ? 'none' : 'timer')
               }
-              className="w-full border-purple-500/30 hover:bg-purple-500/10 text-purple-400"
+              className="w-full rounded-full border-violet-500/30 bg-card hover:bg-violet-500/10 text-violet-600 dark:text-violet-400"
             >
               {activeTool === 'timer'
                 ? t('mindfulness.timer.hide', 'Hide Timer')
@@ -315,43 +318,41 @@ export const MindfulnessSection: React.FC<MindfulnessSectionProps> = ({
 
       {/* Interactive Tool: Meditation Timer */}
       {activeTool === 'timer' && (
-        <Card className="border-purple-500/30 bg-purple-950/20 shadow-lg">
+        <Card className="border-violet-500/25 bg-gradient-to-b from-violet-500/[0.06] via-card to-card">
           <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-xl flex items-center gap-2">
-                  <Timer className="w-5 h-5 text-purple-400" />
-                  {t('mindfulness.timer.heading', 'Meditation Session Timer')}
-                </CardTitle>
-                <CardDescription>
-                  {t(
-                    'mindfulness.timer.description',
-                    'Quiet focus with automated completion recording'
-                  )}
-                </CardDescription>
-              </div>
-
-              {!isTimerRunning && timerElapsed === 0 && (
-                <div className="flex gap-2">
-                  {[300, 600, 900, 1200].map((sec) => (
-                    <Button
-                      key={sec}
-                      size="sm"
-                      variant={
-                        timerTargetSeconds === sec ? 'secondary' : 'ghost'
-                      }
-                      onClick={() => setTimerTargetSeconds(sec)}
-                      className="text-xs"
-                    >
-                      {sec / 60}m
-                    </Button>
-                  ))}
-                </div>
+            <SectionHeader
+              icon={Timer}
+              tone="violet"
+              eyebrow={t('mindfulness.timer.title', 'Meditation Timer')}
+              title={t('mindfulness.timer.heading', 'Meditation Session Timer')}
+              description={t(
+                'mindfulness.timer.description',
+                'Quiet focus with automated completion recording'
               )}
-            </div>
+              action={
+                !isTimerRunning && timerElapsed === 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {[300, 600, 900, 1200].map((sec) => (
+                      <Button
+                        key={sec}
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setTimerTargetSeconds(sec)}
+                        className={cn(
+                          secondaryChipClass(timerTargetSeconds === sec),
+                          'tabular-nums'
+                        )}
+                      >
+                        {sec / 60}m
+                      </Button>
+                    ))}
+                  </div>
+                ) : undefined
+              }
+            />
           </CardHeader>
           <CardContent className="flex flex-col items-center justify-center py-8">
-            <div className="text-6xl font-mono font-bold tracking-tight text-foreground mb-6">
+            <div className="text-6xl font-mono font-bold tracking-tight tabular-nums text-foreground mb-6">
               {formatSeconds(timerElapsed)}
               {timerTargetSeconds > 0 && (
                 <span className="text-xl font-normal text-muted-foreground ml-2">
@@ -360,11 +361,11 @@ export const MindfulnessSection: React.FC<MindfulnessSectionProps> = ({
               )}
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
               {!isTimerRunning ? (
                 <Button
                   onClick={() => setIsTimerRunning(true)}
-                  className="bg-purple-600 hover:bg-purple-500 text-white px-8"
+                  className="rounded-full bg-violet-600 hover:bg-violet-500 text-white px-8"
                 >
                   <Play className="w-4 h-4 mr-2" />
                   {timerElapsed > 0
@@ -375,7 +376,7 @@ export const MindfulnessSection: React.FC<MindfulnessSectionProps> = ({
                 <Button
                   onClick={() => setIsTimerRunning(false)}
                   variant="outline"
-                  className="px-8"
+                  className="rounded-full px-8"
                 >
                   <Pause className="w-4 h-4 mr-2" />
                   {t('mindfulness.timer.pause', 'Pause')}
@@ -386,7 +387,7 @@ export const MindfulnessSection: React.FC<MindfulnessSectionProps> = ({
                 <Button
                   onClick={handleStopTimer}
                   variant="secondary"
-                  className="px-6"
+                  className="rounded-full px-6"
                 >
                   <CheckCircle2 className="w-4 h-4 mr-2" />
                   {t('mindfulness.timer.saveAndFinish', 'Save & Finish')}
@@ -399,23 +400,28 @@ export const MindfulnessSection: React.FC<MindfulnessSectionProps> = ({
 
       {/* Today's Logged Sessions */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between pb-3">
-          <div>
-            <CardTitle className="text-lg">
-              {t('mindfulness.history.title', 'Today’s Sessions')}
-            </CardTitle>
-            <CardDescription>
-              {t(
-                'mindfulness.history.subtitle',
-                'Wearable imports and manual entries for {{date}}',
-                { date: selectedDate }
-              )}
-            </CardDescription>
-          </div>
-          <Button size="sm" onClick={handleOpenCreate} className="gap-2">
-            <Plus className="w-4 h-4" />
-            {t('mindfulness.actions.logManual', 'Log Session')}
-          </Button>
+        <CardHeader className="pb-4">
+          <SectionHeader
+            icon={Sparkles}
+            tone="violet"
+            eyebrow={t('checkIn.tabs.mindfulness', 'Mindfulness')}
+            title={t('mindfulness.history.title', 'Today’s Sessions')}
+            description={t(
+              'mindfulness.history.subtitle',
+              'Wearable imports and manual entries for {{date}}',
+              { date: selectedDate }
+            )}
+            action={
+              <Button
+                size="sm"
+                onClick={handleOpenCreate}
+                className="rounded-full gap-1.5 px-3.5"
+              >
+                <Plus className="w-4 h-4" />
+                {t('mindfulness.actions.logManual', 'Log Session')}
+              </Button>
+            }
+          />
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -423,7 +429,7 @@ export const MindfulnessSection: React.FC<MindfulnessSectionProps> = ({
               {t('mindfulness.history.loading', 'Loading mindfulness data...')}
             </div>
           ) : !summary?.sessions || summary.sessions.length === 0 ? (
-            <div className="py-10 text-center border border-dashed rounded-xl border-border/60">
+            <div className="py-10 text-center border border-dashed rounded-xl border-border/70 bg-muted/20">
               <Sparkles className="w-8 h-8 text-muted-foreground mx-auto mb-2 opacity-50" />
               <p className="text-sm font-medium text-foreground">
                 {t(
@@ -447,7 +453,7 @@ export const MindfulnessSection: React.FC<MindfulnessSectionProps> = ({
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm capitalize">
+                      <span className="font-semibold text-sm capitalize text-foreground">
                         {t(
                           `mindfulness.types.${session.session_type}`,
                           session.session_type
@@ -456,7 +462,7 @@ export const MindfulnessSection: React.FC<MindfulnessSectionProps> = ({
                       {session.provider && session.provider !== 'manual' && (
                         <Badge
                           variant="outline"
-                          className="text-[10px] uppercase"
+                          className="text-[10px] uppercase rounded-full"
                         >
                           {session.provider.replace('_', ' ')}
                         </Badge>
@@ -464,13 +470,13 @@ export const MindfulnessSection: React.FC<MindfulnessSectionProps> = ({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                      <span className="font-medium text-foreground">
+                      <span className="font-medium tabular-nums text-foreground">
                         {formatDurationDisplay(session.duration_seconds)}
                       </span>
 
                       {session.session_type === 'breathwork' &&
                         session.breath_pattern && (
-                          <span className="flex items-center gap-1 text-blue-400 font-medium">
+                          <span className="flex items-center gap-1 text-sky-600 dark:text-sky-400 font-medium">
                             <Wind className="w-3 h-3" />
                             {sessionBreathPatternLabel(
                               t,
@@ -480,14 +486,14 @@ export const MindfulnessSection: React.FC<MindfulnessSectionProps> = ({
                         )}
 
                       {session.heart_rate_avg != null && (
-                        <span className="flex items-center gap-1 text-rose-500 font-medium">
+                        <span className="flex items-center gap-1 text-rose-600 dark:text-rose-400 font-medium tabular-nums">
                           <Heart className="w-3 h-3 fill-rose-500/20" />
                           {session.heart_rate_avg} bpm
                         </span>
                       )}
 
                       {session.hrv_rmssd != null && (
-                        <span className="flex items-center gap-1 text-indigo-400 font-medium">
+                        <span className="flex items-center gap-1 text-violet-600 dark:text-violet-400 font-medium tabular-nums">
                           <Activity className="w-3 h-3" />
                           {t(
                             'checkIn.mindfulnessSection.hrvMs',

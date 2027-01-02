@@ -58,7 +58,7 @@ const ChallengeRow: React.FC<ChallengeRowProps> = ({
 
   return (
     <Pressable
-      className="bg-surface rounded-xl p-4 mb-3 shadow-sm flex-row items-center"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm flex-row items-center"
       onPress={onPress}
       accessibilityRole="button"
       style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}

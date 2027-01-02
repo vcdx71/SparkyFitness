@@ -173,7 +173,7 @@ export default function RecipeLibraryBody({
       })}
     </Button>
   ) : (
-    <View className="mx-4 mb-3 gap-2 rounded-xl bg-surface p-4 shadow-sm">
+    <View className="mx-4 mb-3 gap-2 rounded-2xl bg-surface border border-border-subtle p-4 shadow-sm">
       <View className="flex-row items-center gap-2">
         <Icon name="sparkles" size={18} color={accentColor} />
         <Text className="text-base font-semibold text-text-primary">
@@ -390,7 +390,10 @@ export default function RecipeLibraryBody({
         ) : undefined
       }
       contentContainerStyle={{
-        paddingBottom: insets.bottom + activeWorkoutBarPadding + 16,
+        paddingBottom:
+          insets.bottom +
+          activeWorkoutBarPadding +
+          (activeWorkoutBarContext === 'tabs' && !automaticInsets ? 96 : 16),
         flexGrow: 1,
       }}
     />

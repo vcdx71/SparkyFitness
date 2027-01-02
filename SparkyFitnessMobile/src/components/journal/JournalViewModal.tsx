@@ -139,9 +139,9 @@ export function JournalViewModal({
           <TouchableOpacity
             accessibilityRole="button"
             onPress={() => onDelete(entry)}
-            className="flex-1 items-center rounded-lg border border-red-500/40 py-3"
+            className="flex-1 items-center rounded-xl border border-icon-danger/40 py-3"
           >
-            <Text className="text-sm font-medium text-red-500">
+            <Text className="text-sm font-medium text-icon-danger">
               {t('journal.delete', { defaultValue: 'Delete' })}
             </Text>
           </TouchableOpacity>

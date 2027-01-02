@@ -18,7 +18,7 @@ const RunnerStrengthHint: React.FC<RunnerStrengthHintProps> = ({ onOpen }) => {
   if (seen) return null;
   return (
     <View
-      className="flex-row items-center bg-surface rounded-xl px-4 py-3 mt-4"
+      className="flex-row items-center bg-surface border border-border-subtle rounded-2xl px-4 py-3 mt-4"
       testID="runner-strength-hint"
     >
       <Pressable

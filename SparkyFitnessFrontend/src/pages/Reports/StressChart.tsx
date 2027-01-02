@@ -1,4 +1,6 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Activity } from 'lucide-react';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import {
   BarChart,
   Bar,
@@ -43,8 +45,13 @@ const StressChart = ({ data, title }: StressChartProps) => {
   if (!isMounted) {
     return (
       <Card>
-        <CardHeader>
-          <CardTitle>{title}</CardTitle>
+        <CardHeader className="pb-3">
+          <SectionHeader
+            icon={Activity}
+            tone="amber"
+            eyebrow={t('pageHeader.eyebrows.reports', 'Reports')}
+            title={title}
+          />
         </CardHeader>
         <CardContent>
           <div className="h-[300px] flex items-center justify-center bg-muted/35 border border-dashed border-border/70 rounded-xl">
@@ -62,8 +69,13 @@ const StressChart = ({ data, title }: StressChartProps) => {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
+      <CardHeader className="pb-3">
+        <SectionHeader
+          icon={Activity}
+          tone="amber"
+          eyebrow={t('pageHeader.eyebrows.reports', 'Reports')}
+          title={title}
+        />
       </CardHeader>
       <CardContent>
         {formattedData.length > 0 ? (
@@ -78,7 +90,10 @@ const StressChart = ({ data, title }: StressChartProps) => {
               data={formattedData}
               margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
             >
-              <CartesianGrid strokeDasharray="3 3" />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="hsl(var(--border))"
+              />
               <YearBoundaryLines
                 points={dateAxisPoints(
                   formattedData.map((point) => point.time)
@@ -88,25 +103,34 @@ const StressChart = ({ data, title }: StressChartProps) => {
               />
               <XAxis
                 dataKey="time"
+                tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
                 tickFormatter={(time: string) =>
                   `${formatDateInUserTimezone(time, 'MMM dd', { asInstant: true })} ${formatTime(time, { asInstant: true })}`
                 }
                 minTickGap={24}
               />
-              <YAxis />
+              <YAxis
+                tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
+              />
               <Tooltip
+                contentStyle={{
+                  backgroundColor: 'hsl(var(--popover))',
+                  borderColor: 'hsl(var(--border))',
+                  borderRadius: '0.75rem',
+                  color: 'hsl(var(--popover-foreground))',
+                }}
                 labelFormatter={(value) => formatTimestamp(String(value))}
               />
               <Bar dataKey="Stress" fill="#FC8A15" isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         ) : (
-          <p>
+          <div className="rounded-xl border border-dashed border-border/70 bg-muted/20 py-10 text-center text-sm text-muted-foreground">
             {t(
               'reports.stressChart.noStressDataAvailableFor',
               'No stress data available for this period.'
             )}
-          </p>
+          </div>
         )}
       </CardContent>
     </Card>

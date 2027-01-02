@@ -62,7 +62,7 @@ const Card: React.FC<{ title?: string; children: React.ReactNode }> = ({
   title,
   children,
 }) => (
-  <View className="bg-surface rounded-xl p-4 gap-2">
+  <View className="bg-surface border border-border-subtle rounded-2xl p-4 gap-2">
     {title ? (
       <Text className="text-base font-bold text-text-primary">{title}</Text>
     ) : null}

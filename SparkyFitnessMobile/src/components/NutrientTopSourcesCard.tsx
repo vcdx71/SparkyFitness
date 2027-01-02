@@ -79,7 +79,7 @@ const NutrientTopSourcesCard: React.FC<NutrientTopSourcesCardProps> = ({
       : name;
 
   return (
-    <View className="bg-surface rounded-xl p-4 mt-4 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4 shadow-sm">
       <View className="flex-row justify-between items-center mb-3">
         <Text className="text-text-primary text-base font-bold">
           {t('nutrientTrends.topSources.title', {
@@ -123,7 +123,7 @@ const NutrientTopSourcesCard: React.FC<NutrientTopSourcesCardProps> = ({
               >
                 <Text
                   className={`text-xs font-semibold ${
-                    active ? 'text-white' : 'text-text-secondary'
+                    active ? 'text-on-accent' : 'text-text-secondary'
                   }`}
                 >
                   {name

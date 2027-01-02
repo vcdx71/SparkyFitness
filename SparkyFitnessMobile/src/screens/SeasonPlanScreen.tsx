@@ -204,7 +204,7 @@ const SeasonPlanScreen: React.FC<Props> = () => {
           return (
             <View
               key={block.id}
-              className="bg-surface rounded-xl p-4 mt-3"
+              className="bg-surface border border-border-subtle rounded-2xl p-4 mt-3"
               testID={`season-block-${block.id}`}
             >
               <View className="flex-row items-start justify-between">
@@ -240,7 +240,7 @@ const SeasonPlanScreen: React.FC<Props> = () => {
           );
         })}
         {editing ? (
-          <View className="bg-surface rounded-xl p-4 mt-3">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mt-3">
             <SeasonBlocksEditor
               blocks={editing.blocks}
               frame={editing.frame}

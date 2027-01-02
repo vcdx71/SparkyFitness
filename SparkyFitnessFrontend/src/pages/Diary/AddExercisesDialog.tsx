@@ -137,7 +137,7 @@ const AddExercisesDialog: React.FC<AddExercisesDialogProps> = ({
         </DialogHeader>
 
         {!!presetData?.presets.length && (
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <Label htmlFor="add-exercises-template" className="text-xs">
               {t('exercise.addToSynced.template', 'Start from a template')}
             </Label>
@@ -145,7 +145,7 @@ const AddExercisesDialog: React.FC<AddExercisesDialogProps> = ({
               id="add-exercises-template"
               value={preset ? String(preset.id) : ''}
               onChange={(e) => applyPreset(e.target.value)}
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+              className="h-10 w-full rounded-xl border border-input bg-background/80 px-3 py-2 text-sm text-foreground ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:[color-scheme:dark]"
             >
               <option value="">
                 {t('exercise.addToSynced.noTemplate', 'No template')}

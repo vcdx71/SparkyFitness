@@ -109,6 +109,7 @@ const ActionSheet = React.forwardRef<ActionSheetRef, ActionSheetProps>(
     const [
       surfaceBg,
       pageBg,
+      borderSubtle,
       textMuted,
       accentPrimary,
       textPrimary,
@@ -116,11 +117,12 @@ const ActionSheet = React.forwardRef<ActionSheetRef, ActionSheetProps>(
     ] = useCSSVariable([
       '--color-surface',
       '--color-background',
+      '--color-border-subtle',
       '--color-text-muted',
       '--color-accent-primary',
       '--color-text-primary',
       '--color-icon-danger',
-    ]) as [string, string, string, string, string, string];
+    ]) as [string, string, string, string, string, string, string];
 
     const clearScheduledPresent = useCallback(() => {
       if (presentFrameRef.current != null) {
@@ -263,6 +265,8 @@ const ActionSheet = React.forwardRef<ActionSheetRef, ActionSheetProps>(
           // Cards sit on the page colour so each group's surface card shows,
           // as on the focus Set options page.
           backgroundColor: layout === 'cards' ? pageBg : surfaceBg,
+          borderTopWidth: 1,
+          borderTopColor: borderSubtle,
           ...(layout === 'grid' || layout === 'cards'
             ? { borderTopLeftRadius: 28, borderTopRightRadius: 28 }
             : {}),
@@ -315,7 +319,7 @@ const ActionSheet = React.forwardRef<ActionSheetRef, ActionSheetProps>(
                   <View
                     key={section[0].key}
                     testID="action-sheet-card"
-                    className="overflow-hidden rounded-3xl bg-surface"
+                    className="overflow-hidden rounded-3xl border border-border-subtle bg-surface"
                   >
                     {section.map((item, index) => (
                       <Pressable
@@ -364,7 +368,13 @@ const ActionSheet = React.forwardRef<ActionSheetRef, ActionSheetProps>(
                               backgroundColor: item.badgeColor ?? accentPrimary,
                             }}
                           >
-                            <Text className="text-[13px] font-extrabold text-black">
+                            <Text
+                              className={`text-[13px] font-extrabold ${
+                                item.badgeColor
+                                  ? 'text-black'
+                                  : 'text-on-accent'
+                              }`}
+                            >
                               {item.badge}
                             </Text>
                           </View>
@@ -454,7 +464,7 @@ const ActionSheet = React.forwardRef<ActionSheetRef, ActionSheetProps>(
                         onPress={() => handleItemPress(item)}
                         className={
                           layout === 'grid'
-                            ? 'flex-1 items-center rounded-2xl bg-raised p-5'
+                            ? 'flex-1 items-center rounded-2xl border border-border-subtle bg-raised p-5'
                             : 'px-4 py-3.5 border-b border-border-subtle'
                         }
                         style={({ pressed }) => ({

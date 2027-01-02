@@ -74,7 +74,10 @@ const PersonalRecordsScreen: React.FC<Props> = () => {
               <StrengthRecords key="strength" records={strength} />
             ) : null,
             ...groups.map(({ group, items }) => (
-              <View key={group} className="bg-surface rounded-xl p-4 mb-4">
+              <View
+                key={group}
+                className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4"
+              >
                 <Text className="text-text-primary text-base font-bold mb-2">
                   {sportGroupLabel(t, group)}
                 </Text>

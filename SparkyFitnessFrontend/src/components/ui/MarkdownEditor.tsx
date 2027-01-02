@@ -266,7 +266,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
           show the same field two ways, so there are no tab panels to label,
           and `role="tab"` without a `tabpanel` is a lie to screen readers.
         */}
-        <div className="inline-flex items-center rounded-md bg-muted p-0.5">
+        <div className="inline-flex items-center rounded-xl border border-border/60 bg-muted/60 p-0.5">
           {(['write', 'preview'] as const).map((mode) => (
             <button
               key={mode}
@@ -274,9 +274,9 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
               aria-pressed={tab === mode}
               onClick={() => selectTab(mode)}
               className={cn(
-                'rounded-sm px-2 py-1 text-xs font-medium transition-colors',
+                'rounded-lg px-2.5 py-1 text-xs font-medium transition-colors',
                 tab === mode
-                  ? 'bg-background text-foreground shadow-sm'
+                  ? 'bg-card text-foreground shadow-xs'
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
@@ -346,7 +346,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
                         <button
                           key={image.path}
                           type="button"
-                          className="overflow-hidden rounded border hover:ring-2 hover:ring-ring focus:outline-none focus:ring-2 focus:ring-ring"
+                          className="overflow-hidden rounded-lg border border-border/80 hover:ring-2 hover:ring-ring focus:outline-none focus:ring-2 focus:ring-ring"
                           onClick={() => {
                             const alt =
                               image.label?.trim() ||
@@ -418,7 +418,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
       ) : (
         <div
           className={cn(
-            'rounded-md border border-input bg-background px-3 py-2',
+            'rounded-xl border border-input bg-background/80 px-3 py-2',
             expanded ? 'min-h-[460px]' : 'min-h-[120px]'
           )}
         >

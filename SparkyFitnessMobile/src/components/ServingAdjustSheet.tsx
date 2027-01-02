@@ -39,10 +39,11 @@ const ServingAdjustSheet = forwardRef<
   const { sheetStyle } = useSheetEdgeInsets();
   const [entry, setEntry] = useState<FoodEntry | null>(null);
   const [quantityText, setQuantityText] = useState('0');
-  const [surfaceBg, textMuted] = useCSSVariable([
+  const [surfaceBg, borderSubtle, textMuted] = useCSSVariable([
     '--color-surface',
+    '--color-border-subtle',
     '--color-text-muted',
-  ]) as [string, string];
+  ]) as [string, string, string];
 
   const quantity = parseDecimalInput(quantityText) || 0;
   const totalCalories =
@@ -135,7 +136,11 @@ const ServingAdjustSheet = forwardRef<
       keyboardBlurBehavior="restore"
       android_keyboardInputMode="adjustPan"
       backdropComponent={renderBackdrop}
-      backgroundStyle={{ backgroundColor: surfaceBg }}
+      backgroundStyle={{
+        backgroundColor: surfaceBg,
+        borderTopWidth: 1,
+        borderTopColor: borderSubtle,
+      }}
       handleIndicatorStyle={{ backgroundColor: textMuted }}
     >
       <SheetScrollBody className={quantityPad ? 'px-6' : 'px-6 pb-safe-or-8'}>

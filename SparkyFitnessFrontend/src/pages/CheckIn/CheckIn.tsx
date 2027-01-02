@@ -201,17 +201,17 @@ const CheckIn = () => {
     });
   };
 
-  const snapshotWeight = weight || (placeholders.weight?.toString() ?? '');
+  const snapshotWeight = weight || (placeholders?.weight?.toString() ?? '');
   const snapshotBodyFat =
-    bodyFatPercentage || (placeholders.bodyFatPercentage?.toString() ?? '');
-  const snapshotWaist = waist || (placeholders.waist?.toString() ?? '');
+    bodyFatPercentage || (placeholders?.bodyFatPercentage?.toString() ?? '');
+  const snapshotWaist = waist || (placeholders?.waist?.toString() ?? '');
   const snapshotSteps = steps || '';
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow={t('pageHeader.eyebrows.checkIn', 'Daily Check-In')}
-        title={t('nav.checkIn', 'Check-In')}
+        title={t('nav.checkin', 'Check-In')}
         description={t(
           'pageHeader.subtitles.checkIn',
           'Log weight, body composition, sleep, mood, and daily vitals.'

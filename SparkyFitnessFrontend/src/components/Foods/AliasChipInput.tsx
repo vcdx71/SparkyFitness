@@ -24,11 +24,11 @@ export const AliasChipInput: React.FC<{
     setInput('');
   };
   return (
-    <div className="flex flex-wrap items-center gap-1 rounded-md border border-input p-2">
+    <div className="flex flex-wrap items-center gap-1 rounded-xl border border-input bg-background/80 p-2">
       {value.map((alias) => (
         <span
           key={alias}
-          className="inline-flex items-center gap-1 rounded bg-secondary px-2 py-0.5 text-xs"
+          className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-xs"
         >
           {alias}
           <button

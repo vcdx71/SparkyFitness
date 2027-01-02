@@ -207,7 +207,7 @@ const LiveDailyTotalsStripInner: React.FC<LiveDailyTotalsStripProps> = ({
               <Text
                 testID="live-daily-totals-calories"
                 className={`max-w-full text-sm font-bold ${
-                  remaining < 0 ? 'text-error' : 'text-text-primary'
+                  remaining < 0 ? 'text-icon-danger' : 'text-text-primary'
                 }`}
               >
                 {formatEnergyNumber(Math.abs(remaining), energyUnit)} {unit}{' '}
@@ -244,7 +244,7 @@ const LiveDailyTotalsStripInner: React.FC<LiveDailyTotalsStripProps> = ({
               testID="live-daily-totals-secondary-calories"
               className={`max-w-full text-xs font-semibold ${
                 !isRemainingMode && remaining < 0
-                  ? 'text-error'
+                  ? 'text-icon-danger'
                   : 'text-text-secondary'
               }`}
             >
@@ -328,7 +328,7 @@ const LiveDailyTotalsStripInner: React.FC<LiveDailyTotalsStripProps> = ({
                 </View>
                 <Text
                   className={`text-center text-xs font-semibold ${
-                    isOver ? 'text-error' : 'text-text-primary'
+                    isOver ? 'text-icon-danger' : 'text-text-primary'
                   }`}
                 >
                   {valueText}

@@ -108,15 +108,23 @@ const AddIngredientSheet = forwardRef<
   const [selected, setSelected] = useState<FoodItem | null>(null);
   const [variantId, setVariantId] = useState<string | undefined>();
   const [amountText, setAmountText] = useState('');
-  const [accent, surface, textMuted, proteinColor, carbsColor, fatColor] =
-    useCSSVariable([
-      '--color-accent-primary',
-      '--color-surface',
-      '--color-text-muted',
-      '--color-macro-protein',
-      '--color-macro-carbs',
-      '--color-macro-fat',
-    ]) as [string, string, string, string, string, string];
+  const [
+    accent,
+    surface,
+    borderSubtle,
+    textMuted,
+    proteinColor,
+    carbsColor,
+    fatColor,
+  ] = useCSSVariable([
+    '--color-accent-primary',
+    '--color-surface',
+    '--color-border-subtle',
+    '--color-text-muted',
+    '--color-macro-protein',
+    '--color-macro-carbs',
+    '--color-macro-fat',
+  ]) as [string, string, string, string, string, string, string];
 
   const { searchResults, isSearching, isSearchActive } = useFoodSearch(query, {
     enabled: isOpen,
@@ -230,7 +238,11 @@ const AddIngredientSheet = forwardRef<
       android_keyboardInputMode="adjustResize"
       containerComponent={sheetContainer}
       backdropComponent={renderBackdrop}
-      backgroundStyle={{ backgroundColor: surface }}
+      backgroundStyle={{
+        backgroundColor: surface,
+        borderTopWidth: 1,
+        borderTopColor: borderSubtle,
+      }}
       handleIndicatorStyle={{ backgroundColor: textMuted }}
       onAnimate={(_from, to) => {
         if (to >= 0) setIsOpen(true);
@@ -319,7 +331,7 @@ const AddIngredientSheet = forwardRef<
                     >
                       <Text
                         className={`text-sm ${
-                          active ? 'text-white' : 'text-text-primary'
+                          active ? 'text-on-accent' : 'text-text-primary'
                         }`}
                       >
                         {`${formatServingSizeDisplay(option.serving_size)} ${option.serving_unit}`}

@@ -140,7 +140,7 @@ const ChallengeJoinScreen: React.FC<Props> = ({ navigation, route }) => {
       onSave={handleJoin}
       onCancel={() => navigation.goBack()}
     >
-      <View className="bg-surface rounded-xl p-4 shadow-sm gap-2">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm gap-2">
         <Text className="text-sm font-semibold text-text-secondary">
           {t('challenges.join.codeLabel', { defaultValue: 'Invite code' })}
         </Text>

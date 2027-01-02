@@ -67,21 +67,21 @@ const EditMealFoodEntryDialog = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>
+        <DialogHeader className="border-b border-border/60 pb-4">
+          <DialogTitle className="text-xl font-bold tracking-tight">
             {t(
               'diary.editMealFoodEntryDialog.editLoggedMeal2',
               'Edit Logged Meal: {{name}}',
               { name: foodEntry?.name }
             )}
-          </DialogTitle>{' '}
+          </DialogTitle>
           <DialogDescription>
             {t(
               'diary.editMealFoodEntryDialog.modifyTheFoodsAndQuantities',
               'Modify the foods and quantities for this specific logged meal entry.'
             )}
           </DialogDescription>
-          <p className="text-sm text-blue-500 mt-2">
+          <p className="mt-2 rounded-xl border border-primary/25 bg-primary/5 px-3 py-2 text-xs font-medium text-primary">
             {t(
               'diary.editMealFoodEntryDialog.noteChangesMadeHereWill',
               'Note: Changes made here will only affect this specific entry in your food diary, not the master meal template.'

@@ -10,6 +10,7 @@ import { useEnergyUnit } from '../../hooks/useEnergyUnit';
 import { deriveShareStatus } from '../../utils/shareStatus';
 import { energyUnitLabel, roundedEnergy } from '../../utils/energyUnit';
 import { primaryImageOf } from '../../utils/foodImages';
+import { withAlpha } from '../../utils/colors';
 import { formatLocalizedNumber } from '../../localization';
 import FoodThumbnail from '../FoodThumbnail';
 import { useFoodImageSourceContext } from '../FoodImageSourceProvider';
@@ -27,7 +28,7 @@ function MacroChip({ label, color }: { label: string; color: string }) {
   return (
     <View
       className="rounded-md px-1.5 py-0.5"
-      style={{ backgroundColor: `${color}22` }}
+      style={{ backgroundColor: withAlpha(color, 0.14) }}
     >
       <Text className="text-xs font-semibold" style={{ color }}>
         {label}
@@ -78,7 +79,7 @@ export default function RecipeLibraryCard({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      className="mx-4 mb-3 flex-row items-center gap-3 rounded-xl bg-surface p-3 shadow-sm"
+      className="mx-4 mb-3 flex-row items-center gap-3 rounded-2xl border border-border-subtle bg-surface p-3 shadow-sm"
       style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
     >
       <View>

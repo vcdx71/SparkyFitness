@@ -42,7 +42,8 @@ const LabResultMovePanel: React.FC<LabResultMovePanelProps> = ({
   onDone,
 }) => {
   const { t } = useTranslation();
-  const [textMuted] = useCSSVariable(['--color-text-muted']) as [string];
+  const textMuted =
+    (useCSSVariable('--color-text-muted') as string) || '#9ca3af';
   const move = useMoveLabResult();
   const [search, setSearch] = useState('');
   const [target, setTarget] = useState<MoveTarget | null>(null);
@@ -97,7 +98,7 @@ const LabResultMovePanel: React.FC<LabResultMovePanelProps> = ({
   };
 
   return (
-    <View className="bg-surface rounded-xl p-4 gap-3">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 gap-3">
       <Text className="text-text-primary text-base font-semibold">
         {t('labs.move.title', { defaultValue: 'Move result' })}
       </Text>
@@ -137,7 +138,7 @@ const LabResultMovePanel: React.FC<LabResultMovePanelProps> = ({
               <Text className="text-sm text-text-primary flex-1">
                 {option.name}
               </Text>
-              {active && <Icon name="checkmark" size={18} color="#999" />}
+              {active && <Icon name="checkmark" size={18} color={textMuted} />}
             </Pressable>
           );
         })}

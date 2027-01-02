@@ -256,7 +256,7 @@ const ImmunizationFormScreen: React.FC<Props> = ({ navigation, route }) => {
             })}
           />
           {suggestions.length > 0 && (
-            <View className="bg-surface rounded-xl overflow-hidden">
+            <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden">
               {suggestions.map((vaccine, index) => (
                 <TouchableOpacity
                   key={vaccine}

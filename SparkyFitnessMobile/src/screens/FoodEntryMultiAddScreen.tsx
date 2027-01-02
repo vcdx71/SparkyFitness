@@ -591,7 +591,7 @@ const FoodEntryMultiAddScreen: React.FC<FoodEntryMultiAddScreenProps> = ({
                 return (
                   <View
                     key={row.key}
-                    className="rounded-xl bg-surface p-4"
+                    className="rounded-2xl bg-surface border border-border-subtle p-4"
                     accessibilityLabel={row.food.name}
                   >
                     <View className="flex-row items-start justify-between">

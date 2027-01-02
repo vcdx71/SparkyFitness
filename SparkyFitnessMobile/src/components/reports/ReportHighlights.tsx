@@ -46,7 +46,7 @@ const ReportHighlights: React.FC<{ items: ReportHighlight[] }> = ({
         <View key={item.label} className={stacked ? 'w-full p-1' : 'w-1/2 p-1'}>
           <View
             testID={item.testID}
-            className="bg-surface rounded-xl p-3 shadow-sm"
+            className="bg-surface border border-border-subtle rounded-2xl p-3 shadow-sm"
           >
             <Text className="text-text-secondary text-xs mb-1">
               {item.label}

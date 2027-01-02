@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
 import { PageHeader } from '@/components/PageHeader';
+import { PILL_TAB_RAIL_CLASS } from '@/components/pageHeaderStyles';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
 import {
   useAchievementsOverview,
@@ -49,7 +51,7 @@ const Achievements = () => {
         </Notice>
       );
     if (status.isLoading || isLoading)
-      return <Skeleton className="h-64 w-full" />;
+      return <Skeleton className="h-64 w-full rounded-2xl" />;
     if (status.data && !status.data.enabled)
       return (
         <Notice>
@@ -99,9 +101,18 @@ const Achievements = () => {
           <StreakCard overview={data} />
         </aside>
         <Tabs defaultValue="today" className="min-w-0">
-          <TabsList className="flex h-auto w-full justify-start overflow-x-auto">
+          <TabsList
+            className={cn(
+              PILL_TAB_RAIL_CLASS,
+              'flex h-auto w-full justify-start'
+            )}
+          >
             {tabs.map((tab) => (
-              <TabsTrigger key={tab.id} value={tab.id} className="flex-1">
+              <TabsTrigger
+                key={tab.id}
+                value={tab.id}
+                className="flex-1 shrink-0 whitespace-nowrap rounded-xl px-3.5 h-8 text-xs font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-border/75 data-[state=active]:font-semibold"
+              >
                 {tab.label}
               </TabsTrigger>
             ))}

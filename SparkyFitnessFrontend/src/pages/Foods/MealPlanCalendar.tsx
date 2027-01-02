@@ -2,7 +2,8 @@ import React, { useState, useCallback, useMemo } from 'react';
 import { formatDateToYYYYMMDD } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { SectionHeader } from '@/components/PageHeader';
 import { useActiveUser } from '@/contexts/ActiveUserContext';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { debug } from '@/utils/logging';
@@ -388,48 +389,55 @@ const MealPlanCalendar: React.FC = () => {
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
-          <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight">
-            {t('mealPlanCalendar.title')}
-          </CardTitle>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size={isMobile ? 'icon' : 'default'}
-              onClick={toggleEditMode}
-              className={`shrink-0 ${
-                isEditMode
-                  ? 'bg-blue-50 border-blue-200 text-blue-600 dark:bg-blue-900/30 dark:border-blue-800 dark:text-blue-400'
-                  : ''
-              }`}
-              title={
-                isEditMode
-                  ? t('common.cancel', 'Cancel')
-                  : t('common.select', 'Select')
-              }
-            >
-              {isEditMode ? (
-                isMobile ? (
-                  <X className="w-5 h-5" />
-                ) : (
-                  t('common.cancel', 'Cancel')
-                )
-              ) : isMobile ? (
-                <CheckSquare className="w-5 h-5" />
-              ) : (
-                t('common.select', 'Select')
-              )}
-            </Button>
-            <Button
-              onClick={handleCreate}
-              size={isMobile ? 'icon' : 'default'}
-              className="shrink-0"
-              title={t('mealPlanCalendar.createNewPlan')}
-            >
-              <Plus className={isMobile ? 'h-5 w-5' : 'h-4 w-4 mr-2'} />
-              {!isMobile && <span>{t('mealPlanCalendar.createNewPlan')}</span>}
-            </Button>
-          </div>
+        <CardHeader className="pb-4">
+          <SectionHeader
+            icon={CalendarDays}
+            tone="primary"
+            eyebrow={t('pageHeader.sections.calendarEyebrow', 'Calendar')}
+            title={t('mealPlanCalendar.title')}
+            action={
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size={isMobile ? 'icon' : 'sm'}
+                  onClick={toggleEditMode}
+                  className={`shrink-0 rounded-full ${
+                    isEditMode
+                      ? 'bg-primary/12 border-primary/35 text-primary'
+                      : 'bg-card'
+                  }`}
+                  title={
+                    isEditMode
+                      ? t('common.cancel', 'Cancel')
+                      : t('common.select', 'Select')
+                  }
+                >
+                  {isEditMode ? (
+                    isMobile ? (
+                      <X className="w-4 h-4" />
+                    ) : (
+                      t('common.cancel', 'Cancel')
+                    )
+                  ) : isMobile ? (
+                    <CheckSquare className="w-4 h-4" />
+                  ) : (
+                    t('common.select', 'Select')
+                  )}
+                </Button>
+                <Button
+                  onClick={handleCreate}
+                  size={isMobile ? 'icon' : 'sm'}
+                  className="shrink-0 rounded-full px-3.5"
+                  title={t('mealPlanCalendar.createNewPlan')}
+                >
+                  <Plus className={isMobile ? 'h-4 w-4' : 'h-4 w-4 mr-1.5'} />
+                  {!isMobile && (
+                    <span>{t('mealPlanCalendar.createNewPlan')}</span>
+                  )}
+                </Button>
+              </div>
+            }
+          />
         </CardHeader>
         <CardContent>
           <DataTable

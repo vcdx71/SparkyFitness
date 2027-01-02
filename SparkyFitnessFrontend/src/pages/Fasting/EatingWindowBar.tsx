@@ -121,7 +121,7 @@ const EatingWindowBar: React.FC<EatingWindowBarProps> = ({
           const opacity = isPassed
             ? 'opacity-100'
             : isActive
-              ? 'opacity-100 ring-2 ring-white dark:ring-slate-900 ring-inset shadow-xs'
+              ? 'opacity-100 ring-2 ring-card ring-inset shadow-xs'
               : 'opacity-25';
 
           const bandName = t(`fasting.stages.${band.key}.name`, band.name);

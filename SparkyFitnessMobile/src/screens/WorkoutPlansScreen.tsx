@@ -56,7 +56,10 @@ const PlanCard: React.FC<PlanCardProps> = ({
   onDelete,
 }) => {
   const { t, i18n } = useTranslation();
-  const [accentColor] = useCSSVariable(['--color-accent-primary']) as [string];
+  const [accentColor, iconDanger] = useCSSVariable([
+    '--color-accent-primary',
+    '--color-icon-danger',
+  ]) as [string, string];
   const { shareProgram, isSharing } = useShareWorkoutProgram();
   const dateLocale = i18n.language.startsWith('pl') ? 'pl-PL' : 'en-US';
   const { updateWorkoutPlanAsync, isPending: isToggling } =
@@ -147,7 +150,7 @@ const PlanCard: React.FC<PlanCardProps> = ({
 
   const assignments = plan.assignments ?? [];
   return (
-    <View className="bg-surface rounded-xl px-4 py-4 mb-3 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl px-4 py-4 mb-3 shadow-sm">
       <Pressable
         accessibilityRole="button"
         onPress={() => onOpen(plan)}
@@ -252,7 +255,7 @@ const PlanCard: React.FC<PlanCardProps> = ({
           className="p-3"
           onPress={() => onDelete(plan)}
         >
-          <Icon name="trash" size={20} color="#dc2626" />
+          <Icon name="trash" size={20} color={iconDanger} />
         </Pressable>
       </View>
     </View>

@@ -70,7 +70,7 @@ export default function MachineSettingsModal({
           >
             {/* Absorb taps on the card so only the backdrop dismisses. */}
             <Pressable
-              className="bg-surface rounded-2xl p-5"
+              className="bg-surface border border-border-subtle rounded-2xl p-5"
               onPress={() => {}}
               accessible={false}
             >

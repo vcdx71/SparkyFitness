@@ -46,6 +46,7 @@ export const AnnouncementModal: React.FC = () => {
     borderSubtle,
     accentPrimary,
     accentFill,
+    onAccent,
     textMuted,
   ] = useCSSVariable([
     '--color-surface',
@@ -54,8 +55,9 @@ export const AnnouncementModal: React.FC = () => {
     '--color-border-subtle',
     '--color-accent-primary',
     '--color-accent-fill',
+    '--color-on-accent',
     '--color-text-muted',
-  ]) as [string, string, string, string, string, string, string];
+  ]) as [string, string, string, string, string, string, string, string];
 
   useEffect(() => {
     let active = true;
@@ -203,7 +205,12 @@ export const AnnouncementModal: React.FC = () => {
                 { backgroundColor: accentFill || '#2f6fee' },
               ]}
             >
-              <Text style={styles.dismissButtonText}>
+              <Text
+                style={[
+                  styles.dismissButtonText,
+                  { color: onAccent || '#ffffff' },
+                ]}
+              >
                 {t('announcementModal.dismiss', {
                   defaultValue: "Got it, don't show again",
                 })}
@@ -270,10 +277,9 @@ const styles = StyleSheet.create({
   dismissButton: {
     paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 8,
+    borderRadius: 12,
   },
   dismissButtonText: {
-    color: '#ffffff',
     fontWeight: '600',
     fontSize: 14,
   },

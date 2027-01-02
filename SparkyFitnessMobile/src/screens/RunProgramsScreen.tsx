@@ -242,7 +242,7 @@ const RunProgramsScreen: React.FC<Props> = ({ navigation }) => {
       {customPrograms.map((plan: CustomRunProgramResponse) => (
         <View
           key={plan.id}
-          className="bg-surface rounded-xl p-4 mt-3"
+          className="bg-surface border border-border-subtle rounded-2xl p-4 mt-3"
           testID={`custom-plan-${plan.id}`}
         >
           <Text className="text-text-primary text-base font-semibold">

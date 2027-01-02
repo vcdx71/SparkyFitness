@@ -99,7 +99,10 @@ const FitnessTestSetup: React.FC<FitnessTestSetupProps> = ({
   const { t } = useTranslation();
   return (
     <>
-      <View className="bg-surface rounded-xl p-4" testID="fitness-test-setup">
+      <View
+        className="bg-surface border border-border-subtle rounded-2xl p-4"
+        testID="fitness-test-setup"
+      >
         <Text className="text-text-primary text-base font-semibold">
           {fitnessTestName(t, type)}
         </Text>
@@ -229,7 +232,7 @@ const FitnessTestSetup: React.FC<FitnessTestSetupProps> = ({
         onValueChange={onAudioCuesChange}
       />
       {permissionProblem ? (
-        <View className="bg-surface rounded-xl p-4 mt-4">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4">
           <Text className="text-text-primary text-sm mb-3">
             {permissionProblem === 'denied'
               ? t('recordActivity.permission.denied', {

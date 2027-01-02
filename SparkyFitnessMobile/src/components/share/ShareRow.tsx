@@ -22,7 +22,7 @@ const ShareRow: React.FC<{ request: ShareRequest; label?: string }> = ({
   const title = label ?? t('share.title', { defaultValue: 'Share' });
   return (
     <Pressable
-      className="my-2 min-h-11 flex-row items-center justify-center gap-2 rounded-xl bg-surface"
+      className="my-2 min-h-11 flex-row items-center justify-center gap-2 rounded-2xl border border-border-subtle bg-surface shadow-sm"
       accessibilityRole="button"
       accessibilityLabel={title}
       onPress={() => navigation?.navigate('ShareCard', { request })}

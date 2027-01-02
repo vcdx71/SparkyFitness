@@ -110,7 +110,7 @@ const FitnessTestScreen: React.FC<Props> = ({ navigation }) => {
         {FITNESS_TEST_TYPES.map((type) => (
           <View
             key={type}
-            className="bg-surface rounded-xl p-4 mt-4"
+            className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4"
             testID={`fitness-test-${type}`}
           >
             <Text className="text-text-primary text-base font-semibold">
@@ -154,7 +154,7 @@ const FitnessTestScreen: React.FC<Props> = ({ navigation }) => {
                   navigation.navigate('FitnessTestResult', { id: test.id })
                 }
                 accessibilityRole="button"
-                className="bg-surface rounded-xl p-4 mt-3"
+                className="bg-surface border border-border-subtle rounded-2xl p-4 mt-3"
                 testID={`fitness-test-row-${test.id}`}
               >
                 <Text className="text-text-muted text-xs">

@@ -49,7 +49,7 @@ const MfaSetupRequired = ({
           {done && (
             <p
               role="status"
-              className="rounded-md border p-3 text-sm text-success"
+              className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-400"
             >
               {t(
                 'auth.mfaSetupRequired.doneCreateCodes',

@@ -80,7 +80,7 @@ const DiaryPicker: React.FC<Props> = ({ onPick }) => {
   );
 
   return (
-    <View className="rounded-xl bg-surface px-2 pb-2">
+    <View className="rounded-2xl bg-surface border border-border-subtle px-2 pb-2">
       <View className="flex-row items-center justify-between">
         {arrow(
           -1,

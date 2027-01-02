@@ -188,7 +188,7 @@ const EditGoalsForm = ({
 
   return (
     <div className="space-y-6 py-4">
-      <div className="flex flex-col sm:flex-row gap-4 items-end bg-muted/30 p-4 rounded-lg">
+      <div className="flex flex-col sm:flex-row gap-4 items-end rounded-2xl border border-border/65 bg-muted/25 p-4">
         <div className="flex-1 space-y-1.5 w-full">
           <Label>{t('goals.goalsSettings.applyPreset', 'Apply Preset')}</Label>
           <Select
@@ -276,7 +276,7 @@ const EditGoalsForm = ({
         disabled={!autoCalculateUserData}
       />
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 bg-muted/10 p-4 rounded-xl">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 rounded-2xl border border-border/65 bg-muted/20 p-4">
         {NUTRIENT_CONFIG.filter(
           (f) => !['protein', 'carbs', 'fat'].includes(f.id)
         ).map((f) => (
@@ -430,7 +430,7 @@ const EditGoalsForToday = ({ selectedDate }: EditGoalsProps) => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="dark:text-slate-300">
+        <Button variant="outline" size="sm">
           <Settings className="w-4 h-4 mr-2" />
           {t('goals.goalsSettings.editGoals', 'Edit Goals')}
         </Button>

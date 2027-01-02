@@ -21,12 +21,18 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useRaceMutations, useRaceRuns } from '@/hooks/Reports/useRaces';
 import { useRaceFormat } from './useRaceFormat';
 
-const SELECT_CLASS =
-  'h-10 w-full rounded-md border border-input bg-background px-3 text-sm';
+const NONE_OPTION = '__none__';
 
 const positiveWhole = (text: string): number | null => {
   const value = Number(text);
@@ -162,43 +168,57 @@ export const RaceDialog = ({
               }}
             />
           </div>
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <Label htmlFor="race-surface">
               {t('races.field.surface', 'Surface')}
             </Label>
-            <select
-              id="race-surface"
-              className={SELECT_CLASS}
+            <Select
               value={surface}
-              onChange={(event) =>
-                setSurface(event.target.value as RaceSurface)
-              }
+              onValueChange={(value) => setSurface(value as RaceSurface)}
             >
-              <option value="road">{t('races.surface.road', 'Road')}</option>
-              <option value="trail">{t('races.surface.trail', 'Trail')}</option>
-              <option value="track">{t('races.surface.track', 'Track')}</option>
-            </select>
+              <SelectTrigger id="race-surface">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="road">
+                  {t('races.surface.road', 'Road')}
+                </SelectItem>
+                <SelectItem value="trail">
+                  {t('races.surface.trail', 'Trail')}
+                </SelectItem>
+                <SelectItem value="track">
+                  {t('races.surface.track', 'Track')}
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <Label htmlFor="race-distance">
               {t('races.field.distance', 'Distance')}
             </Label>
-            <select
-              id="race-distance"
-              className={SELECT_CLASS}
-              value={choice}
-              onChange={(event) => setChoice(event.target.value)}
+            <Select
+              value={choice || NONE_OPTION}
+              onValueChange={(value) =>
+                setChoice(value === NONE_OPTION ? '' : value)
+              }
             >
-              <option value="">{t('races.distance.none', 'Not set')}</option>
-              {RACE_BEST_DISTANCES.map((key) => (
-                <option key={key} value={key}>
-                  {format.standardName(key)}
-                </option>
-              ))}
-              <option value="other">
-                {t('races.distance.other', 'Other distance')}
-              </option>
-            </select>
+              <SelectTrigger id="race-distance">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NONE_OPTION}>
+                  {t('races.distance.none', 'Not set')}
+                </SelectItem>
+                {RACE_BEST_DISTANCES.map((key) => (
+                  <SelectItem key={key} value={key}>
+                    {format.standardName(key)}
+                  </SelectItem>
+                ))}
+                <SelectItem value="other">
+                  {t('races.distance.other', 'Other distance')}
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           {choice === 'other' && (
             <div className="space-y-1">
@@ -262,26 +282,33 @@ export const RaceDialog = ({
                   onChange={(event) => setField(event.target.value)}
                 />
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <Label htmlFor="race-run">
                   {t('races.field.run', 'Run from your diary')}
                 </Label>
-                <select
-                  id="race-run"
-                  className={SELECT_CLASS}
-                  value={runId}
-                  onChange={(event) => setRunId(event.target.value)}
+                <Select
+                  value={runId || NONE_OPTION}
+                  onValueChange={(value) =>
+                    setRunId(value === NONE_OPTION ? '' : value)
+                  }
                 >
-                  <option value="">{t('races.run.none', 'No run')}</option>
-                  {runs?.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                      {item.distance_km
-                        ? ` · ${Math.round((item.distance_km / format.perUnit) * 100) / 100} ${format.unit}`
-                        : ''}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="race-run">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NONE_OPTION}>
+                      {t('races.run.none', 'No run')}
+                    </SelectItem>
+                    {runs?.map((item) => (
+                      <SelectItem key={item.id} value={item.id}>
+                        {item.name}
+                        {item.distance_km
+                          ? ` · ${Math.round((item.distance_km / format.perUnit) * 100) / 100} ${format.unit}`
+                          : ''}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </>
           )}

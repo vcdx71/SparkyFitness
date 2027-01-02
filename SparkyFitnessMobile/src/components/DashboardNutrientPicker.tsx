@@ -125,7 +125,7 @@ const DashboardNutrientPicker: React.FC = () => {
   // Without the saved list a switch would overwrite it with a guess.
   if (!picked) {
     return (
-      <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
         <Text className="text-text-secondary text-sm">
           {t('dashboardSettings.nutrientsUnavailable', {
             defaultValue:
@@ -221,7 +221,7 @@ const DashboardNutrientPicker: React.FC = () => {
           )}
         </SettingsRowGroup>
       ) : (
-        <View className="bg-surface rounded-xl p-4 mb-4 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm">
           <Text className="text-base font-semibold text-text-primary mb-2">
             {t('dashboardSettings.noCustomNutrients', {
               defaultValue: 'No custom nutrients',

@@ -50,7 +50,10 @@ const Message: React.FC<{ text: string; testID: string }> = ({
   text,
   testID,
 }) => (
-  <View className="bg-surface rounded-xl p-4 my-2 shadow-sm" testID={testID}>
+  <View
+    className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm"
+    testID={testID}
+  >
     <Text className="text-text-secondary text-sm">{text}</Text>
   </View>
 );
@@ -227,7 +230,7 @@ const CustomReportsScreen: React.FC<CustomReportsScreenProps> = ({
                   <Text
                     className={`text-sm ${
                       selected
-                        ? 'text-white font-semibold'
+                        ? 'text-on-accent font-semibold'
                         : 'text-text-primary'
                     }`}
                     numberOfLines={1}
@@ -240,7 +243,7 @@ const CustomReportsScreen: React.FC<CustomReportsScreenProps> = ({
           </ScrollView>
         ) : null}
 
-        <View className="bg-surface rounded-xl p-4 my-2 shadow-sm">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 my-2 shadow-sm">
           <View className="flex-row items-center mb-2">
             <Text className="flex-1 text-text-primary text-lg font-semibold">
               {report.name}
@@ -289,7 +292,7 @@ const CustomReportsScreen: React.FC<CustomReportsScreenProps> = ({
           )}
         </View>
 
-        <View className="bg-surface rounded-xl px-4 py-3 my-2 shadow-sm flex-row items-center">
+        <View className="bg-surface border border-border-subtle rounded-2xl px-4 py-3 my-2 shadow-sm flex-row items-center">
           <View className="flex-1 mr-3">
             <Text className="text-text-primary text-sm font-semibold">
               {t('customReports.pin', { defaultValue: 'Show on Dashboard' })}

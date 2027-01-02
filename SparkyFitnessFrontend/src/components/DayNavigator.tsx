@@ -21,7 +21,7 @@ import { useMemo } from 'react';
 const MARKED_DAY_CLASS =
   "after:content-[''] after:pointer-events-none after:absolute after:bottom-1 " +
   'after:left-1/2 after:z-20 after:h-1.5 after:w-1.5 after:-translate-x-1/2 ' +
-  'after:rounded-full after:bg-blue-500 ' +
+  'after:rounded-full after:bg-primary ' +
   'data-[selected=true]:after:bg-primary-foreground';
 
 interface DayNavigatorProps {
@@ -172,7 +172,7 @@ const DayNavigator = ({
               footer={
                 markedDateObjects.length > 0 && markedDatesLabel ? (
                   <div className="flex items-center justify-center gap-2 pt-2 text-xs text-muted-foreground">
-                    <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                     {markedDatesLabel}
                   </div>
                 ) : undefined

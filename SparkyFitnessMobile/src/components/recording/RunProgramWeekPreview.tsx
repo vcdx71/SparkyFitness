@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useCSSVariable } from 'uniwind';
 import { programWeeks, type RunProgram } from '@workspace/shared';
 import Icon from '../Icon';
 import { formatLocalizedNumber } from '../../localization';
@@ -16,6 +17,8 @@ interface Props {
  */
 const RunProgramWeekPreview: React.FC<Props> = ({ program, testID }) => {
   const { t } = useTranslation();
+  const textMuted =
+    (useCSSVariable('--color-text-muted') as string) || '#9ca3af';
   const [open, setOpen] = useState(false);
   const weeks = useMemo(() => programWeeks(program), [program]);
 
@@ -40,7 +43,7 @@ const RunProgramWeekPreview: React.FC<Props> = ({ program, testID }) => {
         <Icon
           name={open ? 'chevron-down' : 'chevron-forward'}
           size={16}
-          color="#999"
+          color={textMuted}
         />
       </Pressable>
       {open

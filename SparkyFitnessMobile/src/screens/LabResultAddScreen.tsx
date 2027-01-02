@@ -395,7 +395,7 @@ const LabResultAddScreen: React.FC<Props> = ({ navigation, route }) => {
             </View>
 
             {markersError && (
-              <View className="flex-row items-center justify-between bg-surface rounded-xl px-4 py-3">
+              <View className="flex-row items-center justify-between bg-surface border border-border-subtle rounded-2xl px-4 py-3">
                 <Text className="text-text-secondary text-sm flex-1 mr-3">
                   {t('labs.markerDataFailed', {
                     defaultValue:

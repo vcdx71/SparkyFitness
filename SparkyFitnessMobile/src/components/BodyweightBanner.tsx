@@ -26,7 +26,7 @@ function BodyweightBanner({ bodyWeightKg, weightUnit }: BodyweightBannerProps) {
       : t('workout.lbs', { defaultValue: 'lb' });
   return (
     <View
-      className="mx-1 mb-1 flex-row items-start gap-2 rounded-lg bg-surface-secondary px-3 py-2"
+      className="mx-1 mb-1 flex-row items-start gap-2 rounded-xl border border-border-subtle bg-raised px-3 py-2.5"
       accessibilityRole="text"
       testID="bodyweight-banner"
     >

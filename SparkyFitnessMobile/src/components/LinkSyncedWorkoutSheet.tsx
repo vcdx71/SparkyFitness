@@ -88,11 +88,12 @@ const LinkSyncedWorkoutSheet = forwardRef<
   const energyUnit = useEnergyUnit();
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const { sheetStyle } = useSheetEdgeInsets();
-  const [accentPrimary, surfaceBg, textMuted] = useCSSVariable([
+  const [accentPrimary, surfaceBg, borderSubtle, textMuted] = useCSSVariable([
     '--color-accent-primary',
     '--color-surface',
+    '--color-border-subtle',
     '--color-text-muted',
-  ]) as [string, string, string];
+  ]) as [string, string, string, string];
 
   const [open, setOpen] = useState(false);
   const { data, isLoading, isError } = useCalorieLinkSuggestions(entryId, open);
@@ -383,7 +384,11 @@ const LinkSyncedWorkoutSheet = forwardRef<
       android_keyboardInputMode="adjustPan"
       containerComponent={sheetContainer}
       backdropComponent={renderBackdrop}
-      backgroundStyle={{ backgroundColor: surfaceBg }}
+      backgroundStyle={{
+        backgroundColor: surfaceBg,
+        borderTopWidth: 1,
+        borderTopColor: borderSubtle,
+      }}
       handleIndicatorStyle={{ backgroundColor: textMuted }}
       onAnimate={handleAnimate}
       onChange={handleChange}

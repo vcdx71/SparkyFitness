@@ -39,7 +39,7 @@ const FitnessRetestPrompt: React.FC<FitnessRetestPromptProps> = ({
 
   return (
     <View
-      className="bg-surface rounded-xl p-4 mb-2 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-2 shadow-sm"
       testID="fitness-retest-prompt"
     >
       <Text className="text-text-primary text-sm font-semibold">

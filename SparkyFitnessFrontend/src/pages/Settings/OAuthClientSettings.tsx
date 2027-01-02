@@ -102,7 +102,7 @@ export function OAuthClientSettings() {
           {data?.authorizations.map((authorization) => (
             <div
               key={authorization.consentId}
-              className="flex items-start justify-between gap-4 rounded-md border p-4"
+              className="flex items-start justify-between gap-4 rounded-xl border border-border/70 p-4"
             >
               <div className="min-w-0 space-y-1">
                 <p className="font-medium break-words">

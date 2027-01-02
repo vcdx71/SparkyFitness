@@ -782,7 +782,7 @@ const ExerciseCard = ({
 
   if (loading) {
     return (
-      <div>
+      <div className="text-sm text-muted-foreground">
         {t('diary.exerciseCard.loadingExercises', 'Loading exercises...')}
       </div>
     );
@@ -792,7 +792,7 @@ const ExerciseCard = ({
     <Card>
       <CardHeader>
         <div className="flex justify-between items-center">
-          <CardTitle className="dark:text-slate-300">
+          <CardTitle className="text-foreground">
             {t('exerciseCard.title', 'Exercise')}
           </CardTitle>
           <div className="flex items-center gap-2">
@@ -880,7 +880,7 @@ const ExerciseCard = ({
           return (
             <div
               key={plan.id}
-              className="mb-3 p-3.5 rounded-lg border bg-muted/40 hover:bg-muted/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="mb-3 p-3.5 rounded-xl border border-border/70 bg-muted/30 hover:bg-muted/50 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -979,6 +979,7 @@ const ExerciseCard = ({
                 <Button
                   size="sm"
                   variant="default"
+                  className="rounded-full px-4"
                   onClick={() =>
                     handleStartPlanSession(plan, currentAssignment)
                   }
@@ -992,7 +993,7 @@ const ExerciseCard = ({
         })}
 
         {exerciseEntries?.length === 0 ? (
-          <p className="dark:text-slate-300">
+          <p className="text-sm text-muted-foreground">
             {t('exerciseCard.noEntries', 'No exercise entries for this day.')}
           </p>
         ) : (
@@ -1014,44 +1015,44 @@ const ExerciseCard = ({
                   renderSession(session)
                 )
             )}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pt-2 gap-4">
-              <span className="font-semibold">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pt-3 border-t border-border/60 gap-4">
+              <span className="font-semibold text-foreground">
                 {t('exerciseCard.exerciseTotal2', 'Exercise Total:')}
               </span>
-              <div className="grid grid-cols-4 gap-2 sm:gap-4 text-xs sm:text-sm">
+              <div className="grid grid-cols-4 gap-2 sm:gap-4 text-xs sm:text-sm tabular-nums">
                 <div className="text-center">
-                  <div className="font-bold text-gray-900 dark:text-gray-100">
+                  <div className="font-bold text-foreground">
                     {stats.totalSets}
                   </div>
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-muted-foreground">
                     {t('common.totalSets', 'Total Sets')}
                   </div>
                 </div>
                 <div className="text-center">
-                  <div className="font-bold text-gray-900 dark:text-gray-100">
+                  <div className="font-bold text-foreground">
                     {formatMinutesToHHMM(stats.totalDuration)}
                   </div>
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-muted-foreground">
                     {t('common.minutesUnit', 'Min')}
                   </div>
                 </div>
                 <div className="text-center">
-                  <div className="font-bold text-gray-900 dark:text-gray-100">
+                  <div className="font-bold text-foreground">
                     {stats.averageHeartRate > 0
                       ? Math.round(stats.averageHeartRate)
                       : 0}
                   </div>
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-muted-foreground">
                     {t('common.avgHrUnit', 'Avg HR')}
                   </div>
                 </div>
                 <div className="text-center">
-                  <div className="font-bold text-gray-900 dark:text-gray-100">
+                  <div className="font-bold text-foreground">
                     {Math.round(
                       convertEnergy(stats.totalCalories, 'kcal', energyUnit)
                     )}
                   </div>
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-muted-foreground">
                     {t('common.caloriesUnit', getEnergyUnitString(energyUnit))}
                   </div>
                 </div>

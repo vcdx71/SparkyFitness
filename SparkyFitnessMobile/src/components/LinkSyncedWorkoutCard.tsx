@@ -78,7 +78,7 @@ const LinkSyncedWorkoutCard: React.FC<LinkSyncedWorkoutCardProps> = ({
   return (
     <>
       <TouchableOpacity
-        className={`bg-surface rounded-xl px-4 py-3 shadow-sm flex-row items-center ${className}`}
+        className={`bg-surface border border-border-subtle rounded-2xl px-4 py-3 shadow-sm flex-row items-center ${className}`}
         onPress={() => sheetRef.current?.present()}
         activeOpacity={0.7}
         accessibilityRole="button"

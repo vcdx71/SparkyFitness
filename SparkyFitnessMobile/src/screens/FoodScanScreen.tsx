@@ -1358,7 +1358,7 @@ const FoodScanScreen: React.FC<FoodScanScreenProps> = ({
       !notFoundBarcode &&
       !lookupError &&
       !manualEntryVisible ? (
-        <View className="absolute left-6 right-6 bg-surface rounded-xl p-5 items-center gap-3">
+        <View className="absolute left-6 right-6 bg-surface border border-border-subtle rounded-2xl p-5 items-center gap-3">
           <Text className="text-text-primary text-base font-semibold">
             {t('foodScan.camera.unavailable', {
               defaultValue: 'Camera unavailable',
@@ -1454,7 +1454,7 @@ const FoodScanScreen: React.FC<FoodScanScreenProps> = ({
           }}
         >
           <ScrollView
-            className="self-stretch bg-surface rounded-xl"
+            className="self-stretch bg-surface border border-border-subtle rounded-2xl"
             contentContainerClassName="p-5 items-center gap-3"
             bounces={false}
           >
@@ -1586,7 +1586,7 @@ const FoodScanScreen: React.FC<FoodScanScreenProps> = ({
           }}
         >
           <View
-            className={`self-stretch bg-surface rounded-xl ${
+            className={`self-stretch bg-surface border border-border-subtle rounded-2xl ${
               shortWindow ? 'px-5 py-3 gap-1' : 'p-5 gap-3'
             }`}
           >
@@ -1809,7 +1809,7 @@ const FoodScanScreen: React.FC<FoodScanScreenProps> = ({
             style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}
             bounces={false}
           >
-            <View className="w-full max-w-90 rounded-2xl p-6 bg-surface shadow-sm gap-4">
+            <View className="w-full max-w-90 rounded-2xl p-6 bg-surface border border-border-subtle shadow-sm gap-4">
               <Text className="text-text-primary text-base font-semibold text-center">
                 {t('foodScan.manual.title', { defaultValue: 'Enter Barcode' })}
               </Text>

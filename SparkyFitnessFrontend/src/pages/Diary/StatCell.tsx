@@ -12,15 +12,15 @@ const StatCell: React.FC<{
   <div className="flex flex-col items-center justify-center py-2.5 px-1 gap-0.5">
     <span className={`${color} flex items-center gap-1`}>
       {icon}
-      <span className="font-bold text-sm text-gray-800 dark:text-gray-100">
+      <span className="font-bold text-sm tabular-nums text-foreground">
         {value}
       </span>
     </span>
-    <span className="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-wide font-medium">
+    <span className="text-[10px] text-muted-foreground uppercase tracking-wide font-medium">
       {label}
     </span>
     {sublabel && (
-      <span className="text-[10px] text-gray-400 dark:text-gray-500 text-center leading-tight">
+      <span className="text-[10px] text-muted-foreground text-center leading-tight">
         {sublabel}
       </span>
     )}

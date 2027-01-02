@@ -573,7 +573,7 @@ const FuelingPlanScreen: React.FC<FuelingPlanScreenProps> = () => {
           onUseAmount={(carbs) => setCarbsOverride(String(carbs))}
         />
 
-        <View className="bg-surface rounded-xl p-4 mb-4">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4">
           {plan.needsFuel && plan.intervalMin !== null ? (
             <>
               <Text
@@ -626,7 +626,7 @@ const FuelingPlanScreen: React.FC<FuelingPlanScreenProps> = () => {
           )}
         </View>
 
-        <View className="bg-surface rounded-xl p-4 mb-4">
+        <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4">
           <View className="flex-row items-center justify-between">
             <View className="flex-1 mr-3">
               <Text className="text-text-primary text-base font-semibold">
@@ -698,7 +698,7 @@ const FuelingPlanScreen: React.FC<FuelingPlanScreenProps> = () => {
         </View>
 
         {session ? (
-          <View className="bg-surface rounded-xl p-4 mb-4">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4">
             <Text className="text-text-primary text-base font-semibold">
               {t('fuelingPlan.running', {
                 defaultValue: 'Reminders are set',
@@ -746,7 +746,7 @@ const FuelingPlanScreen: React.FC<FuelingPlanScreenProps> = () => {
             </Pressable>
           </View>
         ) : unstopped ? (
-          <View className="bg-surface rounded-xl p-4 mb-4">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4">
             <Text className="text-text-secondary text-sm">
               {t('fuelingPlan.unstopped', {
                 defaultValue:
@@ -792,7 +792,7 @@ const FuelingPlanScreen: React.FC<FuelingPlanScreenProps> = () => {
             opacity: busy || !canStart ? 0.4 : pressed ? 0.8 : 1,
           })}
         >
-          <Text className="text-white font-semibold text-base">
+          <Text className="text-on-accent font-semibold text-base">
             {session
               ? t('fuelingPlan.restart', { defaultValue: 'Replace reminders' })
               : t('fuelingPlan.start', { defaultValue: 'Set reminders' })}

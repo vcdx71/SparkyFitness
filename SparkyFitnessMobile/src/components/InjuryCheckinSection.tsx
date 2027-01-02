@@ -25,7 +25,7 @@ const InjuryCheckinSection: React.FC<{ date: string }> = ({ date }) => {
       <Pressable
         accessibilityRole="button"
         onPress={() => void refetch()}
-        className="bg-surface rounded-xl p-4 mb-4"
+        className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4"
       >
         <Text className="text-sm text-text-secondary">
           {t('injuries.loadFailed', {
@@ -43,7 +43,7 @@ const InjuryCheckinSection: React.FC<{ date: string }> = ({ date }) => {
     : [];
   if (open.length === 0) return null;
   return (
-    <View className="bg-surface rounded-xl p-4 mb-4 gap-5">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 gap-5">
       {open.map((injury) => (
         <InjuryPainCheckin key={injury.id} injury={injury} date={date} />
       ))}

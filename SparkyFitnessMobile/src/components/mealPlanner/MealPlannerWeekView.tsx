@@ -247,19 +247,21 @@ export default function MealPlannerWeekView({
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
               accessibilityLabel={dayMonth.format(asDate(day))}
-              className={`min-h-14 flex-1 items-center justify-center rounded-lg mx-0.5 ${
-                active ? 'bg-accent-primary' : 'bg-surface'
+              className={`min-h-14 flex-1 items-center justify-center rounded-lg mx-0.5 border ${
+                active
+                  ? 'bg-accent-primary border-accent-primary'
+                  : 'bg-surface border-border-subtle'
               }`}
             >
               <Text
-                className={`text-xs ${active ? 'text-white' : 'text-text-secondary'}`}
+                className={`text-xs ${active ? 'text-on-accent' : 'text-text-secondary'}`}
               >
                 {weekday.format(asDate(day))}
               </Text>
               <Text
                 className={`text-base font-semibold ${
                   active
-                    ? 'text-white'
+                    ? 'text-on-accent'
                     : day === today
                       ? 'text-accent-primary'
                       : 'text-text-primary'
@@ -269,7 +271,11 @@ export default function MealPlannerWeekView({
               </Text>
               <View
                 className={`mt-0.5 h-1.5 w-1.5 rounded-full ${
-                  hasLines ? (active ? 'bg-white' : 'bg-accent-primary') : ''
+                  hasLines
+                    ? active
+                      ? 'bg-on-accent'
+                      : 'bg-accent-primary'
+                    : ''
                 }`}
               />
             </TouchableOpacity>
@@ -313,7 +319,10 @@ export default function MealPlannerWeekView({
             (entry) => entry.meal_type_id === type.id
           );
           return (
-            <View key={type.id} className="gap-2 rounded-xl bg-surface p-3">
+            <View
+              key={type.id}
+              className="gap-2 rounded-2xl bg-surface border border-border-subtle p-3"
+            >
               <View className="flex-row items-center justify-between">
                 <Text className="text-base font-semibold text-text-primary">
                   {type.name}

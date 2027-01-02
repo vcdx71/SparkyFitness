@@ -273,7 +273,7 @@ export const BackupSettingsForm: React.FC<BackupSettingsFormProps> = ({
             components={{ strong: <strong /> }}
           />
         </p>
-        <p className="text-red-600 mb-2">
+        <p className="text-red-600 dark:text-red-400 mb-2">
           {t(
             'admin.backupSettings.warningRestoringABackupWill',
             'WARNING: Restoring a backup will wipe all current data and replace it with the backup content. Proceed with extreme caution. Restart the server manually after restoring.'
@@ -290,7 +290,7 @@ export const BackupSettingsForm: React.FC<BackupSettingsFormProps> = ({
             accept=".tar.gz"
             disabled={isRestoring}
             onChange={handleFileChange}
-            className="block w-full h-15 text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-violet-50 file:text-violet-700 hover:file:bg-violet-100 disabled:opacity-50"
+            className="block w-full h-15 text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/12 file:text-primary hover:file:bg-primary/20 disabled:opacity-50"
           />
         </div>
       </div>

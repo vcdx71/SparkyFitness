@@ -263,7 +263,7 @@ const CustomCategoriesScreen: React.FC<CustomCategoriesScreenProps> = ({
     const label = item.display_name || item.name;
     if (item.is_archived) {
       return (
-        <View className="bg-surface rounded-xl mb-3 px-4 flex-row items-center gap-3">
+        <View className="bg-surface border border-border-subtle rounded-2xl mb-3 px-4 flex-row items-center gap-3">
           <Text
             numberOfLines={1}
             className="text-base text-text-muted flex-1 py-4"
@@ -309,7 +309,7 @@ const CustomCategoriesScreen: React.FC<CustomCategoriesScreenProps> = ({
       name: label,
     });
     return (
-      <View className="bg-surface rounded-xl mb-3 shadow-sm flex-row items-center">
+      <View className="bg-surface border border-border-subtle rounded-2xl mb-3 shadow-sm flex-row items-center">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={

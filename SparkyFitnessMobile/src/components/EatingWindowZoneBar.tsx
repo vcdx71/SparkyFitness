@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { usePreferences } from '../hooks/usePreferences';
+import { withAlpha } from '../utils/colors';
 import { formatTime } from '../utils/fasting';
 import { localizeEatingBand } from '../utils/fastingLocalization';
 
@@ -124,7 +125,7 @@ export const EatingWindowZoneBar: React.FC<EatingWindowZoneBarProps> = ({
         {showTitle && (
           <View
             className="px-2 py-0.5 rounded-full"
-            style={{ backgroundColor: `${activeBand.color}20` }}
+            style={{ backgroundColor: withAlpha(activeBand.color, 0.13) }}
           >
             <Text
               className="text-xs font-bold"

@@ -27,7 +27,7 @@ const FitnessTestBadge: React.FC<{
   if (!test) return null;
   return (
     <View
-      className="bg-surface rounded-xl px-4 py-3 mb-4 shadow-sm flex-row items-center gap-2"
+      className="bg-surface border border-border-subtle rounded-2xl px-4 py-3 mb-4 shadow-sm flex-row items-center gap-2"
       testID="fitness-test-badge"
     >
       <Icon name="timer" size={16} color={accent || '#3B82F6'} />

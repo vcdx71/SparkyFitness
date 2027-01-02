@@ -197,7 +197,7 @@ const FastingDetailScreen: React.FC<Props> = ({ navigation }) => {
   const statsDisplay = formatFastingStats(stats, t);
 
   const header = (
-    <View className="flex-row items-center px-4 py-3">
+    <View className="flex-row items-center px-4 py-3 border-b border-border-subtle">
       <Button
         variant="ghost"
         onPress={() => navigation.goBack()}
@@ -448,7 +448,7 @@ const FastingDetailScreen: React.FC<Props> = ({ navigation }) => {
             {/* Eating Window badge */}
             <View className="items-center mt-2 mb-4">
               <View className="flex-row items-center px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
-                <Text className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                <Text className="text-xs font-bold text-icon-success">
                   🍽️{' '}
                   {t('fastingDetail.eatingWindowOpen', {
                     defaultValue: 'Eating Window Open',
@@ -463,7 +463,7 @@ const FastingDetailScreen: React.FC<Props> = ({ navigation }) => {
                 <Text style={{ fontSize: 36 }}>🍽️</Text>
               </View>
               <Text
-                className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400"
+                className="text-3xl font-extrabold text-icon-success"
                 style={{ fontVariant: ['tabular-nums'] }}
               >
                 {timer.remainingLabel ??
@@ -640,7 +640,7 @@ const FastingDetailScreen: React.FC<Props> = ({ navigation }) => {
                     date: useDiaryDateStore.getState().selectedDate,
                   })
                 }
-                className="w-full flex-row items-center justify-center py-2.5 px-4 bg-surface active:bg-surface-elevated border border-border-subtle rounded-xl mb-6"
+                className="w-full flex-row items-center justify-center py-2.5 px-4 bg-surface active:bg-raised border border-border-subtle rounded-xl mb-6"
                 accessibilityRole="button"
                 accessibilityLabel={t('fastingDetail.logMealToEnd', {
                   defaultValue: 'Log Meal to End Fast',

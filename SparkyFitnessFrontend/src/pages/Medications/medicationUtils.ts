@@ -111,7 +111,7 @@ export const MED_TYPE_COLORS: Record<string, string> = {
   drops: 'text-sky-500',
   cream: 'text-pink-500',
   suppository: 'text-fuchsia-500',
-  other: 'text-slate-500',
+  other: 'text-muted-foreground',
 };
 
 // Colorful icons + accent colors for built-in symptoms, shared across the

@@ -1079,7 +1079,7 @@ const EditLoggedMealScreen: React.FC<EditLoggedMealScreenProps> = ({
             })}
           </Text>
           {ingredients.length > 0 ? (
-            <View className="bg-surface rounded-xl overflow-hidden">
+            <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden">
               {ingredients.map((food, index) => {
                 // Show consumed amounts (stored quantity x servings change), so
                 // rows stay consistent with the nutrition card and the payload.

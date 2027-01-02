@@ -83,7 +83,7 @@ const CycleTestsSection: React.FC<CycleTestsSectionProps> = ({
             className={`rounded-full px-2 py-0.5 ${positive ? 'bg-accent-primary' : 'bg-raised'}`}
           >
             <Text
-              className={`text-xs font-bold ${positive ? 'text-white' : 'text-text-primary'}`}
+              className={`text-xs font-bold ${positive ? 'text-on-accent' : 'text-text-primary'}`}
             >
               {testResultLabel(t, entry.result)}
             </Text>
@@ -107,7 +107,7 @@ const CycleTestsSection: React.FC<CycleTestsSectionProps> = ({
   };
 
   return (
-    <View className="bg-surface rounded-xl p-4 shadow-sm border-0 gap-2">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 shadow-sm gap-2">
       <View className="flex-row items-center justify-between">
         <Text className="text-text-primary text-sm font-semibold">
           {t('cycleTests.title', { defaultValue: 'Tests' })}

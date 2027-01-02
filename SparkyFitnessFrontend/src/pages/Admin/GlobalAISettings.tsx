@@ -308,7 +308,7 @@ const GlobalAISettings = () => {
         <AccordionContent className="p-4 pt-0 space-y-4">
           {/* User AI Config Toggle */}
           {globalSettings && (
-            <div className="flex items-center justify-between p-4 border rounded-md mb-4">
+            <div className="flex items-center justify-between p-4 rounded-xl border border-border/70 mb-4">
               <div className="flex-1">
                 <Label htmlFor="allow_user_ai_config" className="font-medium">
                   {t('settings.aiService.globalSettings.allowUserConfig')}
@@ -330,7 +330,7 @@ const GlobalAISettings = () => {
 
           {/* Allow Non-Admin Private Network AI Toggle */}
           {globalSettings && (
-            <div className="flex items-center justify-between p-4 border rounded-md mb-4">
+            <div className="flex items-center justify-between p-4 rounded-xl border border-border/70 mb-4">
               <div className="flex-1">
                 <Label
                   htmlFor="allow_private_network_ai"

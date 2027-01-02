@@ -1,6 +1,7 @@
 import { serverMayBeDown } from '../utils/serverErrors';
 import ShareRow from '../components/share/ShareRow';
 import { workoutShareText } from '../utils/workoutShareText';
+import { withAlpha } from '../utils/colors';
 import React, {
   useCallback,
   useEffect,
@@ -941,7 +942,7 @@ const WorkoutDetailScreen: React.FC<Props> = ({ navigation, route }) => {
     if (items.length === 0) return null;
 
     return (
-      <View className="bg-surface rounded-xl p-4 mt-4">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4">
         <Text className="text-base font-semibold text-text-primary mb-2">
           {t('workoutDetail.labels.details', { defaultValue: 'Details' })}
         </Text>
@@ -1117,7 +1118,7 @@ const WorkoutDetailScreen: React.FC<Props> = ({ navigation, route }) => {
     // during the session, and a blue flame next to a blue Start Workout
     // button would not read as one.
     return (
-      <View className="bg-surface rounded-xl p-4">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4">
         <View
           testID="workout-summary-grid"
           onLayout={measureSummary}
@@ -1302,7 +1303,10 @@ const WorkoutDetailScreen: React.FC<Props> = ({ navigation, route }) => {
               <View
                 className="rounded-full px-1.5 py-0.5 mr-1.5"
                 style={{
-                  backgroundColor: `${SESSION_STATUS_COLORS[session.status]}20`,
+                  backgroundColor: withAlpha(
+                    SESSION_STATUS_COLORS[session.status],
+                    0.13
+                  ),
                 }}
               >
                 <Text
@@ -1347,7 +1351,7 @@ const WorkoutDetailScreen: React.FC<Props> = ({ navigation, route }) => {
         {renderSummaryCard()}
 
         {heartRateZones && !isEditing ? (
-          <View className="bg-surface rounded-xl p-4 mt-4">
+          <View className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4">
             <Text className="text-base font-semibold text-text-primary mb-3">
               {t('exerciseStatistics.cardio.zones', {
                 defaultValue: 'Heart Rate Zones',
@@ -1379,7 +1383,7 @@ const WorkoutDetailScreen: React.FC<Props> = ({ navigation, route }) => {
           !isLinked &&
           !isLoggedWorkoutSource(session.exercises[0].source) && (
             <TouchableOpacity
-              className="bg-surface rounded-xl px-4 py-3 mt-4 shadow-sm flex-row items-center"
+              className="bg-surface border border-border-subtle rounded-2xl px-4 py-3 mt-4 shadow-sm flex-row items-center"
               onPress={() =>
                 navigation.navigate('WorkoutAdd', {
                   date: normalizedDate,
@@ -1402,7 +1406,7 @@ const WorkoutDetailScreen: React.FC<Props> = ({ navigation, route }) => {
 
         {!isEditing && linkEntryId && (
           <TouchableOpacity
-            className="bg-surface rounded-xl px-4 py-3 mt-4 shadow-sm flex-row items-center"
+            className="bg-surface border border-border-subtle rounded-2xl px-4 py-3 mt-4 shadow-sm flex-row items-center"
             onPress={() => linkSheetRef.current?.present()}
             activeOpacity={0.7}
             accessibilityRole="button"

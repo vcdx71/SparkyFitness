@@ -88,7 +88,7 @@ const AboutDialog: React.FC<AboutDialogProps> = ({
                         href="https://discord.gg/vcnMT5cPEA"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-500 hover:underline"
+                        className="text-primary hover:underline font-medium"
                       />
                     ),
                   }}
@@ -106,17 +106,17 @@ const AboutDialog: React.FC<AboutDialogProps> = ({
                         href="https://github.com/CodeWithCJ/SparkyFitness"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-500 hover:underline"
+                        className="text-primary hover:underline font-medium"
                       />
                     ),
                   }}
                 />
               </div>
               <div>
-                <h3 className="font-semibold mt-2">
+                <h3 className="font-semibold text-foreground mt-2">
                   {t('aboutDialog.technologiesUsed', 'Technologies Used:')}
                 </h3>
-                <h4 className="font-medium mt-2">
+                <h4 className="font-medium text-foreground mt-2">
                   {t('aboutDialog.frontend', 'Frontend:')}
                 </h4>
                 <ul className="list-disc list-inside text-sm ml-4">
@@ -124,7 +124,7 @@ const AboutDialog: React.FC<AboutDialogProps> = ({
                   <li>{t('aboutDialog.typeScript', 'TypeScript')}</li>
                   <li>{t('aboutDialog.tailwindCSS', 'Tailwind CSS')}</li>
                 </ul>
-                <h4 className="font-medium mt-2">
+                <h4 className="font-medium text-foreground mt-2">
                   {t('aboutDialog.backend', 'Backend:')}
                 </h4>
                 <ul className="list-disc list-inside text-sm ml-4">
@@ -132,7 +132,7 @@ const AboutDialog: React.FC<AboutDialogProps> = ({
                   <li>{t('aboutDialog.express', 'Express')}</li>
                   <li>{t('aboutDialog.postgreSQL', 'PostgreSQL')}</li>
                 </ul>
-                <h4 className="font-medium mt-2">
+                <h4 className="font-medium text-foreground mt-2">
                   {t('aboutDialog.externalApis', 'External APIs:')}
                 </h4>
                 <ul className="list-disc list-inside text-sm ml-4">
@@ -181,7 +181,7 @@ const AboutDialog: React.FC<AboutDialogProps> = ({
         </AlertDialogFooter>
         <AlertDialogCancel
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground p-0"
+          className="absolute right-3.5 top-3.5 mt-0 h-8 w-8 rounded-full border-0 bg-transparent p-0 text-muted-foreground opacity-80 shadow-none ring-offset-background transition-all hover:bg-accent hover:text-accent-foreground hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
         >
           <X className="h-4 w-4" />
           <span className="sr-only">{t('aboutDialog.close', 'Close')}</span>

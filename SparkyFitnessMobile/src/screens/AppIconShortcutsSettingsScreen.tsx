@@ -299,7 +299,7 @@ const AppIconShortcutsSettingsScreen: React.FC<
           className="rounded-2xl p-4 items-center"
           style={{ backgroundColor: raisedBg }}
         >
-          <View className="w-full max-w-[280px] bg-surface rounded-2xl overflow-hidden shadow-sm">
+          <View className="w-full max-w-[280px] bg-surface border border-border-subtle rounded-2xl overflow-hidden shadow-sm">
             {previewShortcuts.length > 0 ? (
               previewShortcuts.map((id, index) => {
                 const def = APP_ICON_SHORTCUTS[id];
@@ -393,7 +393,7 @@ const AppIconShortcutsSettingsScreen: React.FC<
             })}
           />
         ) : (
-          <View className="bg-surface rounded-xl px-4 py-4 shadow-sm">
+          <View className="bg-surface border border-border-subtle rounded-2xl px-4 py-4 shadow-sm">
             <Text className="text-sm text-text-muted">
               {t('appIconShortcuts.activeEmpty', {
                 defaultValue:
@@ -438,7 +438,7 @@ const AppIconShortcutsSettingsScreen: React.FC<
             <Text className="text-text-secondary text-xs font-semibold uppercase tracking-wider mb-2 px-1">
               {CATEGORY_LABELS[category](t)}
             </Text>
-            <View className="bg-surface rounded-xl overflow-hidden shadow-sm">
+            <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden shadow-sm">
               {ids.map((id, index) => {
                 const def = APP_ICON_SHORTCUTS[id];
                 const isLast = index === ids.length - 1;

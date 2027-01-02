@@ -78,7 +78,7 @@ const BarRow = ({
 }: BarRowProps) => (
   <li className="border-b border-border/70 pb-2">
     <details className="group">
-      <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-md py-1 focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl py-1 focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <span className="flex min-w-0 items-start gap-2 text-sm font-medium">
           <Icon
             aria-hidden="true"
@@ -130,7 +130,7 @@ const WeeklyRecoveryDetails = ({ children }: { children: ReactNode }) => {
   const [opened, setOpened] = useState(false);
   return (
     <details
-      className="rounded-xl border bg-card p-4"
+      className="rounded-2xl border border-border/70 bg-muted/20 p-4"
       onToggle={(event) => setOpened(event.currentTarget.open)}
     >
       <summary className="cursor-pointer text-sm font-medium">
@@ -316,7 +316,7 @@ const DailyScoresDialog = ({
   return (
     <Dialog open={tab !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
-        className="max-h-[90dvh] w-[calc(100%-1rem)] gap-3 overflow-y-auto rounded-xl p-3 sm:max-w-xl sm:p-5"
+        className="max-h-[90dvh] w-[calc(100%-1rem)] gap-3 overflow-y-auto p-4 sm:max-w-xl sm:p-6"
         onCloseAutoFocus={onCloseAutoFocus}
       >
         <DialogHeader className="pe-8">
@@ -567,7 +567,7 @@ const DailyScoresDialog = ({
             'How these scores are worked out, with every formula'
           )}
         </a>
-        <p className="flex items-start gap-2 border-t pt-4 text-xs text-muted-foreground">
+        <p className="flex items-start gap-2 border-t border-border/60 pt-4 text-xs text-muted-foreground">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           {t(
             'dailyScores.illness',

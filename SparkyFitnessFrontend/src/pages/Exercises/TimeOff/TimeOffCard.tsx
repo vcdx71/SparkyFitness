@@ -73,7 +73,12 @@ const TimeOffCard = ({ variant, offerStart = true }: TimeOffCardProps) => {
     setDismissed(data.ask_break_for);
   };
 
-  const small = { size: 'sm', variant: 'outline', disabled: busy } as const;
+  const small = {
+    size: 'sm',
+    variant: 'outline',
+    disabled: busy,
+    className: 'rounded-full',
+  } as const;
   let text: string | null = null;
   let details: string[] = [];
   let actions: React.ReactNode = null;
@@ -147,6 +152,7 @@ const TimeOffCard = ({ variant, offerStart = true }: TimeOffCardProps) => {
       <>
         <Button
           size="sm"
+          className="rounded-full"
           disabled={busy}
           onClick={() =>
             change.mutate({ type: 'return', id: current.id, choice: 'ease' })

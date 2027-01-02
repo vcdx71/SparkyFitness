@@ -50,7 +50,7 @@ const PersonRow: React.FC<{
   );
 
   return (
-    <View className="mb-2 flex-row items-center gap-3 rounded-xl bg-surface p-3">
+    <View className="mb-2 flex-row items-center gap-3 rounded-2xl bg-surface border border-border-subtle p-3">
       <Pressable
         className="flex-1 flex-row items-center gap-3"
         accessibilityRole="button"
@@ -190,7 +190,7 @@ const SocialPeopleScreen: React.FC<Props> = ({ navigation }) => {
         </ScrollView>
         {tab === 'search' ? (
           <TextInput
-            className="mb-3 rounded-xl bg-surface px-3 py-3 text-base text-text-primary"
+            className="mb-3 rounded-xl bg-surface border border-border-subtle px-3 py-3 text-base text-text-primary"
             value={query}
             onChangeText={setQuery}
             autoCapitalize="none"

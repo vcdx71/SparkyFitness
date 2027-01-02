@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useCSSVariable } from 'uniwind';
 import {
   JOURNAL_MAX_PROMPTS,
   JOURNAL_PROMPT_MAX_LENGTH,
@@ -29,6 +30,8 @@ export function JournalPromptsModal({
   onClose,
 }: JournalPromptsModalProps) {
   const { t } = useTranslation();
+  const textMuted =
+    (useCSSVariable('--color-text-muted') as string) || '#94a3b8';
   const updateMutation = useUpdateJournalPrompts();
   const [draft, setDraft] = useState<string[]>(
     () => storedPrompts ?? defaultPrompts
@@ -179,7 +182,7 @@ export function JournalPromptsModal({
           {error ? (
             <Text
               accessibilityRole="alert"
-              className="mb-3 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-500"
+              className="mb-3 rounded-xl bg-bg-danger-subtle px-3 py-2 text-sm text-text-danger-subtle"
             >
               {error}
             </Text>
@@ -206,7 +209,7 @@ export function JournalPromptsModal({
                 placeholder={t('journal.prompts.promptPlaceholder', {
                   defaultValue: 'Write a question...',
                 })}
-                placeholderTextColor="#94a3b8"
+                placeholderTextColor={textMuted}
                 value={prompt}
                 maxLength={JOURNAL_PROMPT_MAX_LENGTH}
                 onChangeText={(value) => updateDraft(index, value)}
@@ -222,7 +225,7 @@ export function JournalPromptsModal({
                 hitSlop={6}
                 className="rounded-lg border border-border-subtle px-2 py-2"
               >
-                <Text className="text-sm text-red-500">×</Text>
+                <Text className="text-sm text-icon-danger">×</Text>
               </TouchableOpacity>
             </View>
           ))}

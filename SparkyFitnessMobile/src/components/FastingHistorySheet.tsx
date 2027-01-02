@@ -137,11 +137,12 @@ const FastingHistorySheet = forwardRef<FastingHistorySheetRef>(
 
     const [limit, setLimit] = useState(PAGE_SIZE);
 
-    const [surfaceBg, textMuted, accentPrimary] = useCSSVariable([
+    const [surfaceBg, borderSubtle, textMuted, accentPrimary] = useCSSVariable([
       '--color-surface',
+      '--color-border-subtle',
       '--color-text-muted',
       '--color-accent-primary',
-    ]) as [string, string, string];
+    ]) as [string, string, string, string];
 
     const { data: history, isLoading } = useFastingHistory(limit, 0);
     const { mutate: deleteFast } = useDeleteFast();
@@ -210,7 +211,11 @@ const FastingHistorySheet = forwardRef<FastingHistorySheetRef>(
           enableDynamicSizing
           backdropComponent={renderBackdrop}
           containerComponent={sheetContainer}
-          backgroundStyle={{ backgroundColor: surfaceBg }}
+          backgroundStyle={{
+            backgroundColor: surfaceBg,
+            borderTopWidth: 1,
+            borderTopColor: borderSubtle,
+          }}
           handleIndicatorStyle={{ backgroundColor: textMuted }}
         >
           <BottomSheetScrollView contentContainerClassName="bg-surface px-5 pb-safe-or-8">

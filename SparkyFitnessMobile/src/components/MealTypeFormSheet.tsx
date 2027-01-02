@@ -82,12 +82,14 @@ const MealTypeFormSheet = forwardRef<
     const { t } = useTranslation();
     const bottomSheetRef = useRef<BottomSheetModal>(null);
     const { sheetStyle } = useSheetEdgeInsets();
-    const [surfaceBg, textMuted, textSecondary, iconDanger] = useCSSVariable([
-      '--color-surface',
-      '--color-text-muted',
-      '--color-text-secondary',
-      '--color-icon-danger',
-    ]) as [string, string, string, string];
+    const [surfaceBg, borderSubtle, textMuted, textSecondary, iconDanger] =
+      useCSSVariable([
+        '--color-surface',
+        '--color-border-subtle',
+        '--color-text-muted',
+        '--color-text-secondary',
+        '--color-icon-danger',
+      ]) as [string, string, string, string, string];
 
     const [values, setValues] = useState<MealTypeFormValues>({
       name: '',
@@ -168,7 +170,11 @@ const MealTypeFormSheet = forwardRef<
         enableContentPanningGesture={Platform.OS !== 'android'}
         backdropComponent={renderBackdrop}
         containerComponent={sheetContainer}
-        backgroundStyle={{ backgroundColor: surfaceBg }}
+        backgroundStyle={{
+          backgroundColor: surfaceBg,
+          borderTopWidth: 1,
+          borderTopColor: borderSubtle,
+        }}
         handleIndicatorStyle={{ backgroundColor: textMuted }}
         onDismiss={() => {
           setValues({ name: '', defaultTime: '', showInQuickLog: false });

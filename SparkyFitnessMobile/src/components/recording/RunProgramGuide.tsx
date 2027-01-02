@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
+import { useCSSVariable } from 'uniwind';
 import { findProgram, isZone2Program } from '@workspace/shared';
 import Icon from '../Icon';
 import { programName } from './RunProgramCard';
@@ -256,6 +257,8 @@ const RunProgramGuide: React.FC<{
   defaultOpen?: boolean;
 }> = ({ programId, defaultOpen = false }) => {
   const { t } = useTranslation();
+  const textMuted =
+    (useCSSVariable('--color-text-muted') as string) || '#9ca3af';
   const [open, setOpen] = useState(defaultOpen);
   const title = t('runPrograms.guide.title', {
     defaultValue: 'How the plans work',
@@ -265,7 +268,10 @@ const RunProgramGuide: React.FC<{
     : false;
 
   return (
-    <View className="bg-surface rounded-xl p-4 mt-4" testID="run-program-guide">
+    <View
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4"
+      testID="run-program-guide"
+    >
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
@@ -278,7 +284,7 @@ const RunProgramGuide: React.FC<{
         <Icon
           name={open ? 'chevron-down' : 'chevron-forward'}
           size={18}
-          color="#999"
+          color={textMuted}
         />
       </Pressable>
       {open && riding && programId ? (

@@ -261,7 +261,7 @@ export const BrushingTimerModal: React.FC<BrushingTimerModalProps> = ({
                 ? formatOralCareClock(elapsed)
                 : formatOralCareClock(remaining)}
             </Text>
-            <Text className="text-sky-600 dark:text-sky-300 text-sm mt-3 font-medium">
+            <Text className="text-cat-blue text-sm mt-3 font-medium">
               {quadrant === 4
                 ? t('oralCare.timer.done', { defaultValue: 'Done! Tap Save' })
                 : elapsed === 0 && !running
@@ -291,14 +291,18 @@ export const BrushingTimerModal: React.FC<BrushingTimerModalProps> = ({
             disabled={isSaving}
             className={`flex-1 py-4 rounded-2xl items-center ${
               isSaving
-                ? 'bg-slate-400 opacity-60'
+                ? 'bg-control opacity-60'
                 : running
                   ? 'bg-amber-600'
                   : 'bg-sky-600'
             }`}
             accessibilityRole="button"
           >
-            <Text className="text-white font-bold text-base">
+            <Text
+              className={`font-bold text-base ${
+                isSaving ? 'text-text-muted' : 'text-white'
+              }`}
+            >
               {running
                 ? t('oralCare.timer.pause', { defaultValue: 'Pause' })
                 : elapsed > 0

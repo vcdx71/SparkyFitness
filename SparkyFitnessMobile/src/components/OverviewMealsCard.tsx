@@ -10,6 +10,7 @@ import { withAlpha } from '../utils/colors';
 import { energyUnitLabel, formatEnergyNumber } from '../utils/energyUnit';
 import { diaryEntryImage } from '../utils/foodImages';
 import {
+  calculateMealNutrition,
   getHistoricalMealTypeLabel,
   getMealTypeDisplayLabel,
   type MealTypeKey,
@@ -33,11 +34,13 @@ interface MealGroup {
   mealTypeId?: string;
   mealType?: MealTypeKey;
   label: string;
+  entryCount: number;
   calories: number;
   summary: string;
   images: string[];
   icon: IconName;
   tint: string;
+  canAdd: boolean;
 }
 
 const KNOWN_MEAL_KEYS = new Set<string>([
@@ -109,17 +112,17 @@ const OverviewMealsCard: React.FC<OverviewMealsCardProps> = ({
       key: string,
       label: string,
       slotEntries: FoodEntry[],
-      mealTypeId?: string,
-      mealType?: MealTypeKey
+      mealTypeId: string | undefined,
+      mealType: MealTypeKey | undefined,
+      canAdd: boolean
     ): MealGroup => {
-      let calories = 0;
+      const calories = calculateMealNutrition(slotEntries).values.calories;
       const names: string[] = [];
       const seenImages = new Set<string>();
       const images: string[] = [];
 
       for (const item of slotEntries) {
         consumedEntryIds.add(item.id);
-        calories += Number(item.calories) || 0;
         if (item.food_name) names.push(item.food_name);
         const img = diaryEntryImage(item);
         if (img && !seenImages.has(img)) {
@@ -134,26 +137,36 @@ const OverviewMealsCard: React.FC<OverviewMealsCardProps> = ({
         mealTypeId,
         mealType,
         label,
+        entryCount: slotEntries.length,
         calories,
         summary: names.join(', '),
         images: images.slice(0, 2),
         icon: style.icon,
         tint: style.tint,
+        canAdd,
       };
     };
 
     if (mealTypes.length > 0) {
       for (const mt of mealTypes) {
         const normName = mt.name.toLowerCase();
-        const matched = [
+        const candidates = [
           ...(byId.get(mt.id) ?? []),
           ...(bySlot.get(normName) ?? []),
         ];
+        const matched: FoodEntry[] = [];
+        for (const entry of candidates) {
+          if (consumedEntryIds.has(entry.id)) continue;
+          consumedEntryIds.add(entry.id);
+          matched.push(entry);
+        }
         const label = getMealTypeDisplayLabel(mt, t);
         const canonicalKey = KNOWN_MEAL_KEYS.has(normName)
           ? (normName as MealTypeKey)
           : undefined;
-        result.push(buildGroup(mt.id, label, matched, mt.id, canonicalKey));
+        result.push(
+          buildGroup(mt.id, label, matched, mt.id, canonicalKey, true)
+        );
       }
     }
 
@@ -180,15 +193,24 @@ const OverviewMealsCard: React.FC<OverviewMealsCardProps> = ({
           label,
           slotEntries,
           slotEntries[0]?.meal_type_id,
-          canonicalKey
+          canonicalKey ?? rawName,
+          false
         )
       );
     }
 
-    // Prefer meals that have entries; if fewer than 4 meals exist, keep all configured slots.
-    const withFood = result.filter((g) => g.calories > 0 || g.summary !== '');
-    if (withFood.length >= 4) return withFood;
-    return result.slice(0, 6);
+    // Never drop any meal with logged entries; pad with empty slots only up to 6 rows total.
+    const withFood = result.filter((g) => g.entryCount > 0);
+    if (withFood.length >= 6) return withFood;
+    let remainingEmptySlots = 6 - withFood.length;
+    return result.filter((g) => {
+      if (g.entryCount > 0) return true;
+      if (remainingEmptySlots > 0) {
+        remainingEmptySlots -= 1;
+        return true;
+      }
+      return false;
+    });
   }, [entries, mealTypes, t]);
 
   if (groups.length === 0) return null;
@@ -339,19 +361,21 @@ const OverviewMealsCard: React.FC<OverviewMealsCardProps> = ({
                 ) : null}
               </Pressable>
 
-              <Pressable
-                onPress={() => onAddFood(group.mealTypeId)}
-                accessibilityRole="button"
-                accessibilityLabel={t('dashboard.addFoodToMeal', {
-                  defaultValue: 'Add food to {{meal}}',
-                  meal: group.label,
-                })}
-                hitSlop={6}
-                className="h-7 w-7 rounded-full items-center justify-center bg-raised border border-border-subtle"
-                style={({ pressed }) => (pressed ? { opacity: 0.65 } : null)}
-              >
-                <Icon name="add" size={15} color={textMuted || '#94a3b8'} />
-              </Pressable>
+              {group.canAdd ? (
+                <Pressable
+                  onPress={() => onAddFood(group.mealTypeId)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('dashboard.addFoodToMeal', {
+                    defaultValue: 'Add food to {{meal}}',
+                    meal: group.label,
+                  })}
+                  hitSlop={6}
+                  className="h-7 w-7 rounded-full items-center justify-center bg-raised border border-border-subtle"
+                  style={({ pressed }) => (pressed ? { opacity: 0.65 } : null)}
+                >
+                  <Icon name="add" size={15} color={textMuted || '#94a3b8'} />
+                </Pressable>
+              ) : null}
             </View>
           );
         })}

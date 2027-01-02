@@ -72,14 +72,14 @@ export function DayInProgressBreakdown({ burn }: DayInProgressBreakdownProps) {
 
   return (
     <div
-      className="pl-2 space-y-0.5 text-[11px] text-gray-500 dark:text-slate-400"
+      className="pl-2 space-y-0.5 text-[11px] text-muted-foreground"
       data-testid="day-in-progress-breakdown"
     >
       {rows.map((row) => (
         <div key={row.key} data-testid={`day-in-progress-${row.key}`}>
           <div className="flex justify-between gap-2">
             <span>{row.label}</span>
-            <span className="shrink-0">{energy(row.kcal)}</span>
+            <span className="shrink-0 tabular-nums">{energy(row.kcal)}</span>
           </div>
           {row.hint && <p className="text-[10px] opacity-75">{row.hint}</p>}
         </div>

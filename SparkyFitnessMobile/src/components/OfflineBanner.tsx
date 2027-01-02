@@ -26,7 +26,7 @@ const OfflineBanner: React.FC = () => {
         defaultValue: 'Checks the connection again',
       })}
       onPress={() => void refetch()}
-      className="flex-row items-center gap-2 px-4 py-2 bg-surface"
+      className="flex-row items-center gap-2 px-4 py-2 bg-surface border-b border-border-subtle"
     >
       <Icon name="cloud-offline" size={16} color={textSecondary} />
       <Text className="flex-1 text-sm text-text-secondary">

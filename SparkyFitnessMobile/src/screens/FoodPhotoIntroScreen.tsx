@@ -123,7 +123,7 @@ const FoodPhotoIntroScreen: React.FC<Props> = ({ navigation, route }) => {
         <Bullet
           icon="scale"
           iconColor={accentPrimary}
-          iconBackground={`${accentPrimary}1F`}
+          iconBackground={withAlpha(accentPrimary, 0.12)}
           title={t('foodPhotoIntro.weight', {
             defaultValue: 'Add weight when you know it',
           })}
@@ -136,7 +136,7 @@ const FoodPhotoIntroScreen: React.FC<Props> = ({ navigation, route }) => {
         <Bullet
           icon="document-text"
           iconColor={catViolet}
-          iconBackground={`${catViolet}1F`}
+          iconBackground={withAlpha(catViolet, 0.12)}
           title={t('foodPhotoIntro.description', {
             defaultValue: 'Add a short description',
           })}
@@ -149,7 +149,7 @@ const FoodPhotoIntroScreen: React.FC<Props> = ({ navigation, route }) => {
         <Bullet
           icon="pencil"
           iconColor={catOrange}
-          iconBackground={`${catOrange}1F`}
+          iconBackground={withAlpha(catOrange, 0.12)}
           title={t('foodPhotoIntro.review', {
             defaultValue: 'Review before saving',
           })}

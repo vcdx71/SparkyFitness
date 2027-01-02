@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
 import Toast from 'react-native-toast-message';
 import { labRangeStatus } from '@workspace/shared';
 import Button from '../components/ui/Button';
@@ -65,6 +66,7 @@ const LabResultDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   const [moving, setMoving] = useState<LabResultResponse | null>(null);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const [fastingFilter, setFastingFilter] = useState<LabFastingFilter>('all');
+  const iconDecorative = useCSSVariable('--color-icon-decorative') as string;
 
   const title =
     marker?.name ??
@@ -295,7 +297,7 @@ const LabResultDetailScreen: React.FC<Props> = ({ navigation, route }) => {
                 onSelect={setFastingFilter}
               />
             )}
-            <View className="bg-surface rounded-xl p-4 gap-3">
+            <View className="bg-surface border border-border-subtle rounded-2xl p-4 gap-3">
               <View className="flex-row items-end justify-between">
                 <View>
                   <Text className="text-text-muted text-xs">
@@ -354,7 +356,7 @@ const LabResultDetailScreen: React.FC<Props> = ({ navigation, route }) => {
             </View>
 
             {results.length > 0 && (
-              <View className="bg-surface rounded-xl overflow-hidden">
+              <View className="bg-surface border border-border-subtle rounded-2xl overflow-hidden">
                 {results.map((result, index) => {
                   const resultRange = formatLabRange(
                     result.ref_range_low,
@@ -401,7 +403,11 @@ const LabResultDetailScreen: React.FC<Props> = ({ navigation, route }) => {
                           defaultValue: 'Move result',
                         })}
                       >
-                        <Icon name="swap-horizontal" size={20} color="#999" />
+                        <Icon
+                          name="swap-horizontal"
+                          size={20}
+                          color={iconDecorative}
+                        />
                       </TouchableOpacity>
                       <TouchableOpacity
                         onPress={() => confirmDelete(result.id)}
@@ -412,7 +418,7 @@ const LabResultDetailScreen: React.FC<Props> = ({ navigation, route }) => {
                           defaultValue: 'Delete',
                         })}
                       >
-                        <Icon name="trash" size={20} color="#999" />
+                        <Icon name="trash" size={20} color={iconDecorative} />
                       </TouchableOpacity>
                     </View>
                   );

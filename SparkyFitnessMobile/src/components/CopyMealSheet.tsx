@@ -120,14 +120,23 @@ const CopyMealSheet = forwardRef<CopyMealSheetRef, CopyMealSheetProps>(
     const bottomSheetRef = useRef<BottomSheetModal>(null);
     const { sheetStyle } = useSheetEdgeInsets();
 
-    const [surfaceBg, textMuted, accentPrimary, textPrimary, textSecondary] =
-      useCSSVariable([
-        '--color-surface',
-        '--color-text-muted',
-        '--color-accent-primary',
-        '--color-text-primary',
-        '--color-text-secondary',
-      ]) as [string, string, string, string, string];
+    const [
+      surfaceBg,
+      borderSubtle,
+      textMuted,
+      accentPrimary,
+      onAccent,
+      textPrimary,
+      textSecondary,
+    ] = useCSSVariable([
+      '--color-surface',
+      '--color-border-subtle',
+      '--color-text-muted',
+      '--color-accent-primary',
+      '--color-on-accent',
+      '--color-text-primary',
+      '--color-text-secondary',
+    ]) as [string, string, string, string, string, string, string];
 
     const [source, setSource] = useState<{
       date: string;
@@ -379,7 +388,11 @@ const CopyMealSheet = forwardRef<CopyMealSheetRef, CopyMealSheetProps>(
         enableContentPanningGesture={Platform.OS !== 'android'}
         backdropComponent={renderBackdrop}
         containerComponent={sheetContainer}
-        backgroundStyle={{ backgroundColor: surfaceBg }}
+        backgroundStyle={{
+          backgroundColor: surfaceBg,
+          borderTopWidth: 1,
+          borderTopColor: borderSubtle,
+        }}
         handleIndicatorStyle={{ backgroundColor: textMuted }}
       >
         <BottomSheetScrollView>
@@ -469,7 +482,7 @@ const CopyMealSheet = forwardRef<CopyMealSheetRef, CopyMealSheetProps>(
                         <Text
                           className={`text-sm ${
                             isSelected
-                              ? 'text-white font-semibold'
+                              ? 'text-on-accent font-semibold'
                               : 'text-text-primary'
                           }`}
                         >
@@ -517,7 +530,7 @@ const CopyMealSheet = forwardRef<CopyMealSheetRef, CopyMealSheetProps>(
                   }}
                   styles={{
                     selected: { backgroundColor: accentPrimary },
-                    selected_label: { color: '#FFFFFF' },
+                    selected_label: { color: onAccent },
                     today: { borderColor: accentPrimary, borderWidth: 1 },
                     day_label: { color: textPrimary },
                     weekday_label: { color: textSecondary },
@@ -533,9 +546,9 @@ const CopyMealSheet = forwardRef<CopyMealSheetRef, CopyMealSheetProps>(
                     month_label: { color: textPrimary },
                     year_label: { color: textPrimary },
                     selected_month: { backgroundColor: accentPrimary },
-                    selected_month_label: { color: '#FFFFFF' },
+                    selected_month_label: { color: onAccent },
                     selected_year: { backgroundColor: accentPrimary },
-                    selected_year_label: { color: '#FFFFFF' },
+                    selected_year_label: { color: onAccent },
                   }}
                 />
 
@@ -567,7 +580,7 @@ const CopyMealSheet = forwardRef<CopyMealSheetRef, CopyMealSheetProps>(
                         <Text
                           className={`text-sm ${
                             isSelected
-                              ? 'text-white font-semibold'
+                              ? 'text-on-accent font-semibold'
                               : 'text-text-primary'
                           }`}
                         >

@@ -392,7 +392,10 @@ const ImportHistoryScreen: React.FC<ImportHistoryScreenProps> = () => {
     !preferencesUnavailable &&
     (noResumableMetrics || lastOutcome === 'no-metrics');
   const pausedReason = pausedReasonCopy(t, lastOutcome, lastError);
-  const iconWarning = useCSSVariable('--color-icon-warning') as string;
+  const [iconWarning, onAccent] = useCSSVariable([
+    '--color-icon-warning',
+    '--color-on-accent',
+  ]) as [string, string];
 
   return (
     <View className="flex-1 bg-background">
@@ -478,7 +481,7 @@ const ImportHistoryScreen: React.FC<ImportHistoryScreenProps> = () => {
               onPress={handleStart}
               disabled={startDisabled}
             >
-              <Text className="text-white text-lg font-semibold">
+              <Text className="text-on-accent text-lg font-semibold">
                 {preferencesUnavailable
                   ? t('common.retry', { defaultValue: 'Retry' })
                   : t('importHistory.actions.start', {
@@ -642,8 +645,8 @@ const ImportHistoryScreen: React.FC<ImportHistoryScreenProps> = () => {
               disabled={startDisabled || noOverlap}
             >
               <View className="flex-row items-center gap-2">
-                <Icon name="play" size={18} color="#fff" />
-                <Text className="text-white text-lg font-semibold">
+                <Icon name="play" size={18} color={onAccent} />
+                <Text className="text-on-accent text-lg font-semibold">
                   {preferencesUnavailable
                     ? t('common.retry', { defaultValue: 'Retry' })
                     : t('importHistory.actions.resume', {

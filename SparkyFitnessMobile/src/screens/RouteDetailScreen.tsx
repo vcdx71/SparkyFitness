@@ -278,7 +278,7 @@ const RouteDetailScreen: React.FC<Props> = ({ navigation, route: nav }) => {
                   'Map of this route, from the green dot to the red ring',
               })}
             />
-            <View className="bg-surface rounded-xl p-4 mt-4">
+            <View className="bg-surface border border-border-subtle rounded-2xl p-4 mt-4">
               {name === null ? (
                 <Text className="text-text-primary text-lg font-bold">
                   {route.name}
@@ -326,7 +326,7 @@ const RouteDetailScreen: React.FC<Props> = ({ navigation, route: nav }) => {
                 </Button>
               ) : null}
               {watchPaired ? (
-                <View className="bg-surface rounded-xl p-4 gap-2">
+                <View className="bg-surface border border-border-subtle rounded-2xl p-4 gap-2">
                   <Text className="text-text-primary text-sm font-semibold">
                     {t('routes.watch.title', {
                       defaultValue: 'Run it without your phone',

@@ -26,7 +26,7 @@ const AddNfcTagRow: React.FC<AddNfcTagRowProps> = ({
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      className={`flex-row items-center justify-between bg-surface rounded-xl px-4 py-3 shadow-sm ${className}`}
+      className={`flex-row items-center justify-between bg-surface border border-border-subtle rounded-2xl px-4 py-3 shadow-sm ${className}`}
       style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
     >
       <View className="flex-1 mr-3">

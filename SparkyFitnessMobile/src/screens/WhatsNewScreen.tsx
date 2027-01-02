@@ -13,6 +13,7 @@ import { useWatchConnectivity } from '../hooks/useWatchConnectivity';
 import { useNfcSupport } from '../hooks/useNfcSupport';
 import { useMobileFeatures } from '../hooks/useMobileFeatures';
 import { getTodayDate } from '../utils/dateUtils';
+import { withAlpha } from '../utils/colors';
 import { canUseLiquidGlass } from '../utils/liquidGlass';
 import { isClientCertificateSupported } from '../services/clientCertificate';
 import type { RootStackScreenProps } from '../types/navigation';
@@ -83,7 +84,7 @@ const WidgetMockup: React.FC = () => {
   return (
     <View
       className="h-44 items-center justify-center overflow-hidden"
-      style={{ backgroundColor: `${catViolet}20` }}
+      style={{ backgroundColor: withAlpha(catViolet, 0.13) }}
     >
       {iconPositions.map((pos, i) => (
         <View
@@ -149,16 +150,16 @@ const WidgetMockup: React.FC = () => {
 
 const ChatMockup: React.FC = () => {
   const { t } = useTranslation();
-  const [catViolet, accentPrimary, accentText] = useCSSVariable([
+  const [catViolet, accentPrimary, onAccent] = useCSSVariable([
     '--color-cat-violet',
     '--color-accent-primary',
-    '--color-accent-text',
+    '--color-on-accent',
   ]) as [string, string, string];
 
   return (
     <View
       className="h-44 justify-center px-6"
-      style={{ backgroundColor: `${catViolet}20` }}
+      style={{ backgroundColor: withAlpha(catViolet, 0.13) }}
     >
       <View className="self-end bg-surface rounded-2xl rounded-tr-md shadow-sm px-3.5 py-2.5 mb-3 max-w-[75%]">
         <Text className="text-[13px] text-text-primary">
@@ -173,18 +174,13 @@ const ChatMockup: React.FC = () => {
           className="rounded-full items-center justify-center mr-2 shadow-sm"
           style={{ width: 28, height: 28, backgroundColor: accentPrimary }}
         >
-          <Icon
-            name="sparkles"
-            size={14}
-            color={accentText}
-            weight="semibold"
-          />
+          <Icon name="sparkles" size={14} color={onAccent} weight="semibold" />
         </View>
         <View
           className="rounded-2xl rounded-bl-md shadow-sm px-3.5 py-2.5"
           style={{ backgroundColor: accentPrimary }}
         >
-          <Text className="text-[13px]" style={{ color: accentText }}>
+          <Text className="text-[13px]" style={{ color: onAccent }}>
             {t('whatsNewPage.mockup.chatAnswer', {
               defaultValue:
                 'Grilled salmon with a side salad keeps you right around 480 kcal.',
@@ -198,10 +194,11 @@ const ChatMockup: React.FC = () => {
 
 const LiquidGlassMockup: React.FC = () => {
   const { t } = useTranslation();
-  const [textPrimary, accentPrimary] = useCSSVariable([
+  const [textPrimary, accentPrimary, surfaceColor] = useCSSVariable([
     '--color-text-primary',
     '--color-accent-primary',
-  ]) as [string, string];
+    '--color-surface',
+  ]) as [string, string, string];
 
   const tabs: { name: IconName; label: string; active?: boolean }[] = [
     {
@@ -223,16 +220,16 @@ const LiquidGlassMockup: React.FC = () => {
   ];
 
   const glassStyle = {
-    backgroundColor: `${textPrimary}1F`,
+    backgroundColor: withAlpha(textPrimary, 0.12),
     borderWidth: 1,
-    borderColor: `${textPrimary}1F`,
+    borderColor: withAlpha(textPrimary, 0.12),
   };
 
   return (
     <View
       className="h-44 justify-end overflow-hidden"
       style={{
-        experimental_backgroundImage: `linear-gradient(0deg, #FFFFFF, ${accentPrimary}20)`,
+        experimental_backgroundImage: `linear-gradient(0deg, ${surfaceColor}, ${withAlpha(accentPrimary, 0.13)})`,
       }}
     >
       <View className="flex-row items-center mx-4 mb-6">
@@ -245,18 +242,20 @@ const LiquidGlassMockup: React.FC = () => {
               key={tab.label}
               className="items-center px-2 py-1 rounded-2xl"
               style={
-                tab.active ? { backgroundColor: `${textPrimary}26` } : undefined
+                tab.active
+                  ? { backgroundColor: withAlpha(textPrimary, 0.15) }
+                  : undefined
               }
             >
               <Icon
                 name={tab.name}
                 size={20}
-                color={tab.active ? accentPrimary : '#000000'}
+                color={tab.active ? accentPrimary : textPrimary}
                 weight={tab.active ? 'semibold' : 'regular'}
               />
               <Text
                 className="text-xs mt-0.5"
-                style={{ color: tab.active ? accentPrimary : '#000000' }}
+                style={{ color: tab.active ? accentPrimary : textPrimary }}
               >
                 {tab.label}
               </Text>
@@ -268,7 +267,7 @@ const LiquidGlassMockup: React.FC = () => {
           className="ml-2 rounded-full items-center justify-center"
           style={{ width: 52, height: 52, ...glassStyle }}
         >
-          <Icon name="add" size={24} color="#000000" />
+          <Icon name="add" size={24} color={textPrimary} />
         </View>
       </View>
     </View>
@@ -289,7 +288,7 @@ const PhotoMockup: React.FC = () => {
   return (
     <View
       className="h-44 items-center justify-center"
-      style={{ backgroundColor: `${catOrange}20` }}
+      style={{ backgroundColor: withAlpha(catOrange, 0.13) }}
     >
       <View
         className="bg-surface rounded-2xl shadow-md overflow-hidden"
@@ -303,7 +302,7 @@ const PhotoMockup: React.FC = () => {
             width: 88,
             height: 88,
             borderRadius: 44,
-            backgroundColor: `${textPrimary}12`,
+            backgroundColor: withAlpha(textPrimary, 0.07),
           }}
         />
         <View
@@ -406,7 +405,7 @@ const StatCardMockup: React.FC<StatCardMockupProps> = ({
   return (
     <View
       className="h-44 items-center justify-center overflow-hidden"
-      style={{ backgroundColor: `${color}20` }}
+      style={{ backgroundColor: withAlpha(color, 0.13) }}
     >
       <View
         className="bg-surface rounded-2xl shadow-md justify-center px-4 py-3 border border-border-subtle"
@@ -416,7 +415,7 @@ const StatCardMockup: React.FC<StatCardMockupProps> = ({
           <View className="flex-row items-center gap-2 flex-1">
             <View
               className="w-7 h-7 rounded-full items-center justify-center"
-              style={{ backgroundColor: `${color}30` }}
+              style={{ backgroundColor: withAlpha(color, 0.19) }}
             >
               <Icon name={icon} size={14} color={color} />
             </View>
@@ -429,7 +428,7 @@ const StatCardMockup: React.FC<StatCardMockupProps> = ({
           </View>
           <View
             className="px-2 py-0.5 rounded-full ml-2"
-            style={{ backgroundColor: `${color}25` }}
+            style={{ backgroundColor: withAlpha(color, 0.15) }}
           >
             <Text className="text-[10px] font-semibold" style={{ color }}>
               {badge}
@@ -1221,7 +1220,7 @@ const WhatsNewScreen: React.FC<WhatsNewScreenProps> = ({ navigation }) => {
         {features.map((feature) => (
           <View
             key={feature.headline}
-            className="bg-surface rounded-xl mb-4 shadow-sm overflow-hidden"
+            className="bg-surface border border-border-subtle rounded-2xl mb-4 shadow-sm overflow-hidden"
           >
             {feature.hero}
 

@@ -62,7 +62,7 @@ const RouteOptionCards: React.FC<RouteOptionCardsProps> = ({
             testID={`route-option-${index}`}
             className={`flex-1 rounded-xl border px-3 py-2 ${
               selected
-                ? 'border-accent-primary bg-surface-secondary'
+                ? 'border-accent-primary bg-raised'
                 : 'border-border-subtle'
             }`}
           >

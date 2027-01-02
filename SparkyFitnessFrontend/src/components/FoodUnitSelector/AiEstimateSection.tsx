@@ -150,7 +150,7 @@ export function AiEstimateSection({
 
   if (state.kind === 'error') {
     return (
-      <div className="space-y-2 rounded-md border border-destructive/40 bg-destructive/10 p-3">
+      <div className="space-y-2 rounded-xl border border-destructive/40 bg-destructive/10 p-3">
         <p className="text-sm text-destructive">{state.message}</p>
         <div className="flex gap-2">
           <Button
@@ -178,7 +178,7 @@ export function AiEstimateSection({
   const { data } = state;
   const isLow = data.confidence === 'low';
   return (
-    <div className="space-y-2 rounded-md border bg-muted/40 p-3">
+    <div className="space-y-2 rounded-xl border border-border/80 bg-muted/35 p-3">
       <div className="flex items-center gap-2">
         <span
           className={`inline-block h-2 w-2 rounded-full ${CONFIDENCE_DOT[data.confidence]}`}

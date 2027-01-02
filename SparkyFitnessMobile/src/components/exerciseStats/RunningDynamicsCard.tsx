@@ -99,7 +99,7 @@ const RunningDynamicsCard: React.FC<RunningDynamicsCardProps> = ({
 
   return (
     <View
-      className="bg-surface rounded-xl p-4 mb-4 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm"
       testID="running-dynamics-card"
     >
       <Text className="text-text-primary text-base font-bold mb-3">

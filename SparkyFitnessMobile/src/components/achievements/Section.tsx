@@ -22,7 +22,7 @@ export const Section: React.FC<{
 );
 
 export const Rows: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <View className="rounded-xl bg-surface px-4 shadow-sm">
+  <View className="rounded-2xl bg-surface border border-border-subtle px-4 shadow-sm">
     {React.Children.toArray(children).map((child, i) => (
       <View key={i} className={i > 0 ? 'border-t border-border-subtle' : ''}>
         {child}

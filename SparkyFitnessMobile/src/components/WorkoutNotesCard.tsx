@@ -80,7 +80,7 @@ const WorkoutNotesCard: React.FC<WorkoutNotesCardProps> = ({
 
   return (
     <View
-      className="bg-surface rounded-xl p-4 mb-4 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-4 shadow-sm"
       testID="workout-notes-card"
     >
       <View className="flex-row items-center justify-between mb-2">

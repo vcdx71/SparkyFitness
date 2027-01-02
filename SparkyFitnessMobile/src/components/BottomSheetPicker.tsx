@@ -57,7 +57,7 @@ export function PickerTrigger({
   const [textMuted] = useCSSVariable(['--color-text-muted']) as [string];
   return (
     <TouchableOpacity
-      className="flex-row items-center justify-between px-3 py-2.5 rounded-lg border border-border-subtle bg-raised min-h-11"
+      className="flex-row items-center justify-between px-3 py-2.5 rounded-xl border border-border-subtle bg-raised min-h-11"
       style={containerStyle}
       onPress={onPress}
       activeOpacity={0.7}
@@ -130,11 +130,12 @@ function BottomSheetPicker<T extends string | number>({
   const { t } = useTranslation();
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const { sheetStyle } = useSheetEdgeInsets();
-  const [primary, textMuted, surfaceBg] = useCSSVariable([
+  const [primary, textMuted, surfaceBg, borderSubtle] = useCSSVariable([
     '--color-accent-primary',
     '--color-text-muted',
     '--color-surface',
-  ]) as [string, string, string];
+    '--color-border-subtle',
+  ]) as [string, string, string, string];
 
   const normalizedSections = useMemo<PickerSection<T>[]>(() => {
     if (sections && sections.length > 0) {
@@ -258,7 +259,7 @@ function BottomSheetPicker<T extends string | number>({
           accessibilityLabel={
             searchPlaceholder ?? t('common.search', { defaultValue: 'Search' })
           }
-          className="text-base text-text-primary bg-raised rounded-lg px-3 py-2.5"
+          className="text-base text-text-primary bg-raised border border-border-subtle rounded-xl px-3 py-2.5"
         />
       </View>
     ) : null;
@@ -305,7 +306,11 @@ function BottomSheetPicker<T extends string | number>({
         style={sheetStyle}
         backdropComponent={renderBackdrop}
         containerComponent={sheetContainer}
-        backgroundStyle={{ backgroundColor: surfaceBg }}
+        backgroundStyle={{
+          backgroundColor: surfaceBg,
+          borderTopWidth: 1,
+          borderTopColor: borderSubtle,
+        }}
         handleIndicatorStyle={{ backgroundColor: textMuted }}
         onDismiss={isSearchable ? () => setQuery('') : undefined}
         keyboardBlurBehavior={isSearchable ? 'restore' : undefined}

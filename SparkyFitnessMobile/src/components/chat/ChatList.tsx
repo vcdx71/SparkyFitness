@@ -47,12 +47,13 @@ export default function ChatList({
   const sheetRef = useRef<BottomSheetModal>(null);
   const { sheetStyle } = useSheetEdgeInsets();
   const renderBackdrop = useSheetBackdrop();
-  const [surface, muted, primary, danger] = useCSSVariable([
+  const [surface, borderSubtle, muted, primary, danger] = useCSSVariable([
     '--color-surface',
+    '--color-border-subtle',
     '--color-text-muted',
     '--color-text-primary',
     '--color-icon-danger',
-  ]) as [string, string, string, string];
+  ]) as [string, string, string, string, string];
   const [stage, setStage] = useState<Stage>({ kind: 'list' });
   const [draft, setDraft] = useState('');
   const [isShown, setIsShown] = useState(false);
@@ -136,7 +137,11 @@ export default function ChatList({
         keyboardBlurBehavior="restore"
         android_keyboardInputMode="adjustPan"
         backdropComponent={renderBackdrop}
-        backgroundStyle={{ backgroundColor: surface }}
+        backgroundStyle={{
+          backgroundColor: surface,
+          borderTopWidth: 1,
+          borderTopColor: borderSubtle,
+        }}
         handleIndicatorStyle={{ backgroundColor: muted }}
         onAnimate={(_from, to) => {
           if (to >= 0) setIsShown(true);

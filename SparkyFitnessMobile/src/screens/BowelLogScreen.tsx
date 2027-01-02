@@ -437,7 +437,7 @@ const BowelLogForm: React.FC<Props> = ({ route, navigation }) => {
           })}
         />
         {durationTooLong && (
-          <Text className="text-xs text-danger mt-1">
+          <Text className="text-xs text-icon-danger mt-1">
             {t('bowel.durationTooLong', { defaultValue: 'At most 4 hours.' })}
           </Text>
         )}

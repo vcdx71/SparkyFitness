@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useCSSVariable } from 'uniwind';
 import DashboardCardHeader from '../DashboardCardHeader';
 import Icon from '../Icon';
 import {
@@ -42,6 +43,10 @@ export const MindfulnessCard: React.FC<MindfulnessCardProps> = ({
   onPressDetails,
 }) => {
   const { t, i18n } = useTranslation();
+  const [textMuted, iconDanger] = useCSSVariable([
+    '--color-text-muted',
+    '--color-icon-danger',
+  ]) as [string, string];
   const [breathworkVisible, setBreathworkVisible] = useState(false);
   const [timerVisible, setTimerVisible] = useState(false);
 
@@ -158,8 +163,8 @@ export const MindfulnessCard: React.FC<MindfulnessCardProps> = ({
           </View>
 
           {sessions.length > 0 ? (
-            <View className="flex-row items-center px-2.5 py-1 rounded-full bg-teal-500/10">
-              <Text className="text-xs font-semibold text-teal-600 dark:text-teal-400">
+            <View className="flex-row items-center px-2.5 py-1 rounded-full bg-cat-teal/15">
+              <Text className="text-xs font-semibold text-cat-teal">
                 {t('mindfulness.card.sessionCount', {
                   count: sessions.length,
                   defaultValue: '{{count}} sessions',
@@ -192,7 +197,7 @@ export const MindfulnessCard: React.FC<MindfulnessCardProps> = ({
               </Text>
               {latestSession?.provider &&
                 latestSession.provider !== 'manual' && (
-                  <View className="bg-surface-elevated px-2 py-0.5 rounded-md">
+                  <View className="bg-raised px-2 py-0.5 rounded-md">
                     <Text className="text-[11px] text-text-muted capitalize">
                       {latestSession.provider.replace('_', ' ')}
                     </Text>
@@ -203,17 +208,17 @@ export const MindfulnessCard: React.FC<MindfulnessCardProps> = ({
             {(avgHeartRate != null || avgHrv != null) && (
               <View className="flex-row items-center gap-2 mb-2">
                 {avgHeartRate != null && (
-                  <View className="px-2 py-0.5 rounded-full bg-rose-500/10 flex-row items-center gap-1">
-                    <Text className="text-rose-500 text-xs">♥</Text>
-                    <Text className="text-rose-600 dark:text-rose-400 text-xs font-semibold">
+                  <View className="px-2 py-0.5 rounded-full bg-icon-danger/15 flex-row items-center gap-1">
+                    <Text className="text-icon-danger text-xs">♥</Text>
+                    <Text className="text-icon-danger text-xs font-semibold">
                       {avgHeartRate}{' '}
                       {t('mindfulness.card.bpmUnit', { defaultValue: 'bpm' })}
                     </Text>
                   </View>
                 )}
                 {avgHrv != null && (
-                  <View className="px-2 py-0.5 rounded-full bg-indigo-500/10 flex-row items-center gap-1">
-                    <Text className="text-indigo-600 dark:text-indigo-400 text-xs font-semibold">
+                  <View className="px-2 py-0.5 rounded-full bg-cat-violet/15 flex-row items-center gap-1">
+                    <Text className="text-cat-violet text-xs font-semibold">
                       HRV {avgHrv}{' '}
                       {t('mindfulness.card.msUnit', { defaultValue: 'ms' })}
                     </Text>
@@ -226,7 +231,7 @@ export const MindfulnessCard: React.FC<MindfulnessCardProps> = ({
               {sessions.slice(0, 4).map((s) => (
                 <View
                   key={s.id}
-                  className="px-3 py-1.5 rounded-xl bg-surface-elevated flex-row items-center gap-1.5 shadow-xs"
+                  className="px-3 py-1.5 rounded-xl bg-raised flex-row items-center gap-1.5 shadow-xs"
                 >
                   <Text className="text-base">
                     {mindfulnessSessionTypeEmoji(s.session_type)}
@@ -237,7 +242,7 @@ export const MindfulnessCard: React.FC<MindfulnessCardProps> = ({
                 </View>
               ))}
               {sessions.length > 4 && (
-                <View className="px-2.5 py-1.5 rounded-xl bg-surface-elevated justify-center">
+                <View className="px-2.5 py-1.5 rounded-xl bg-raised justify-center">
                   <Text className="text-xs text-text-muted font-medium">
                     +{sessions.length - 4}
                   </Text>
@@ -254,21 +259,21 @@ export const MindfulnessCard: React.FC<MindfulnessCardProps> = ({
               })}
             </Text>
             <View className="flex-row items-center gap-2 mt-3 pt-3 border-t border-border-subtle">
-              <View className="px-2.5 py-1 rounded-lg bg-blue-500/10 flex-row items-center gap-1">
+              <View className="px-2.5 py-1 rounded-lg bg-cat-blue/15 flex-row items-center gap-1">
                 <Text className="text-xs">🌊</Text>
-                <Text className="text-xs font-semibold text-blue-600 dark:text-blue-400">
+                <Text className="text-xs font-semibold text-cat-blue">
                   {t('mindfulness.actions.breathe', {
                     defaultValue: 'Breathe',
                   })}
                 </Text>
               </View>
-              <View className="px-2.5 py-1 rounded-lg bg-purple-500/10 flex-row items-center gap-1">
+              <View className="px-2.5 py-1 rounded-lg bg-cat-violet/15 flex-row items-center gap-1">
                 <Text className="text-xs">⏱️</Text>
-                <Text className="text-xs font-semibold text-purple-600 dark:text-purple-400">
+                <Text className="text-xs font-semibold text-cat-violet">
                   {t('mindfulness.actions.timer', { defaultValue: 'Timer' })}
                 </Text>
               </View>
-              <View className="px-2.5 py-1 rounded-lg bg-surface-elevated flex-row items-center gap-1">
+              <View className="px-2.5 py-1 rounded-lg bg-raised flex-row items-center gap-1">
                 <Text className="text-xs">📝</Text>
                 <Text className="text-xs font-semibold text-text-secondary">
                   {t('mindfulness.actions.log', { defaultValue: 'Log' })}
@@ -307,22 +312,22 @@ export const MindfulnessCard: React.FC<MindfulnessCardProps> = ({
       <View className="flex-row gap-2 mb-3">
         <TouchableOpacity
           onPress={() => setBreathworkVisible(true)}
-          className="flex-1 py-2 px-3 rounded-xl bg-blue-500/15 border border-blue-500/30 flex-row items-center justify-center gap-1.5"
+          className="flex-1 py-2 px-3 rounded-xl bg-cat-blue/15 border border-cat-blue/30 flex-row items-center justify-center gap-1.5"
           accessibilityRole="button"
         >
           <Text className="text-sm">🌊</Text>
-          <Text className="text-blue-500 dark:text-blue-400 text-xs font-semibold">
+          <Text className="text-cat-blue text-xs font-semibold">
             {t('mindfulness.actions.breathe', { defaultValue: 'Breathe' })}
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           onPress={() => setTimerVisible(true)}
-          className="flex-1 py-2 px-3 rounded-xl bg-purple-500/15 border border-purple-500/30 flex-row items-center justify-center gap-1.5"
+          className="flex-1 py-2 px-3 rounded-xl bg-cat-violet/15 border border-cat-violet/30 flex-row items-center justify-center gap-1.5"
           accessibilityRole="button"
         >
           <Text className="text-sm">⏱️</Text>
-          <Text className="text-purple-500 dark:text-purple-400 text-xs font-semibold">
+          <Text className="text-cat-violet text-xs font-semibold">
             {t('mindfulness.actions.timer', { defaultValue: 'Timer' })}
           </Text>
         </TouchableOpacity>
@@ -330,10 +335,10 @@ export const MindfulnessCard: React.FC<MindfulnessCardProps> = ({
         {onLogSession && (
           <TouchableOpacity
             onPress={onLogSession}
-            className="flex-1 py-2 px-3 rounded-xl bg-surface-elevated border border-border-subtle flex-row items-center justify-center gap-1.5"
+            className="flex-1 py-2 px-3 rounded-xl bg-raised border border-border-subtle flex-row items-center justify-center gap-1.5"
             accessibilityRole="button"
           >
-            <Icon name="add" size={14} color="#9CA3AF" />
+            <Icon name="add" size={14} color={textMuted} />
             <Text className="text-text-secondary text-xs font-semibold">
               {t('mindfulness.actions.log', { defaultValue: 'Log' })}
             </Text>
@@ -350,7 +355,7 @@ export const MindfulnessCard: React.FC<MindfulnessCardProps> = ({
             return (
               <View
                 key={session.id}
-                className="flex-row justify-between items-center py-2 px-3 rounded-xl bg-surface-elevated/60"
+                className="flex-row justify-between items-center py-2 px-3 rounded-xl bg-raised/70"
               >
                 <View className="flex-1 mr-2">
                   <View className="flex-row items-center gap-1.5">
@@ -358,7 +363,7 @@ export const MindfulnessCard: React.FC<MindfulnessCardProps> = ({
                       {mindfulnessSessionTypeLabel(session.session_type, t)}
                     </Text>
                     {session.provider && session.provider !== 'manual' && (
-                      <View className="bg-white/10 px-1.5 py-0.5 rounded-md">
+                      <View className="bg-control px-1.5 py-0.5 rounded-md">
                         <Text className="text-[10px] text-text-muted capitalize">
                           {session.provider.replace('_', ' ')}
                         </Text>
@@ -371,13 +376,13 @@ export const MindfulnessCard: React.FC<MindfulnessCardProps> = ({
                       <Text className="text-text-muted text-xs">{timeStr}</Text>
                     )}
                     {session.heart_rate_avg != null && (
-                      <Text className="text-rose-400 text-xs">
+                      <Text className="text-icon-danger text-xs">
                         ♥ {session.heart_rate_avg}{' '}
                         {t('mindfulness.card.bpmUnit', { defaultValue: 'bpm' })}
                       </Text>
                     )}
                     {session.hrv_rmssd != null && (
-                      <Text className="text-indigo-400 text-xs">
+                      <Text className="text-cat-violet text-xs">
                         HRV {session.hrv_rmssd}{' '}
                         {t('mindfulness.card.msUnit', { defaultValue: 'ms' })}
                       </Text>
@@ -386,7 +391,7 @@ export const MindfulnessCard: React.FC<MindfulnessCardProps> = ({
 
                   {breathLabel && (
                     <Text
-                      className="text-blue-600 dark:text-blue-400 text-xs mt-0.5"
+                      className="text-cat-blue text-xs mt-0.5"
                       numberOfLines={1}
                     >
                       {breathLabel}
@@ -417,7 +422,7 @@ export const MindfulnessCard: React.FC<MindfulnessCardProps> = ({
                         defaultValue: 'Edit',
                       })}
                     >
-                      <Icon name="pencil" size={14} color="#9CA3AF" />
+                      <Icon name="pencil" size={14} color={textMuted} />
                     </TouchableOpacity>
                   )}
                   {onDeleteSession && (
@@ -430,7 +435,7 @@ export const MindfulnessCard: React.FC<MindfulnessCardProps> = ({
                         defaultValue: 'Delete',
                       })}
                     >
-                      <Icon name="trash" size={14} color="#EF4444" />
+                      <Icon name="trash" size={14} color={iconDanger} />
                     </TouchableOpacity>
                   )}
                 </View>

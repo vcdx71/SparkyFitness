@@ -249,7 +249,7 @@ const AiServiceForm: React.FC<{
       }}
       keyboardShouldPersistTaps="handled"
     >
-      <View className="bg-surface rounded-xl p-4 gap-4 shadow-sm">
+      <View className="bg-surface border border-border-subtle rounded-2xl p-4 gap-4 shadow-sm">
         <View>
           <FieldLabel
             title={t('aiServices.fields.name', { defaultValue: 'Name' })}

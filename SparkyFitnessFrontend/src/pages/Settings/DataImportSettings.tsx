@@ -75,7 +75,7 @@ const ImportLauncher = ({
     if (!nextOpen) setDirty(false);
   };
   return (
-    <div className="flex items-start justify-between gap-4 rounded-md border p-3">
+    <div className="flex items-start justify-between gap-4 rounded-xl border border-border/70 p-3">
       <div className="flex items-start gap-3">
         <Icon className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
         <div className="space-y-1">
@@ -305,7 +305,7 @@ export const DataImportSettings = () => {
           </ImportLauncher>
         )}
 
-        <div className="flex items-start justify-between gap-4 rounded-md border p-3">
+        <div className="flex items-start justify-between gap-4 rounded-xl border border-border/70 p-3">
           <div className="flex items-start gap-3">
             <FileSpreadsheet className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
             <div className="space-y-1">
@@ -347,7 +347,7 @@ export const DataImportSettings = () => {
           />
         )}
 
-        <div className="flex items-start justify-between gap-4 rounded-md border p-3">
+        <div className="flex items-start justify-between gap-4 rounded-xl border border-border/70 p-3">
           <div className="flex items-start gap-3">
             <FileArchive className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
             <div className="space-y-1">

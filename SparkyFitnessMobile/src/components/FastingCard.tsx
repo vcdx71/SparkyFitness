@@ -37,6 +37,7 @@ import {
   localizeFastingStage,
   localizeProtocolBadge,
 } from '../utils/fastingLocalization';
+import { withAlpha } from '../utils/colors';
 
 interface FastingCardProps {
   navigation: DashboardNavigation;
@@ -66,14 +67,13 @@ const FastingCard: React.FC<FastingCardProps> = ({ navigation }) => {
     isActive
   );
 
-  const [accentPrimary] = useCSSVariable(['--color-accent-primary']) as [
-    string,
-  ];
+  const accentPrimary =
+    (useCSSVariable('--color-accent-primary') as string) || '#c04526';
   const stageColors = useCSSVariable(
     METABOLIC_STAGES.map((s) => s.colorVar)
-  ) as string[];
+  ) as string[] | undefined;
   const stageColor =
-    stageColors[getMetabolicStageIndex(timer.stage)] ?? accentPrimary;
+    stageColors?.[getMetabolicStageIndex(timer.stage)] ?? accentPrimary;
 
   const activeEatingBand = currentFast?.is_eating_window
     ? getActiveEatingWindowBand(
@@ -174,25 +174,32 @@ const FastingCard: React.FC<FastingCardProps> = ({ navigation }) => {
                 <Icon
                   name="meal"
                   size={12}
-                  color="#FFFFFF"
+                  color="#0c1220"
                   style={{ marginRight: 4 }}
                 />
-                <Text className="text-xs font-bold text-white uppercase tracking-wider">
+                <Text
+                  className="text-xs font-bold uppercase tracking-wider"
+                  style={{ color: '#0c1220' }}
+                >
                   {localizeEatingBand(t, activeEatingBand).name}
                 </Text>
               </View>
             ) : (
               <View
-                className="flex-row items-center px-2.5 py-1 rounded-full shadow-xs"
-                style={{ backgroundColor: stageColor }}
+                className="flex-row items-center px-2.5 py-1 rounded-full"
+                style={{
+                  backgroundColor: withAlpha(stageColor, 0.16),
+                  borderWidth: 1,
+                  borderColor: withAlpha(stageColor, 0.3),
+                }}
               >
                 <Icon
                   name="flame"
                   size={12}
-                  color="#FFFFFF"
+                  color={stageColor}
                   style={{ marginRight: 4 }}
                 />
-                <Text className="text-xs font-bold text-white uppercase tracking-wider">
+                <Text className="text-xs font-bold text-text-primary uppercase tracking-wider">
                   {localizeFastingStage(t, timer.stage).name}
                 </Text>
               </View>

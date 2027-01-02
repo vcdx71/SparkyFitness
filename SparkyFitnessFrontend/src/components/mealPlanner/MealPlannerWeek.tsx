@@ -104,7 +104,7 @@ export const MealPlannerWeek: React.FC = () => {
     <Card>
       <CardHeader className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-xl font-bold">
+          <CardTitle className="text-xl font-bold tracking-tight">
             {t('mealPlanner.title', 'Meal planner')}
           </CardTitle>
           <div className="flex flex-wrap items-center gap-2">
@@ -235,8 +235,10 @@ export const MealPlannerWeek: React.FC = () => {
               <section
                 key={day}
                 aria-label={labelOf(day)}
-                className={`flex flex-col gap-2 rounded-md border p-2 ${
-                  day === today ? 'border-primary' : ''
+                className={`flex flex-col gap-2.5 rounded-2xl border p-3 transition-colors ${
+                  day === today
+                    ? 'border-primary/70 bg-primary/5 ring-1 ring-primary/20'
+                    : 'border-border/70 bg-muted/20'
                 }`}
               >
                 <div className="flex items-start justify-between gap-1">
@@ -276,15 +278,15 @@ export const MealPlannerWeek: React.FC = () => {
                   );
                   if (lines.length === 0) return null;
                   return (
-                    <div key={type.id} className="space-y-1">
-                      <p className="text-xs font-semibold uppercase text-muted-foreground">
+                    <div key={type.id} className="space-y-1.5">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
                         {type.name}
                       </p>
-                      <ul className="space-y-1">
+                      <ul className="space-y-1.5">
                         {lines.map((entry) => (
                           <li
                             key={entry.id}
-                            className="flex items-center gap-1 rounded bg-muted/50 px-2 py-1 text-sm"
+                            className="flex items-center gap-1 rounded-xl border border-border/50 bg-card/85 px-2.5 py-1.5 text-sm"
                           >
                             <span
                               className={`flex-1 ${

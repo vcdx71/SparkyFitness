@@ -79,10 +79,11 @@ const TimeSheet = forwardRef<TimeSheetRef, TimeSheetProps>(
       timeFormat !== undefined ? timeFormat : preferences?.time_format
     );
 
-    const [surfaceBg, textMuted] = useCSSVariable([
+    const [surfaceBg, borderSubtle, textMuted] = useCSSVariable([
       '--color-surface',
+      '--color-border-subtle',
       '--color-text-muted',
-    ]) as [string, string];
+    ]) as [string, string, string];
 
     // The time the wheel is showing, committed by Done even if never scrolled.
     // Seeded at present() so an open sheet doesn't re-seed to "now" on parent
@@ -146,7 +147,11 @@ const TimeSheet = forwardRef<TimeSheetRef, TimeSheetProps>(
         enableContentPanningGesture={Platform.OS !== 'android'}
         backdropComponent={renderBackdrop}
         containerComponent={sheetContainer}
-        backgroundStyle={{ backgroundColor: surfaceBg }}
+        backgroundStyle={{
+          backgroundColor: surfaceBg,
+          borderTopWidth: 1,
+          borderTopColor: borderSubtle,
+        }}
         handleIndicatorStyle={{ backgroundColor: textMuted }}
         onAnimate={handleAnimate}
         onChange={handleSheetChange}

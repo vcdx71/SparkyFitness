@@ -19,7 +19,7 @@ export function BarcodeField({
   const trimmed = value.trim();
   const isInvalid = trimmed !== '' && !parseBarcode(trimmed);
   return (
-    <View className="bg-surface rounded-xl p-4 gap-2 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 gap-2 shadow-sm">
       <Text className="text-text-secondary text-sm font-medium">
         {t('barcode.title', { defaultValue: 'Barcode' })}
       </Text>

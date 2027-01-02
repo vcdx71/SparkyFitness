@@ -154,7 +154,7 @@ const PostCard: React.FC<PostCardProps> = ({
   };
 
   return (
-    <View className="mb-3 rounded-xl bg-surface p-4 shadow-sm">
+    <View className="mb-3 rounded-2xl bg-surface border border-border-subtle p-4 shadow-sm">
       <View className="flex-row items-center gap-3">
         <Pressable
           className="flex-1 flex-row items-center gap-3"

@@ -3240,7 +3240,7 @@ const FoodEntryAddScreen: React.FC<FoodEntryAddScreenProps> = ({
           </Text>
         )}
         {!recipeSelectionAvailable && (
-          <Text accessibilityRole="alert" className="text-danger">
+          <Text accessibilityRole="alert" className="text-icon-danger">
             {t('recipeImport.reopenReview', {
               defaultValue:
                 'Reopen the recipe import review and choose this ingredient again.',

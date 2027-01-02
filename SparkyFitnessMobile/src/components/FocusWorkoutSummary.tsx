@@ -204,7 +204,7 @@ function FocusWorkoutSummary({
         </View>
       )}
 
-      <View className="gap-2.5 rounded-3xl bg-surface p-4">
+      <View className="gap-2.5 rounded-3xl bg-surface border border-border-subtle p-4">
         <Text className="text-[13px] font-extrabold uppercase tracking-wider text-text-secondary">
           {t('workoutComplete.focus.howHard', { defaultValue: 'How hard' })}
         </Text>
@@ -220,7 +220,7 @@ function FocusWorkoutSummary({
 
       {presetOffer != null && (
         <View
-          className="gap-3 rounded-3xl bg-surface p-4"
+          className="gap-3 rounded-3xl bg-surface border border-border-subtle p-4"
           testID="focus-summary-preset-card"
         >
           <Text className="text-[19px] font-extrabold text-text-primary">
@@ -241,7 +241,7 @@ function FocusWorkoutSummary({
               accessibilityRole="button"
               className={`min-h-12 grow shrink basis-auto items-center justify-center rounded-full px-3 py-2 bg-accent-fill active:opacity-80 ${presetOffer.updating ? 'opacity-60' : ''}`}
             >
-              <Text className="text-center text-[17px] font-bold text-white">
+              <Text className="text-center text-[17px] font-bold text-on-accent">
                 {t('workoutComplete.actions.update', {
                   defaultValue: 'Update',
                 })}

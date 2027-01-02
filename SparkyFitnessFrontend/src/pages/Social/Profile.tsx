@@ -13,6 +13,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PILL_TAB_RAIL_CLASS } from '@/components/pageHeaderStyles';
+import { cn } from '@/lib/utils';
 import { isNotFound, useSocialMutation } from '@/hooks/Social/useSocial';
 import {
   socialActions,
@@ -121,12 +123,18 @@ export const Profile = ({
           <div className="flex flex-wrap gap-2">
             {person.is_you ? (
               <>
-                <Button variant="outline" onClick={() => setEditing(true)}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full bg-card px-4"
+                  onClick={() => setEditing(true)}
+                >
                   {t('social.profile.edit', 'Edit profile')}
                 </Button>
                 <Button
                   variant="ghost"
-                  className="text-destructive"
+                  size="sm"
+                  className="rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive"
                   onClick={() => setLeaving(true)}
                 >
                   {t('social.leave', 'Leave Social')}
@@ -136,6 +144,8 @@ export const Profile = ({
               <>
                 {!isChild && (
                   <Button
+                    size="sm"
+                    className="rounded-full px-4"
                     variant={
                       person.following === 'none' ? 'default' : 'outline'
                     }
@@ -157,13 +167,16 @@ export const Profile = ({
                 )}
                 <Button
                   variant="ghost"
+                  size="sm"
+                  className="rounded-full"
                   onClick={() => setReporting({ user_id: person.user_id })}
                 >
                   {t('social.report.title', 'Report')}
                 </Button>
                 <Button
                   variant="ghost"
-                  className="text-destructive"
+                  size="sm"
+                  className="rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive"
                   onClick={() =>
                     act.mutate(() =>
                       socialActions.setBlocked(person.user_id, 'block', true)
@@ -182,14 +195,28 @@ export const Profile = ({
           value={list}
           onValueChange={(value) => setList(value as SocialFeedScope)}
         >
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="author">
+          <TabsList
+            className={cn(
+              PILL_TAB_RAIL_CLASS,
+              'grid h-auto w-full grid-cols-3'
+            )}
+          >
+            <TabsTrigger
+              value="author"
+              className="rounded-xl px-3.5 h-8 text-xs font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-border/75 data-[state=active]:font-semibold"
+            >
               {t('social.profile.posts', 'Posts')}
             </TabsTrigger>
-            <TabsTrigger value="liked">
+            <TabsTrigger
+              value="liked"
+              className="rounded-xl px-3.5 h-8 text-xs font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-border/75 data-[state=active]:font-semibold"
+            >
               {t('social.profile.liked', 'Liked')}
             </TabsTrigger>
-            <TabsTrigger value="commented">
+            <TabsTrigger
+              value="commented"
+              className="rounded-xl px-3.5 h-8 text-xs font-medium data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-border/75 data-[state=active]:font-semibold"
+            >
               {t('social.profile.commented', 'Commented')}
             </TabsTrigger>
           </TabsList>

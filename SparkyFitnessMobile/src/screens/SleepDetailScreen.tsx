@@ -70,7 +70,7 @@ const SleepDetailHeader: React.FC<SleepDetailHeaderProps> = ({
   return (
     <View
       testID="sleep-detail-header"
-      className="bg-surface rounded-xl p-4 mb-3 shadow-sm"
+      className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm"
     >
       <Text className="text-base font-semibold text-text-primary mb-2">
         {t('sleep.quality', { defaultValue: 'Sleep Quality' })}

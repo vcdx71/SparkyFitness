@@ -18,7 +18,7 @@ const Glp1TitrationCard: React.FC<Glp1TitrationCardProps> = ({
   const { data: steps = [] } = useTitrationSteps(medicationId);
 
   return (
-    <View className="bg-surface rounded-xl p-4 mb-3 shadow-sm">
+    <View className="bg-surface border border-border-subtle rounded-2xl p-4 mb-3 shadow-sm">
       <View className="flex-row justify-between items-center mb-2">
         <Text className="text-base font-semibold text-text-primary">
           {t('medications.glp1.titration.title', {

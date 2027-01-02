@@ -504,11 +504,11 @@ const Auth = () => {
 
   return (
     <>
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="min-h-screen flex items-center justify-center bg-background text-foreground py-12 px-4 sm:px-6 lg:px-8">
         {loading ? (
-          <div className="flex flex-col items-center justify-center p-8 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-100 dark:border-gray-700 animate-in fade-in zoom-in duration-300">
+          <div className="flex flex-col items-center justify-center p-8 rounded-2xl border border-border/80 bg-card text-card-foreground shadow-xl animate-in fade-in zoom-in duration-300">
             <Loader2 className="h-12 w-12 animate-spin text-primary mb-6" />
-            <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+            <h2 className="text-xl font-bold text-foreground mb-2">
               {t('auth.almostThere', 'Almost there!')}
             </h2>
             <p className="text-muted-foreground animate-pulse text-sm">
@@ -529,7 +529,7 @@ const Auth = () => {
                   alt={t('auth.sparkyFitnessLogo', 'SparkyFitness Logo')}
                   className="h-10 w-10 mr-2"
                 />
-                <CardTitle className="text-2xl font-bold text-gray-900 dark:text-gray-300">
+                <CardTitle className="text-2xl font-bold text-foreground">
                   SparkyFitness
                 </CardTitle>
               </div>
@@ -542,7 +542,7 @@ const Auth = () => {
             </CardHeader>
             <CardContent>
               {loginSettings?.warning && (
-                <div className="mb-4 p-3 rounded-md bg-yellow-50 border border-yellow-200 text-sm text-yellow-800">
+                <div className="mb-4 p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-sm text-amber-800 dark:text-amber-200">
                   <p className="font-semibold">
                     {t('auth.warning', 'Warning')}
                   </p>
@@ -792,7 +792,7 @@ const Auth = () => {
                               <span className="w-full border-t" />
                             </div>
                             <div className="relative flex justify-center text-xs uppercase">
-                              <span className="bg-background px-2 text-muted-foreground">
+                              <span className="bg-card px-2 text-muted-foreground">
                                 {t('auth.orSignInWith', 'Or sign in with')}
                               </span>
                             </div>
@@ -815,7 +815,7 @@ const Auth = () => {
                         {magicLinkEnabled && (
                           <Button
                             variant="outline"
-                            className="w-full dark:bg-gray-800 dark:hover:bg-gray-600 flex items-center justify-center mb-2"
+                            className="w-full flex items-center justify-center mb-2"
                             onClick={() =>
                               setIsMagicLinkRequestDialogOpen(true)
                             }
@@ -830,7 +830,7 @@ const Auth = () => {
                               <Button
                                 key={provider.id}
                                 variant="outline"
-                                className="w-full dark:bg-gray-800 dark:hover:bg-gray-600 flex items-center justify-center"
+                                className="w-full flex items-center justify-center"
                                 onClick={() => {
                                   if (provider.id) {
                                     initiateOidcLogin({
@@ -941,7 +941,7 @@ const Auth = () => {
                                 passwordToggleHandler={passwordToggleHandler}
                               />
                               {passwordError && (
-                                <p className="text-red-500 text-sm">
+                                <p className="text-destructive text-sm">
                                   {passwordError}
                                 </p>
                               )}
@@ -967,7 +967,7 @@ const Auth = () => {
                       {passkeyEnabled && (
                         <Button
                           variant="outline"
-                          className="w-full dark:bg-gray-800 dark:hover:bg-gray-600 flex items-center justify-center"
+                          className="w-full flex items-center justify-center"
                           onClick={handlePasskeySignIn}
                           disabled={loading}
                         >
@@ -978,7 +978,7 @@ const Auth = () => {
                       {magicLinkEnabled && (
                         <Button
                           variant="outline"
-                          className="w-full dark:bg-gray-800 dark:hover:bg-gray-600 flex items-center justify-center"
+                          className="w-full flex items-center justify-center"
                           onClick={() => setIsMagicLinkRequestDialogOpen(true)}
                         >
                           <Zap className="h-4 w-4 mr-2" />{' '}
@@ -991,11 +991,11 @@ const Auth = () => {
                           <>
                             {(passkeyEnabled || magicLinkEnabled) && (
                               <div className="flex items-center my-4">
-                                <div className="flex-grow border-t border-gray-300 dark:border-gray-700"></div>
-                                <span className="flex-shrink mx-4 text-gray-400 text-xs uppercase">
+                                <div className="flex-grow border-t border-border/80"></div>
+                                <span className="flex-shrink mx-4 text-muted-foreground text-xs uppercase">
                                   {t('auth.orSignInWith', 'Or sign in with')}
                                 </span>
-                                <div className="flex-grow border-t border-gray-300 dark:border-gray-700"></div>
+                                <div className="flex-grow border-t border-border/80"></div>
                               </div>
                             )}
                             <div className="space-y-2">
@@ -1003,7 +1003,7 @@ const Auth = () => {
                                 <Button
                                   key={provider.id}
                                   variant="outline"
-                                  className="w-full dark:bg-gray-800 dark:hover:bg-gray-600 flex items-center justify-center"
+                                  className="w-full flex items-center justify-center"
                                   onClick={() => {
                                     if (provider.id) {
                                       initiateOidcLogin({
@@ -1038,7 +1038,7 @@ const Auth = () => {
                     </div>
                   )}
                   {loginSettings?.demo_mode && (
-                    <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+                    <div className="mt-6 pt-4 border-t border-border/60">
                       <Button
                         type="button"
                         variant="default"

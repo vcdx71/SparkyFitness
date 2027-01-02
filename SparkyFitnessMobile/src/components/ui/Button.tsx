@@ -102,10 +102,8 @@ const Button: React.FC<ButtonProps> = ({
   disabled,
   ...rest
 }) => {
-  const [onAccent, accentPrimary] = useCSSVariable([
-    '--color-on-accent',
-    '--color-accent-primary',
-  ]) as [string, string];
+  const onAccent = useCSSVariable('--color-on-accent') as string;
+  const accentPrimary = useCSSVariable('--color-accent-primary') as string;
   const styles = variantClasses[variant];
   const textClass =
     tone === 'neutral' && neutralToneText[variant]
